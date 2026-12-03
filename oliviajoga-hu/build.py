@@ -42,7 +42,7 @@ ONLINE_TIME = 'szerdánként 18:30-tól 20:00-ig'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.8.10'
+VERSION = '1.9.0'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -1972,6 +1972,7 @@ def wp_theme(pages, versions):
         '404_title': nf['title'], 'pages': pages, 'llms': versions.get('llms', ''), 'moved': versions.get('moved', {}),
         'img_renamed': IMG_NAMES,  # the image positions chosen in the admin move with the new file names (setup)
     }
+    apply_seo_1203(chrome)
     os.makedirs(os.path.join(OUT, 'data'), exist_ok=True)
     json.dump(chrome, open(os.path.join(OUT, 'data', 'site.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     os.makedirs(os.path.join(OUT, 'assets', 'img', 'theme'), exist_ok=True)
@@ -1991,6 +1992,42 @@ def wp_theme(pages, versions):
         for w in (600, 1200):
             shutil.copy(os.path.join(THEME, 'assets', 'img', f'{key}-{w}.jpg'), os.path.join(OUT, 'assets', img_rel(f'img/theme/{key}-{w}.jpg')))
     print(f'{len(pages)} pages → WordPress theme {OUT} ({VERSION})')
+
+
+# Search Console, 3 December 2026 (28 days): titles per page instead of one site-wide prefix, the home page's own h1,
+# one h1 per article, and the articles / price list that exist in a fuller version on oliviajoga.online point there
+# (cross-domain canonical, out of this site's sitemap). Applied to the finished data, same result as the first 1.9.0.
+TITLES = {'allj-meg': 'Állj meg egy pillanatra! | Kovács Olívia', 'arak': 'Jóga árak: online órák és egyéni jóga | Kovács Olívia', 'aszana': 'Ászana – a jóga 8 ága, 3. ág | Kovács Olívia', '': 'Kovács Olívia jógaoktató | Hatha flow jóga, korábban Csepelen', 'a-lelki-egeszseg-vilagnapja-osszel': 'A lelki egészség világnapja ősszel | Kovács Olívia', 'a-nyujtas-hatasa': 'A nyújtás hatása | Kovács Olívia', 'bejelentkezes-joga-berlet': 'Bejelentkezés és jóga bérlet – oliviajoga.online', 'binge': 'Szerinted melyik gondolkodás az egészséges? | Kovács Olívia', 'dharana': 'Dhárana – a jóga 8 ága, 6. ág | Kovács Olívia', 'dhjana': 'Dhjána – a jóga 8 ága, 7. ág | Kovács Olívia', 'esemenyek': 'Jóga események és fesztiválok | Kovács Olívia', 'fooldal': 'Kovács Olívia jógaoktató | Hatha flow jóga, korábban Csepelen', 'jogarol': 'Írások a jógáról: hatha jóga, a jóga 8 ága | Kovács Olívia', 'joga-pozitiv-gondolkodas': 'Jóga = pozitív gondolkodás? | Kovács Olívia', 'kapcsolat': 'Kapcsolat | Kovács Olívia jógaoktató', 'legzes': 'Légzéssel bármit elérhetsz | Kovács Olívia', 'meditacio': 'Meditáció | Kovács Olívia', 'milyen-elemekbol-all-1': 'Hatha jógaóra elemei 1: nyújtó gyakorlatok | Kovács Olívia', 'milyen-elemekbol-all-2': 'Hatha jógaóra elemei 2: erősítő gyakorlatok | Kovács Olívia', 'milyen-elemekbol-all-3': 'Hatha jógaóra elemei 3: vinyászák | Kovács Olívia', 'milyen-elemekbol-all-4': 'Hatha jógaóra elemei 4: egyensúly | Kovács Olívia', 'milyen-elemekbol-all-5': 'Hatha jógaóra elemei 5: relaxáció | Kovács Olívia', 'mit-ad-a-joga': 'Mit ad a jóga? | Kovács Olívia', 'munka': 'Te foglalkozol mással is vagy csak a jógával? | Kovács Olívia', 'niyama': 'Niyama – a jóga 8 ága, 2. ág | Kovács Olívia', 'pajzsmirigy-harmonizalas': 'Pajzsmirigy harmonizálás jógával | Kovács Olívia', 'pranajama': 'Pránájáma (pranayama) – a jóga 8 ága, 4. ág | Kovács Olívia', 'pratyahara': 'Pratyahara – a jóga 8 ága, 5. ág | Kovács Olívia', 'rolam': 'Rólam: miért lettem jógaoktató? | Kovács Olívia', 'szamadhi': 'Szamádhi – a jóga 8 ága, 8. ág | Kovács Olívia', 'yama': 'Yama – a jóga 8 ága, 1. ág | Kovács Olívia', 'zene': 'Zene a jóga órán: te hogy szereted? | Kovács Olívia', 'adatkezelesi-tajekoztato': 'Adatkezelési tájékoztató | Kovács Olívia'}
+H1S = {'yama': 'A jóga 8 ága: Yama', 'niyama': 'A jóga 8 ága: Niyama', 'aszana': 'A jóga 8 ága: Ászana', 'pranajama': 'A jóga 8 ága: Pránájáma', 'pratyahara': 'A jóga 8 ága: Pratyahara', 'dharana': 'A jóga 8 ága: Dhárana', 'dhjana': 'A jóga 8 ága: Dhjána', 'szamadhi': 'A jóga 8 ága: Szamádhi', 'milyen-elemekbol-all-1': 'Milyen elemekből áll a hatha jóga? 1. Nyújtó gyakorlatok', 'milyen-elemekbol-all-2': 'Milyen elemekből áll a hatha jóga? 2. Erősítő gyakorlatok', 'milyen-elemekbol-all-3': 'Milyen elemekből áll a hatha jóga? 3. Vinyászák', 'milyen-elemekbol-all-4': 'Milyen elemekből áll a hatha jóga? 4. Egyensúly', 'milyen-elemekbol-all-5': 'Milyen elemekből áll a hatha jóga? 5. Ráhangolódás és relaxáció'}
+CANON = {'allj-meg': '%%ONLINE%%/allj-meg-egy-pillanatra/', 'a-lelki-egeszseg-vilagnapja-osszel': '%%ONLINE%%/lelki-egeszseg-vilagnapja/', 'a-nyujtas-hatasa': '%%ONLINE%%/a-nyujtas-hatasa/', 'binge': '%%ONLINE%%/melyik-gondolkodas-egeszseges/', 'joga-pozitiv-gondolkodas': '%%ONLINE%%/joga-es-pozitiv-gondolkodas/', 'legzes': '%%ONLINE%%/legzessel-barmit-elerhetsz/', 'meditacio': '%%ONLINE%%/meditacio/', 'mit-ad-a-joga': '%%ONLINE%%/mit-ad-a-joga/', 'pajzsmirigy-harmonizalas': '%%ONLINE%%/pajzsmirigy-harmonizalas-jogaval/', 'zene': '%%ONLINE%%/zene-a-jogaoran/', 'arak': '%%ONLINE%%/bejelentkezes-es-arak/', 'milyen-elemekbol-all-1': '%%ONLINE%%/hatha-jogaora-elemei-nyujtas/', 'milyen-elemekbol-all-2': '%%ONLINE%%/hatha-jogaora-elemei-erosites/', 'milyen-elemekbol-all-3': '%%ONLINE%%/hatha-jogaora-elemei-vinyasza/', 'milyen-elemekbol-all-4': '%%ONLINE%%/hatha-jogaora-elemei-egyensuly/', 'milyen-elemekbol-all-5': '%%ONLINE%%/hatha-jogaora-elemei-relaxacio/', 'yama': '%%ONLINE%%/a-joga-8-aga-yama/', 'niyama': '%%ONLINE%%/a-joga-8-aga-niyama/', 'aszana': '%%ONLINE%%/a-joga-8-aga-aszana/', 'pranajama': '%%ONLINE%%/a-joga-8-aga-pranajama/', 'pratyahara': '%%ONLINE%%/a-joga-8-aga-pratyahara/', 'dharana': '%%ONLINE%%/a-joga-8-aga-dharana/', 'dhjana': '%%ONLINE%%/a-joga-8-aga-dhjana/', 'szamadhi': '%%ONLINE%%/a-joga-8-aga-szamadhi/'}
+HOME_DESC = 'Kovács Olívia jógaoktató: hatha flow órák Csepelen és a 18. kerületben 2026. november 25-ig, ma élő online jóga szerdánként 18:30-tól, otthonról.'
+ARAK_DESC = 'Élő online jógaórák árai: csoportos hatha flow jóga, egyéni online jóga, online kismamatorna, stretching és mobilizáció, relaxáció és légzés. Kezdőknek is.'
+
+
+def apply_seo_1203(chrome):
+    chrome['site_title'] = 'Kovács Olívia jógaoktató'
+    chrome['404_title'] = 'Az oldal nem található | Kovács Olívia'
+    for k, t in TITLES.items():
+        chrome['pages'][k]['title'] = t
+    for blob in (chrome['pages'], chrome['after']['pages']):
+        for k, h in H1S.items():
+            c = blob[k]['content']
+            c2 = re.sub(r'(<h1 class="page-head__title">)(.*?)(</h1>)', lambda m: m.group(1) + h + m.group(3), c, count=1, flags=re.S)
+            c2 = re.sub(r'(<li aria-current="page">)(.*?)(</li>)', lambda m: m.group(1) + h + m.group(3), c2, count=1, flags=re.S)
+            assert c2 != c, k
+            blob[k]['content'] = c2
+        for k in ('', 'fooldal'):
+            c = blob[k]['content']
+            a = '<h2 class="hero__title" id="hero-title"><span class="hero__l1">Flow</span> <span class="hero__l2"><mark class="oj-breath">jóga</mark></span></h2>'
+            assert a in c, k
+            c = c.replace(a, '<h1 class="hero__title" id="hero-title"><span class="hero__l1">Flow</span> <span class="hero__l2"><mark class="oj-breath">jóga</mark></span><span class="sr-only"> – Kovács Olívia jógaoktató</span></h1>')
+            c = c.replace('<h1 class="oj-was__h">jóga 21. kerület | Csepel</h1>', '<h2 class="oj-was__h">jóga 21. kerület | Csepel</h2>')
+            blob[k]['content'] = c
+    for k in ('', 'fooldal'):
+        chrome['after']['pages'][k]['desc'] = HOME_DESC
+    chrome['after']['pages']['arak']['desc'] = ARAK_DESC
+    chrome['canonical_to'] = CANON
+    return chrome
 
 
 def fix_headings(body):

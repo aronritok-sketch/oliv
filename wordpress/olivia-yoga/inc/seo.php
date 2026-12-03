@@ -151,6 +151,22 @@ add_action( 'wp_head', function () {
 		$faqs    = get_posts( array( 'post_type' => 'oy_faq', 'numberposts' => 50, 'orderby' => 'menu_order', 'order' => 'ASC' ) );
 		$graph[] = array( '@type' => 'FAQPage', 'mainEntity' => array_map( fn( $f ) => array( '@type' => 'Question', 'name' => get_the_title( $f ), 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => wp_strip_all_tags( oy_post_content( $f ) ) ) ), $faqs ) );
 	}
+	if ( oy_online_only() && is_front_page() ) { // the five questions the home page itself shows (Search Console, 3 December: no FAQ markup on the home page)
+		$faqs = get_posts( array( 'post_type' => 'oy_faq', 'numberposts' => 50, 'orderby' => 'menu_order', 'order' => 'ASC', 'meta_key' => 'oy_home', 'meta_value' => '1' ) );
+		if ( $faqs ) {
+			$graph[] = array( '@type' => 'FAQPage', 'mainEntity' => array_map( fn( $f ) => array( '@type' => 'Question', 'name' => get_the_title( $f ), 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => wp_strip_all_tags( oy_post_content( $f ) ) ) ), $faqs ) );
+		}
+	}
+	if ( oy_online_only() && is_singular( 'post' ) && (int) get_option( 'page_for_posts' ) ) {
+		$graph[] = array(
+			'@type'           => 'BreadcrumbList',
+			'itemListElement' => array(
+				array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Főoldal', 'item' => $site ),
+				array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Jógáról', 'item' => get_permalink( (int) get_option( 'page_for_posts' ) ) ),
+				array( '@type' => 'ListItem', 'position' => 3, 'name' => get_the_title(), 'item' => get_permalink() ),
+			),
+		);
+	}
 	if ( is_singular( 'post' ) ) {
 		$graph[] = array( '@type' => 'BlogPosting', 'headline' => get_the_title(), 'datePublished' => get_the_date( 'c' ), 'author' => array( '@id' => $site . '#olivia' ), 'mainEntityOfPage' => get_permalink() );
 	}

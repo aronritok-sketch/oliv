@@ -652,6 +652,41 @@ function oy_migrate_titles_1119() {
 }
 
 /**
+ * Search Console, 3 December (28 days): the articles on the eight limbs and on the breath stood at positions 30–47, a
+ * few descriptions were shorter than half a line, the prenatal class had only its lead as a description. Titles and
+ * descriptions from the content file's „seo_1203” – only where the field is empty or still the theme's earlier text, so
+ * what Olívia wrote herself stays. Once.
+ */
+function oy_migrate_seo_1203() {
+	$rev = '2026-12-03';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_seo_1203_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_seo_1203_rev', $rev );
+	$data = json_decode( (string) file_get_contents( oy_content_file() ), true );
+	$done = 0;
+	foreach ( array( 'post' => 'posts', 'oy_class' => 'classes' ) as $type => $group ) {
+		foreach ( (array) ( $data['seo_1203'][ $group ] ?? array() ) as $slug => $seo ) {
+			$id = oy_import_target( $slug, $type );
+			if ( ! $id ) {
+				continue;
+			}
+			foreach ( array( 'title' => 'oy_seo_title', 'desc' => 'oy_seo_desc' ) as $field => $meta ) {
+				if ( empty( $seo[ $field ] ) ) {
+					continue;
+				}
+				$have = (string) get_post_meta( $id, $meta, true );
+				if ( '' === $have || in_array( $have, (array) ( $seo[ 'prev_' . $field ] ?? array() ), true ) ) {
+					update_post_meta( $id, $meta, $seo[ $field ] );
+					$done++;
+				}
+			}
+		}
+	}
+	return $done ? array( sprintf( '%d search titles and descriptions (Search Console, 3 December)', $done ) ) : array();
+}
+
+/**
  * The cancellation question of the FAQ says that a paid but missed group class can still be watched and talked about
  * (Olívia, 19 November: „Mindenhova, az egész oldalon írjuk oda a lemondáshoz …”); the notes on the pages get it as they
  * are drawn (oy_with_noshow). Once; an answer that already says so stays.

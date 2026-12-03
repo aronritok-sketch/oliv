@@ -255,6 +255,11 @@ add_action( 'wp_head', function () {
 	}
 	$p     = oj_page( $path );
 	$canon = '' === $path ? home_url( '/' ) : untrailingslashit( home_url() ) . '/' . str_replace( '%2F', '/', rawurlencode( $path ) );
+	// The two sites do not compete (3 December, Search Console): an article or the price list that Olívia keeps on the
+	// online site in its fuller version points there; this site keeps her home page, About, the journal index, the events.
+	if ( oj_after() && ! empty( oj_data()['canonical_to'][ $path ] ) ) {
+		$canon = oj_fill( oj_data()['canonical_to'][ $path ] );
+	}
 	$title = wp_get_document_title();
 	echo '<meta name="description" content="' . esc_attr( $p['desc'] ) . '">' . "\n";
 	echo '<link rel="canonical" href="' . esc_url( $canon ) . '">' . "\n";
@@ -314,7 +319,8 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 		return $args;
 	}
 	$ids = array();
-	foreach ( array_keys( (array) ( oj_data()['after']['redirect'] ?? array() ) ) as $path ) {
+	// … nor a page whose canonical address is on the online site (a sitemap entry that points elsewhere)
+	foreach ( array_keys( array_merge( (array) ( oj_data()['after']['redirect'] ?? array() ), (array) ( oj_data()['canonical_to'] ?? array() ) ) ) as $path ) {
 		$page = get_page_by_path( (string) $path );
 		if ( $page ) {
 			$ids[] = (int) $page->ID;

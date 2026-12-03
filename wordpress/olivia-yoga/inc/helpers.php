@@ -755,6 +755,54 @@ function oy_limbs_posts() {
 	return $posts;
 }
 
+/**
+ * Under an article on the online site (Search Console, 3 December: the pieces on the eight limbs and on the breath stood
+ * at positions 30–47 and nothing linked them to each other or to the class they lead to): the other seven limbs of the
+ * series, and the one class that fits the topic. Plain links, nothing the article itself says is changed.
+ */
+function oy_post_related_html() {
+	if ( ! oy_online_only() || ! is_singular( 'post' ) ) {
+		return '';
+	}
+	$id    = get_the_ID();
+	$out   = '';
+	$limbs = in_category( OY_LIMBS_CATEGORY, $id ) ? oy_limbs_posts() : array();
+	if ( count( $limbs ) > 1 ) {
+		$btns = '';
+		foreach ( $limbs as $p ) {
+			if ( $p->ID === $id ) {
+				continue;
+			}
+			$title = html_entity_decode( get_the_title( $p ), ENT_QUOTES, 'UTF-8' );
+			$label = preg_match( '/^A\s+jóga\s+8\s+ága:\s*(\d+\.\s*[^,]+)/u', $title, $m ) ? $m[1] : $title;
+			$btns .= oy_btn( get_permalink( $p ), $label, 'ghost' ) . ' ';
+		}
+		$out .= '<section class="section"><div class="container">' . oy_section_head( 'A jóga 8 ága: a sorozat többi írása' ) . '<p class="btn-row">' . $btns . '</p></div></section>';
+	}
+	$by_topic = array(
+		'a-joga-8-aga-pranajama'           => array( 'relaxacio-es-legzes', 'relaxacio-legzes' ),
+		'legzessel-barmit-elerhetsz'       => array( 'relaxacio-es-legzes', 'relaxacio-legzes' ),
+		'a-nyujtas-hatasa'                 => array( 'stretching-mobility', 'stretching' ),
+		'hatha-jogaora-elemei-nyujtas'     => array( 'stretching-mobility', 'stretching' ),
+		'pajzsmirigy-harmonizalas-jogaval' => array( 'egyeni-online-joga' ),
+		'a-joga-8-aga-aszana'              => array( 'hatha-flow-joga-online', 'hatha-flow' ),
+		'hatha-jogaora-elemei-erosites'    => array( 'hatha-flow-joga-online', 'hatha-flow' ),
+		'hatha-jogaora-elemei-vinyasza'    => array( 'hatha-flow-joga-online', 'hatha-flow' ),
+		'hatha-jogaora-elemei-egyensuly'   => array( 'hatha-flow-joga-online', 'hatha-flow' ),
+		'hatha-jogaora-elemei-relaxacio'   => array( 'relaxacio-es-legzes', 'relaxacio-legzes' ),
+		'mit-ad-a-joga'                    => array( 'hatha-flow-joga-online', 'hatha-flow' ),
+		'zene-a-jogaoran'                  => array( 'hatha-flow-joga-online', 'hatha-flow' ),
+	);
+	$want = $by_topic[ get_post_field( 'post_name', $id ) ] ?? array();
+	foreach ( $want ? oy_classes() : array() as $c ) {
+		if ( in_array( $c->post_name, $want, true ) ) {
+			$out .= '<section class="section section--pale"><div class="container">' . oy_section_head( 'Gyakorold velem élőben', 'Ha szívesen kipróbálnád, amiről az írás szól, ezt az órát ajánlom hozzá.' ) . '<p class="btn-row">' . oy_btn( get_permalink( $c ), get_the_title( $c ), 'forest' ) . ' ' . oy_btn( oy_page_link( 'yoga-classes' ), 'Az összes online óra', 'ghost' ) . '</p></div></section>';
+			break;
+		}
+	}
+	return $out;
+}
+
 function oy_limbs_url() {
 	return oy_limbs_posts() ? oy_page_link( 'journal' ) . '#' . OY_LIMBS_CATEGORY : oy_page_link( 'faq' );
 }

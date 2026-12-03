@@ -1336,5 +1336,46 @@
 				"A felvételen csak én látszom."
 			]
 		]
+	},
+	"seo_1203": {
+		"posts": {
+			"a-joga-8-aga-pranajama": {
+				"title": "Pránájáma (pranayama): a légzés a híd test és elme közt",
+				"desc": "Pránájáma, a jóga negyedik ága: prána (életerő) és jáma (uralni, kiterjeszteni). Hogyan lesz a tudatos légzés híd a test és az elme között? Kovács Olívia írása.",
+				"prev_title": [
+					"Pránájáma, a légzés a híd – A jóga 8 ága, 4. | Olívia Jóga"
+				]
+			},
+			"pajzsmirigy-harmonizalas-jogaval": {
+				"title": "Pajzsmirigy jóga: ászanák alul- és túlműködő pajzsmirigyre",
+				"desc": "Pajzsmirigy harmonizálás jógával: nyugtató ászanák és légzőgyakorlatok túlműködésre, élénkítő gyakorlatok alulműködésre. Kovács Olívia írása."
+			},
+			"a-joga-8-aga-yama": {
+				"desc": "Yama, a jóga 8 ágának első lépcsője: Patandzsali öt alapelve arról, hogyan kapcsolódsz a világhoz, az erőszakmentességtől kezdve. Kovács Olívia írása."
+			},
+			"a-joga-8-aga-niyama": {
+				"desc": "Niyama, a jóga 8 ágának második lépcsője: öt belső alapelv arról, hogyan bánsz magaddal, például a tisztaság és az elégedettség. Kovács Olívia írása."
+			},
+			"a-joga-8-aga-pratyahara": {
+				"desc": "Pratyahara, a jóga ötödik ága: hogyan fordítod befelé a figyelmedet, és hogyan teremtesz belső teret a zaj és az ingerek közepette. Kovács Olívia írása."
+			},
+			"a-joga-8-aga-dharana": {
+				"desc": "Dhárana, a jóga hatodik ága: a figyelem egy ponton tartása, a légzésen, egy mantrán vagy a csenden, és a türelem, ami ehhez kell. Kovács Olívia írása."
+			},
+			"a-joga-8-aga-dhjana": {
+				"desc": "Dhjána, a jóga hetedik ága: amikor a koncentrációból áramlás lesz, a gondolatok elhalkulnak, és a meditáció történik veled. Kovács Olívia írása."
+			},
+			"a-joga-8-aga-szamadhi": {
+				"desc": "Szamádhi, a jóga nyolcadik, végső ága: nem cél, hanem állapot, ahol a gyakorló és a gyakorlat eggyé válik. Kovács Olívia írása a jóga 8 ágáról."
+			},
+			"mit-ad-a-joga": {
+				"desc": "Mit ad a jóga? Ráhangolódás, flow, erő, nyújtás, légzőgyakorlatok, relaxáció és meditáció: amit egy „átlagos” jógagyakorlás tanít Olíviának."
+			}
+		},
+		"classes": {
+			"kismamatorna": {
+				"desc": "Egyéni, 60 perces online kismamatorna otthonról, akár a barátnőddel: légzőtorna, gátizomtorna, kardió, erősítés és mobilizáció a trimeszteredhez igazítva."
+			}
+		}
 	}
 }
