@@ -1620,7 +1620,11 @@ class OYS_Frontend {
 		if ( $buy ) {
 			$out .= '<h3>' . esc_html__( 'Buy a pass', 'olivia-studio' ) . '</h3><ul class="oys-buy">';
 			foreach ( $buy as $p ) {
-				$out .= '<li><span><b>' . esc_html( $p['name'] ) . '</b> ' . esc_html( $p['description'] ) . '</span><a class="btn btn--dark btn--sm" href="' . esc_url( oys_page_url( 'book', array( 'product' => $p['id'] ) ) ) . '">' . esc_html( oys_money( $p['price_cents'] ) ) . '</a></li>';
+				// Áron, 7 December: „ez nagyon nem néz ki jól. Legyen kiemelve, hogy melyik bérletről van szó, és külön sorban legyen
+				// a szöveg” – each pass a card: its name as a title with the ticket, the words on their own line, the price a button
+				$out .= '<li class="oys-buy__item"><div class="oys-buy__text"><h4 class="oys-buy__name"><span class="oys-buy__ico">' . oys_icon( 'ticket' ) . '</span>' . esc_html( $p['name'] ) . '</h4>'
+					. ( '' !== trim( (string) $p['description'] ) ? '<p class="oys-buy__desc">' . esc_html( $p['description'] ) . '</p>' : '' )
+					. '</div><a class="btn btn--dark oys-buy__go" href="' . esc_url( oys_page_url( 'book', array( 'product' => $p['id'] ) ) ) . '">' . esc_html( oys_money( $p['price_cents'] ) ) . oys_icon( 'arrow' ) . '</a></li>';
 			}
 			$out .= '</ul>';
 		}

@@ -2548,6 +2548,11 @@
     magenta: orchid #DB2E5C, orchid-dark #B5214A, pink #E63462, pink-soft #FCE4EA – az online.css értékei, az oliviajoga.css
     végén. A beégetett árnyékok, a logó hulláma és a böngészősáv színe (#002E2C) is átállítva. A lila, a barack és a krém
     háttér a .hu saját színe marad.
+- **2026-12-07 – Fiók, Bérletek fül: a megvehető bérletek kártyák (olivia-studio 1.34.4, oliviajoga.online 3.12.55).**
+  - Áron: „A .online-on a fiókomban ez nagyon nem néz ki jól. Legyen kiemelve, hogy melyik bérletről van szó, és külön sorban
+    legyen a szöveg.”
+  - Minden bérlet külön fehér kártya: a neve cím (a .online-on Anton nagybetű, sárga jegy-ikonnal), alatta külön sorban a leírás,
+    az ár gomb nyíllal (telefonon teljes szélességben a kártya alján). Tesztek: 2092 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

@@ -125,6 +125,20 @@
 .oys-redeem { margin-top: 1.5rem; }
 .oys-buy { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
 .oys-buy li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .9rem 0; border-bottom: 1.5px solid var(--oys-line); }
+/* a pass to buy: a card – the name as a title, the words under it, the price a button (Áron, 7 December: „Legyen kiemelve,
+   hogy melyik bérletről van szó, és külön sorban legyen a szöveg”); on a phone the button the whole width under them */
+.oys-buy { gap: .85rem; }
+.oys-buy li.oys-buy__item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .9rem 1.4rem; padding: 1.15rem 1.25rem; border: 1.5px solid var(--oys-line); border-radius: 18px; background: #fff; }
+.oys-buy__name { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: 1.12rem; font-weight: 800; line-height: 1.25; color: var(--oys-ink); }
+.oys-buy__ico { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--oys-orchid); color: #fff; }
+.oys-buy__ico svg { width: 18px; height: 18px; }
+.oys-buy__desc { margin: .5rem 0 0; font-size: .96rem; line-height: 1.55; color: var(--oys-muted); }
+.oys-buy__go { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; white-space: nowrap; }
+.oys-buy__go svg { width: 16px; height: 16px; flex: none; }
+@media (max-width: 640px) {
+	.oys-buy li.oys-buy__item { grid-template-columns: 1fr; padding: 1rem; }
+	.oys-buy__go { width: 100%; min-height: 48px; }
+}
 
 .oys-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .oys-table th { text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--oys-muted); border-bottom: 3px solid var(--oys-ink); padding: .6rem .5rem .6rem 0; }

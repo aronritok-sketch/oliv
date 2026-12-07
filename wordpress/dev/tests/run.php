@@ -1479,6 +1479,8 @@ test( 'Áron 19 Nov: a profile photo, the required details (name, phone number, 
 		ok( (bool) preg_match( '~<a class="btn btn--orchid oys-missing__go" href="[^"]+">Kitöltöm<svg~u', $acc ) && str_contains( $acc, '<span class="oys-missing__ico"><svg' ), '… more eye-catching: an icon, the missing fields as tags, „Kitöltöm” a real button (Áron, 7 December: „legyen látványosabb. a gomb is”)' );
 		ok( (bool) preg_match( '~<div class="oys-empty oys-empty--go"><p>[^<]+</p><a class="btn btn--orchid oys-empty__go" href="[^"]+"><svg[^>]*>.*?</svg>Órarend<svg~su', $acc ), '… no classes yet: „Órarend” is a real button with the calendar (Áron, 7 December: „órarend gomb is legyen látványosabb”)' );
 		$pcss = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/oys.css' );
+		$fsrc = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/includes/class-frontend.php' );
+		ok( str_contains( $fsrc, '<li class="oys-buy__item"><div class="oys-buy__text"><h4 class="oys-buy__name"><span class="oys-buy__ico">\' . oys_icon( \'ticket\' )' ) && str_contains( $fsrc, '<p class="oys-buy__desc">' ) && str_contains( $pcss = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/oys.css' ), '.oys-buy li.oys-buy__item { display: grid;' ), '… the passes to buy: the pass\'s name a title with the ticket, its words on their own line, the price a button (Áron, 7 December)' );
 		$pol0 = OYS_Settings::get( 'cancel_policy' );
 		OYS_Settings::update( array( 'cancel_policy' => 'Csoportos órát 12 órával előtte mondhatsz le. Később már nem jár vissza. Egyéni órát 24 órával előtte lehet áthelyezni vagy lemondani.' ) );
 		$pg = OYS_Settings::cancel_policy( 'group' );
