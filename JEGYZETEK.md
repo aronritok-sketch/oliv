@@ -2533,6 +2533,8 @@
   - Áron (iPhone): „Mobilon ez nem néz ki jól. Legyen inkább középen egy sorban.”
   - 960 px alatt (telefon, tablet): a cím egy sorban, középen (15,5vw, SE-n is kifér); a kis felirat középen, a pink vonal
     fölötte; a két gomb egymás alatt, egyforma szélességben. Asztali nézet nem változott. WebKit: iPhone 14 Pro, SE, iPad Mini.
+- **2026-12-07 – oliviajoga.hu főoldal: a „Jóga online” gomb elválik a szövegtől (oliviajoga.hu 1.9.5).**
+  - Áron: „A .hu-n nagyon egyben van a szöveggel ez a gomb.” – a korszak-blokkban a gomb fölött 1,6–2,2rem köz (telefonon 26 px).
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

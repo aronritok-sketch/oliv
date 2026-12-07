@@ -602,7 +602,7 @@ h1, h2, .oj-h2, .oj-display, .oj-title__h, .page-head .page-head__title, .oj-loc
 .oj-korszak__text { max-width: 760px; }
 .oj-korszak__text .oj-h2 { margin: .2rem 0 .8rem; }
 .oj-korszak__text .oj-lead { margin: 0 0 1.4rem; }
-.oj-korszak__text .btn-row { margin: 0; }
+.oj-korszak__text .btn-row { margin: clamp(1.6rem, 3vw, 2.2rem) 0 0; } /* Áron, 2026-12-07: „nagyon egyben van a szöveggel ez a gomb” */
 .oj-korszak__url { margin: .7rem 0 0; font-weight: 700; letter-spacing: .06em; color: var(--orchid-dark, #B01C6B); }
 .oj-korszak__grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.35rem, 1vw, .7rem); }
 @media (min-width: 560px) { .oj-korszak__grid { grid-template-columns: repeat(4, 1fr); } }
