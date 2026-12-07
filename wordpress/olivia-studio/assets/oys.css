@@ -132,6 +132,8 @@
 .oys-buy__name { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: 1.12rem; font-weight: 800; line-height: 1.25; color: var(--oys-ink); }
 .oys-buy__ico { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--oys-orchid); color: #fff; }
 .oys-buy__ico svg { width: 18px; height: 18px; }
+.oys-buy__tag { display: inline-block; margin: 0 0 .55rem; padding: .22rem .7rem; border-radius: 999px; background: var(--oys-orchid); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .14em; line-height: 1.3; text-transform: uppercase; }
+.oys-buy__tag--private { background: var(--oys-forest); }
 .oys-buy__desc { margin: .5rem 0 0; font-size: .96rem; line-height: 1.55; color: var(--oys-muted); }
 .oys-buy__go { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; white-space: nowrap; }
 .oys-buy__go svg { width: 16px; height: 16px; flex: none; }

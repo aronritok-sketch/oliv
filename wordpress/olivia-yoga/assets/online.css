@@ -930,7 +930,8 @@ a.oj-voucher:hover, a.oj-voucher:focus-visible { transform: translateY(-2px); bo
 .entry .oj-callback__text { margin: 0 0 .85rem; padding-right: 2rem; }
 .oj-callback__text b { color: var(--ink); }
 .oj-callback__row { display: flex; flex-wrap: wrap; gap: .6rem; }
-.oj-callback__row input { flex: 1 1 14rem; min-width: 0; padding: .8rem 1.1rem; border: 1.5px solid color-mix(in srgb, var(--pink) 35%, #fff); border-radius: 999px; background: #fff; font: inherit; color: var(--ink); }
+.oj-callback__row input { flex: 1 1 14rem; min-width: 0; padding: .8rem 1.1rem; border: 1.5px solid var(--field-line); border-radius: 999px; background: #fff; font: inherit; color: var(--ink); } /* the border always there (Áron, 7 December) */
+.oj-callback__row input:hover { border-color: var(--field-line-hover); }
 .oj-callback__row input:focus { outline: 2px solid var(--orchid); outline-offset: 2px; }
 .oj-callback__row .btn { flex: none; }
 .oj-callback .form__notice { margin: .8rem 0 0; }

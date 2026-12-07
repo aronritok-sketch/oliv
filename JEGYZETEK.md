@@ -2588,6 +2588,13 @@
   - Élesítés: a release „mindent megpingelése” lépése 8 perc után időtúllépéssel leáll, mielőtt az oliviajoga.online-hoz és
     .hu-hoz érne (sok lassú oldal előttük) – ilyenkor a kiadás elkészülte után az oldal saját frissítő végpontját
     (`/?rest_route=/iu/v1/update`) hívom meg közvetlenül, ahogy a workflow is. A rögzítés mindig a már kiadott verzióra mutasson.
+- **2026-12-07 – Fiók: „CSOPORTOS” / „EGYÉNI” a bérletkártyákon; a visszahívás-mező kerete (oliviajoga.online 3.12.59,
+  olivia-studio 1.34.7).**
+  - Áron (a „1 alkalmas online jóga jegy” és „5 alkalmas bérlet” kártyák képével): „ezeknél írjuk oda, hogy CSOPORTOS.”
+  - A megvehető bérletek neve fölött címke: a csoportos óráké (alkalmi jegy, bérlet, online bérlet) magenta „CSOPORTOS”,
+    az egyéni bérleteké zöld „EGYÉNI”. A termékek nevét nem írtam át (Olívia adja, máshol is szerepel).
+  - Élő ellenőrzés közben: a kapcsolat oldalon a visszahívás-kérő telefonmező kerete halvány rózsaszín volt – most az is
+    a közös, mindig látszó keret. Tesztek: 2098 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

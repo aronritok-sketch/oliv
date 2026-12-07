@@ -9900,3 +9900,13 @@ msgstr "Teszt"
 
 msgid "Open it"
 msgstr "Megnyitás"
+
+#: the passes to buy in the account: which classes it is for
+msgctxt "pass to buy"
+msgid "Group"
+msgstr "Csoportos"
+
+#: the passes to buy in the account: which classes it is for
+msgctxt "pass to buy"
+msgid "One-to-one"
+msgstr "Egyéni"

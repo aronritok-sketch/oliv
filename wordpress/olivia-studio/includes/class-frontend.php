@@ -1622,7 +1622,9 @@ class OYS_Frontend {
 			foreach ( $buy as $p ) {
 				// Áron, 7 December: „ez nagyon nem néz ki jól. Legyen kiemelve, hogy melyik bérletről van szó, és külön sorban legyen
 				// a szöveg” – each pass a card: its name as a title with the ticket, the words on their own line, the price a button
-				$out .= '<li class="oys-buy__item"><div class="oys-buy__text"><h4 class="oys-buy__name"><span class="oys-buy__ico">' . oys_icon( 'ticket' ) . '</span>' . esc_html( $p['name'] ) . '</h4>'
+				// Áron, 7 December: „ezeknél írjuk oda, hogy CSOPORTOS” – which classes the pass is for, over its name
+				$tag  = 'private_pack' === $p['kind'] ? '<p class="oys-buy__tag oys-buy__tag--private">' . esc_html_x( 'One-to-one', 'pass to buy', 'olivia-studio' ) . '</p>' : '<p class="oys-buy__tag">' . esc_html_x( 'Group', 'pass to buy', 'olivia-studio' ) . '</p>';
+				$out .= '<li class="oys-buy__item"><div class="oys-buy__text">' . $tag . '<h4 class="oys-buy__name"><span class="oys-buy__ico">' . oys_icon( 'ticket' ) . '</span>' . esc_html( $p['name'] ) . '</h4>'
 					. ( '' !== trim( (string) $p['description'] ) ? '<p class="oys-buy__desc">' . esc_html( $p['description'] ) . '</p>' : '' )
 					. '</div><a class="btn btn--dark oys-buy__go" href="' . esc_url( oys_page_url( 'book', array( 'product' => $p['id'] ) ) ) . '">' . esc_html( oys_money( $p['price_cents'] ) ) . oys_icon( 'arrow' ) . '</a></li>';
 			}
