@@ -2582,6 +2582,12 @@
   - Áron: „ide nem kell a bejelentkezés, csak legyen 2 boxban a gomb és az időpont, vagy az egyéni időpontban (60 vagy 90
     perc) szöveg.” – a dobozok címe kikerült; 1.: „szerda 18:30 – 20:00 (90 perc)” + „Online csoportos flow jóga” gomb,
     2.: „egyéni időpontban (60 vagy 90 perc)” + „Privát online jóga” gomb; egyforma magas dobozok, a gombok egy sorban.
+- **2026-12-07 – oliviajoga.hu: „Óráimat 2026. november 25-ig személyesen tartottam.” (oliviajoga.hu 1.10.1).**
+  - Áron (a felső sáv képével): „ide írjuk, hogy személyesen tartottam eddig.” – a felső sávban, a főoldal „Fontos!”
+    dobozában és a keresőknek szóló leírásban is.
+  - Élesítés: a release „mindent megpingelése” lépése 8 perc után időtúllépéssel leáll, mielőtt az oliviajoga.online-hoz és
+    .hu-hoz érne (sok lassú oldal előttük) – ilyenkor a kiadás elkészülte után az oldal saját frissítő végpontját
+    (`/?rest_route=/iu/v1/update`) hívom meg közvetlenül, ahogy a workflow is. A rögzítés mindig a már kiadott verzióra mutasson.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

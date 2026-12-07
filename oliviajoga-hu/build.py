@@ -42,7 +42,7 @@ ONLINE_TIME = 'szerdánként 18:30-tól 20:00-ig'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.10.0'
+VERSION = '1.10.1'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -877,7 +877,8 @@ def nav_items():
 
 
 def notice_html():
-    words = ('Óráimat 2026. november 25-ig tartottam. Élő online jógán gyakorolhatsz velem ' if AFTER
+    # Áron, 7 December: „ide írjuk, hogy személyesen tartottam eddig” – here, in the „Fontos!” box and the description
+    words = ('Óráimat 2026. november 25-ig személyesen tartottam. Élő online jógán gyakorolhatsz velem ' if AFTER
              else NOTICE + ' Utána élő online jógán gyakorolhatsz velem ') + ONLINE_TIME + '.'
     return (f'<div class="oj-notice-bar"><div class="container"><p>{esc(words)} '
             f'<a class="oj-notice-bar__go" href="{esc(online())}" target="_blank" rel="noopener">oliviajoga.online {icon("arrow")}</a></p></div></div>')
@@ -984,7 +985,7 @@ def description(p):
                     if b['t'] == 'p':
                         tx = norm(text_of(b['html']))
                         if AFTER and 'november 25-ig tartom' in tx:  # the „Fontos!” words of before 26 November
-                            return ('Óráimat 2026. november 25-ig tartottam. Élő online jógán gyakorolhatsz velem '
+                            return ('Óráimat 2026. november 25-ig személyesen tartottam. Élő online jógán gyakorolhatsz velem '
                                     + ONLINE_TIME + ', otthonról.')
                         if len(tx) > 60:
                             if len(tx) <= 158:
@@ -1315,7 +1316,7 @@ def home(p):
     iF, sF = by_heading(p, 'Fontos!')
     take(iF)
     if AFTER:
-        alert = '<h2>Fontos!</h2><p>Óráimat 2026. november 25-ig tartottam.</p>'
+        alert = '<h2>Fontos!</h2><p>Óráimat 2026. november 25-ig személyesen tartottam.</p>'
     else:
         alert = blocks_html(tiles_blocks([t for c in sF["columns"] for t in c]))
     out.append(wrap(f'<aside class="oj-alert oj-alert--online" data-reveal><div class="oj-alert__text">{alert}{online_words()}</div>{online_buttons()}</aside>',
