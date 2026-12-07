@@ -730,6 +730,15 @@ h1, h2, .oj-h2, .oj-display, .oj-title__h, .page-head .page-head__title, .oj-loc
 	.js .oj-korszak.is-in .oj-korszak__grid > .oj-band--flow { clip-path: inset(-20% -2% -20% 0); }
 }
 @keyframes oj-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+/* Áron, 7 December (iPhone): „Mobilon ez nem jó, összevissza ugrál és marad kocka alakú, miközben a kiemelés le van
+   kerekítve” – on a phone or a tablet the photos no longer float each to its own beat (the rows went out of line); they
+   come in and light up as before. And the rounded corner is a clip now, not only overflow: Safari let the enlarged photo
+   of a moving cell out square at the corners while the Magenta ring stayed round. */
+.oj-korszak__cell { -webkit-clip-path: inset(0 round var(--radius-sm, 14px)); clip-path: inset(0 round var(--radius-sm, 14px)); }
+.oj-korszak__cell .photo { border-radius: inherit; }
+@media (max-width: 899px), (hover: none) {
+	.js .oj-korszak.is-in .oj-korszak__cell { animation: none; translate: none; }
+}
 
 /* One h1 per page (SEO, 2026-11-12): the old site's own h1s in the content are h2s now – they keep their size */
 .oj-was-h1 { font-size: var(--step-4); }

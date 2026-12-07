@@ -2524,6 +2524,11 @@
     mint a téma óraoldalai); Egyéni óra fül és kérőűrlap: csak az egyéni; Foglalások fül és csoportos foglalás: csak a
     csoportos (+ a visszanézhetőség mondata); e-mail: a foglalás fajtája szerint. A beállításban továbbra is egy szöveg van.
   - Tesztek: 2091 sikeres, 0 hibás.
+- **2026-12-07 – oliviajoga.hu főoldal: a „korszak” képrács telefonon nem ugrál, a sarkok kerekek (oliviajoga.hu 1.9.3).**
+  - Áron (iPhone): „Mobilon ez nem jó, összevissza ugrál és marad kocka alakú, miközben a kiemelés le van kerekítve.”
+  - Telefonon és tableten (≤ 899 px vagy érintőképernyő) nincs lebegés (a képek eltérő ütemben mozogtak, szétcsúsztak a sorok);
+    a beúszás és a színes kiemelés marad. A cellák `clip-path: inset(0 round …)`-tal vágnak (Safari a kinagyított képet a mozgó
+    cellában szögletesen engedte ki). WebKit iPhone: a sorok egy vonalban, a kiemelt kép és a pink keret is kerek.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
