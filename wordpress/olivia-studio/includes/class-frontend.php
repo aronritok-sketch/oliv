@@ -958,7 +958,7 @@ class OYS_Frontend {
 			$out .= '<p class="oys-notice">' . esc_html__( 'Online payment is being set up. To book now, send a message and I\'ll hold your spot.', 'olivia-studio' ) . '</p>';
 		}
 		$out .= self::waiver_field()
-			. '<p class="oys-policy">' . esc_html( OYS_Settings::cancel_policy() ) . '</p>'
+			. '<p class="oys-policy">' . esc_html( OYS_Settings::cancel_policy( 'private' === $s->kind ? 'private' : 'group' ) ) . '</p>'
 			. '<button class="btn btn--primary oys-submit" type="submit">' . esc_html__( 'Continue', 'olivia-studio' ) . '</button>'
 			. self::terms_note()
 			. '<p class="oys-secure">' . esc_html__( 'Card payments are processed securely by Stripe. Apple Pay and Google Pay are accepted.', 'olivia-studio' ) . '</p></form>' . self::party_script();
@@ -1469,7 +1469,11 @@ class OYS_Frontend {
 		// Áron, 19 November: „az adatok kitöltése kötelező legyen” – until they are there, every tab says so
 		$missing = OYS_Customers::missing( $user_id );
 		if ( $missing ) {
-			$out .= '<p class="oys-notice oys-notice--todo">' . esc_html( sprintf( __( 'Please fill in your details: %s.', 'olivia-studio' ), implode( ', ', $missing ) ) ) . ( 'profile' !== $tab ? ' <a class="text-link" href="' . esc_url( oys_account_url( 'profile' ) ) . '">' . esc_html__( 'Fill them in', 'olivia-studio' ) . '</a>' : '' ) . '</p>';
+			// Áron, 7 December: „ez egy kicsit legyen látványosabb. a gomb is” – an icon, a title, what is missing as tags, and
+			// a real button to the profile (on the profile tab itself the form is right under it: no button)
+			$fields = '<ul class="oys-missing__fields">' . implode( '', array_map( fn( $f ) => '<li>' . esc_html( $f ) . '</li>', $missing ) ) . '</ul>';
+			$go     = 'profile' !== $tab ? '<a class="btn btn--orchid oys-missing__go" href="' . esc_url( oys_account_url( 'profile' ) ) . '">' . esc_html__( 'Fill them in', 'olivia-studio' ) . oys_icon( 'arrow' ) . '</a>' : '';
+			$out   .= '<div class="oys-notice oys-notice--todo oys-missing" role="status"><span class="oys-missing__ico">' . oys_icon( 'user' ) . '</span><div class="oys-missing__text"><p class="oys-missing__title">' . esc_html__( 'Please fill in your details', 'olivia-studio' ) . '</p>' . $fields . '</div>' . $go . '</div>';
 		}
 		$out .= call_user_func( array( __CLASS__, 'tab_' . $tab ), $user_id );
 		return $out . '</div>' . oys_fb_group_link() . '</div>';
@@ -1481,7 +1485,8 @@ class OYS_Frontend {
 		$paid  = OYS_Bookings::paid_with_labels();
 		$out   = '<h3>' . esc_html__( 'Upcoming bookings', 'olivia-studio' ) . '</h3>';
 		if ( ! $items ) {
-			$out .= '<p class="oys-empty">' . esc_html__( 'No upcoming classes yet.', 'olivia-studio' ) . ' <a class="text-link" href="' . esc_url( oys_page_url( 'book' ) ) . '">' . esc_html__( 'See the timetable', 'olivia-studio' ) . '</a></p>';
+			// Áron, 7 December: „órarend gomb is legyen látványosabb” – a real button, not a small link
+			$out .= '<div class="oys-empty oys-empty--go"><p>' . esc_html__( 'No upcoming classes yet.', 'olivia-studio' ) . '</p><a class="btn btn--orchid oys-empty__go" href="' . esc_url( oys_page_url( 'book' ) ) . '">' . oys_icon( 'calendar' ) . esc_html__( 'See the timetable', 'olivia-studio' ) . oys_icon( 'arrow' ) . '</a></div>';
 		} else {
 			$out .= '<ul class="oys-list">';
 			foreach ( $items as $b ) {
@@ -1524,7 +1529,7 @@ class OYS_Frontend {
 			}
 			$out .= '</ul>';
 		}
-		$out .= '<p class="oys-policy">' . esc_html( OYS_Settings::cancel_policy() ) . '</p>';
+		$out .= '<p class="oys-policy">' . esc_html( OYS_Settings::cancel_policy( 'group' ) ) . '</p>';
 		return $out;
 	}
 
@@ -1818,7 +1823,7 @@ class OYS_Frontend {
 			. $chosen
 			. '<label class="field"><span>' . esc_html( $slots ? __( 'Other days and times that also suit you (optional)', 'olivia-studio' ) : __( 'Days and times that suit you', 'olivia-studio' ) ) . '</span><textarea name="preferred" id="oys-pr-preferred" rows="3"' . ( $slots ? '' : ' required' ) . ' data-oys-preferred placeholder="' . esc_attr( $online_only ? __( 'e.g. weekday evenings after 6, or Saturday afternoon', 'olivia-studio' ) : __( 'e.g. Tuesday or Thursday mornings, or Saturday at sunrise', 'olivia-studio' ) ) . '"></textarea></label>'
 			. '<label class="field"><span>' . esc_html__( 'Anything I should know? (goals, injuries, experience)', 'olivia-studio' ) . '</span><textarea name="notes" id="oys-pr-notes" rows="4"></textarea></label>'
-			. ( OYS_Settings::cancel_policy() ? '<p class="oys-policy">' . esc_html( OYS_Settings::cancel_policy() ) . '</p>' : '' ) // the rule before asking, too (Olívia, 14 November)
+			. ( OYS_Settings::cancel_policy( 'private' ) ? '<p class="oys-policy">' . esc_html( OYS_Settings::cancel_policy( 'private' ) ) . '</p>' : '' ) // the rule before asking, too (Olívia, 14 November)
 			. '<button class="btn btn--primary" type="submit">' . esc_html__( 'Send request', 'olivia-studio' ) . '</button>'
 			. '<p class="oys-small">' . esc_html__( 'Nothing is charged now. You\'ll get a suggested time and price to confirm.', 'olivia-studio' ) . '</p></form>';
 	}

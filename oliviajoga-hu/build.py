@@ -42,7 +42,7 @@ ONLINE_TIME = 'szerdánként 18:30-tól 20:00-ig'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.9.1'
+VERSION = '1.9.2'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -460,8 +460,26 @@ def pic(t, sizes='(min-width: 960px) 40vw, 92vw', eager=False, alt=None, cls='ph
 THEME_META = {}
 
 
-def new_pic(key, sizes='(min-width: 960px) 36vw, 90vw', eager=False, cls='photo', pos='50% 50%'):
+# Áron, 7 December (a phone screenshot of Jógáról): „A .hu-n is legyenek beigazítva a cikkek képeinek vágása, hogy ne
+# a teteje látszódjon” – as on the online site (images.json „pos”): the point of each article photo the crop keeps, so
+# that Olivia (her face, the pose) is in the frame and not the treetops, the sky or the floor. Every crop of these photos
+# is narrower than the photo: 4:3 on the phone (under the wave), 16:9 on a tablet, a side panel on the desktop, 4:3 on the
+# cards. The values come from each photo (where the person is), checked in WebKit on a phone, a tablet and a desktop.
+FOCUS = {
+    'cikk-a-lelki-egeszseg-vilagnapja-osszel': '40% 90%', 'cikk-a-nyujtas-hatasa': '60% 50%', 'cikk-allj-meg': '55% 50%',
+    'private-yoga': '50% 30%', 'cikk-aszana': '50% 45%', 'cikk-binge': '50% 30%', 'cikk-dharana': '45% 60%',
+    'cikk-dhjana': '25% 80%', 'cikk-joga-pozitiv-gondolkodas': '60% 40%', 'diszito2': '50% 20%',
+    'cikk-milyen-elemekbol-all-1': '50% 62%', 'cikk-milyen-elemekbol-all-2': '50% 70%', 'cikk-milyen-elemekbol-all-3': '75% 50%',
+    'cikk-milyen-elemekbol-all-4': '50% 45%', 'cikk-milyen-elemekbol-all-5': '50% 45%', 'cikk-legzes': '50% 95%',
+    'cikk-zene': '50% 70%', 'cikk-pajzsmirigy-harmonizalas': '60% 60%', 'cikk-mit-ad-a-joga': '35% 50%', 'cikk-munka': '60% 40%',
+    'cikk-meditacio': '50% 62%', 'cikk-yama': '50% 30%', 'cikk-niyama': '65% 25%', 'cikk-pranajama': '50% 20%',
+    'cikk-pratyahara': '50% 10%', 'cikk-szamadhi': '50% 50%', 'olivia3': '45% 75%',
+}
+
+
+def new_pic(key, sizes='(min-width: 960px) 36vw, 90vw', eager=False, cls='photo', pos=None):
     """One of Olivia's Drive photos (assets/img/new)."""
+    pos = pos or FOCUS.get(key, '50% 50%')
     m = NEW_META[key]
     small, big = asset(f'img/new/{key}-800.jpg'), asset(f'img/new/{key}-1600.jpg')
     srcset = f' srcset="{small} 800w, {big} {m["w"]}w" sizes="{sizes}"' if m['w'] > 800 else ''
@@ -488,8 +506,9 @@ def card_pic(path, t, sizes='(min-width: 960px) 30vw, 92vw', eager=False):
     m = NEW_META[key]
     small, big = asset(f'img/new/{key}-800.jpg'), asset(f'img/new/{key}-1600.jpg')
     srcset = f' srcset="{small} 800w, {big} {m["w"]}w" sizes="{sizes}"' if m['w'] > 800 else ''
+    focus = f' style="object-position:{FOCUS[key]}"' if key in FOCUS else ''  # else the cards' 50% 35% (oliviajoga.css)
     return (f'<img class="photo" src="{big if m["w"] > 800 else small}"{srcset} alt="{esc(better_alt(key, t.get("alt", "")))}" width="{m["w"]}" '
-            f'height="{m["h"]}"{" fetchpriority=high" if eager else " loading=lazy"} decoding="async">')
+            f'height="{m["h"]}"{focus}{" fetchpriority=high" if eager else " loading=lazy"} decoding="async">')
 
 
 def card_titles(body):

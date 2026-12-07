@@ -2503,6 +2503,28 @@
   - Minden egy képernyőn, iPhone SE-n (320 × 568) is; WebKit iPhone 14 Pro / SE / alacsony nézet / iPad Mini: semmi nem lóg le,
     nincs belső görgetés, nincs vízszintes kilógás. Ellenőrzés: 4390 + 1385 sikeres, 0 hibás.
 
+- **2026-12-07 – oliviajoga.hu: a cikkek képein Olívia van a vágás közepén (oliviajoga.hu 1.9.2).**
+  - Áron: „A .hu-n is legyenek beigazítva a cikkek képeinek vágása, hogy ne a teteje látszódjon.”
+  - `build.py` `FOCUS`: képenként a fókuszpont (object-position), mint a .online-on az images.json `pos`; a cikkek fejléceire,
+    a Jógáról kártyáira (eddig mind 50% 35% → fák teteje, ég, padló) és a Jógáról/Kapcsolat/Árak fejlécére.
+    Pl. hatha elemei – nyújtás 50% 62% (mint a .online-on), légzés 50% 95%, Jógáról fejléc 50% 20% (az emberek, nem a padló),
+    pratyahara 50% 10%, niyama 65% 25%.
+  - Ellenőrizve WebKitben telefonon (4:3, a hullám alatt), tableten (16:9) és asztalin (oldalsáv) mind a 30 kép;
+    ellenőrzés: 4390 + 1385 sikeres, 0 hibás.
+- **2026-12-07 – Fiók: látványosabb hiányzó-adatok sáv, Órarend gomb, mezők kerete, külön lemondási feltétel
+  (olivia-studio 1.34.3, oliviajoga.online 3.12.54).**
+  - Áron: „ez egy kicsit legyen látványosabb. a gomb is” – a hiányzó adatok sáv: ikon (finoman lüktető gyűrű, mozgáscsökkentésnél
+    áll), nagy cím, a hiányzó mezők címkékként, a „Kitöltöm” rendes pink gomb (telefonon teljes szélességű); .online-on sárga.
+    Osztály: `oys-missing` (az `oys-todo` már a profil „Még két dolog” dobozáé – az első változatom azt szétnyomta, javítva).
+  - „órarend gomb is legyen látványosabb” – „Még nincs közelgő órád.” mellett pink „Órarend” gomb naptár-ikonnal.
+  - „ne csak akkor látszon a keret, ha belekattintok az egész fiókomban” – a fiók minden mezője fehér, állandó kerettel;
+    rámutatva sötétebb, gépeléskor Magenta.
+  - „az egyéni óra menüpont alatt … csak az egyéni órára vonatkozó lemondási feltétel legyen. a csoportosnál pedig csak a
+    csoportos” – `OYS_Settings::cancel_policy( 'group' | 'private' )` mondatonként választ (egyéni/privát/private szó alapján,
+    mint a téma óraoldalai); Egyéni óra fül és kérőűrlap: csak az egyéni; Foglalások fül és csoportos foglalás: csak a
+    csoportos (+ a visszanézhetőség mondata); e-mail: a foglalás fajtája szerint. A beállításban továbbra is egy szöveg van.
+  - Tesztek: 2091 sikeres, 0 hibás.
+
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
 - Tagság: csomagváltás (upgrade/downgrade), szüneteltetés, próbaidőszak – ha kell.

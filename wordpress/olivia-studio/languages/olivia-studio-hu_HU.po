@@ -8430,6 +8430,9 @@ msgstr "Kérlek, töltsd ki: %s."
 msgid "Please fill in your details: %s."
 msgstr "Kérlek, töltsd ki az adataidat: %s."
 
+msgid "Please fill in your details"
+msgstr "Kérlek, töltsd ki az adataidat"
+
 msgid "Fill them in"
 msgstr "Kitöltöm"
 

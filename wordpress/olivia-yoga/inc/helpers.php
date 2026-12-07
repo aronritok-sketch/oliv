@@ -679,7 +679,7 @@ function oy_with_noshow( $text, $html = true ) {
 	return rtrim( $text ) . ' ' . $add;
 }
 // the booking plugin's own places (booking form, account, private request, emails) say it as well
-add_filter( 'oys_cancel_policy', fn( $t ) => oy_with_noshow( $t, false ) );
+add_filter( 'oys_cancel_policy', fn( $t, $kind = '' ) => 'private' === $kind ? $t : oy_with_noshow( $t, false ), 10, 2 ); // not under the one-to-one rule alone
 
 /**
  * How many days a group class can be watched again (the booking plugin's setting, so the number is written in one place);

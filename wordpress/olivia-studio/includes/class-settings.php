@@ -120,9 +120,21 @@ class OYS_Settings {
 	 * (filter oys_cancel_policy): Olívia, 19 November – „Mindenhova … írjuk oda a lemondáshoz”, that a paid but missed
 	 * group class can still be watched again.
 	 */
-	public static function cancel_policy() {
+	public static function cancel_policy( $kind = '' ) {
 		$text = trim( (string) self::get( 'cancel_policy' ) );
-		return '' === $text ? '' : trim( (string) apply_filters( 'oys_cancel_policy', $text ) );
+		if ( '' === $text ) {
+			return '';
+		}
+		// Áron, 7 December: „az egyéni óra menüpont alatt a fiókomban csak az egyéni órára vonatkozó lemondási feltétel
+		// legyen. a csoportosnál pedig csak a csoportos” – 'private': the sentences about one-to-one sessions, 'group': the
+		// others (as the theme's class pages already do); the whole text if a part would come out empty
+		if ( in_array( $kind, array( 'group', 'private' ), true ) ) {
+			$parts = preg_split( '/(?<=[.!?])\s+/u', $text );
+			$own   = array_filter( $parts, fn( $p ) => (bool) preg_match( '/egyéni|privát|private|one-to-one|privad[ao]/iu', $p ) );
+			$pick  = 'private' === $kind ? $own : array_diff_key( $parts, $own );
+			$text  = $pick ? implode( ' ', $pick ) : $text;
+		}
+		return trim( (string) apply_filters( 'oys_cancel_policy', $text, $kind ) );
 	}
 
 	public static function update( array $values ) {

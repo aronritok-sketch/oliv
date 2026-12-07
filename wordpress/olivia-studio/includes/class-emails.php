@@ -298,8 +298,8 @@ class OYS_Emails {
 		return self::compose( 'chat_reply', $to, $vars, $quote_html, array(), $cta_url );
 	}
 
-	private static function policy_html() {
-		return '<p style="font-size:14px;color:#53635A">' . esc_html( OYS_Settings::cancel_policy() ) . '</p>';
+	private static function policy_html( $kind = '' ) {
+		return '<p style="font-size:14px;color:#53635A">' . esc_html( OYS_Settings::cancel_policy( $kind ) ) . '</p>';
 	}
 
 	/**
@@ -325,7 +325,7 @@ class OYS_Emails {
 			. self::due_html( array_merge( array( $host ), $all_g ) )
 			. self::join_html( $host, $s );
 		if ( OYS_Email_Templates::enabled( $key ) ) {
-			self::compose( $key, self::user_email( $host->user_id ), OYS_Email_Templates::vars_for( $host->user_id, $s ), $blocks, array( self::ics_file( $s, $host->id ) ), oys_account_url(), self::policy_html(), ! $online && 'private' !== $s->kind );
+			self::compose( $key, self::user_email( $host->user_id ), OYS_Email_Templates::vars_for( $host->user_id, $s ), $blocks, array( self::ics_file( $s, $host->id ) ), oys_account_url(), self::policy_html( 'private' === $s->kind ? 'private' : 'group' ), ! $online && 'private' !== $s->kind );
 		}
 		foreach ( $new_g as $g ) {
 			if ( $g->guest_email ) {

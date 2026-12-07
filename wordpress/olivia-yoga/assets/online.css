@@ -1653,6 +1653,8 @@ a.oj-voucher:hover, a.oj-voucher:focus-visible { transform: translateY(-2px); bo
 .entry form .oys-policy { margin-bottom: 1.3rem; }
 .entry .oys-terms { margin-top: .9rem; }
 .entry .oys-empty { padding: 1.1rem 1.2rem; border-radius: 18px; background: #fff; }
+.entry .oys-empty--go { padding: 1.2rem 1.3rem; border: 2px solid color-mix(in srgb, var(--orchid) 30%, transparent); box-shadow: 0 18px 36px -28px rgba(7, 38, 36, .5); }
+.entry .oys-empty--go p { font-size: 1.05rem; color: var(--ink); }
 .entry .oys-passes { gap: .75rem; }
 .entry .oys-pass { border: 0; border-radius: 22px; background: #fff; box-shadow: 0 18px 34px -30px rgba(0, 46, 44, .65); }
 .entry .oys-pass--private { background: var(--sun-soft); }
@@ -1677,6 +1679,19 @@ a.oj-voucher:hover, a.oj-voucher:focus-visible { transform: translateY(-2px); bo
 .entry .oys-membership { background: var(--sun-soft); box-shadow: none; }
 .entry .oys-notice { border: 0; border-radius: 18px; background: var(--sun-soft); color: var(--forest); }
 .entry .oys-notice--error { background: var(--pink-soft); }
+.entry .oys-notice.oys-missing { border: 2px solid var(--orchid); border-radius: 22px; background: var(--sun); color: var(--ink); box-shadow: 0 20px 40px -26px rgba(217, 43, 134, .85); }
+.entry .oys-missing__title { font-family: var(--f-display); font-size: clamp(1.15rem, 1rem + .7vw, 1.45rem); font-weight: 400; letter-spacing: .02em; text-transform: uppercase; }
+.entry .oys-missing__fields li { border-color: transparent; }
+/* The account's fields (Áron, 7 December: „itt most az egész fehér. ne csak akkor látszon a keret, ha belekattintok az
+   egész fiókomban”): white with a border that is always there, a darker one under the finger or the mouse, Magenta when
+   typing – on every tab */
+.entry .oys-account input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="file"]):not([type="range"]),
+.entry .oys-account select, .entry .oys-account textarea { background-color: #fff; border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent); }
+.entry .oys-account input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="file"]):not([type="range"]):hover,
+.entry .oys-account select:hover, .entry .oys-account textarea:hover { background-color: #fff; border-color: color-mix(in srgb, var(--ink) 50%, transparent); }
+.entry .oys-account input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="file"]):not([type="range"]):focus,
+.entry .oys-account select:focus, .entry .oys-account textarea:focus { background-color: #fff; border-color: var(--orchid); box-shadow: 0 0 0 4px rgba(219, 46, 92, .12); outline: none; }
+.entry .oys-account [aria-invalid="true"] { border-color: var(--orchid); background-color: var(--pink-soft); }
 .entry .oys-guests, .entry .oys-waiver { border: 0; border-radius: 18px; background: var(--paper); }
 .entry .oys-guests { padding: 1rem 1.1rem 1.1rem; }
 /* Olívia, 19 November: „nem látszanak a rublikák” – the fields on the grey box are white, with a line around them */

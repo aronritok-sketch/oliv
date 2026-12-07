@@ -1200,7 +1200,7 @@ test( 'Olívia 19 Nov (chat, later): the class cards of the request form, the mi
 	eq( 'A csoportos órát 12 órával előtte lemondhatod. A később lemondott óra elhasználódik. If you paid for the group class but cannot be there, you can still watch it again for a week and join the conversation afterwards. Az egyéni órát 24 órával előtte lehet áttenni.', $hu, 'the booking plugin\'s cancellation rule: the missed-class sentence after the group part (Olívia: „Mindenhova, az egész oldalon”)' );
 	ok( ! str_contains( $en, 'watch it again' ) && ! str_contains( $said, 'If you paid' ) && '' === $none, '… not on the other sites, not twice, nothing when there is no rule' );
 	$src = (string) file_get_contents( OYS_DIR . 'includes/class-frontend.php' ) . (string) file_get_contents( OYS_DIR . 'includes/class-emails.php' );
-	ok( 0 === substr_count( $src, "esc_html( OYS_Settings::get( 'cancel_policy' ) )" ) && 4 === substr_count( $src, 'esc_html( OYS_Settings::cancel_policy() )' ), '… on the booking form, the account, the request form and in the emails' );
+	ok( 0 === substr_count( $src, "esc_html( OYS_Settings::get( 'cancel_policy' ) )" ) && 4 === substr_count( $src, 'esc_html( OYS_Settings::cancel_policy( ' ) && str_contains( $src, "esc_html( OYS_Settings::cancel_policy( 'private' ) )" ) && str_contains( $src, "esc_html( OYS_Settings::cancel_policy( 'group' ) )" ), '… on the booking form, the account, the request form and in the emails – each with its own part (Áron, 7 December)' );
 	// the content file
 	require_once get_template_directory() . '/inc/demo-import.php';
 	$data = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
@@ -1475,7 +1475,18 @@ test( 'Áron 19 Nov: a profile photo, the required details (name, phone number, 
 	wp_set_current_user( $u );
 	try {
 		$acc = OYS_I18n::with( 'hu', fn() => OYS_Frontend::sc_account() );
-		ok( str_contains( $acc, 'oys-notice--todo' ) && str_contains( $acc, 'Kérlek, töltsd ki az adataidat: Vezetéknév, Telefonszám, Település.' ) && str_contains( $acc, 'Kitöltöm' ), 'account: a note of what is missing, with a link to the profile' );
+		ok( str_contains( $acc, 'oys-notice--todo' ) && str_contains( $acc, '<p class="oys-missing__title">Kérlek, töltsd ki az adataidat</p><ul class="oys-missing__fields"><li>Vezetéknév</li><li>Telefonszám</li><li>Település</li></ul>' ) && str_contains( $acc, 'Kitöltöm' ), 'account: a note of what is missing, with a link to the profile' );
+		ok( (bool) preg_match( '~<a class="btn btn--orchid oys-missing__go" href="[^"]+">Kitöltöm<svg~u', $acc ) && str_contains( $acc, '<span class="oys-missing__ico"><svg' ), '… more eye-catching: an icon, the missing fields as tags, „Kitöltöm” a real button (Áron, 7 December: „legyen látványosabb. a gomb is”)' );
+		ok( (bool) preg_match( '~<div class="oys-empty oys-empty--go"><p>[^<]+</p><a class="btn btn--orchid oys-empty__go" href="[^"]+"><svg[^>]*>.*?</svg>Órarend<svg~su', $acc ), '… no classes yet: „Órarend” is a real button with the calendar (Áron, 7 December: „órarend gomb is legyen látványosabb”)' );
+		$pcss = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/oys.css' );
+		$pol0 = OYS_Settings::get( 'cancel_policy' );
+		OYS_Settings::update( array( 'cancel_policy' => 'Csoportos órát 12 órával előtte mondhatsz le. Később már nem jár vissza. Egyéni órát 24 órával előtte lehet áthelyezni vagy lemondani.' ) );
+		$pg = OYS_Settings::cancel_policy( 'group' );
+		$pp = OYS_Settings::cancel_policy( 'private' );
+		ok( str_starts_with( $pg, 'Csoportos órát 12 órával előtte mondhatsz le. Később már nem jár vissza.' ) && ! str_contains( $pg, 'Egyéni' ) && 'Egyéni órát 24 órával előtte lehet áthelyezni vagy lemondani.' === $pp, '… the cancellation rule split: the one-to-one tab only the one-to-one sentences, the bookings only the group ones (Áron, 7 December)' );
+		ok( str_contains( OYS_Settings::cancel_policy(), 'Egyéni órát' ) && str_contains( OYS_Settings::cancel_policy(), 'Csoportos órát' ), '… where no kind is asked for, the whole rule as before' );
+		OYS_Settings::update( array( 'cancel_policy' => $pol0 ) );
+		ok( str_contains( $pcss, '.oys-missing { display: grid;' ) && str_contains( $pcss, '@media (prefers-reduced-motion: reduce) { .oys-missing__ico::after { animation: none; } }' ) && str_contains( $pcss, '.oys-missing__go { grid-column: 1 / -1; width: 100%; min-height: 48px; }' ), '… on a phone the button the whole width; the icon\'s ring stands still for reduced motion' );
 		ok( str_contains( $acc, 'class="oys-avatar"' ) && str_contains( $acc, 'oys-avatar__initial' ), '… beside the greeting the photo (or the initial), a link to change it' );
 		// the menu: every tab in view with its icon (Áron: „a menü férjen bele minden kijelzőn egyben és legyen felhasználóbarát”)
 		ok( (bool) preg_match( '#<nav class="oys-account__nav" data-tabs="\d"#', $acc ) && str_contains( $acc, '<span class="oys-account__ico"><svg class="oys-icon"' ) && str_contains( $acc, '<span class="oys-account__lbl">Foglalások</span>' ) && str_contains( $acc, '<span class="oys-account__lbl">Adatlap</span>' ), 'account menu: every tab with an icon and its name' );
