@@ -2567,6 +2567,14 @@
     Patandzsali foglalta össze, a Hatha-jóga-pradípikát Szvátmárama jógi írta a 15. században.
   - Élesen egyszeri migráció (`oy_migrate_faq_men_1207`, hpv.php); új telepítésnél a content-hu-online.json-ból.
     Tesztek: 2096 sikeres, 0 hibás.
+- **2026-12-07 – Minden űrlapmezőnek látszik a kerete kattintás nélkül (oliviajoga.online 3.12.58, olivia-studio 1.34.6,
+  oliviajoga.hu 1.9.8).**
+  - Áron (a kapcsolati űrlap képével): „itt se csak akkor látszon a keret, ha belekattintok. Ezt ellenőrizd mindenhol.”
+  - A közös stíluslapban (site.css) minden `.field` mező fehér, állandó kerettel (`--field-line`: az ink 40%-a), rámutatva
+    sötétebb (62%), gépeléskor Magenta + gyűrű – így a .online, a .hu, a US oldal és a Hathaflow is. A fiók, a vendégmezők,
+    az üzenet-, élő-chat- és értékelésmezők, és a belépő/regisztrációs oldal is ugyanígy (0,4-es keret).
+  - WebKit iPhone-on végignézve, keret nélküli mező nincs: kapcsolat, egyéni óra kérése, foglalás, ajándékutalvány, események,
+    GYIK, főoldal, belépés, regisztráció, a fiók összes füle, a .hu főoldala és eseményei. Tesztek: 2097 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

@@ -40,6 +40,8 @@
 	--f-display: "Anton", "League Gothic", "Oswald", Impact, "Arial Narrow", sans-serif;
 	--f-text: "Quicksand", "Nunito", "Avenir Next", "Segoe UI", system-ui, sans-serif;
 
+	--field-line: color-mix(in srgb, var(--ink) 40%, transparent); /* the border of every form field, always visible */
+	--field-line-hover: color-mix(in srgb, var(--ink) 62%, transparent);
 	--step--1: .9rem;
 	--step-0: 1.0625rem;
 	--step-1: 1.22rem;
@@ -787,13 +789,15 @@ abbr[title] { text-decoration: none; }
 .field { display: grid; gap: .45rem; }
 .field__label, .topics legend { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--ink); }
 .field input, .field select, .field textarea {
-	font: 500 1rem/1.5 var(--f-text); color: var(--ink); background: var(--paper);
-	border: 1.5px solid transparent; border-radius: 12px; padding: .9rem 1rem; width: 100%;
+	font: 500 1rem/1.5 var(--f-text); color: var(--ink); background-color: #fff;
+	border: 1.5px solid var(--field-line); border-radius: 12px; padding: .9rem 1rem; width: 100%;
 	transition: border-color .2s, box-shadow .2s, background-color .2s;
 }
 .field input::placeholder, .field textarea::placeholder { color: #8A968F; }
-.field input:hover, .field textarea:hover, .field select:hover { background: #EEEDE5; }
-.field input:focus, .field select:focus, .field textarea:focus { outline: none; background: var(--card); border-color: var(--orchid); box-shadow: 0 0 0 4px rgba(217, 43, 134, .12); }
+/* Áron, 7 December: „ne csak akkor látszon a keret, ha belekattintok … Ezt ellenőrizd mindenhol” – every field white with
+   a border that is always there (--field-line), darker under the pointer, the accent while typing */
+.field input:hover, .field textarea:hover, .field select:hover { background-color: #fff; border-color: var(--field-line-hover); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; background-color: #fff; border-color: var(--orchid); box-shadow: 0 0 0 4px rgba(217, 43, 134, .12); }
 .field [aria-invalid="true"] { border-color: var(--orchid); background: var(--pink-soft); }
 .field__error { font-weight: 600; font-size: .86rem; color: var(--orchid-dark); min-height: 0; }
 .field__error:empty { display: none; }

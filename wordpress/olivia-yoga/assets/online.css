@@ -1690,16 +1690,16 @@ a.oj-voucher:hover, a.oj-voucher:focus-visible { transform: translateY(-2px); bo
    egész fiókomban”): white with a border that is always there, a darker one under the finger or the mouse, Magenta when
    typing – on every tab */
 .entry .oys-account input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="file"]):not([type="range"]),
-.entry .oys-account select, .entry .oys-account textarea { background-color: #fff; border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent); }
+.entry .oys-account select, .entry .oys-account textarea { background-color: #fff; border: 1.5px solid var(--field-line); }
 .entry .oys-account input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="file"]):not([type="range"]):hover,
-.entry .oys-account select:hover, .entry .oys-account textarea:hover { background-color: #fff; border-color: color-mix(in srgb, var(--ink) 50%, transparent); }
+.entry .oys-account select:hover, .entry .oys-account textarea:hover { background-color: #fff; border-color: var(--field-line-hover); }
 .entry .oys-account input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="file"]):not([type="range"]):focus,
 .entry .oys-account select:focus, .entry .oys-account textarea:focus { background-color: #fff; border-color: var(--orchid); box-shadow: 0 0 0 4px rgba(219, 46, 92, .12); outline: none; }
 .entry .oys-account [aria-invalid="true"] { border-color: var(--orchid); background-color: var(--pink-soft); }
 .entry .oys-guests, .entry .oys-waiver { border: 0; border-radius: 18px; background: var(--paper); }
 .entry .oys-guests { padding: 1rem 1.1rem 1.1rem; }
 /* Olívia, 19 November: „nem látszanak a rublikák” – the fields on the grey box are white, with a line around them */
-.entry .oys-guests .field input, .entry .oys-guests .field select, .entry .oys-waiver .field input { background: #fff; border-color: var(--line); }
+.entry .oys-guests .field input, .entry .oys-guests .field select, .entry .oys-waiver .field input { background: #fff; border-color: var(--field-line); }
 .entry .oys-guests .field input:focus, .entry .oys-waiver .field input:focus { background: #fff; border-color: var(--orchid); }
 .entry .oys-guests legend { float: left; width: 100%; margin: 0 0 .2rem; padding: 0; }
 .entry .oys-guests legend + * { clear: both; }

@@ -31,7 +31,7 @@ add_action( 'login_enqueue_scripts', function () {
 		. '.login h1 a{background:' . ( $logo ? 'url(' . $logo . ') center/contain no-repeat' : 'none' ) . ';width:220px;height:' . ( $logo ? '84px' : 'auto' ) . ';margin:0 auto 20px;' . ( $logo ? 'text-indent:-9999px;' : 'text-indent:0;font:400 28px/1 Anton,Impact,sans-serif;text-transform:uppercase;color:' . $c['ink'] . ';text-decoration:none;' ) . 'outline:0}'
 		. '.login form{background:' . $c['card'] . ';border:0;border-radius:22px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px rgba(7,38,36,.07);padding:26px 22px 28px;margin:16px 0 0;width:auto;box-sizing:border-box}'
 		. '.login label{color:' . $c['ink'] . ';font-weight:700;font-size:15px}'
-		. '.login form .input,.login input[type=text],.login input[type=password],.login input[type=email]{font-size:17px;min-height:48px;border:1.5px solid rgba(7,38,36,.22);border-radius:14px;background:#fff;box-shadow:none;padding:6px 14px}'
+		. '.login form .input,.login input[type=text],.login input[type=password],.login input[type=email]{font-size:17px;min-height:48px;border:1.5px solid rgba(7,38,36,.4);border-radius:14px;background:#fff;box-shadow:none;padding:6px 14px}'
 		. '.login form .input:focus,.login input[type=password]:focus{border-color:' . $c['btn'] . ';box-shadow:0 0 0 3px ' . $c['soft'] . '}'
 		. '.login .button-primary,.wp-core-ui .button-primary{float:none;display:block;width:100%;min-height:50px;margin-top:6px;border:0;border-radius:999px;background:' . $c['btn'] . ';color:#fff;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px;text-shadow:none;box-shadow:none}'
 		. '.login .button-primary:hover,.login .button-primary:focus{background:' . $c['accent2'] . ';color:#fff}'
