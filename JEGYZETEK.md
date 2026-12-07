@@ -2535,6 +2535,11 @@
     fölötte; a két gomb egymás alatt, egyforma szélességben. Asztali nézet nem változott. WebKit: iPhone 14 Pro, SE, iPad Mini.
 - **2026-12-07 – oliviajoga.hu főoldal: a „Jóga online” gomb elválik a szövegtől (oliviajoga.hu 1.9.5).**
   - Áron: „A .hu-n nagyon egyben van a szöveggel ez a gomb.” – a korszak-blokkban a gomb fölött 1,6–2,2rem köz (telefonon 26 px).
+- **2026-12-07 – oliviajoga.hu lábléc: nem csúszik szét telefonon (oliviajoga.hu 1.9.6).**
+  - Áron (iPhone): „A .hu-n szét van csúszva a footer. Ez így nem jó.” – a hosszú nevek két sorba törtek a kéthasábos listában.
+  - Most: a .hu oldalai 2×3-as rácsban (Főoldal, Rólam / Események, Árak / Jógáról, Kapcsolat), vékony vonal alatt az online
+    oldal linkjei egyesével (Bejelentkezés & jóga bérlet, Online órák, Online kismamatorna); minden sor egyforma magas
+    (WebKit: iPhone 14 Pro, SE, asztali).
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

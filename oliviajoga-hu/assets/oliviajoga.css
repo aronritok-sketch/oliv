@@ -253,7 +253,10 @@
 	.brand__sub { display: block; }
 }
 @media (min-width: 1280px) and (max-width: 1439px) { .brand__sub { display: none; } }
-.oj-foot-nav ul { grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+.oj-foot-nav .oj-foot-pages { grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+/* the online site's links under the pages, one to a line, tight (Áron, 2026-12-07: „szét van csúszva a footer”) */
+.oj-foot-nav .oj-foot-online { grid-template-columns: 1fr; margin-top: .9rem; padding-top: .9rem; border-top: 1px solid rgba(243, 242, 236, .14); }
+.oj-foot-nav li { line-height: 1.35; }
 @media (min-width: 860px) { .site-footer .footer__grid { grid-template-columns: 1.2fr 1.5fr 1fr; } }
 .oj-pre .social a { color: var(--ink); }
 /* Long stories with a small drawing above (Rólam) */

@@ -42,7 +42,7 @@ ONLINE_TIME = 'szerdánként 18:30-tól 20:00-ig'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.9.5'
+VERSION = '1.9.6'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -927,7 +927,12 @@ def logo():
 
 
 def footer():
-    links = ''.join(f'<li><a href="{esc(h)}">{esc(n)}</a></li>' for h, n in nav_items())
+    # Áron, 7 December (iPhone): „A .hu-n szét van csúszva a footer. Ez így nem jó” – the site's own pages two by two, the
+    # online site's (login and passes, the classes, prenatal) under them one to a line: no long name breaks a row in two
+    li = lambda h, n: f'<li><a href="{esc(h)}">{esc(n)}</a></li>'  # noqa: E731
+    pages = ''.join(li(h, n) for h, n in nav_items() if not n.startswith(('Bejelentkezés', 'Online')))
+    more = ''.join(li(h, n) for h, n in nav_items() if n.startswith(('Bejelentkezés', 'Online')))
+    links = f'<ul class="oj-foot-pages">{pages}</ul>' + (f'<ul class="oj-foot-online">{more}</ul>' if more else '')
     # WordPress theme: the privacy notice and the cookie settings (the bar is the theme's, inc/consent.php)
     legal = (f' · <a href="{esc(link(PRIVACY_PATH))}">Adatkezelési tájékoztató</a> · <a href="#cookie-settings">Sütibeállítások</a>'
              if WP else '')
@@ -938,7 +943,7 @@ def footer():
 				<a class="oj-foot-logo" href="{esc(link(''))}" aria-label="Olívia jóga – főoldal">{logo()}</a>
 				<p class="btn-row"><a class="btn btn--orchid" href="{esc(book_url())}" target="_blank" rel="noopener">Bejelentkezés</a></p>
 			</div>
-			<nav aria-label="Oldalak" class="oj-foot-nav"><h2>Oldalak</h2><ul>{links}</ul></nav>
+			<nav aria-label="Oldalak" class="oj-foot-nav"><h2>Oldalak</h2>{links}</nav>
 			<div><h2>Kapcsolat</h2>
 				<ul class="footer__contact"><li>{icon("mail")}<a href="mailto:{EMAIL}">{EMAIL}</a></li><li>{icon("ig")}<a href="{INSTAGRAM}" target="_blank" rel="noopener">Instagram</a></li><li>{icon("fb")}<a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a></li></ul>
 			</div>
