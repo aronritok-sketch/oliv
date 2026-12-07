@@ -2609,6 +2609,8 @@
   - Áron: „legyen nagyobb a betű a menüben” (.hu, asztali) – 14 px helyett 17 px 1280 px-től, 18 px 1500 px-től; WebKitben
     1280–1920 px között mindenhol egy sorban, a logó és a gomb között elfér, vízszintes görgetés nincs.
   - Tesztek: 2100 sikeres, 0 hibás; .hu ellenőrzés: 4390 + 1385, 0 hibás.
+- **2026-12-07 – GYIK-link javítás (oliviajoga.online 3.12.62).** Élesben az „az” után nem-törő szóköz áll (tipográfia),
+  a minta ezt nem engedte – most bármilyen szóközzel egyezik (teszt az élő formára is). Tesztek: 2100 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

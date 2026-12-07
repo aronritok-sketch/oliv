@@ -1208,9 +1208,10 @@ test( 'Olívia 19 Nov: the calendar shows only the day she taps, opens like on t
 	ok( 2 === count( $l1 ) && ! $l2 && str_contains( $ca, 'próbáld ki velem az egyéni <a href="' . esc_url( $lu ) . '">online jógát</a>.' ) && str_contains( $cb, 'próbáld ki velem az egyéni <a href="' . esc_url( $lu ) . '">online jógát</a>.' ), 'FAQ: „… próbáld ki velem az egyéni online jógát” linked to the one-to-one page in both answers, once (Áron, 7 December)' );
 	update_option( 'oy_edition', 'hu-online' );
 	$ft  = oy_faq_tags( '<p>Ha biztosra szeretnél menni, próbáld ki velem az egyéni jógát. </p>' ) . oy_faq_tags( '<p>Ha még mindig bizalmatlan vagy, próbáld ki velem az egyéni online jógát.</p>' );
+	$ft2 = oy_faq_tags( "<p>Ha biztosra szeretnél menni, próbáld ki velem az\u{00A0}egyéni jógát.\u{00A0}</p>" ); // as the live page has it: a no-break space after „az”
 	$fu  = esc_url( oy_class_url( 'egyeni-online-joga' ) );
 	update_option( 'oy_edition', 'fort-myers' );
-	ok( 2 === substr_count( $ft, 'próbáld ki velem az egyéni <a href="' . $fu . '">online jógát</a>' ), '… and as the answers are drawn: whatever she saves, „próbáld ki velem az egyéni (online) jógát” links „online jógát” to the page' );
+	ok( 2 === substr_count( $ft, 'próbáld ki velem az egyéni <a href="' . $fu . '">online jógát</a>' ) && str_contains( $ft2, "az\u{00A0}egyéni <a href=\"" . $fu . '">online jógát</a>' ), '… and as the answers are drawn: whatever she saves, „próbáld ki velem az egyéni (online) jógát” links „online jógát” to the page' );
 	$oj  = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
 	$ojq = array_column( $oj['faqs'], 'q' );
 	ok( array_search( OY_1207_MEN_Q, $ojq, true ) === array_search( 'Mennyire nehezek a csoportos jóga órák?', $ojq, true ) + 1, '… and in the online edition\'s content for a new install' );

@@ -26,7 +26,8 @@ function oy_faq_tags( $html ) {
 	// „… próbáld ki velem az egyéni jógát” links „online jógát” to the one-to-one page wherever the answer is shown. Done here,
 	// as it is drawn, so her own later saves of the answers keep it (she was rewriting them while the link went in)
 	if ( ! str_contains( $html, 'egyeni-online-joga' ) ) {
-		$html = (string) preg_replace( '/(próbáld ki velem az egyéni)(?:\s|&nbsp;|\x{00A0})+(?:online(?:\s|&nbsp;|\x{00A0})+)?jógát/u', '$1 <a href="' . esc_url( oy_class_url( 'egyeni-online-joga' ) ) . '">online jógát</a>', $html );
+		$sp   = '(?:\s|&nbsp;|&#160;|\x{00A0})+'; // the typography puts a no-break space after „az” (inc/typography.php)
+		$html = (string) preg_replace( '/(próbáld' . $sp . 'ki' . $sp . 'velem' . $sp . 'az' . $sp . 'egyéni)(' . $sp . ')(?:online' . $sp . ')?jógát/u', '$1$2<a href="' . esc_url( oy_class_url( 'egyeni-online-joga' ) ) . '">online jógát</a>', $html );
 	}
 	$tones = array( 'Jóga' => 'lilac', 'Kismamatorna' => 'sage', 'Stretching és mobilizáció' => 'sun', 'Relaxáció és légzés' => 'pink' );
 	return (string) preg_replace_callback(
