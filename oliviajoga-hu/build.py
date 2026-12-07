@@ -42,7 +42,7 @@ ONLINE_TIME = 'szerdánként 18:30-tól 20:00-ig'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.9.9'
+VERSION = '1.10.0'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -832,9 +832,11 @@ def prefooter(p):
         was = ' · '.join(norm(text_of(re.search(r'<h\d[^>]*>(.*?)</h\d>', x).group(1))) for x in slots if re.search(r'<h\d', x))
         # Áron, 26 November (the prenatal box here): „ide is inkább a privát jógát tegyük, mellé bal oldalra pedig azt írjuk
         # címnek, hogy Online csoportos flow jóga”
-        slots = [f'<div class="oj-pre__slot"><h3>Online csoportos flow jóga</h3><p class="oj-pre__time">{icon("clock")}<span>szerda 18:30 – 20:00 (90 perc)</span></p>'
-                 f'<p class="oj-pre__go">{button(online("yoga"), "Online jóga bejelentkezés", "dark", " btn--sm")}</p></div>',
-                 f'<div class="oj-pre__slot"><h3>Privát online jóga</h3><p class="oj-pre__time">{icon("clock")}<span>egyéni időpontban (60 vagy 90 perc)</span></p>'
+        # Áron, 7 December: „ide nem kell a bejelentkezés, csak legyen 2 boxban a gomb és az időpont vagy az egyéni időpontban
+        # (60 vagy 90 perc) szöveg” – no title and no „bejelentkezés”: the class's name is the button, the time beside it
+        slots = [f'<div class="oj-pre__slot oj-pre__slot--go"><p class="oj-pre__time">{icon("clock")}<span>szerda 18:30 – 20:00 (90 perc)</span></p>'
+                 f'<p class="oj-pre__go">{button(online("yoga"), "Online csoportos flow jóga", "dark", " btn--sm")}</p></div>',
+                 f'<div class="oj-pre__slot oj-pre__slot--go"><p class="oj-pre__time">{icon("clock")}<span>egyéni időpontban (60 vagy 90 perc)</span></p>'
                  f'<p class="oj-pre__go">{button(online("private"), "Privát online jóga", "dark", " btn--sm")}</p></div>']
         if was:
             slots.append(f'<p class="oj-pre__was">2026. november 25-ig: {esc(was)}</p>')

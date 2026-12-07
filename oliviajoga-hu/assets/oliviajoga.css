@@ -913,3 +913,12 @@ html, body { overflow-x: clip; }
 .breath__petal:nth-child(even) { background: linear-gradient(to top, rgba(255, 140, 66, .15), rgba(230, 52, 98, .95)); }
 /* her logo: the wave in the new magenta */
 .oj-logo [fill="#D92B86"] { fill: var(--orchid); }
+
+/* The two boxes at the foot of the pages (Áron, 2026-12-07: „csak legyen 2 boxban a gomb és az időpont”): the time, the
+   class's button under it, the boxes the same height with the buttons on one line */
+.oj-pre__slot--go { display: flex; flex-direction: column; justify-content: space-between; gap: .9rem; }
+.oj-pre__slot--go .oj-pre__time { margin: 0; }
+.oj-pre__slot--go .oj-pre__go { margin: 0; }
+.oj-pre__slot.oj-pre__slot--go { padding: 1.2rem 1.15rem; }
+.oj-pre__slot--go .oj-pre__time { font-size: .97rem; line-height: 1.4; }
+.oj-pre__slot--go .oj-pre__go .btn { white-space: nowrap; font-size: .72rem; letter-spacing: .08em; padding-inline: 1rem; }

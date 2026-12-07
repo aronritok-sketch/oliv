@@ -2578,6 +2578,10 @@
 - **2026-12-07 – oliviajoga.hu: a „Gyakorolj velem online” dobozból kikerült a „magyar nyelvű” (oliviajoga.hu 1.9.9).**
   - Áron: „ide nem kell, hogy magyar nyelvű.” – most: „Élő online órákat tartok, a saját otthonodból: …” (25 oldalon, a cikkek
     és a Rólam alatt). A keresőknek szóló leírásokban (szervezet-leírás, llms.txt) marad. Ellenőrzés: 4390 + 1385, 0 hibás.
+- **2026-12-07 – oliviajoga.hu: az oldalak alján a két doboz csak időpont + gomb (oliviajoga.hu 1.10.0).**
+  - Áron: „ide nem kell a bejelentkezés, csak legyen 2 boxban a gomb és az időpont, vagy az egyéni időpontban (60 vagy 90
+    perc) szöveg.” – a dobozok címe kikerült; 1.: „szerda 18:30 – 20:00 (90 perc)” + „Online csoportos flow jóga” gomb,
+    2.: „egyéni időpontban (60 vagy 90 perc)” + „Privát online jóga” gomb; egyforma magas dobozok, a gombok egy sorban.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
