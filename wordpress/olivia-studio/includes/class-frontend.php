@@ -1721,7 +1721,7 @@ class OYS_Frontend {
 			}
 			$out .= '</ul>';
 		}
-		return $out . '<h3>' . esc_html__( 'Request a private session', 'olivia-studio' ) . '</h3>' . self::private_form();
+		return $out . '<h3>' . esc_html__( 'Request a private session', 'olivia-studio' ) . '</h3>' . self::private_form( true );
 	}
 
 	/** The studio's note about private sessions (first session takes a little longer). */
@@ -1730,7 +1730,7 @@ class OYS_Frontend {
 		return $note ? '<p class="oys-notice oys-private-note">' . oys_icon( 'clock' ) . '<span>' . esc_html( $note ) . '</span></p>' : '';
 	}
 
-	private static function private_form() {
+	private static function private_form( $in_account = false ) {
 		$types       = OYS_Privates::location_types();
 		$online_only = (bool) OYS_Settings::get( 'online_only' );
 		$opts  = '';
@@ -1785,8 +1785,10 @@ class OYS_Frontend {
 				$info .= '<li data-topic="' . esc_attr( $k ) . '"><b>' . esc_html( OYS_Services::label( $k ) ) . '</b><ul>' . implode( '', array_map( fn( $r ) => '<li>' . $r . '</li>', $rows ) ) . '</ul></li>';
 			}
 			// under the cards only the prices of the chosen class (oys.js; all of them without JavaScript)
+			// Áron, 7 December: „a fiókomban nem kellenek újra az árak az egyéni órák pont alatt” – in the account the cards only
+			// (the prices are on the request page and the price list); the request page keeps them under the cards
 			$topic = '<fieldset class="oys-topics" id="oys-pr-topic"><legend>' . esc_html__( 'What would you like?', 'olivia-studio' ) . '</legend><div class="oys-topics__list">' . $opt . '</div></fieldset>'
-				. '<ul class="oys-small oys-pr-services">' . $info . '</ul>';
+				. ( $in_account ? '' : '<ul class="oys-small oys-pr-services">' . $info . '</ul>' );
 		}
 		$length = $plain ? '<label class="field"><span>' . esc_html__( 'Length', 'olivia-studio' ) . ( $offered ? ' (' . esc_html__( 'private yoga', 'olivia-studio' ) . ')' : '' ) . '</span><select name="duration_min" id="oys-pr-duration">' . $dur . '</select></label>' : '';
 		// a service sold in more than one length (Olivia, 13 November: 60 or 90 minutes): choose it here

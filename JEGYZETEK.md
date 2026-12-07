@@ -2553,6 +2553,9 @@
     legyen a szöveg.”
   - Minden bérlet külön fehér kártya: a neve cím (a .online-on Anton nagybetű, sárga jegy-ikonnal), alatta külön sorban a leírás,
     az ár gomb nyíllal (telefonon teljes szélességben a kártya alján). Tesztek: 2092 sikeres, 0 hibás.
+- **2026-12-07 – Fiók, Egyéni óra fül: nincs még egyszer az árlista (olivia-studio 1.34.5, oliviajoga.online 3.12.56).**
+  - Áron: „.online-on a fiókomban nem kellenek újra az árak az egyéni órák pont alatt.” – a fiókban a kérőűrlap csak a kártyákat
+    mutatja (`private_form( true )`); az egyéni óra kérőoldalán az árak maradnak a kártyák alatt. Tesztek: 2093 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
