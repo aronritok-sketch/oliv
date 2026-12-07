@@ -2601,6 +2601,14 @@
     „az egyéni jógát” → „az egyéni <a>online jógát</a>” – az egyéni online jóga aloldalára. Egyszeri migráció
     (`oy_migrate_faq_links_1207`), csak ahol a mondata még így áll. Tesztek: 2099 sikeres, 0 hibás.
   - Megjegyzés: a vizuális szerkesztő (oye) linket nem enged – ha Olívia ott írja át ezt a bekezdést, a link kiesik.
+- **2026-12-07 – A GYIK-link megjelenítéskor; nagyobb menübetű a .hu-n (oliviajoga.online 3.12.61, oliviajoga.hu 1.10.2).**
+  - A 3.12.60 migrációja után Olívia épp átírta a két GYIK-választ (a 2. vége most: „Ha biztosra szeretnél menni, próbáld ki
+    velem az egyéni jógát.”), a mentése felülírta a linket. Ezért a link most megjelenítéskor kerül be (`oy_faq_tags`):
+    bármit ment, a „próbáld ki velem az egyéni (online) jógát” végén az „online jógát” link az egyéni online jóga oldalára.
+    (Ez a bekezdés a vizuális szerkesztőben emiatt nem írható – az adminban a GYIK-nál igen.)
+  - Áron: „legyen nagyobb a betű a menüben” (.hu, asztali) – 14 px helyett 17 px 1280 px-től, 18 px 1500 px-től; WebKitben
+    1280–1920 px között mindenhol egy sorban, a logó és a gomb között elfér, vízszintes görgetés nincs.
+  - Tesztek: 2100 sikeres, 0 hibás; .hu ellenőrzés: 4390 + 1385, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

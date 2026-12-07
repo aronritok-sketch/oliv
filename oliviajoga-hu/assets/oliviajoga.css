@@ -249,9 +249,10 @@
 /* Header: 7 menu items + the booking button on one line */
 @media (min-width: 1280px) {
 	.nav > ul { gap: 1.05rem; }
-	.nav a { font-size: .88rem; }
+	.nav a { font-size: 1.0625rem; } /* Áron, 2026-12-07: „legyen nagyobb a betű a menüben” – 17 px (was 14), one line from 1280 px */
 	.brand__sub { display: block; }
 }
+@media (min-width: 1500px) { .site-header .nav a { font-size: 1.125rem; } .site-header .nav > ul { gap: 1.2rem; } }
 @media (min-width: 1280px) and (max-width: 1439px) { .brand__sub { display: none; } }
 .oj-foot-nav .oj-foot-pages { grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
 /* the online site's links under the pages, one to a line, tight (Áron, 2026-12-07: „szét van csúszva a footer”) */
