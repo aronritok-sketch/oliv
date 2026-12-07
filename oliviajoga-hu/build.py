@@ -42,7 +42,7 @@ ONLINE_TIME = 'szerdánként 18:30-tól 20:00-ig'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.9.8'
+VERSION = '1.9.9'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -304,10 +304,10 @@ def newsletter_form(source, fid, title='Hírlevél', text=NL_TEXT, cls=''):
 def online_note():
     """Under the articles and the Rólam page: a few words, in her voice, on where to practise with her now – with links to
     the online site's class pages (Áron, 11.19: „linkek az oliviajoga.hu-ról az .online-ra, ahol természetes”; the facts are
-    the online site's own)."""
+    the online site's own). Áron, 12.07: „ide nem kell, hogy magyar nyelvű” – not in this box (the search descriptions keep it)."""
     a = lambda key, text: f'<a href="{esc(online(key))}"{ext_attr(online(key))}>{text}</a>'
     return (f'<aside class="oj-online-note" data-reveal><p class="kicker">Gyakorolj velem online</p>'
-            f'<p>Élő, magyar nyelvű online órákat tartok, a saját otthonodból: {a("yoga", "csoportos online flow jóga")} {ONLINE_TIME}, '
+            f'<p>Élő online órákat tartok, a saját otthonodból: {a("yoga", "csoportos online flow jóga")} {ONLINE_TIME}, '
             f'egyéni időpontban pedig {a("private", "egyéni online jóga")} és {a("prenatal", "online kismamatorna")}. '
             f'Időpontok, bérletek és foglalás: {a("home", "oliviajoga.online")}.</p></aside>')
 

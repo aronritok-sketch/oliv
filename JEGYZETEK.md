@@ -2575,6 +2575,9 @@
     az üzenet-, élő-chat- és értékelésmezők, és a belépő/regisztrációs oldal is ugyanígy (0,4-es keret).
   - WebKit iPhone-on végignézve, keret nélküli mező nincs: kapcsolat, egyéni óra kérése, foglalás, ajándékutalvány, események,
     GYIK, főoldal, belépés, regisztráció, a fiók összes füle, a .hu főoldala és eseményei. Tesztek: 2097 sikeres, 0 hibás.
+- **2026-12-07 – oliviajoga.hu: a „Gyakorolj velem online” dobozból kikerült a „magyar nyelvű” (oliviajoga.hu 1.9.9).**
+  - Áron: „ide nem kell, hogy magyar nyelvű.” – most: „Élő online órákat tartok, a saját otthonodból: …” (25 oldalon, a cikkek
+    és a Rólam alatt). A keresőknek szóló leírásokban (szervezet-leírás, llms.txt) marad. Ellenőrzés: 4390 + 1385, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
