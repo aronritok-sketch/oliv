@@ -2630,6 +2630,12 @@
   - Szabályok: legfeljebb egy elválasztó, cím ≤ 62, leírás 115–158 karakter, árak nélkül, a keresett szavakkal
     (online jóga, kismamatorna, egyéni online jóga, stretching, légzés, a jóga 8 ága, Csepel, 18. kerület). Teszt őrzi.
   - Tesztek: 2103 sikeres, 0 hibás; .hu: 4390 + 1385, 0 hibás.
+- **2026-12-07 – Ajándékutalvány: a választott ajándék külön kártyán, a gomb nem ül rá az üzenetre (olivia-studio 1.34.8,
+  oliviajoga.online 3.12.65).**
+  - Áron: „ezek is legyenek elszeparáltabban, szebben az ajándékutalványnál” – kerek ajándék-ikon, kis „A választott ajándék”
+    címke, alatta nagyobb betűvel a neve, jobbra külön pink ár-pirula (telefonon a név alatt).
+  - „a gomb ne lógjon bele” – az ajándékűrlap kártyájában minden rész között 1,15rem köz; a „Tovább a fizetéshez” 24 px-re az
+    üzenetmezőtől (WebKit, asztali és iPhone). Tesztek: 2105 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

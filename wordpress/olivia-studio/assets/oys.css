@@ -435,10 +435,20 @@ html.oys-live-open, html.oys-live-open body { overflow: hidden; }
 .oys-gift input:checked + .oys-gift__card .oys-gift__tick { background: var(--oys-orchid); border-color: var(--oys-orchid); }
 .oys-gift input:focus-visible + .oys-gift__card { outline: 3px solid var(--oys-orchid); outline-offset: 3px; }
 .oys-gifts--preview .oys-gift { cursor: default; }
-.oys-gift-chosen { display: flex; align-items: center; gap: .7rem; margin: 0 0 1.2rem; padding: .85rem 1.1rem; border-radius: 12px; background: #FFF2F8; box-shadow: inset 4px 0 0 var(--oys-orchid); line-height: 1.4; }
-.oys-gift-chosen .oys-icon { width: 22px; height: 22px; flex: none; color: var(--oys-orchid); }
-.oys-gift-chosen__label { color: var(--oys-muted); }
-.oys-gift-chosen__price { font-weight: 700; color: var(--oys-orchid); white-space: nowrap; }
+/* the gift form: every part apart – the chosen gift, the names, the message, the button (Áron, 7 December: „a gomb ne
+   lógjon bele”) */
+.oys-form[data-oys-gift-form] .oys-card { display: grid; gap: 1.15rem; }
+.oys-form[data-oys-gift-form] .oys-card > .oys-gift-chosen { margin: 0; }
+.oys-form[data-oys-gift-form] .oys-card > .btn { justify-self: start; margin-top: .35rem; }
+.oys-form[data-oys-gift-form] .oys-card > [hidden] { display: none; }
+.oys-gift-chosen { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .5rem 1rem; margin: 0 0 1.3rem; padding: 1rem 1.15rem; border: 1.5px solid color-mix(in srgb, var(--oys-orchid) 28%, transparent); border-radius: 18px; background: #FFF2F8; line-height: 1.35; }
+.oys-gift-chosen__ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--oys-orchid); color: #fff; }
+.oys-gift-chosen .oys-icon { width: 22px; height: 22px; flex: none; color: inherit; }
+.oys-gift-chosen__what { display: grid; gap: .2rem; min-width: 0; }
+.oys-gift-chosen__label { color: var(--oys-muted); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.oys-gift-chosen__name { font-size: 1.08rem; font-weight: 800; color: var(--oys-ink); }
+.oys-gift-chosen__price { padding: .45rem .95rem; border-radius: 999px; background: var(--oys-orchid); color: #fff; font-size: 1.02rem; font-weight: 800; white-space: nowrap; }
+@media (max-width: 520px) { .oys-gift-chosen__price { grid-column: 2; justify-self: start; } }
 .oys-gift-chosen.is-new { animation: oys-chosen .7s ease; }
 @keyframes oys-chosen { 0% { background: #FCD3E6; } 100% { background: #FFF2F8; } }
 

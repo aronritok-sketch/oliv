@@ -3861,6 +3861,8 @@ test( 'Olívia\'s doc of 14 November, evening: class types as tags in the kit an
 	$css = (string) file_get_contents( OYS_DIR . 'assets/oys.css' );
 	ok( ! str_contains( $css, 'box-shadow: 6px 6px 0 var(--oys-ink)' ) && str_contains( $css, '.oys-gift-chosen {' ), '… softer, and the chosen one is shown above the form' );
 	ok( str_contains( (string) file_get_contents( OYS_DIR . 'assets/oys.js' ), '[data-oys-gift-chosen]' ), '… updated when another is chosen' );
+	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-frontend.php' ), '<span class="oys-gift-chosen__ico">' ) && str_contains( $css, '.oys-gift-chosen { display: grid; grid-template-columns: auto 1fr auto;' ) && str_contains( $css, '.oys-gift-chosen__price { padding: .45rem .95rem; border-radius: 999px;' ) && 'A választott ajándék' === OYS_I18n::with( 'hu', fn() => __( 'Your gift', 'olivia-studio' ) ), '… the chosen gift apart: the icon, a small label over its name, the price as a pill (Áron, 7 December: „elszeparáltabban, szebben”)' );
+	ok( str_contains( $css, '.oys-form[data-oys-gift-form] .oys-card { display: grid; gap: 1.15rem; }' ) && str_contains( $css, '.oys-form[data-oys-gift-form] .oys-card > .btn { justify-self: start; margin-top: .35rem; }' ), '… room between the parts of the gift form, the button not on the message (Áron, 7 December: „a gomb ne lógjon bele”)' );
 } );
 
 test( 'Olívia\'s doc of 14 November, late evening: forints (not dollars) when the price changes on the booking form, no „buy a single ticket” option, the contact card without „Online, live”', function () {

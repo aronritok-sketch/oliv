@@ -6078,6 +6078,9 @@ msgstr "További ajándékok"
 msgid "Your gift:"
 msgstr "A választott ajándék:"
 
+msgid "Your gift"
+msgstr "A választott ajándék"
+
 msgid "A gift for two: we can email it to both of them. One of them redeems the code in their account, and they book together."
 msgstr "Páros ajándék: mindkettőjüknek elküldjük e-mailben. Egyikük váltja be a kódot a fiókjában, és együtt foglalnak."
 

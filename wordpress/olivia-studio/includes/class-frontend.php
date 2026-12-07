@@ -1995,7 +1995,9 @@ class OYS_Frontend {
 			return $flash . self::gift_grid( $gifts, false ) . '<p class="oys-notice">' . esc_html__( 'Online gift cards are coming soon. Send a message to order one now.', 'olivia-studio' ) . '</p>';
 		}
 		// „ha rányomok, hogy melyiket választottam, utána jelenjen meg itt, hogy lássa”: the chosen one above the form
-		$chosen = '<div class="oys-gift-chosen" data-oys-gift-chosen aria-live="polite">' . oys_icon( 'gift' ) . '<span><span class="oys-gift-chosen__label">' . esc_html__( 'Your gift:', 'olivia-studio' ) . '</span> <b data-gift-name>' . esc_html( $gifts[0]['name'] ) . '</b> <span class="oys-gift-chosen__price" data-gift-price>' . esc_html( oys_money( $gifts[0]['price_cents'] ) ) . '</span></span></div>';
+		// Áron, 7 December: „ezek is legyenek elszeparáltabban, szebben” – the icon, a small label over the gift's name, the price
+		// apart as a pill
+		$chosen = '<div class="oys-gift-chosen" data-oys-gift-chosen aria-live="polite"><span class="oys-gift-chosen__ico">' . oys_icon( 'gift' ) . '</span><span class="oys-gift-chosen__what"><span class="oys-gift-chosen__label">' . esc_html__( 'Your gift', 'olivia-studio' ) . '</span> <b class="oys-gift-chosen__name" data-gift-name>' . esc_html( $gifts[0]['name'] ) . '</b></span> <span class="oys-gift-chosen__price" data-gift-price>' . esc_html( oys_money( $gifts[0]['price_cents'] ) ) . '</span></div>';
 		return $flash . self::form_open( 'oys_gift_buy', 'class="oys-form" data-oys-gift-form' ) . '<fieldset><legend class="kicker">' . esc_html__( 'Choose a gift', 'olivia-studio' ) . '</legend>' . self::gift_grid( $gifts, true ) . '</fieldset>'
 			. '<div class="oys-card">' . $chosen . '<div class="form__row"><label class="field"><span>' . esc_html__( 'Recipient\'s name', 'olivia-studio' ) . '</span><input type="text" name="recipient_name" id="oys-g-name" required></label>'
 			. '<label class="field"><span>' . esc_html__( 'Recipient\'s email', 'olivia-studio' ) . '</span><input type="email" name="recipient_email" id="oys-g-email" required></label></div>'
