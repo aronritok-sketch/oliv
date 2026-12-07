@@ -2490,6 +2490,19 @@
     kismamatorna = világos sárga háttér, kép balra / szöveg jobbra – így a cikk-cakk és a háttérváltás is megmarad.
   - Tesztek: 2085 sikeres, 0 hibás.
 
+- **2026-12-07 – Főoldal: a lótuszos légzés az árak és a GYIK közé (oliviajoga.online 3.12.53).**
+  - Áron: „ezt a blokkot a főoldalon tegyük az árak és a gyik közé” – a „Mielőtt döntesz, végy velem három levegőt” blokk
+    a hatha-blokk alól közvetlenül az Árak alá került, utána jön (ha van jóváhagyott) a vendégvélemény és a GYIK.
+  - Tesztek: 2086 sikeres, 0 hibás.
+- **2026-12-07 – oliviajoga.hu: új mobilmenü a .online mintájára (oliviajoga.hu 1.9.1).**
+  - Áron: „legyen szebb a menü mobilon. A bejelentkezés & árak legyen pl. egy sorban és kiemeltebben. A bejelentkezés gomb
+    itt kicsit le is van vágva. Az alján az e-mail cím nem kell. Lehet olyasmi, mint a .online-on.”
+  - Az oldalak csempék, hármasával (Főoldal, Rólam, Események / Árak, Jógáról, Kapcsolat); a „Bejelentkezés & jóga bérlet”
+    egyetlen kiemelt, pink, teljes szélességű gomb, egy sorban; alatta „Élő online jóga” címkével az Online órák és az Online
+    kismamatorna lista (pötty + nyíl). A külön „Bejelentkezés” gomb (ez volt levágva) és az e-mail cím kikerült a menüből.
+  - Minden egy képernyőn, iPhone SE-n (320 × 568) is; WebKit iPhone 14 Pro / SE / alacsony nézet / iPad Mini: semmi nem lóg le,
+    nincs belső görgetés, nincs vízszintes kilógás. Ellenőrzés: 4390 + 1385 sikeres, 0 hibás.
+
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
 - Tagság: csomagváltás (upgrade/downgrade), szüneteltetés, próbaidőszak – ha kell.

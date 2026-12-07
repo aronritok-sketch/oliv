@@ -4133,6 +4133,10 @@ test( 'Olívia\'s doc of 14 November, past midnight: the price cards look the sa
 	$p_pren = strpos( $fr, 'id="kismamatorna"' );
 	$p_priv = strpos( $fr, 'id="egyeni"' );
 	ok( false !== $p_pren && false !== $p_priv && $p_priv < $p_pren, 'home: the one-to-one block comes before the prenatal block again (Áron, 7 December: „ezt a 2 blokkot cseréld ki a főoldalon”)' );
+	$p_price  = strpos( $fr, 'id="pricing"' );
+	$p_breath = strpos( $fr, 'section--breath oj-breath-peach' );
+	$p_faq    = strpos( $fr, 'id="faq"' );
+	ok( false !== $p_price && false !== $p_breath && false !== $p_faq && $p_price < $p_breath && $p_breath < $p_faq, 'home: the breathing lotus between the prices and the questions (Áron, 7 December: „ezt a blokkot a főoldalon tegyük az árak és a gyik közé”)' );
 	ok( str_contains( $fr, '<section class="section section--pale oj-prenatal"' ) && str_contains( $fr, '<section class="section oj-private"' ), '… each block keeps its own background (the green card of the one-to-one block stays on the light one)' );
 	$w_pren = strpos( $fr, esc_html__( 'Prenatal fitness online', 'olivia-yoga' ) . '</h3>' );
 	$w_priv = strpos( $fr, esc_html__( 'Individual online yoga', 'olivia-yoga' ) . '</h3>' );

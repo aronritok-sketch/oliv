@@ -42,7 +42,7 @@ ONLINE_TIME = 'szerdánként 18:30-tól 20:00-ig'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.9.0'
+VERSION = '1.9.1'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -870,7 +870,18 @@ def header(path):
         ext = '' if href.startswith(BASE) or href.startswith('%%HOME%%') else ' target="_blank" rel="noopener"'
         return f'<li><a href="{esc(href)}"{cur}{ext}>{esc(n)}</a></li>'
     desk = ''.join(item(h, n) for h, n in nav_items()[1:])
-    mob = ''.join(item(h, n) for h, n in nav_items())
+    # The phone menu like the online site's (Áron, 7 December: „legyen szebb a menü mobilon. A bejelentkezés & árak legyen
+    # pl. egy sorban és kiemeltebben. A bejelentkezés gomb itt kicsit le is van vágva. Az alján az e-mail cím nem kell.
+    # Lehet olyasmi, mint a .online-on”): the pages as tiles, „Bejelentkezés & jóga bérlet” the one bright button on one
+    # line (it is the login: no second „Bejelentkezés” button to fall off the screen), the online classes as a small list
+    # under a label, no address – all of it on one screen.
+    pages = [(h, n) for h, n in nav_items() if not n.startswith(('Bejelentkezés', 'Online'))]
+    login = next((h, n) for h, n in nav_items() if n.startswith('Bejelentkezés'))
+    web = [(h, n) for h, n in nav_items() if n.startswith('Online')]
+    mob = ''.join(item(h, n) for h, n in pages)
+    mob_login = item(*login).replace('<li>', '<li class="drawer__login">', 1)
+    mob_web = (f'<p class="drawer__label">Élő online jóga</p><ul class="menu drawer__web">'
+               f'{"".join(item(h, n) for h, n in web)}</ul>') if web else ''
     return f'''<a class="skip-link" href="#main">Ugrás a tartalomra</a>
 {notice_html()}
 <header class="site-header" data-header>
@@ -884,9 +895,7 @@ def header(path):
 	</div>
 </header>
 <div class="drawer" id="drawer">
-	<nav aria-label="Mobil"><ul class="menu">{mob}</ul></nav>
-	<p class="btn-row"><a class="btn btn--orchid" href="{esc(book_url())}" target="_blank" rel="noopener">Bejelentkezés</a></p>
-	<p class="drawer__contact"><a href="mailto:{EMAIL}">{EMAIL}</a></p>
+	<nav aria-label="Mobil"><ul class="menu drawer__pages">{mob}</ul><ul class="menu drawer__go">{mob_login}</ul>{mob_web}</nav>
 </div>'''
 
 

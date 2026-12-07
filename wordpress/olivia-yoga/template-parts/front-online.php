@@ -230,14 +230,15 @@ $more     = array(
 	</div>
 </div></section>
 
-<?php // Olívia, 14 November: „a lótuszos légzésnek legyen inkább ez a szín a háttere” – peach ?>
-<section class="section section--breath oj-breath-peach" aria-label="<?php esc_attr_e( 'Breathing exercise', 'olivia-yoga' ); ?>"><div class="container"><?php echo oy_breath(); // phpcs:ignore ?></div></section>
-
 <section class="section section--tight" id="pricing" aria-labelledby="pricing-title"><div class="container">
 	<?php // Olivia, 13 November: „Az »árak forintban«-t szedjük ki. A főcím legyen csak árak” ?>
 	<?php echo oy_section_head( __( 'Prices', 'olivia-yoga' ), __( 'Pay per class, save with a 5-class pass, or give someone a gift card.', 'olivia-yoga' ), '', 'pricing-title' ); // phpcs:ignore ?>
 	<?php echo $studio( 'oys_pricing' ); // phpcs:ignore ?>
 </div></section>
+
+<?php // Olívia, 14 November: „a lótuszos légzésnek legyen inkább ez a szín a háttere” – peach; Áron, 7 December: „ezt a blokkot
+// a főoldalon tegyük az árak és a gyik közé” – right under the prices, before the questions ?>
+<section class="section section--breath oj-breath-peach" aria-label="<?php esc_attr_e( 'Breathing exercise', 'olivia-yoga' ); ?>"><div class="container"><?php echo oy_breath(); // phpcs:ignore ?></div></section>
 
 <?php echo $studio( 'oys_reviews' ); // phpcs:ignore -- vendégvélemények (Olívia, 11.17): csak ha van jóváhagyott ?>
 
