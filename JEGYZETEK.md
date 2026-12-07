@@ -2611,6 +2611,11 @@
   - Tesztek: 2100 sikeres, 0 hibás; .hu ellenőrzés: 4390 + 1385, 0 hibás.
 - **2026-12-07 – GYIK-link javítás (oliviajoga.online 3.12.62).** Élesben az „az” után nem-törő szóköz áll (tipográfia),
   a minta ezt nem engedte – most bármilyen szóközzel egyezik (teszt az élő formára is). Tesztek: 2100 sikeres, 0 hibás.
+- **2026-12-07 – GYIK-link, a valódi ok (oliviajoga.online 3.12.63).** A REST szerint a két GYIK-bejegyzésben nincs is benne
+  a „próbáld ki velem az egyéni jógát” mondat: Olívia a vizuális szerkesztővel (oye) írta hozzá, ami a kész oldalra rajzolja
+  rá a szövegét – a GYIK rajzolása után. Ezért a linkelés (`oy_faq_private_link`) most a szerkesztő lépése után is lefut
+  (`oy_main_transform`, a GYIK-válaszokban), és az admin-entitásokat (pl. `&oacute;`) is kezeli. Helyben végpontig
+  kipróbálva egy szerkesztővel hozzáírt mondattal. Tesztek: 2100 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

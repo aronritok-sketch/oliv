@@ -417,6 +417,8 @@ function oy_main_transform( $html ) {
 		return $html;
 	}
 	$html = oy_answer_lines( $html );
+	// the FAQ link also into answers she wrote in the page editor (laid over the page before this runs)
+	$html = (string) preg_replace_callback( '~(<div class="(?:answer|oj-faq-answer)">)(.*?)(</div>)~s', fn( $m ) => $m[1] . oy_faq_private_link( $m[2] ) . $m[3], $html );
 	$tag  = '<div class="main-col entry">';
 	$a    = strpos( $html, $tag );
 	if ( false === $a ) {

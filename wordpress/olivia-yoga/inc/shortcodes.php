@@ -15,6 +15,30 @@ function oy_figure( $key, $cls = '' ) {
 }
 
 /**
+ * Áron, 7 December: „itt legyen anchor text az online jóga. linkeld az aloldalt” – „meg a következő kérdésnél is”: in an
+ * FAQ answer her „… próbáld ki velem az egyéni (online) jógát” links „online jógát” to the one-to-one page. She wrote the
+ * sentence in the page editor, which lays her text over the finished page, so this runs both where the answers are drawn
+ * (oy_faq_tags) and on the finished page after her edits (oy_main_transform); her later saves keep it either way.
+ */
+function oy_faq_private_link( $html ) {
+	if ( str_contains( $html, 'egyeni-online-joga' ) ) {
+		return $html;
+	}
+	// her admin editor may save the accented letters as entities (pr&oacute;b&aacute;ld): letters and spaces back to
+	// characters first – the same text on the page – the ones that mean markup (< > & " ') stay as they are
+	$html = (string) preg_replace_callback(
+		'/&(?:[a-z][a-z0-9]*|#[0-9]+|#x[0-9a-f]+);/i',
+		function ( $m ) {
+			$c = html_entity_decode( $m[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			return ( $c === $m[0] || in_array( $c, array( '<', '>', '&', '"', "'" ), true ) ) ? $m[0] : $c;
+		},
+		$html
+	);
+	$sp = '(?:\s|\x{00A0})+'; // the typography puts a no-break space after „az” (inc/typography.php)
+	return (string) preg_replace( '/(próbáld' . $sp . 'ki' . $sp . 'velem' . $sp . 'az' . $sp . 'egyéni)(' . $sp . ')(?:online' . $sp . ')?jógát/u', '$1$2<a href="' . esc_url( oy_class_url( 'egyeni-online-joga' ) ) . '">online jógát</a>', $html );
+}
+
+/**
  * A paragraph of an answer that starts with a class type („Jóga: …”, „Kismamatorna: …”) gets that type as a small tag in
  * its colour (Olívia, 14 November: „Itt az óratípusok legyenek valahogy kiemelve”). Online edition only.
  */
@@ -22,13 +46,7 @@ function oy_faq_tags( $html ) {
 	if ( ! oy_online_only() ) {
 		return $html;
 	}
-	// Áron, 7 December: „itt legyen anchor text az online jóga. linkeld az aloldalt” – „meg a következő kérdésnél is”: her
-	// „… próbáld ki velem az egyéni jógát” links „online jógát” to the one-to-one page wherever the answer is shown. Done here,
-	// as it is drawn, so her own later saves of the answers keep it (she was rewriting them while the link went in)
-	if ( ! str_contains( $html, 'egyeni-online-joga' ) ) {
-		$sp   = '(?:\s|&nbsp;|&#160;|\x{00A0})+'; // the typography puts a no-break space after „az” (inc/typography.php)
-		$html = (string) preg_replace( '/(próbáld' . $sp . 'ki' . $sp . 'velem' . $sp . 'az' . $sp . 'egyéni)(' . $sp . ')(?:online' . $sp . ')?jógát/u', '$1$2<a href="' . esc_url( oy_class_url( 'egyeni-online-joga' ) ) . '">online jógát</a>', $html );
-	}
+	$html = oy_faq_private_link( $html );
 	$tones = array( 'Jóga' => 'lilac', 'Kismamatorna' => 'sage', 'Stretching és mobilizáció' => 'sun', 'Relaxáció és légzés' => 'pink' );
 	return (string) preg_replace_callback(
 		'~<p>(' . implode( '|', array_map( fn( $k ) => preg_quote( $k, '~' ), array_keys( $tones ) ) ) . '):\s*~u',
