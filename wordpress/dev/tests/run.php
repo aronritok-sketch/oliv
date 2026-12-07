@@ -1214,6 +1214,37 @@ test( 'Olívia 19 Nov: the calendar shows only the day she taps, opens like on t
 	$mt  = oy_main_transform( '<main><div class="main-col entry"><div class="faq"><details><summary><span>Q</span></summary><div class="answer"><p>Dinamikus.</p><p>Ha biztosra szeretnél menni, próbáld ki velem az egyéni jógát. </p></div></details></div></div></main>' ); // her sentence from the page editor, on the finished page
 	update_option( 'oy_edition', 'fort-myers' );
 	ok( 2 === substr_count( $ft, 'próbáld ki velem az egyéni <a href="' . $fu . '">online jógát</a>' ) && 2 === substr_count( $ft2, "az\u{00A0}egyéni <a href=\"" . $fu . '">online jógát</a>' ) && str_contains( $ft2, '3 &lt; 5 &amp; x' ) && str_contains( $mt, 'próbáld ki velem az egyéni <a href="' . $fu . '">online jógát</a>' ), '… and as the answers are drawn: whatever she saves, „próbáld ki velem az egyéni (online) jógát” links „online jógát” to the page' );
+	// Áron, 7 December: „legyenek jók a meta leírások minden keresésre mindkét oldalon!” + „2 kötőjel se kell az oldalcímbe”
+	$sp1 = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Meditáció', 'post_name' => 'meditacio', 'post_content' => '<p>x</p>' ) );
+	$sp2 = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Mit ad a jóga?', 'post_name' => 'mit-ad-a-joga', 'post_content' => '<p>x</p>' ) );
+	update_post_meta( $sp1, 'oy_seo_desc', 'Tudtad, hogy az, amit jógázásnak nevezünk, a meditációs állapot elérése miatt alakult ki? Pár tanács, hogyan kezdj meditálni.' ); // what the live site showed
+	update_post_meta( $sp2, 'oy_seo_desc', 'Az én saját leírásom.' ); // hers: stays
+	update_option( 'oy_edition', 'hu-online' );
+	$srev = get_option( 'oy_seo_1207_rev' );
+	delete_option( 'oy_seo_1207_rev' );
+	$sl   = oy_migrate_seo_1207();
+	$sd1  = get_post_meta( $sp1, 'oy_seo_desc', true );
+	$st1  = get_post_meta( $sp1, 'oy_seo_title', true );
+	$sd2  = get_post_meta( $sp2, 'oy_seo_desc', true );
+	$tp   = apply_filters( 'document_title_parts', array( 'title' => 'Hatha jóga', 'site' => 'Olívia Jóga – Online' ) );
+	$tsep = apply_filters( 'document_title_separator', '–' );
+	update_option( 'oy_edition', 'fort-myers' );
+	wp_delete_post( $sp1, true );
+	wp_delete_post( $sp2, true );
+	false === $srev ? delete_option( 'oy_seo_1207_rev' ) : update_option( 'oy_seo_1207_rev', $srev );
+	ok( (bool) $sl && 'Meditáció kezdőknek: hogyan kezdj hozzá?' === $st1 && str_starts_with( $sd1, 'Tudtad, hogy a jógagyakorlás a meditációs állapot' ) && 'Az én saját leírásom.' === $sd2, 'search titles and descriptions (7 December): set where the page still had the old one or none, hers stay' );
+	ok( 'Olívia Jóga' === $tp['site'] && '|' === $tsep, '… one separator in a title: „Hatha jóga | Olívia Jóga”, not „Hatha jóga – Olívia Jóga – Online” (Áron: „2 kötőjel se kell az oldalcímbe”)' );
+	$s07 = $oj0 = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true )['seo_1207'];
+	$bad = array();
+	foreach ( array( 'pages', 'classes', 'posts' ) as $g ) {
+		foreach ( $s07[ $g ] as $k => $v ) {
+			$n = substr_count( $v['title'], ' | ' ) + substr_count( $v['title'], ' – ' ) + substr_count( $v['title'], ' - ' );
+			if ( $n > 1 || mb_strlen( $v['title'] ) > 62 || mb_strlen( $v['desc'] ) > 158 || mb_strlen( $v['desc'] ) < 115 || preg_match( '/\d[\d ]* Ft/u', $v['desc'] ) ) {
+				$bad[] = $k;
+			}
+		}
+	}
+	ok( ! $bad && 39 === count( $s07['pages'] ) + count( $s07['classes'] ) + count( $s07['posts'] ), '… every one: at most one separator, a title up to 62 characters, a description of 115–158, no prices' . ( $bad ? ' – ' . implode( ', ', $bad ) : '' ) );
 	$oj  = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
 	$ojq = array_column( $oj['faqs'], 'q' );
 	ok( array_search( OY_1207_MEN_Q, $ojq, true ) === array_search( 'Mennyire nehezek a csoportos jóga órák?', $ojq, true ) + 1, '… and in the online edition\'s content for a new install' );

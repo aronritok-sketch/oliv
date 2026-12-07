@@ -379,11 +379,17 @@ add_action( 'send_headers', function () {
  * sentence that fits; the posts page and the categories get a description of their own instead of the site's tagline.
  */
 add_filter( 'document_title_parts', function ( $parts ) {
-	if ( oy_online_only() && is_singular( 'post' ) && mb_strlen( (string) ( $parts['title'] ?? '' ) . ' – ' . oy_site_name() ) > 65 ) {
+	if ( oy_online_only() && is_singular( 'post' ) && mb_strlen( (string) ( $parts['title'] ?? '' ) . ' | ' . oy_brand( 'short' ) ) > 65 ) {
 		unset( $parts['site'], $parts['tagline'] );
+	}
+	// Áron, 7 December: „2 kötőjel se kell az oldalcímbe” – the site's name has a dash of its own („Olívia Jóga – Online”),
+	// so a title came out „Meditáció – Olívia Jóga – Online”: one separator, the short name („Meditáció | Olívia Jóga”)
+	if ( oy_online_only() && isset( $parts['site'] ) ) {
+		$parts['site'] = oy_brand( 'short' );
 	}
 	return $parts;
 } );
+add_filter( 'document_title_separator', fn( $sep ) => oy_online_only() ? '|' : $sep );
 
 function oy_desc_fit( $text, $max = 160 ) {
 	$text = trim( (string) preg_replace( '/\s+/u', ' ', (string) $text ) );

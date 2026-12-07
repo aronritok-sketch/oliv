@@ -1382,5 +1382,262 @@
 				"desc": "Egyéni, 60 perces online kismamatorna otthonról, akár a barátnőddel: légzőtorna, gátizomtorna, kardió, erősítés és mobilizáció a trimeszteredhez igazítva."
 			}
 		}
+	},
+	"seo_1207": {
+		"_note": "Áron, 2026-12-07: „legyenek jók a meta leírások minden keresésre mindkét oldalon” + „2 kötőjel se kell az oldalcímbe” – oy_migrate_seo_1207; prev_*: what the live site showed before (rendered), overwritten only if still that or empty",
+		"pages": {
+			"rolam": {
+				"title": "Kovács Olívia jógaoktató és pre- és postnatális tréner",
+				"desc": "Ismerd meg Kovács Olíviát: hatha flow jógaoktató, pre- és postnatális tréner, korábban személyi edző. Élő online órák otthonról, kezdőknek is.",
+				"prev_title": "Kovács Olívia | Jógaoktató, élő online jógaórák otthonról",
+				"prev_desc": "Ismerd meg Kovács Olíviát: jógaoktató (Yoga Alliance International, 2023), pre- és postnatális tréner, korábban személyi edző és masszőr."
+			},
+			"online-orak": {
+				"title": "Online jógaórák élőben: flow jóga, kismamatorna, stretching",
+				"desc": "Élő online jógaórák Kovács Olíviával: csoportos flow jóga szerdánként, egyéni online jóga, online kismamatorna, stretching, relaxáció és légzés.",
+				"prev_title": "Online jógaórák élőben, otthonról | Flow jóga, kismamatorna, stretching",
+				"prev_desc": "Élő online jógaórák Kovács Olíviával: csoportos online flow jóga szerdánként, egyéni online jóga, online kismamatorna, stretching és légzőgyakorlatok otthonról."
+			},
+			"bejelentkezes-es-arak": {
+				"title": "Online jóga bérlet, alkalmi jegy és árak | Olívia Jóga",
+				"desc": "Bejelentkezés az élő online jógaórákra: alkalmi jegy vagy 5 alkalmas bérlet a szerdai flow jógára, egyéni órák és kismamatorna. Fizetés online.",
+				"prev_title": "Online jóga: bejelentkezés és árak | Élő órák otthonról",
+				"prev_desc": "Csoportos online flow jóga szerdánként 18:30-tól 20:00-ig, magyar idő szerint. Alkalmi jegy 3 000 Ft, 5 alkalmas bérlet 13 000 Ft."
+			},
+			"gyakori-kerdesek": {
+				"title": "Gyakori kérdések az online jógáról | Olívia Jóga",
+				"desc": "Működik a jóga online? Mire lesz szükséged, hogyan lépsz be, ki látja a felvételt, jöhetnek-e férfiak? Válaszok az élő online jógaórákról.",
+				"prev_title": "Gyakori kérdések | Online jógaórák élőben, otthonról",
+				"prev_desc": "Működik a jóga online? Mire lesz szükséged, hogyan lépsz be az órára, ki látja a felvételt, melyik órával kezdj? Válaszok az élő online jógaórákról."
+			},
+			"kapcsolat": {
+				"title": "Kapcsolat | Olívia Jóga",
+				"desc": "Kérdezz az élő online jógaórákról, az egyéni online órákról vagy a kismamatornáról, vagy kérj segítséget, melyik órával kezdj.",
+				"prev_title": "Kapcsolat | Olívia Jóga – Online",
+				"prev_desc": "Kérdezz az élő online jógaórákról, az egyéni online órákról vagy a kismamatornáról, vagy kérj segítséget, melyik órával kezdj."
+			},
+			"jogarol": {
+				"title": "Írások a jógáról: hatha jóga, légzés, meditáció | Olívia Jóga",
+				"desc": "Kovács Olívia írásai a hatha jógáról, a légzésről, a meditációról és a jóga 8 ágáról: tanácsok és gondolatok kezdőknek és haladóknak.",
+				"prev_title": "Jógáról – Olívia Jóga – Online",
+				"prev_desc": "Írások a hatha jóga gyakorlásáról, a légzésről, a meditációról, a jóga nyolc ágáról és az életről a matracon és azon túl, Kovács Olíviától."
+			},
+			"ajandekutalvany": {
+				"title": "Jóga ajándékutalvány | Olívia Jóga",
+				"desc": "Ajándékozz élő online jógát: utalvány csoportos flow jógára, egyéni online jógaórára, online kismamatornára, stretchingre vagy relaxációra.",
+				"prev_title": "Ajándékutalvány – Olívia Jóga – Online",
+				"prev_desc": "Ajándékozz online jóga bérletet, egyéni órát vagy online kismamatornát."
+			},
+			"aszf": {
+				"title": "Általános szerződési feltételek | Olívia Jóga",
+				"desc": "Az oliviajoga.online vásárlási feltételei: ki az eladó, mit vásárolhatsz, hogyan fizetsz, hogyan mondhatsz le, elállás és panaszkezelés.",
+				"prev_title": "Általános szerződési feltételek – Olívia Jóga – Online",
+				"prev_desc": "Az oliviajoga.online vásárlási feltételei: ki az eladó, mit vásárolhatsz, fizetés, lemondás, elállás, panasz."
+			},
+			"impresszum": {
+				"title": "Impresszum | Olívia Jóga",
+				"desc": "Az oliviajoga.online üzemeltetője az Arovia Group LLC (HelloProVision). Az élő online jógaórákat Kovács Olívia jógaoktató tartja.",
+				"prev_title": "Impresszum – Olívia Jóga – Online",
+				"prev_desc": "Az oliviajoga.online üzemeltetője: Arovia Group LLC (HelloProVision). Az órákat Kovács Olívia tartja."
+			},
+			"adatvedelem": {
+				"title": "Adatvédelmi tájékoztató | Olívia Jóga",
+				"desc": "Milyen adataidat kezeljük, amikor online jógaórára foglalsz, mire használjuk őket, meddig őrizzük, és milyen jogaid vannak.",
+				"prev_title": "Adatvédelmi tájékoztató – Olívia Jóga – Online",
+				"prev_desc": "Milyen adataidat kezeljük, amikor online jógaórára foglalsz, mire használjuk őket, meddig őrizzük, és milyen jogaid vannak."
+			}
+		},
+		"classes": {
+			"hatha-flow-joga-online": {
+				"title": "Online flow jóga élőben, szerdánként 18:30-tól",
+				"desc": "Élő, csoportos online hatha flow jóga szerdánként 18:30–20:00: légzés, erősítés, nyújtás, egyensúly és relaxáció, otthonról, a saját matracodon.",
+				"prev_title": "Online flow jóga élőben, csoportban | Szerdánként 18:30-tól",
+				"prev_desc": "Szerdánként 18:30-tól 20:00-ig, élőben: légzés vezette flow, erősítés, nyújtás, egyensúly és relaxáció, egy kis jógafilozófiával fűszerezve."
+			},
+			"egyeni-online-joga": {
+				"title": "Egyéni online jógaóra hátfájásra, stressz ellen, kezdőknek",
+				"desc": "Négyszemközti, 60 vagy 90 perces online jógaóra arra, amire szükséged van: hát- és derékfájás, stressz, kezdés vagy fejlődés. Párban is.",
+				"prev_title": "Egyéni online jógaóra | Hátfájásra, stressz ellen, kezdőknek",
+				"prev_desc": "Négyszemközti, 60 vagy 90 perces online jógaóra arra fókuszálva, amire neked szükséged van: fáj a hátad vagy a derekad, kezdőként tanulnál, gyorsabban…"
+			},
+			"online-kismamatorna": {
+				"title": "Online kismamatorna egyénileg: gátizom, légzés, erősítés",
+				"desc": "Egyéni, 60 perces online kismamatorna otthonról, akár a barátnőddel: légzés, gátizomtorna, kardió, erősítés és mobilizáció a trimeszteredhez.",
+				"prev_title": "Online kismama torna egyénileg | Kardió, erősítés, gátizom torna",
+				"prev_desc": "Egyéni, 60 perces online kismamatorna otthonról, akár a barátnőddel: légzőtorna, gátizomtorna, kardió, erősítés és mobilizáció a trimeszteredhez igazítva."
+			},
+			"stretching-mobility": {
+				"title": "Online stretching és mobilizáció egyénileg, 60 perc",
+				"desc": "Egyéni, 60 perces online nyújtás és mobilizáció a merev csípőnek, vállnak és gerincnek, a te tempódban. Ülőmunka mellé és sport után is.",
+				"prev_title": "Online stretching és mobilizációs gyakorlatok egyénileg | 60 perc",
+				"prev_desc": "Egyéni, 60 perces online dinamikus nyújtás és mobilizáció: nyújtó gyakorlatok és mobility edzés a merev csípőnek, vállnak és gerincnek, a te tempódban."
+			},
+			"relaxacio-es-legzes": {
+				"title": "Online relaxáció és légzőgyakorlatok, 30 perces egyéni óra",
+				"desc": "Egyéni, 30 perces online óra a túlpörgött idegrendszernek: légzőgyakorlatok és vezetett relaxáció, akár egy hosszú nap végén, otthonról.",
+				"prev_title": "Online relaxáció és légzőgyakorlatok | 30 perces egyéni óra",
+				"prev_desc": "Egyéni, 30 perces online óra a túlpörgött idegrendszernek: légzőgyakorlatok és vezetett relaxáció, akár egy hosszú nap végén."
+			}
+		},
+		"posts": {
+			"hatha-jogaora-elemei-nyujtas": {
+				"title": "Hatha jógaóra elemei 1: nyújtó gyakorlatok",
+				"desc": "Milyen elemekből áll egy hatha jógaóra? Az első rész a nyújtó gyakorlatokról: miért segítenek ellazulni, és mit adnak testnek és léleknek.",
+				"prev_title": "Hatha jógaóra elemei 1: nyújtó gyakorlatok | Olívia Jóga",
+				"prev_desc": "A nyújtó gyakorlatok, amiknél időt szánunk arra, hogy igazán bele tudjunk lazulni, a női, befogadó energiáknak adnak teret."
+			},
+			"hatha-jogaora-elemei-erosites": {
+				"title": "Hatha jógaóra elemei 2: erősítő gyakorlatok",
+				"desc": "A hatha jógaóra erősítő része: harcos pózok és dinamikus vinyászák, amelyek erőt, önbizalmat és tettrekészséget adnak. Kovács Olívia írása.",
+				"prev_title": "Hatha jógaóra elemei 2: erősítő gyakorlatok | Olívia Jóga",
+				"prev_desc": "A hősi pózok, a dinamikusabb vinyászák és minden, ami nagyobb izommunkát igényel, az önbizalmunkért, az erőért és a tettrekészségért felel."
+			},
+			"hatha-jogaora-elemei-vinyasza": {
+				"title": "Hatha jógaóra elemei 3: vinyásza és napüdvözlet",
+				"desc": "A vinyásza a légzéshez kötött mozgássor, például a napüdvözlet: az áramlás élménye a jógaórán, mint amikor önfeledten táncolsz vagy festesz.",
+				"prev_title": "Hatha jógaóra elemei 3: vinyásza, napüdvözlet | Olívia Jóga",
+				"prev_desc": "A vinyászák az áramlás élményét adják, mint amikor becsukod a szemed és önfeledten táncolsz, énekelsz, festesz."
+			},
+			"hatha-jogaora-elemei-egyensuly": {
+				"title": "Hatha jógaóra elemei 4: egyensúlygyakorlatok",
+				"desc": "Egyensúlygyakorlatok a jógában: miért segít a dristi, a figyelem egy nem mozgó pontra, és hogyan fejleszthető az egyensúly bármilyen korban.",
+				"prev_title": "Hatha jógaóra elemei 4: egyensúly | Olívia Jóga",
+				"prev_desc": "Amikor fizikailag fejlesztjük az egyensúlyérzékünket, a leghatékonyabb, ha egy nem mozgó pontra fókuszálunk. Ezt a figyelmet a jógában dristinek nevezzük."
+			},
+			"hatha-jogaora-elemei-relaxacio": {
+				"title": "Hatha jógaóra elemei 5: ráhangolódás és relaxáció",
+				"desc": "A jógaóra két keretadó része, a ráhangolódás és a záró relaxáció: miért fontos, még ha kívülről úgy tűnik is, hogy nem csinálunk semmit.",
+				"prev_title": "Hatha jógaóra elemei 5: ráhangolódás és relaxáció",
+				"prev_desc": "A kettő keretet ad az órának. Kívülről úgy tűnhet, mintha nem csinálnánk semmit, és ha tényleg nem csinálunk semmit, akkor tökéletesen csináljuk."
+			},
+			"a-nyujtas-hatasa": {
+				"title": "A nyújtás hatása a testre és a személyiségre",
+				"desc": "Mit ad a nyújtás a jógában? Az elengedés és a befogadás képességét fejleszti a testben és a fejben is. Kovács Olívia személyes tapasztalata.",
+				"prev_title": "A nyújtás hatása a személyiségre – Olívia Jóga – Online",
+				"prev_desc": "A nyújtások a jógában az elengedés és a befogadás képességét segítik. Nekem ez hozta a legtöbb változást, amikor elkezdtem gyakorolni."
+			},
+			"joga-es-pozitiv-gondolkodas": {
+				"title": "Jóga és pozitív gondolkodás: tényleg mindig pozitív?",
+				"desc": "Sokan azért érzik távolinak a jógát, mert a jógások mindig olyan pozitívak és motiváltak. De tényleg így van? Kovács Olívia írása.",
+				"prev_title": "Jóga = pozitív gondolkodás? – Olívia Jóga – Online",
+				"prev_desc": "Sokan azért érzik nagyon távolinak maguktól a jógát, mert a jógások mindig annyira pozitívak, motiváltak és tudatosak. De vajon ez tényleg így van?"
+			},
+			"lelki-egeszseg-vilagnapja": {
+				"title": "A lelki egészség világnapja: jóga a stressz ellen",
+				"desc": "Ősszel és télen könnyebben elfáradunk és stresszesebbek vagyunk. Hogyan segít a jóga a lelki egészségben és az ego félretételében?",
+				"prev_title": "A lelki egészség világnapja – Olívia Jóga – Online",
+				"prev_desc": "Ősszel és télen hajlamosabbak vagyunk a stresszesebb hétköznapokra. A jóga nem a lábunk nyakba tételéről szól, hanem arról, hogy félretesszük az egót."
+			},
+			"melyik-gondolkodas-egeszseges": {
+				"title": "Melyik gondolkodás az egészséges? Bűntudat helyett",
+				"desc": "Két gondolat egy esti hamburger után: bűntudat és ledolgozás, vagy elfogadás? Kovács Olívia arról, melyik gondolkodás az egészséges.",
+				"prev_title": "Szerinted melyik gondolkodás az egészséges?",
+				"prev_desc": "Két gondolat egy esti hamburger után. Nem is gondolnád, hányan gondolkoznak úgy, mint az első példa."
+			},
+			"legzessel-barmit-elerhetsz": {
+				"title": "Légzéssel bármit elérhetsz: légzés és idegrendszer",
+				"desc": "Hogyan irányítja a légzés az idegrendszert, és hogyan nyugtathatod meg magad tudatos légzéssel? Légzőgyakorlatok a jógából, Kovács Olíviától.",
+				"prev_title": "Légzéssel bármit elérhetsz – Olívia Jóga – Online",
+				"prev_desc": "Mikor a kutyám nagyot sóhajt, mindig viccelődök, hogy milyen nehéz lehet az élete. Pedig csodásan mutatja, hogyan irányítja a légzés az idegrendszert."
+			},
+			"zene-a-jogaoran": {
+				"title": "Zene a jógaórán: kell vagy nem kell?",
+				"desc": "Helye van-e a zenének a jógaórán, és ha igen, milyennek? Kovács Olívia arról, miért szeret a zene rezgéseire áramolni gyakorlás közben.",
+				"prev_title": "Zene a jóga órán: te hogy szereted? | Olívia Jóga",
+				"prev_desc": "Nagyon jó vitatéma lehetne, hogy egy jóga órán helye van-e a zenének, és ha igen, milyen zenének. Én imádok a zene rezgéseire áramolni."
+			},
+			"allj-meg-egy-pillanatra": {
+				"title": "Állj meg egy pillanatra! A jelenlét a jógában",
+				"desc": "Volt már, hogy örökre benne maradtál volna egy pillanatban? Nem a pillanat volt más, hanem a megélésed. A jelenlétről, Kovács Olívia írása.",
+				"prev_title": "Állj meg egy pillanatra! – Olívia Jóga – Online",
+				"prev_desc": "Volt már, hogy annyira jó volt egy pillanat, hogy legszívesebben örökre benne maradtál volna? Pedig nem a pillanat volt más, hanem a megélésed."
+			},
+			"pajzsmirigy-harmonizalas-jogaval": {
+				"title": "Pajzsmirigy jóga: ászanák alul- és túlműködésre",
+				"desc": "Pajzsmirigy harmonizálás jógával: nyugtató ászanák és légzés túlműködésre, élénkítő gyakorlatok alulműködésre. Kovács Olívia írása.",
+				"prev_title": "Pajzsmirigy jóga: ászanák alul- és túlműködő pajzsmirigyre",
+				"prev_desc": "Pajzsmirigy harmonizálás jógával: nyugtató ászanák és légzőgyakorlatok túlműködésre, élénkítő gyakorlatok alulműködésre. Kovács Olívia írása."
+			},
+			"mit-ad-a-joga": {
+				"title": "Mit ad a jóga a testnek és a léleknek?",
+				"desc": "Ráhangolódás, flow, erő, nyújtás, légzőgyakorlatok, relaxáció és meditáció: mit ad egy átlagos jógagyakorlás a testnek és a léleknek.",
+				"prev_title": "Mit ad a jóga? – Olívia Jóga – Online",
+				"prev_desc": "Mit ad a jóga? Ráhangolódás, flow, erő, nyújtás, légzőgyakorlatok, relaxáció és meditáció: amit egy „átlagos” jógagyakorlás tanít Olíviának."
+			},
+			"torodni-magaddal-nem-luxus": {
+				"title": "Törődni magaddal nem luxus, hanem példamutatás",
+				"desc": "Figyelni a tested jelzéseire, és változtatni, ha kell: nem önzés, hanem példamutatás. Kovács Olívia arról, miért fontos törődni magaddal.",
+				"prev_title": "Törődni magaddal nem luxus, hanem példamutatás",
+				"prev_desc": "Törődni magaddal, tudatosítani azt, hogy a tested mit akar üzenni, és változtatni, ha kell: menő!"
+			},
+			"meditacio": {
+				"title": "Meditáció kezdőknek: hogyan kezdj hozzá?",
+				"desc": "Tudtad, hogy a jógagyakorlás a meditációs állapot elérése miatt alakult ki? Egyszerű tanácsok, hogyan kezdj el meditálni, kezdőként is.",
+				"prev_title": "Meditáció – Olívia Jóga – Online",
+				"prev_desc": "Tudtad, hogy az, amit jógázásnak nevezünk, a meditációs állapot elérése miatt alakult ki? Pár tanács, hogyan kezdj meditálni."
+			},
+			"a-joga-8-aga-yama": {
+				"title": "A jóga 8 ága: 1. Yama, kapcsolódás a világhoz",
+				"desc": "Yama, a jóga 8 ágának első lépcsője: Patandzsali öt alapelve arról, hogyan kapcsolódsz a világhoz, az erőszakmentességtől kezdve.",
+				"prev_title": "A jóga 8 ága: 1. Yama, ahogy a világhoz kapcsolódsz",
+				"prev_desc": "Yama, a jóga 8 ágának első lépcsője: Patandzsali öt alapelve arról, hogyan kapcsolódsz a világhoz, az erőszakmentességtől kezdve. Kovács Olívia írása."
+			},
+			"a-joga-8-aga-niyama": {
+				"title": "A jóga 8 ága: 2. Niyama, ahogy magaddal bánsz",
+				"desc": "Niyama, a jóga 8 ágának második lépcsője: öt belső alapelv arról, hogyan bánsz magaddal, a tisztaságtól az elégedettségig.",
+				"prev_title": "A jóga 8 ága: 2. Niyama, ahogy magaddal bánsz",
+				"prev_desc": "Niyama, a jóga 8 ágának második lépcsője: öt belső alapelv arról, hogyan bánsz magaddal, például a tisztaság és az elégedettség. Kovács Olívia írása."
+			},
+			"a-joga-8-aga-aszana": {
+				"title": "A jóga 8 ága: 3. Ászana, a test nyelve",
+				"desc": "Az ászana, a jóga harmadik ága, nem a külső formáról vagy a hajlékonyságról szól, hanem a stabil és kényelmes tartásról kívül és belül.",
+				"prev_title": "Ászana, a test nyelve – A jóga 8 ága, 3. | Olívia Jóga",
+				"prev_desc": "Az ászana nem a külső formáról vagy hajlékonyságról szól, hanem a stabil és kényelmes tartásról kívül és belül."
+			},
+			"a-joga-8-aga-pranajama": {
+				"title": "Pránájáma: légzőgyakorlatok, a jóga 4. ága",
+				"desc": "Pránájáma, a jóga negyedik ága: prána (életerő) és jáma (uralni, kiterjeszteni). Hogyan lesz a tudatos légzés híd a test és az elme között?",
+				"prev_title": "Pránájáma (pranayama): a légzés a híd test és elme közt",
+				"prev_desc": "Pránájáma, a jóga negyedik ága: prána (életerő) és jáma (uralni, kiterjeszteni). Hogyan lesz a tudatos légzés híd a test és az elme között? Kovács Olívia írása."
+			},
+			"a-joga-8-aga-pratyahara": {
+				"title": "A jóga 8 ága: 5. Pratyahara, befelé fordulás",
+				"desc": "Pratyahara, a jóga ötödik ága: hogyan fordítod befelé a figyelmed, és hogyan teremtesz belső teret a zaj és az ingerek közepette.",
+				"prev_title": "Pratyahara, visszavonulás – A jóga 8 ága, 5. | Olívia Jóga",
+				"prev_desc": "Pratyahara, a jóga ötödik ága: hogyan fordítod befelé a figyelmedet, és hogyan teremtesz belső teret a zaj és az ingerek közepette. Kovács Olívia írása."
+			},
+			"a-joga-8-aga-dharana": {
+				"title": "A jóga 8 ága: 6. Dhárana, a koncentráció",
+				"desc": "Dhárana, a jóga hatodik ága: a figyelem egy ponton tartása, a légzésen, egy mantrán vagy a csenden, és a türelem, ami ehhez kell.",
+				"prev_title": "A jóga 8 ága: 6. Dhárana, fókusz – Olívia Jóga – Online",
+				"prev_desc": "Dhárana, a jóga hatodik ága: a figyelem egy ponton tartása, a légzésen, egy mantrán vagy a csenden, és a türelem, ami ehhez kell. Kovács Olívia írása."
+			},
+			"a-joga-8-aga-dhjana": {
+				"title": "A jóga 8 ága: 7. Dhjána, a meditáció",
+				"desc": "Dhjána, a jóga hetedik ága: amikor a koncentrációból áramlás lesz, a gondolatok elhalkulnak, és a meditáció már történik veled.",
+				"prev_title": "A jóga 8 ága: 7. Dhjána, amikor a figyelem elmélyül",
+				"prev_desc": "Dhjána, a jóga hetedik ága: amikor a koncentrációból áramlás lesz, a gondolatok elhalkulnak, és a meditáció történik veled. Kovács Olívia írása."
+			},
+			"a-joga-8-aga-szamadhi": {
+				"title": "A jóga 8 ága: 8. Szamádhi, eggyé válás",
+				"desc": "Szamádhi, a jóga nyolcadik, végső ága: nem cél, hanem állapot, ahol a gyakorló és a gyakorlat eggyé válik. Kovács Olívia írása.",
+				"prev_title": "A jóga 8 ága: 8. Szamádhi, eggyé válni a végtelennel",
+				"prev_desc": "Szamádhi, a jóga nyolcadik, végső ága: nem cél, hanem állapot, ahol a gyakorló és a gyakorlat eggyé válik. Kovács Olívia írása a jóga 8 ágáról."
+			}
+		},
+		"categories": {
+			"hatha-joga": {
+				"desc": "Kovács Olívia írásai a hatha jógaóra elemeiről: nyújtás, erősítés, vinyásza, egyensúly, ráhangolódás és relaxáció, kezdőknek is."
+			},
+			"elet-es-elme": {
+				"desc": "Írások az életről és az elméről a jóga szemszögéből: pozitív gondolkodás, lelki egészség, törődés magaddal. Kovács Olívia írásai."
+			},
+			"gyakorlas": {
+				"desc": "Gyakorlati írások a jógáról: légzés és idegrendszer, zene a jógaórán, pajzsmirigy jóga és meditáció. Kovács Olívia tanácsai."
+			},
+			"a-joga-8-aga": {
+				"desc": "A jóga 8 ága Patandzsali szerint, ágról ágra: yama, niyama, ászana, pránájáma, pratyahara, dhárana, dhjána és szamádhi."
+			}
+		}
 	}
 }

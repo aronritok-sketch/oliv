@@ -42,7 +42,7 @@ ONLINE_TIME = 'szerdánként 18:30-tól 20:00-ig'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.10.2'
+VERSION = '1.10.3'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -2009,6 +2009,7 @@ def wp_theme(pages, versions):
         'img_renamed': IMG_NAMES,  # the image positions chosen in the admin move with the new file names (setup)
     }
     apply_seo_1203(chrome)
+    apply_seo_1207(chrome)
     os.makedirs(os.path.join(OUT, 'data'), exist_ok=True)
     json.dump(chrome, open(os.path.join(OUT, 'data', 'site.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     os.makedirs(os.path.join(OUT, 'assets', 'img', 'theme'), exist_ok=True)
@@ -2056,13 +2057,50 @@ def apply_seo_1203(chrome):
             c = blob[k]['content']
             a = '<h2 class="hero__title" id="hero-title"><span class="hero__l1">Flow</span> <span class="hero__l2"><mark class="oj-breath">jóga</mark></span></h2>'
             assert a in c, k
-            c = c.replace(a, '<h1 class="hero__title" id="hero-title"><span class="hero__l1">Flow</span> <span class="hero__l2"><mark class="oj-breath">jóga</mark></span><span class="sr-only"> – Kovács Olívia jógaoktató</span></h1>')
+            c = c.replace(a, '<h1 class="hero__title" id="hero-title"><span class="hero__l1">Flow</span> <span class="hero__l2"><mark class="oj-breath">jóga</mark></span><span class="sr-only">, Kovács Olívia jógaoktató</span></h1>')
             c = c.replace('<h1 class="oj-was__h">jóga 21. kerület | Csepel</h1>', '<h2 class="oj-was__h">jóga 21. kerület | Csepel</h2>')
             blob[k]['content'] = c
     for k in ('', 'fooldal'):
         chrome['after']['pages'][k]['desc'] = HOME_DESC
     chrome['after']['pages']['arak']['desc'] = ARAK_DESC
     chrome['canonical_to'] = CANON
+    return chrome
+
+
+# Áron, 7 December 2026 (the Google result of „jóga csepel”: „Flow jóga - – Kovács Olívia jógaoktató” and a snippet of old
+# prices): „legyenek jók a meta leírások minden keresésre mindkét oldalon!” + „2 kötőjel se kell az oldalcímbe”. The site's
+# own pages get a title and description for what people search (Csepel, 18. kerület, Kovács Olívia, online), one separator
+# in every title; the articles that live on oliviajoga.online get that site's new ones (content-hu-online.json seo_1207).
+HU_SEO_1207 = {
+    '': ('Jóga Csepel és 18. kerület | Kovács Olívia jógaoktató',
+         'Kovács Olívia hatha flow jógaórái Csepelen és Pestszentlőrincen 2026. november 25-ig tartottak. Most élő online jógán gyakorolhatsz vele otthonról.'),
+    'rolam': ('Rólam: miért lettem jógaoktató? | Kovács Olívia',
+         'Kovács Olívia története: hogyan lett a mozgást nem szerető gyerekből jógaoktató, pre- és postnatális tréner. Ma élő online jógaórákat tart.'),
+    'esemenyek': ('Jóga események és fesztiválok | Kovács Olívia',
+         'Jóga fesztiválon és rendezvényen: Kovács Olívia szabadtéri jógaórái és workshopjai. Iratkozz fel a hírlevélre, és elsőként szól az újakról.'),
+    'jogarol': ('Írások a jógáról: hatha jóga, a jóga 8 ága | Kovács Olívia',
+         'Kovács Olívia írásai a hatha jógáról, a légzésről, a meditációról és a jóga 8 ágáról: tanácsok és gondolatok kezdőknek és haladóknak.'),
+    'munka': ('Te foglalkozol mással is, vagy csak a jógával? | Kovács Olívia',
+         'A leggyakoribb kérdés, amit az új vendégeimtől kapok: foglalkozom-e mással is a jóga mellett. Kovács Olívia válasza a jógáról és a munkáról.')
+}
+
+
+def apply_seo_1207(chrome):
+    online = json.load(open(os.path.join(THEME, 'demo', 'content-hu-online.json'), encoding='utf-8')).get('seo_1207', {})
+    for k, (t, d) in HU_SEO_1207.items():
+        for key in ((k, 'fooldal') if k == '' else (k,)):
+            chrome['pages'][key]['title'] = t
+            chrome['after']['pages'][key]['desc'] = d
+    for k, target in CANON.items():
+        slug = target.replace('%%ONLINE%%', '').strip('/')
+        post = online.get('posts', {}).get(slug)
+        if not post:
+            continue
+        t = post['title'] + ' | Kovács Olívia'
+        chrome['pages'][k]['title'] = t if len(t) <= 62 else post['title']
+        chrome['after']['pages'][k]['desc'] = post['desc']
+    for k, page in chrome['pages'].items():  # one separator, everywhere
+        assert page['title'].count(' | ') + page['title'].count(' – ') + page['title'].count(' - ') <= 1, (k, page['title'])
     return chrome
 
 

@@ -1560,10 +1560,10 @@ msgid "Online · live classes"
 msgstr "Online · élő órák"
 
 msgid "Live online yoga classes with Olivia Kovacs: group flow yoga on Wednesdays, individual online yoga, prenatal fitness, stretching, relaxation and breathing from home. Beginners welcome."
-msgstr "Élő online jógaórák Kovács Olíviával: csoportos flow jóga szerdánként, egyéni online jóga, kismamatorna, stretching, relaxáció és légzés otthonról. Kezdőknek is."
+msgstr "Élő online jógaórák Kovács Olíviával: csoportos flow jóga szerdánként, egyéni online jóga, kismamatorna, stretching és relaxáció otthonról."
 
 msgid "Online Yoga, Live from Home: Flow Yoga, Prenatal & One-to-One Classes | Olivia Jóga"
-msgstr "Online jóga és kismamatorna élőben, otthonról | Olívia Jóga"
+msgstr "Élő online jóga és kismamatorna otthonról | Olívia Jóga"
 
 msgid "Live online yoga classes with Olivia Kovacs: group flow yoga, individual online yoga, prenatal fitness, stretching, relaxation and breathing."
 msgstr "Élő online jógaórák Kovács Olíviával: csoportos flow jóga, egyéni online jóga, kismamatorna, stretching, relaxáció és légzés."

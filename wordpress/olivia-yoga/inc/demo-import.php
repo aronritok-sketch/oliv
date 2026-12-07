@@ -687,6 +687,61 @@ function oy_migrate_seo_1203() {
 }
 
 /**
+ * Áron, 7 December (a Google result of „jóga csepel”): „legyenek jók a meta leírások minden keresésre mindkét oldalon!” +
+ * „2 kötőjel se kell az oldalcímbe” – a search title and description for every page, class, article and category of the
+ * online site (content-hu-online.json seo_1207): written for what people search, one separator, no prices. Each is set
+ * only where the page still has what the live site showed (prev_*, as rendered) or nothing – a title or description she
+ * wrote herself stays. Once.
+ */
+function oy_migrate_seo_1207() {
+	$rev = '2026-12-07';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_seo_1207_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_seo_1207_rev', $rev );
+	$data = json_decode( (string) file_get_contents( oy_content_file() ), true );
+	$seo  = (array) ( $data['seo_1207'] ?? array() );
+	$done = 0;
+	foreach ( array( 'pages' => 'page', 'classes' => 'oy_class', 'posts' => 'post' ) as $group => $type ) {
+		foreach ( (array) ( $seo[ $group ] ?? array() ) as $slug => $s ) {
+			$post = get_page_by_path( (string) $slug, OBJECT, $type );
+			$id   = $post ? $post->ID : oy_import_target( (string) $slug, $type );
+			if ( ! $id ) { // a class whose public address is not its inner name (Olívia's renamed classes): by its address
+				foreach ( get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids' ) ) as $pid ) {
+					if ( str_ends_with( untrailingslashit( (string) wp_parse_url( get_permalink( $pid ), PHP_URL_PATH ) ), '/' . $slug ) ) {
+						$id = $pid;
+						break;
+					}
+				}
+			}
+			if ( ! $id ) {
+				continue;
+			}
+			foreach ( array( 'title' => 'oy_seo_title', 'desc' => 'oy_seo_desc' ) as $field => $meta ) {
+				if ( empty( $s[ $field ] ) ) {
+					continue;
+				}
+				$have = trim( (string) get_post_meta( $id, $meta, true ) );
+				$prev = trim( (string) ( $s[ 'prev_' . $field ] ?? '' ) );
+				$same = '' !== $prev && ( $have === $prev || ( 'desc' === $field && oy_desc_fit( wp_strip_all_tags( $have ) ) === $prev ) );
+				if ( '' === $have || $same ) {
+					update_post_meta( $id, $meta, (string) $s[ $field ] );
+					$done++;
+				}
+			}
+		}
+	}
+	foreach ( (array) ( $seo['categories'] ?? array() ) as $slug => $s ) {
+		$term = get_term_by( 'slug', (string) $slug, 'category' );
+		if ( $term && '' === trim( (string) $term->description ) && ! empty( $s['desc'] ) ) {
+			wp_update_term( $term->term_id, 'category', array( 'description' => (string) $s['desc'] ) );
+			$done++;
+		}
+	}
+	return $done ? array( sprintf( '%d search titles and descriptions (7 December)', $done ) ) : array();
+}
+
+/**
  * Áron, 7 December: „tedd bele a gyikbe, hogy férfiak is jöhetnek? válaszként fogalmazd bele, hogy a kismamatornán kívül
  * bármelyikre, sőt! Sok férfi járt hozzám személyesen is jógázni, és hogy miért hasznos férfiaknak a jóga. a végére pedig
  * tedd bele pontosan megfogalmazva, hogy a jóga eredete is férfitól származik” – a new question after „Mennyire nehezek a

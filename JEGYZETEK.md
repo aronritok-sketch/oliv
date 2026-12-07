@@ -2616,6 +2616,20 @@
   rá a szövegét – a GYIK rajzolása után. Ezért a linkelés (`oy_faq_private_link`) most a szerkesztő lépése után is lefut
   (`oy_main_transform`, a GYIK-válaszokban), és az admin-entitásokat (pl. `&oacute;`) is kezeli. Helyben végpontig
   kipróbálva egy szerkesztővel hozzáírt mondattal. Tesztek: 2100 sikeres, 0 hibás.
+- **2026-12-07 – Keresési címek és leírások mindkét oldalon, egy elválasztóval (oliviajoga.online 3.12.64, oliviajoga.hu 1.10.3).**
+  - Áron (a „jóga csepel” Google-találat képével: „Flow jóga - – Kovács Olívia jógaoktató”, régi árakkal): „legyenek jók a
+    meta leírások minden keresésre mindkét oldalon!” + „2 kötőjel se kell az oldalcímbe”.
+  - Az élő .hu főoldalon az árak már nem voltak benne – a Google egy régebbi bejárás szövegét mutatta, a címet pedig a rejtett
+    h1-ből („Flow jóga – Kovács Olívia…”) rakta össze, mert a régi cím („…korábban Csepelen”) gyenge találat volt.
+  - .hu: főoldal „Jóga Csepel és 18. kerület | Kovács Olívia jógaoktató” + „…Csepelen és Pestszentlőrincen 2026. november
+    25-ig tartottak. Most élő online jógán…”; a rejtett h1-ben kötőjel helyett vessző; Rólam, Események, Jógáról, Munka új
+    leírás; a cikkek címe egy elválasztóval, leírásuk a .online megfelelőjéé (`HU_SEO_1207`, `apply_seo_1207`).
+  - .online: minden oldal, óra, cikk és kategória új címet és leírást kap (`content-hu-online.json` `seo_1207`,
+    `oy_migrate_seo_1207`) – csak ahol még az eddigi élő szöveg vagy semmi áll, Olívia sajátja marad; az alapcím „Cím |
+    Olívia Jóga” (a „– Olívia Jóga – Online” helyett), a főoldal „Élő online jóga és kismamatorna otthonról | Olívia Jóga”.
+  - Szabályok: legfeljebb egy elválasztó, cím ≤ 62, leírás 115–158 karakter, árak nélkül, a keresett szavakkal
+    (online jóga, kismamatorna, egyéni online jóga, stretching, légzés, a jóga 8 ága, Csepel, 18. kerület). Teszt őrzi.
+  - Tesztek: 2103 sikeres, 0 hibás; .hu: 4390 + 1385, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
