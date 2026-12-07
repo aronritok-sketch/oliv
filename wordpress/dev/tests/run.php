@@ -1189,6 +1189,23 @@ test( 'Olívia 19 Nov: the calendar shows only the day she taps, opens like on t
 		wp_delete_post( $x, true );
 	}
 	false === $mrev ? delete_option( 'oy_faq_men_rev' ) : update_option( 'oy_faq_men_rev', $mrev );
+	// Áron, 7 December: „itt legyen anchor text az online jóga. linkeld az aloldalt … meg a következő kérdésnél is”
+	$la  = wp_insert_post( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'post_title' => 'Elég ügyes vagyok a jógához?', 'post_content' => '<p>Dinamikus.</p><p>Ha még mindig bizalmatlan vagy, hogy ez neked való-e, próbáld ki velem az egyéni jógát. </p>' ) );
+	$lb  = wp_insert_post( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'post_title' => 'Mennyire nehezek a csoportos jóga órák?', 'post_content' => '<p>Semmi nem kötelező.</p><p>Ha még mindig bizalmatlan vagy, próbáld ki velem az egyéni jógát. </p>' ) );
+	update_option( 'oy_edition', 'hu-online' );
+	$lrev = get_option( 'oy_faq_links_rev' );
+	delete_option( 'oy_faq_links_rev' );
+	$l1 = oy_migrate_faq_links_1207();
+	delete_option( 'oy_faq_links_rev' );
+	$l2 = oy_migrate_faq_links_1207();
+	$lu = oy_class_url( 'egyeni-online-joga' );
+	update_option( 'oy_edition', 'fort-myers' );
+	$ca = get_post_field( 'post_content', $la );
+	$cb = get_post_field( 'post_content', $lb );
+	wp_delete_post( $la, true );
+	wp_delete_post( $lb, true );
+	false === $lrev ? delete_option( 'oy_faq_links_rev' ) : update_option( 'oy_faq_links_rev', $lrev );
+	ok( 2 === count( $l1 ) && ! $l2 && str_contains( $ca, 'próbáld ki velem az egyéni <a href="' . esc_url( $lu ) . '">online jógát</a>.' ) && str_contains( $cb, 'próbáld ki velem az egyéni <a href="' . esc_url( $lu ) . '">online jógát</a>.' ), 'FAQ: „… próbáld ki velem az egyéni online jógát” linked to the one-to-one page in both answers, once (Áron, 7 December)' );
 	$oj  = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
 	$ojq = array_column( $oj['faqs'], 'q' );
 	ok( array_search( OY_1207_MEN_Q, $ojq, true ) === array_search( 'Mennyire nehezek a csoportos jóga órák?', $ojq, true ) + 1, '… and in the online edition\'s content for a new install' );

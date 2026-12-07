@@ -721,6 +721,36 @@ function oy_migrate_faq_men_1207() {
 }
 
 /**
+ * Áron, 7 December (the end of „Elég ügyes vagyok a jógához?”): „itt legyen anchor text az online jóga. linkeld az
+ * aloldalt” – „meg a következő kérdésnél is” („Mennyire nehezek a csoportos jóga órák?”). Her sentence „… próbáld ki velem
+ * az egyéni jógát.” becomes „… az egyéni <a>online jógát</a>.”, the link to the one-to-one online yoga page. Once, only
+ * where her sentence is still there and not linked yet.
+ */
+function oy_migrate_faq_links_1207() {
+	$rev = '2026-12-07';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_faq_links_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_faq_links_rev', $rev );
+	$url = oy_class_url( 'egyeni-online-joga' );
+	$log = array();
+	foreach ( array( 'Elég ügyes vagyok a jógához?', 'Mennyire nehezek a csoportos jóga órák?' ) as $q ) {
+		foreach ( get_posts( array( 'post_type' => 'oy_faq', 'post_status' => array( 'publish', 'draft', 'pending', 'private' ), 'numberposts' => -1, 'title' => $q ) ) as $faq ) {
+			$html = (string) $faq->post_content;
+			if ( $faq->post_title !== $q || str_contains( $html, 'egyeni-online-joga' ) ) {
+				continue;
+			}
+			$new = (string) preg_replace( '/(próbáld ki velem az egyéni)(?:\s|&nbsp;|\x{00A0})+jógát\./u', '$1 <a href="' . esc_url( $url ) . '">online jógát</a>.', $html, 1 );
+			if ( $new !== $html ) {
+				wp_update_post( wp_slash( array( 'ID' => $faq->ID, 'post_content' => $new ) ) );
+				$log[] = 'FAQ link: ' . $q;
+			}
+		}
+	}
+	return $log;
+}
+
+/**
  * The cancellation question of the FAQ says that a paid but missed group class can still be watched and talked about
  * (Olívia, 19 November: „Mindenhova, az egész oldalon írjuk oda a lemondáshoz …”); the notes on the pages get it as they
  * are drawn (oy_with_noshow). Once; an answer that already says so stays.

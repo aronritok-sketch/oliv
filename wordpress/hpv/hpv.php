@@ -69,6 +69,7 @@ add_action( 'hpv_child_setup', function ( $from, $to, $slug ) {
 	$log = array_merge( $log, oy_migrate_1126() ); // no reminder about passes about to expire on the online site (once)
 	$log = array_merge( $log, oy_migrate_1126b() ); // the Motibro email: a saved copy of its old closing and button goes to the new steps and the lost password button (once)
 	$log = array_merge( $log, oy_migrate_faq_men_1207() ); // the FAQ: men are welcome too (once; not again if she deleted it)
+	$log = array_merge( $log, oy_migrate_faq_links_1207() ); // two FAQ answers: „egyéni online jógát” linked to its page (once; only her sentence as she wrote it)
 	kses_remove_filters();
 	$log = array_merge( $log, oy_import_all( false ) );
 	kses_init_filters();

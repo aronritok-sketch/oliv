@@ -2595,6 +2595,12 @@
     az egyéni bérleteké zöld „EGYÉNI”. A termékek nevét nem írtam át (Olívia adja, máshol is szerepel).
   - Élő ellenőrzés közben: a kapcsolat oldalon a visszahívás-kérő telefonmező kerete halvány rózsaszín volt – most az is
     a közös, mindig látszó keret. Tesztek: 2098 sikeres, 0 hibás.
+- **2026-12-07 – .online GYIK: „… próbáld ki velem az egyéni online jógát” linkkel (oliviajoga.online 3.12.60).**
+  - Áron: „itt legyen anchor text az online jóga. linkeld az aloldalt” + „meg a következő kérdésnél is”.
+  - Olívia saját mondata az „Elég ügyes vagyok a jógához?” és a „Mennyire nehezek a csoportos jóga órák?” válasz végén:
+    „az egyéni jógát” → „az egyéni <a>online jógát</a>” – az egyéni online jóga aloldalára. Egyszeri migráció
+    (`oy_migrate_faq_links_1207`), csak ahol a mondata még így áll. Tesztek: 2099 sikeres, 0 hibás.
+  - Megjegyzés: a vizuális szerkesztő (oye) linket nem enged – ha Olívia ott írja át ezt a bekezdést, a link kiesik.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
