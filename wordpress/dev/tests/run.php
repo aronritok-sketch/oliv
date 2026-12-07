@@ -1171,6 +1171,27 @@ test( 'Olívia 19 Nov: the calendar shows only the day she taps, opens like on t
 	wp_delete_post( $faq, true );
 	false === $nrev ? delete_option( 'oy_noshow_rev' ) : update_option( 'oy_noshow_rev', $nrev );
 	ok( $nl && ! $nl2 && str_contains( $fc, 'előtte lemondhatod. If you paid for the group class but cannot be there, you can still watch it again for a week and join the conversation afterwards. Az egyéni órát' ), 'the FAQ answer gets the sentence before the one-to-one rule, once' );
+	// Áron, 7 December: „tedd bele a gyikbe, hogy férfiak is jöhetnek?” – once, after „Mennyire nehezek…”, the ones after it one down
+	$fa  = wp_insert_post( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'post_title' => 'Mennyire nehezek a csoportos jóga órák?', 'post_content' => '<p>x</p>', 'menu_order' => 3 ) );
+	$fb  = wp_insert_post( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'post_title' => 'Mit kell előkészítenem az órára?', 'post_content' => '<p>y</p>', 'menu_order' => 4 ) );
+	update_option( 'oy_edition', 'hu-online' );
+	$mrev = get_option( 'oy_faq_men_rev' );
+	delete_option( 'oy_faq_men_rev' );
+	$m1 = oy_migrate_faq_men_1207();
+	delete_option( 'oy_faq_men_rev' );
+	$m2 = oy_migrate_faq_men_1207();
+	update_option( 'oy_edition', 'fort-myers' );
+	$men = get_posts( array( 'post_type' => 'oy_faq', 'post_status' => 'any', 'numberposts' => -1, 'title' => OY_1207_MEN_Q ) );
+	$mt  = $men ? wp_strip_all_tags( $men[0]->post_content ) : '';
+	ok( 1 === count( $m1 ) && ! $m2 && 1 === count( $men ) && 4 === (int) $men[0]->menu_order && 5 === (int) get_post_field( 'menu_order', $fb ) && 3 === (int) get_post_field( 'menu_order', $fa ), 'FAQ „Férfiak is jöhetnek az óráidra?”: added once, right after „Mennyire nehezek…”, the next one moves down (Áron, 7 December)' );
+	ok( str_starts_with( $mt, 'Igen, sőt! A kismamatornán kívül bármelyik órámra' ) && str_contains( $mt, 'Személyesen is sok férfi járt hozzám jógázni.' ) && str_contains( $mt, 'Patandzsali' ) && str_contains( $mt, 'Szvátmárama' ) && str_contains( $mt, 'az első jógi, az Ádijógi maga Síva volt' ), '… the answer: any class but the prenatal one, men came to her in person, why it is good for men, the origin of yoga at the end' );
+	foreach ( array_merge( array( $fa, $fb ), wp_list_pluck( $men, 'ID' ) ) as $x ) {
+		wp_delete_post( $x, true );
+	}
+	false === $mrev ? delete_option( 'oy_faq_men_rev' ) : update_option( 'oy_faq_men_rev', $mrev );
+	$oj  = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
+	$ojq = array_column( $oj['faqs'], 'q' );
+	ok( array_search( OY_1207_MEN_Q, $ojq, true ) === array_search( 'Mennyire nehezek a csoportos jóga órák?', $ojq, true ) + 1, '… and in the online edition\'s content for a new install' );
 	$po = (string) file_get_contents( get_template_directory() . '/languages/hu_HU.po' );
 	ok( str_contains( $po, 'msgstr "Ha befizetted a csoportos órát, de nem tudsz ott lenni, ugyanúgy visszanézheted egy hétig, és utólag a közös beszélgetésbe is bekapcsolódhatsz."' ), 'in Hungarian: „Ha befizetted a csoportos órát, de nem tudsz ott lenni, ugyanúgy visszanézheted egy hétig …”' );
 } );

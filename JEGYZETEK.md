@@ -2556,6 +2556,17 @@
 - **2026-12-07 – Fiók, Egyéni óra fül: nincs még egyszer az árlista (olivia-studio 1.34.5, oliviajoga.online 3.12.56).**
   - Áron: „.online-on a fiókomban nem kellenek újra az árak az egyéni órák pont alatt.” – a fiókban a kérőűrlap csak a kártyákat
     mutatja (`private_form( true )`); az egyéni óra kérőoldalán az árak maradnak a kártyák alatt. Tesztek: 2093 sikeres, 0 hibás.
+- **2026-12-07 – .online GYIK: „Férfiak is jöhetnek az óráidra?” (oliviajoga.online 3.12.57).**
+  - Áron: „tedd bele a gyikbe, hogy férfiak is jöhetnek? … a kismamatornán kívül bármelyikre, sőt! Sok férfi járt hozzám
+    személyesen is jógázni, és hogy miért hasznos férfiaknak a jóga. a végére … pontosan megfogalmazva, hogy a jóga eredete is
+    férfitól származik.”
+  - Új kérdés a „Mennyire nehezek a csoportos jóga órák?” után (a többi eggyel lejjebb), nem a főoldalon: igen, sőt – a
+    kismamatornán kívül bármelyik órára; személyesen is sok férfi járt hozzá; miért jó férfiaknak (mozgékonyság a csípőben,
+    combhajlítókban, vállban és hátban; törzserő és egyensúly más sportokhoz és a sérülések megelőzéséhez; stressz, alvás,
+    a test jelzéseinek figyelése); a végén: a hagyomány szerint az első jógi, az Ádijógi Síva volt, a Jóga-szútrákat
+    Patandzsali foglalta össze, a Hatha-jóga-pradípikát Szvátmárama jógi írta a 15. században.
+  - Élesen egyszeri migráció (`oy_migrate_faq_men_1207`, hpv.php); új telepítésnél a content-hu-online.json-ból.
+    Tesztek: 2096 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

@@ -687,6 +687,40 @@ function oy_migrate_seo_1203() {
 }
 
 /**
+ * Áron, 7 December: „tedd bele a gyikbe, hogy férfiak is jöhetnek? válaszként fogalmazd bele, hogy a kismamatornán kívül
+ * bármelyikre, sőt! Sok férfi járt hozzám személyesen is jógázni, és hogy miért hasznos férfiaknak a jóga. a végére pedig
+ * tedd bele pontosan megfogalmazva, hogy a jóga eredete is férfitól származik” – a new question after „Mennyire nehezek a
+ * csoportos jóga órák?” (the ones after it move one down). Once; not again if the question is there (or she deleted it).
+ */
+const OY_1207_MEN_Q = 'Férfiak is jöhetnek az óráidra?';
+
+function oy_migrate_faq_men_1207() {
+	$rev = '2026-12-07';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_faq_men_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_faq_men_rev', $rev );
+	if ( get_posts( array( 'post_type' => 'oy_faq', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids', 'title' => OY_1207_MEN_Q ) ) ) {
+		return array();
+	}
+	$data = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
+	$new  = current( array_filter( (array) ( $data['faqs'] ?? array() ), fn( $f ) => OY_1207_MEN_Q === ( $f['q'] ?? '' ) ) );
+	if ( ! $new ) {
+		return array();
+	}
+	$after = get_posts( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'numberposts' => 1, 'title' => 'Mennyire nehezek a csoportos jóga órák?' ) );
+	$all   = get_posts( array( 'post_type' => 'oy_faq', 'post_status' => array( 'publish', 'draft', 'pending', 'private' ), 'numberposts' => -1 ) );
+	$at    = $after ? (int) $after[0]->menu_order + 1 : 1 + max( array_merge( array( -1 ), array_map( fn( $f ) => (int) $f->menu_order, $all ) ) );
+	foreach ( $all as $f ) {
+		if ( (int) $f->menu_order >= $at ) {
+			wp_update_post( array( 'ID' => $f->ID, 'menu_order' => (int) $f->menu_order + 1 ) );
+		}
+	}
+	$id = wp_insert_post( wp_slash( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'post_title' => OY_1207_MEN_Q, 'post_content' => wpautop( esc_html( $new['a'] ) ), 'menu_order' => $at ) ) );
+	return $id && ! is_wp_error( $id ) ? array( 'FAQ: ' . OY_1207_MEN_Q ) : array();
+}
+
+/**
  * The cancellation question of the FAQ says that a paid but missed group class can still be watched and talked about
  * (Olívia, 19 November: „Mindenhova, az egész oldalon írjuk oda a lemondáshoz …”); the notes on the pages get it as they
  * are drawn (oy_with_noshow). Once; an answer that already says so stays.
