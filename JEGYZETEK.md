@@ -2540,6 +2540,14 @@
   - Most: a .hu oldalai 2×3-as rácsban (Főoldal, Rólam / Események, Árak / Jógáról, Kapcsolat), vékony vonal alatt az online
     oldal linkjei egyesével (Bejelentkezés & jóga bérlet, Online órák, Online kismamatorna); minden sor egyforma magas
     (WebKit: iPhone 14 Pro, SE, asztali).
+- **2026-12-07 – oliviajoga.hu: a .online betűje és zöld/magenta színei (oliviajoga.hu 1.9.7).**
+  - Áron: „Legyen ugyanolyan a betűtípus a .hu-n, mint a .online-on. A zöld és a magenta színe is legyen ugyanolyan mindenhol
+    a .hu-n, mint a .online-on.”
+  - Szöveg: Cabin (Quicksand helyett; a címek Anton maradnak) – a statikus fejléc és a WP-téma is a Cabint tölti.
+  - Zöldek: forest #002E2C, moss #002220, fern #3E7C64, ink #072624, text #1E3432 (+ muted, line, rule, sage-soft);
+    magenta: orchid #DB2E5C, orchid-dark #B5214A, pink #E63462, pink-soft #FCE4EA – az online.css értékei, az oliviajoga.css
+    végén. A beégetett árnyékok, a logó hulláma és a böngészősáv színe (#002E2C) is átállítva. A lila, a barack és a krém
+    háttér a .hu saját színe marad.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

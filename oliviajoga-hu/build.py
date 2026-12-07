@@ -42,7 +42,7 @@ ONLINE_TIME = 'szerdánként 18:30-tól 20:00-ig'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.9.6'
+VERSION = '1.9.7'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -1010,12 +1010,12 @@ def document(p, body, cls, schema, image=None):
 <title>{esc(p["title"])}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{esc(canon)}">
-{robots}<meta name="theme-color" content="#2B5036">
+{robots}<meta name="theme-color" content="#002E2C">
 <meta property="og:site_name" content="{esc(SITE_TITLE)}"><meta property="og:locale" content="hu_HU"><meta property="og:type" content="{"article" if cls == "is-post" else "website"}">
 <meta property="og:title" content="{esc(p["title"])}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canon)}">
 {og_img}<link rel="icon" href="{asset("icons/favicon.svg")}" type="image/svg+xml"><link rel="icon" href="{asset("icons/favicon-48.png")}" sizes="48x48" type="image/png"><link rel="icon" href="{asset("icons/favicon-96.png")}" sizes="96x96" type="image/png"><link rel="icon" href="{asset("icons/favicon-192.png")}" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="{asset("icons/apple-touch-icon.png")}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Quicksand:wght@400..700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Cabin:ital,wght@0,400..700;1,400..700&amp;display=swap">
 <link rel="stylesheet" href="{asset("site.css")}?v={v}">
 <link rel="stylesheet" href="{asset("oliviajoga.css")}?v={v}">
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>

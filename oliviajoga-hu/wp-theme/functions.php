@@ -204,7 +204,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_dequeue_style( 'parent-style' ); // iu_theme's base styles reset type and spacing
 	wp_dequeue_style( 'style' );        // style.css only holds the theme header
 	$v = oj_data()['version'] ?? null;
-	wp_enqueue_style( 'oj-fonts', 'https://fonts.googleapis.com/css2?family=Anton&family=Quicksand:wght@400..700&display=swap', array(), null );
+	wp_enqueue_style( 'oj-fonts', 'https://fonts.googleapis.com/css2?family=Anton&family=Cabin:ital,wght@0,400..700;1,400..700&display=swap', array(), null );
 	wp_enqueue_style( 'oj-site', get_stylesheet_directory_uri() . '/assets/site.css', array(), $v );
 	wp_enqueue_style( 'oj-oliviajoga', get_stylesheet_directory_uri() . '/assets/oliviajoga.css', array( 'oj-site' ), $v );
 	wp_enqueue_script( 'oj-site', get_stylesheet_directory_uri() . '/assets/site.js', array(), $v, array( 'strategy' => 'defer', 'in_footer' => true ) );
@@ -263,7 +263,7 @@ add_action( 'wp_head', function () {
 	$title = wp_get_document_title();
 	echo '<meta name="description" content="' . esc_attr( $p['desc'] ) . '">' . "\n";
 	echo '<link rel="canonical" href="' . esc_url( $canon ) . '">' . "\n";
-	echo '<meta name="theme-color" content="#2B5036">' . "\n";
+	echo '<meta name="theme-color" content="#002E2C">' . "\n";
 	echo '<meta property="og:site_name" content="' . esc_attr( oj_data()['site_title'] ?? '' ) . '"><meta property="og:locale" content="hu_HU"><meta property="og:type" content="' . ( 'is-post' === $p['cls'] ? 'article' : 'website' ) . '">' . "\n";
 	echo '<meta property="og:title" content="' . esc_attr( $title ) . '"><meta property="og:description" content="' . esc_attr( $p['desc'] ) . '"><meta property="og:url" content="' . esc_url( $canon ) . '">' . "\n";
 	if ( ! empty( $p['image'] ) ) { // the page's first photo (sharing on Facebook, Messenger …)
