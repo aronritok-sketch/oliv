@@ -4132,7 +4132,7 @@ test( 'Olívia\'s doc of 14 November, past midnight: the price cards look the sa
 	ok( ! str_contains( $fr, 'oj-only-me' ), 'the home page: no „A képedet csak én látom” badge („szedjük ki mindenhonnan”)' );
 	$p_pren = strpos( $fr, 'id="kismamatorna"' );
 	$p_priv = strpos( $fr, 'id="egyeni"' );
-	ok( false !== $p_pren && false !== $p_priv && $p_pren < $p_priv, 'home: the prenatal block comes before the one-to-one block („az egyéni online jógaórát és a kismamatornát a főoldalon cseréljük meg”)' );
+	ok( false !== $p_pren && false !== $p_priv && $p_priv < $p_pren, 'home: the one-to-one block comes before the prenatal block again (Áron, 7 December: „ezt a 2 blokkot cseréld ki a főoldalon”)' );
 	ok( str_contains( $fr, '<section class="section section--pale oj-prenatal"' ) && str_contains( $fr, '<section class="section oj-private"' ), '… each block keeps its own background (the green card of the one-to-one block stays on the light one)' );
 	$w_pren = strpos( $fr, esc_html__( 'Prenatal fitness online', 'olivia-yoga' ) . '</h3>' );
 	$w_priv = strpos( $fr, esc_html__( 'Individual online yoga', 'olivia-yoga' ) . '</h3>' );

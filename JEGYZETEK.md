@@ -2483,6 +2483,13 @@
   - A mobilos szabály felkerült a közös tudásbázisba (hlprv `DONTESEK.md`, 1. fejezet), minden projektre.
   - Tesztek: 2085 sikeres, 0 hibás.
 
+- **2026-12-07 – Főoldal: az egyéni jógaóra újra a kismamatorna fölött (oliviajoga.online 3.12.52).**
+  - Áron: „ezt a 2 blokkot cseréld ki a főoldalon” – az „Egyéni online jógaóra, teljesen rád szabva” blokk került előre,
+    alá az „Online kismamatorna: felkészülés a szülésre, biztonságban” (11.14-én Olívia kérésére fordítva volt).
+  - Mindkét blokk megtartotta a saját hátterét és a képoldalt: egyéni = fehér háttér, szöveg balra / kép jobbra;
+    kismamatorna = világos sárga háttér, kép balra / szöveg jobbra – így a cikk-cakk és a háttérváltás is megmarad.
+  - Tesztek: 2085 sikeres, 0 hibás.
+
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
 - Tagság: csomagváltás (upgrade/downgrade), szüneteltetés, próbaidőszak – ha kell.
