@@ -2529,6 +2529,10 @@
   - Telefonon és tableten (≤ 899 px vagy érintőképernyő) nincs lebegés (a képek eltérő ütemben mozogtak, szétcsúsztak a sorok);
     a beúszás és a színes kiemelés marad. A cellák `clip-path: inset(0 round …)`-tal vágnak (Safari a kinagyított képet a mozgó
     cellában szögletesen engedte ki). WebKit iPhone: a sorok egy vonalban, a kiemelt kép és a pink keret is kerek.
+- **2026-12-07 – oliviajoga.hu főoldal: a „Flow jóga” telefonon egy sorban, középen (oliviajoga.hu 1.9.4).**
+  - Áron (iPhone): „Mobilon ez nem néz ki jól. Legyen inkább középen egy sorban.”
+  - 960 px alatt (telefon, tablet): a cím egy sorban, középen (15,5vw, SE-n is kifér); a kis felirat középen, a pink vonal
+    fölötte; a két gomb egymás alatt, egyforma szélességben. Asztali nézet nem változott. WebKit: iPhone 14 Pro, SE, iPad Mini.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

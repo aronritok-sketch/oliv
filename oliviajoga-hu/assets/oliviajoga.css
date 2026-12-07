@@ -863,3 +863,17 @@ html, body { overflow-x: clip; }
 	.drawer { padding-top: calc(var(--header-h) + 6px + env(safe-area-inset-top, 0px)); }
 	.drawer > nav { gap: 10px; }
 }
+
+/* The hero on a phone and a tablet (one column, under 960 px) – Áron, 2026-12-07 (iPhone): „Mobilon ez nem néz ki jól.
+   Legyen inkább középen egy sorban”: „Flow jóga” on one line, in the middle, the small line above it in the middle too
+   (its dash above it), the two buttons centred under it. */
+@media (max-width: 959px) {
+	.oj-hero .hero__text { text-align: center; }
+	.oj-hero .hero__text .kicker { display: block; line-height: 1.6; }
+	.oj-hero .hero__text .kicker::before { display: block; margin: 0 auto .7rem; }
+	.oj-hero .hero__title { font-size: clamp(2.9rem, 15.5vw, 6.2rem); white-space: nowrap; }
+	.oj-hero .hero__title > span { display: inline-block; }
+	.oj-hero .hero__title mark { margin-left: 0; }
+	.oj-hero .oj-twins { margin-inline: auto; justify-content: center; }
+	.oj-hero .oj-twins .btn { flex-basis: 100%; }
+}
