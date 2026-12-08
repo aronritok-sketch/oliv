@@ -687,6 +687,56 @@ function oy_migrate_seo_1203() {
 }
 
 /**
+ * Áron, 8 December, two cards of the one-to-one online yoga page (/online-orak/egyeni-online-joga/):
+ * „Fáj a derekad?” – „ezt a részt írd át erre: …”, the sentence about the lower back in his words;
+ * „Többet szeretnél megtudni a jógáról?” – „itt a pózokat írd át ászanákra”.
+ * Once; only where the old words are still there word for word (the page, and the page editor's text, if she saved one).
+ */
+const OY_1208_BACK_OLD = 'A derék sokszor a csípő merevségét és a gyenge hasizmokat fizeti meg. Megkeressük, mi húzza, és lépésről lépésre dolgozunk rajta, a te határaidon belül.';
+const OY_1208_BACK_NEW = 'A derék sokszor a merev csípő és a kevésbé aktív törzsizmok miatt veszi át a terhelés egy részét. Megkeressük, hol van szükség több mobilitásra és erőre, és lépésről lépésre dolgozunk az egyensúly visszaállításán a saját tempódban, a tested határait tiszteletben tartva.';
+const OY_1208_ASANA_OLD = 'tanulhatod meg az alapokat: a pózokat, a légzést';
+const OY_1208_ASANA_NEW = 'tanulhatod meg az alapokat: az ászanákat, a légzést';
+
+function oy_migrate_back_1208() {
+	$rev = '2026-12-08';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_back_1208_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_back_1208_rev', $rev );
+	$swap = array( OY_1208_BACK_OLD => OY_1208_BACK_NEW, OY_1208_ASANA_OLD => OY_1208_ASANA_NEW );
+	$plain = fn( $h ) => str_replace( array( '&nbsp;', '&#160;', "\xC2\xA0" ), ' ', (string) $h );
+	$log   = array();
+	$post  = get_page_by_path( 'egyeni-online-joga', OBJECT, 'oy_class' );
+	if ( $post ) {
+		$was = (string) $post->post_content;
+		$now = strtr( $was, $swap );
+		if ( $now !== $was ) {
+			kses_remove_filters();
+			wp_update_post( wp_slash( array( 'ID' => $post->ID, 'post_content' => $now ) ) );
+			kses_init_filters();
+			$log[] = 'egyeni-online-joga: the lower back sentence and „az ászanákat” (8 December)';
+		}
+	}
+	if ( function_exists( 'oye_edits' ) ) {
+		$e     = oye_edits();
+		$fixed = 0;
+		foreach ( (array) ( $e['t'] ?? array() ) as $k => $v ) {
+			$was = $plain( $v );
+			$now = strtr( $was, $swap );
+			if ( $now !== $was ) {
+				$e['t'][ $k ] = $now;
+				++$fixed;
+			}
+		}
+		if ( $fixed ) {
+			update_option( 'oye_edits', $e, true );
+			$log[] = 'page editor: the same two changes in her saved text';
+		}
+	}
+	return $log;
+}
+
+/**
  * Áron, 7 December (a Google result of „jóga csepel”): „legyenek jók a meta leírások minden keresésre mindkét oldalon!” +
  * „2 kötőjel se kell az oldalcímbe” – a search title and description for every page, class, article and category of the
  * online site (content-hu-online.json seo_1207): written for what people search, one separator, no prices. Each is set

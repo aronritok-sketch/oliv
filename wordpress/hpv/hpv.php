@@ -71,6 +71,7 @@ add_action( 'hpv_child_setup', function ( $from, $to, $slug ) {
 	$log = array_merge( $log, oy_migrate_faq_men_1207() ); // the FAQ: men are welcome too (once; not again if she deleted it)
 	$log = array_merge( $log, oy_migrate_faq_links_1207() ); // two FAQ answers: „egyéni online jógát” linked to its page (once; only her sentence as she wrote it)
 	$log = array_merge( $log, oy_migrate_seo_1207() ); // search titles and descriptions for every page, class, article, category; one separator (once; hers stay)
+	$log = array_merge( $log, oy_migrate_back_1208() ); // the one-to-one page: the lower back sentence in Áron's words, „az ászanákat” (once; only the old words)
 	kses_remove_filters();
 	$log = array_merge( $log, oy_import_all( false ) );
 	kses_init_filters();

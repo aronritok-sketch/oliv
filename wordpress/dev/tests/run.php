@@ -1245,6 +1245,27 @@ test( 'Olívia 19 Nov: the calendar shows only the day she taps, opens like on t
 		}
 	}
 	ok( ! $bad && 39 === count( $s07['pages'] ) + count( $s07['classes'] ) + count( $s07['posts'] ), '… every one: at most one separator, a title up to 62 characters, a description of 115–158, no prices' . ( $bad ? ' – ' . implode( ', ', $bad ) : '' ) );
+	// Áron, 8 December: the lower back sentence of the one-to-one page in his words, and „az ászanákat” in the next card
+	$asana = '<li><strong>Többet szeretnél megtudni a jógáról?</strong><span>Ha kezdő vagy, egyéni órán nyugodtan, közönség nélkül tanulhatod meg az alapokat: a pózokat, a légzést és azt, hogyan figyelj a testedre.</span></li>';
+	$bk    = wp_insert_post( array( 'post_type' => 'oy_class', 'post_status' => 'publish', 'post_title' => 'Egyéni online jóga', 'post_name' => 'egyeni-online-joga', 'post_content' => '<li><strong>Fáj a derekad?</strong><span>' . OY_1208_BACK_OLD . '</span></li>' . "\n" . $asana . "\n<p>Segítek a pózokban.</p>" ) );
+	update_option( 'oy_edition', 'hu-online' );
+	$brev  = get_option( 'oy_back_1208_rev' );
+	$boye  = get_option( 'oye_edits', false );
+	update_option( 'oye_edits', array( 't' => array( 'k1208' => 'Egyéni órán&nbsp;tanulhatod meg az alapokat: a pózokat, a légzést, saját szavaimmal.', 'k1208b' => 'Más szöveg.' ), 'i' => array() ) );
+	delete_option( 'oy_back_1208_rev' );
+	$bl    = oy_migrate_back_1208();
+	$bl2   = oy_migrate_back_1208();
+	$bo    = oye_edits()['t'];
+	update_option( 'oy_edition', 'fort-myers' );
+	$bc    = get_post_field( 'post_content', $bk );
+	wp_delete_post( $bk, true );
+	false === $boye ? delete_option( 'oye_edits' ) : update_option( 'oye_edits', $boye );
+	false === $brev ? delete_option( 'oy_back_1208_rev' ) : update_option( 'oy_back_1208_rev', $brev );
+	ok( 2 === count( $bl ) && array() === $bl2 && str_contains( $bc, 'A derék sokszor a merev csípő és a kevésbé aktív törzsizmok miatt veszi át a terhelés egy részét. Megkeressük, hol van szükség több mobilitásra és erőre, és lépésről lépésre dolgozunk az egyensúly visszaállításán a saját tempódban, a tested határait tiszteletben tartva.' ) && ! str_contains( $bc, 'gyenge hasizmokat' ), 'the one-to-one page: „Fáj a derekad?” in Áron\'s words (8 December), once' );
+	ok( str_contains( $bc, 'tanulhatod meg az alapokat: az ászanákat, a légzést és azt' ) && ! str_contains( $bc, 'a pózokat' ) && str_contains( $bc, 'Segítek a pózokban.' ), '… „Többet szeretnél megtudni a jógáról?”: „az ászanákat” (Áron: „itt a pózokat írd át ászanákra”), only in that card' );
+	ok( 'Egyéni órán tanulhatod meg az alapokat: az ászanákat, a légzést, saját szavaimmal.' === $bo['k1208'] && 'Más szöveg.' === $bo['k1208b'], '… and in the page editor\'s saved text, if she saved the card there' );
+	$ocj = (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' );
+	ok( str_contains( $ocj, OY_1208_BACK_NEW ) && str_contains( $ocj, OY_1208_ASANA_NEW ) && ! str_contains( $ocj, OY_1208_BACK_OLD ) && ! str_contains( $ocj, OY_1208_ASANA_OLD ), '… both in the online edition\'s content for a new install' );
 	$oj  = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
 	$ojq = array_column( $oj['faqs'], 'q' );
 	ok( array_search( OY_1207_MEN_Q, $ojq, true ) === array_search( 'Mennyire nehezek a csoportos jóga órák?', $ojq, true ) + 1, '… and in the online edition\'s content for a new install' );
@@ -1672,8 +1693,16 @@ test( 'Áron 19 Nov (evening): the chosen times survive signing up and logging i
 	$day      = fn( $n ) => ( new DateTimeImmutable( 'today', $tz ) )->modify( sprintf( '%+d days', $n ) )->format( 'Y-m-d' );
 	$d1       = $day( 23 );
 	$d2       = $day( 24 );
+	$held     = array();
 	$made     = array();
 	try {
+		// the sample week has classes on most days: set the ones around these two days aside for the test, so it does not
+		// depend on the date it runs (31 December has an evening class)
+		$around = array( 'from' => gmdate( 'Y-m-d H:i:s', strtotime( $d1 . ' 00:00 -1 day' ) ), 'to' => gmdate( 'Y-m-d H:i:s', strtotime( $d2 . ' 00:00 +2 days' ) ), 'status' => 'scheduled' );
+		foreach ( OYS_Schedule::query( $around ) as $s ) {
+			$held[] = (int) $s->id;
+			$wpdb->update( OYS_Install::table( 'sessions' ), array( 'status' => 'test-held' ), array( 'id' => $s->id ) );
+		}
 		update_option( OYS_Services::OPTION, array( 'pairz' => array( 'label' => 'Pair yoga', 'class' => 'egyeni', 'duration' => 60, 'durations' => array( 60, 90 ), 'duo' => 1, 'sort' => 1 ) ) );
 		update_option( OYS_Products::OPTION, array( 'pz-1' => array( 'name' => 'Pair 1', 'kind' => 'private_single', 'service' => 'pairz', 'people' => 1, 'credits' => 1, 'validity_days' => 30, 'price_cents' => 500000, 'minutes' => 60, 'active' => 1 ) ) );
 		// the chosen times
@@ -1751,6 +1780,9 @@ test( 'Áron 19 Nov (evening): the chosen times survive signing up and logging i
 		wp_set_current_user( 0 );
 		foreach ( $made as $id ) {
 			OYS_Schedule::cancel_session( $id, 'test' );
+		}
+		foreach ( $held as $id ) {
+			$wpdb->update( OYS_Install::table( 'sessions' ), array( 'status' => 'scheduled' ), array( 'id' => $id ) );
 		}
 		if ( isset( $u ) ) {
 			$wpdb->delete( OYS_Install::table( 'private_requests' ), array( 'user_id' => $u ) );

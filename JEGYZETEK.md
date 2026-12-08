@@ -2636,6 +2636,16 @@
     címke, alatta nagyobb betűvel a neve, jobbra külön pink ár-pirula (telefonon a név alatt).
   - „a gomb ne lógjon bele” – az ajándékűrlap kártyájában minden rész között 1,15rem köz; a „Tovább a fizetéshez” 24 px-re az
     üzenetmezőtől (WebKit, asztali és iPhone). Tesztek: 2105 sikeres, 0 hibás.
+- **2026-12-08 – Egyéni online jóga: a „Fáj a derekad?” új szövege, „az ászanákat” (oliviajoga.online 3.12.66).**
+  - Áron: „ezt a részt írd át erre: …” – a „Fáj a derekad?” kártya: „A derék sokszor a merev csípő és a kevésbé aktív
+    törzsizmok miatt veszi át a terhelés egy részét. Megkeressük, hol van szükség több mobilitásra és erőre, és lépésről
+    lépésre dolgozunk az egyensúly visszaállításán a saját tempódban, a tested határait tiszteletben tartva.”
+  - „itt a pózokat írd át ászanákra” – a „Többet szeretnél megtudni a jógáról?” kártyában „…az alapokat: az ászanákat, a
+    légzést…” (csak ott; a többi „pózokban” marad).
+  - Egyszeri migráció (`oy_migrate_back_1208`): az oldal tartalmában és a vizuális szerkesztő mentett szövegében is, csak ahol a
+    régi szöveg szó szerint áll; az új telepítés tartalma (`content-hu-online.json`) is.
+  - Egy dátumfüggő teszt javítva: a 23 nap múlvai nap (dec. 31.) mintaórarendjében esti óra van – a teszt idejére a két nap
+    óráit félreteszi, utána visszaállítja. Tesztek: 2109 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
