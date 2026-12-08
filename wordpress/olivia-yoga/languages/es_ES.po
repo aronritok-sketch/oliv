@@ -1354,3 +1354,9 @@ msgstr "principiantes bienvenidos"
 
 msgid "In a group"
 msgstr "En grupo"
+
+msgid "Show less"
+msgstr "Ver menos"
+
+msgid "Read more"
+msgstr "Leer más"

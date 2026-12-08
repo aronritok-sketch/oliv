@@ -737,6 +737,40 @@ function oy_migrate_back_1208() {
 }
 
 /**
+ * Áron, 8 December (the „Amit hazaviszel” list of the group class page, /online-orak/hatha-flow-joga-online/): „ezt a 2-t
+ * írd még ide” – three more points, in his words, at the end of the list. Once; only if they are not there yet.
+ */
+const OY_1208_TAKEHOME = array(
+	'Megérted, hogyan kapcsolódik össze a légzés, a testtartás és a mozgás, és hogyan tudod ezeket a mindennapjaidban is a saját javadra fordítani.',
+	'Egy kis jógafilozófia, amit a matracon túl is magaddal vihetsz: az egyensúly nem azt jelenti, hogy minden tökéletes, hanem hogy megtalálod a helyed a változó helyzetekben is.',
+	'Inspiráció ahhoz, hogy kevesebb elvárással, több kíváncsisággal és elfogadással fordulj önmagad felé.',
+);
+
+function oy_migrate_takehome_1208() {
+	$rev = '2026-12-08';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_takehome_1208_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_takehome_1208_rev', $rev );
+	$post = get_page_by_path( 'hatha-flow', OBJECT, 'oy_class' );
+	if ( ! $post ) {
+		return array();
+	}
+	$c = (string) $post->post_content;
+	$h = mb_stripos( $c, 'Amit hazaviszel' );
+	$u = false === $h ? false : stripos( $c, '</ul>', $h );
+	if ( false === $u || str_contains( $c, 'Megérted, hogyan kapcsolódik össze' ) ) {
+		return array();
+	}
+	$li = implode( '', array_map( fn( $t ) => '<li>' . $t . "</li>\n", OY_1208_TAKEHOME ) );
+	$c  = substr( $c, 0, $u ) . ( "\n" === substr( $c, $u - 1, 1 ) ? '' : "\n" ) . $li . substr( $c, $u );
+	kses_remove_filters();
+	wp_update_post( wp_slash( array( 'ID' => $post->ID, 'post_content' => $c ) ) );
+	kses_init_filters();
+	return array( 'hatha-flow: three more points under „Amit hazaviszel” (8 December)' );
+}
+
+/**
  * Áron, 7 December (a Google result of „jóga csepel”): „legyenek jók a meta leírások minden keresésre mindkét oldalon!” +
  * „2 kötőjel se kell az oldalcímbe” – a search title and description for every page, class, article and category of the
  * online site (content-hu-online.json seo_1207): written for what people search, one separator, no prices. Each is set

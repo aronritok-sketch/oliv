@@ -2014,3 +2014,6 @@ msgstr "Elsőként szólok az új eseményekről, workshopokról és élő onlin
 
 msgid "Be the first to hear about new events and workshops."
 msgstr "Elsőként szólok az új eseményekről és workshopokról."
+
+msgid "Show less"
+msgstr "Kevesebb"

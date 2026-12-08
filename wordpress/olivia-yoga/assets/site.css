@@ -722,6 +722,13 @@ abbr[title] { text-decoration: none; }
 @media (min-width: 1000px) and (max-height: 600px) {
 	.aside-sticky .aside-card .frame { display: none; }
 }
+/* Áron, 8 December: „ez a rész asztalin legyen rögzített” – still too tall: the cancellation rule (then the replay note)
+   folds to two lines with a „Bővebben” button (site.js), so the box stays in place */
+.aside-sticky .oj-more { display: none; }
+.aside-sticky.is-folded .oj-policy--aside, .aside-sticky.is-folded-more .oj-replay--aside { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; }
+.aside-sticky.is-folded .oj-policy--aside .oj-more, .aside-sticky.is-folded-more .oj-replay--aside .oj-more { display: inline-flex; grid-column: 2; justify-self: start; margin-top: .25rem; padding: .1rem 0; border: 0; background: none; font: inherit; font-weight: 700; font-size: .78rem; color: var(--orchid-dark); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.aside-sticky.is-folded .oj-policy--aside:not(.is-open) > span, .aside-sticky.is-folded-more .oj-replay--aside:not(.is-open) > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.aside-sticky.is-folded-more .oj-replay--aside:not(.is-open) b { display: inline; }
 
 .prose { max-width: 68ch; }
 .prose > * { margin-block: 0; }

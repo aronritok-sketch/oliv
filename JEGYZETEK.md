@@ -2646,6 +2646,17 @@
     régi szöveg szó szerint áll; az új telepítés tartalma (`content-hu-online.json`) is.
   - Egy dátumfüggő teszt javítva: a 23 nap múlvai nap (dec. 31.) mintaórarendjében esti óra van – a teszt idejére a két nap
     óráit félreteszi, utána visszaállítja. Tesztek: 2109 sikeres, 0 hibás.
+- **2026-12-08 – Csoportos flow jóga: három új pont az „Amit hazaviszel” alatt; az oldalkártya rögzítve marad alacsony ablakban
+  is (oliviajoga.online 3.12.67).**
+  - Áron: „ezt a 2-t írd még ide” (három pontot küldött, mindhárom bekerült) – a lista végére: „Megérted, hogyan kapcsolódik
+    össze a légzés, a testtartás és a mozgás…”, „Egy kis jógafilozófia, amit a matracon túl is magaddal vihetsz…”,
+    „Inspiráció ahhoz, hogy kevesebb elvárással…”. Egyszeri migráció (`oy_migrate_takehome_1208`), az új telepítés tartalma is.
+  - „ez a rész asztalin legyen rögzített a csoportos aloldalon” – a kártya eddig is követte a görgetést, ha belefért az
+    ablakba; Áron képén a már összehúzott (`is-tight`) változat látszik, vagyis alacsony volt az ablaka (nagyított laptop), és
+    ott a kártya leválott. Most előbb a lemondási szabály, ha kell, a visszanézős doboz is két sorra csukódik egy
+    „Bővebben” gombbal, így kb. 480 px magas ablaktól rögzítve marad. Ha valaki kinyitja, a kártya alja marad látható
+    (a teteje felcsúszik), „Kevesebb”-re visszacsukódik. Mobilon nincs változás. WebKitben és Chromiumban 340–900 px
+    magas ablakokkal kipróbálva. Tesztek: 2113 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

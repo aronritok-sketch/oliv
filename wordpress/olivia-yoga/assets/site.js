@@ -219,22 +219,47 @@
 	var asides = document.querySelectorAll('.aside-sticky');
 	/* A side box taller than the window would be cut off while scrolling (Olívia: „ez megint kicsit levágódik ahogy
 	   görgetek lejjebb”), so it first makes itself smaller: its photo goes, then the training photo and some air – never
-	   any text („lemaradt a vége”). Only if it still does not fit does it scroll with the page. */
+	   any text („lemaradt a vége”). Áron, 8 December: „ez a rész asztalin legyen rögzített” – on a short window (a laptop
+	   zoomed in) it then folds the cancellation rule, and if need be the replay note, to two lines with a „Bővebben”
+	   button, so it still stays in place. A note the visitor opens stays open: the box then keeps its bottom in view. Only
+	   on a window too short for even that does it scroll with the page. */
+	var foldSteps = ['is-compact', 'is-tight', 'is-folded', 'is-folded-more'];
 	function fitAsides() {
 		asides.forEach(function (el) {
 			el.style.position = '';
-			el.classList.remove('is-compact', 'is-tight');
+			el.style.top = '';
+			foldSteps.forEach(function (c) { el.classList.remove(c); });
 			var cs = getComputedStyle(el);
 			if (cs.position !== 'sticky') return;
 			var room = window.innerHeight - (parseFloat(cs.top) || 0) - 16;
+			for (var i = 0; i < foldSteps.length && el.offsetHeight > room; i++) el.classList.add(foldSteps[i]);
 			if (el.offsetHeight <= room) return;
-			el.classList.add('is-compact');
-			if (el.offsetHeight <= room) return;
-			el.classList.add('is-tight');
-			if (el.offsetHeight <= room) return;
+			if (el.querySelector('.is-open') && el.offsetHeight < window.innerHeight * 3) {
+				el.style.top = Math.round(window.innerHeight - el.offsetHeight - 16) + 'px';
+				return;
+			}
 			el.style.position = 'static';
 		});
 	}
+	asides.forEach(function (el) {
+		var more = el.getAttribute('data-more');
+		if (!more) return;
+		var less = el.getAttribute('data-less') || more;
+		el.querySelectorAll('.oj-policy--aside, .oj-replay--aside').forEach(function (note) {
+			var b = document.createElement('button');
+			b.type = 'button';
+			b.className = 'oj-more';
+			b.setAttribute('aria-expanded', 'false');
+			b.textContent = more;
+			b.addEventListener('click', function () {
+				var open = note.classList.toggle('is-open');
+				b.setAttribute('aria-expanded', open ? 'true' : 'false');
+				b.textContent = open ? less : more;
+				fitAsides();
+			});
+			note.appendChild(b);
+		});
+	});
 	if (asides.length) {
 		fitAsides();
 		window.addEventListener('resize', fitAsides, { passive: true });

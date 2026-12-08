@@ -36,7 +36,8 @@ while ( have_posts() ) :
 					echo oy_online_only() && method_exists( 'OYS_Frontend', 'more_calendar' ) ? OYS_Frontend::more_calendar( array( 'class' => $slug ) ) : ''; // phpcs:ignore ?></div>
 				<?php endif; ?>
 			</div>
-			<aside class="aside-sticky"><div class="aside-card aside-card--class">
+			<?php // Áron, 8 December: „ez a rész asztalin legyen rögzített” – on a short window the long notes fold to two lines (site.js) ?>
+			<aside class="aside-sticky" data-more="<?php esc_attr_e( 'Read more', 'olivia-yoga' ); ?>" data-less="<?php esc_attr_e( 'Show less', 'olivia-yoga' ); ?>"><div class="aside-card aside-card--class">
 				<?php // Olívia, 14 November: „legyen ez is kép nélküli mint a többinél, egységesen és fixált” – on the online site the side box has no picture, so it stays whole and fixed
 				$aside_pics = ! oy_online_only(); ?>
 				<?php if ( $aside_photo && $aside_pics ) : ?><div class="frame"><?php echo oy_photo( $aside_photo, '340px' ); // phpcs:ignore ?></div><?php endif; ?>

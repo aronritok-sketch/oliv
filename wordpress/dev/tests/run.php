@@ -1264,6 +1264,35 @@ test( 'Olívia 19 Nov: the calendar shows only the day she taps, opens like on t
 	ok( 2 === count( $bl ) && array() === $bl2 && str_contains( $bc, 'A derék sokszor a merev csípő és a kevésbé aktív törzsizmok miatt veszi át a terhelés egy részét. Megkeressük, hol van szükség több mobilitásra és erőre, és lépésről lépésre dolgozunk az egyensúly visszaállításán a saját tempódban, a tested határait tiszteletben tartva.' ) && ! str_contains( $bc, 'gyenge hasizmokat' ), 'the one-to-one page: „Fáj a derekad?” in Áron\'s words (8 December), once' );
 	ok( str_contains( $bc, 'tanulhatod meg az alapokat: az ászanákat, a légzést és azt' ) && ! str_contains( $bc, 'a pózokat' ) && str_contains( $bc, 'Segítek a pózokban.' ), '… „Többet szeretnél megtudni a jógáról?”: „az ászanákat” (Áron: „itt a pózokat írd át ászanákra”), only in that card' );
 	ok( 'Egyéni órán tanulhatod meg az alapokat: az ászanákat, a légzést, saját szavaimmal.' === $bo['k1208'] && 'Más szöveg.' === $bo['k1208b'], '… and in the page editor\'s saved text, if she saved the card there' );
+	// Áron, 8 December: „ezt a 2-t írd még ide” – three more points under „Amit hazaviszel” on the group class page
+	$hf     = get_page_by_path( 'hatha-flow', OBJECT, 'oy_class' );
+	$hfmade = ! $hf;
+	$hfid   = $hf ? $hf->ID : wp_insert_post( array( 'post_type' => 'oy_class', 'post_status' => 'publish', 'post_title' => 'Csoportos flow jóga', 'post_name' => 'hatha-flow', 'post_content' => '' ) );
+	$hfwas  = $hf ? $hf->post_content : '';
+	$hfrev  = get_option( 'oy_takehome_1208_rev' );
+	wp_update_post( array( 'ID' => $hfid, 'post_content' => "<p>Eleje.</p>\n<h2>Amit hazaviszel</h2>\n<ul>\n<li>Erő a has és a hát mély izmaiban, ami a jó tartást támogatja</li>\n<li>Egy légzés, amit akkor is használhatsz, amikor hangos a nap</li>\n</ul>\n<h2>Szerdánként 18:30-tól 20:00-ig</h2>\n<ul>\n<li>Más lista</li>\n</ul>" ) );
+	update_option( 'oy_edition', 'hu-online' );
+	delete_option( 'oy_takehome_1208_rev' );
+	$tl  = oy_migrate_takehome_1208();
+	delete_option( 'oy_takehome_1208_rev' );
+	$tl2 = oy_migrate_takehome_1208();
+	update_option( 'oy_edition', 'fort-myers' );
+	$tc  = get_post_field( 'post_content', $hfid );
+	if ( $hfmade ) {
+		wp_delete_post( $hfid, true );
+	} else {
+		wp_update_post( array( 'ID' => $hfid, 'post_content' => $hfwas ) );
+	}
+	false === $hfrev ? delete_option( 'oy_takehome_1208_rev' ) : update_option( 'oy_takehome_1208_rev', $hfrev );
+	$tl_want = "<li>Egy légzés, amit akkor is használhatsz, amikor hangos a nap</li>\n<li>" . implode( "</li>\n<li>", OY_1208_TAKEHOME ) . "</li>\n</ul>\n<h2>Szerdánként";
+	ok( 1 === count( $tl ) && array() === $tl2 && str_contains( $tc, $tl_want ) && 1 === substr_count( $tc, 'Megérted, hogyan kapcsolódik össze' ) && str_contains( $tc, "<li>Más lista</li>\n</ul>" ) && 3 === count( OY_1208_TAKEHOME ), 'the group class page: three more points at the end of „Amit hazaviszel” (Áron, 8 December), once, the next list untouched' );
+	ok( str_contains( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), implode( '</li>\\n<li>', OY_1208_TAKEHOME ) ), '… and in the online edition\'s content for a new install' );
+	// Áron, 8 December: „ez a rész asztalin legyen rögzített a csoportos aloldalon”
+	$sjs  = (string) file_get_contents( get_template_directory() . '/assets/site.js' );
+	$scss = (string) file_get_contents( get_template_directory() . '/assets/site.css' );
+	$stpl = (string) file_get_contents( get_template_directory() . '/single-oy_class.php' );
+	ok( str_contains( $sjs, "var foldSteps = ['is-compact', 'is-tight', 'is-folded', 'is-folded-more'];" ) && str_contains( $sjs, "el.querySelectorAll('.oj-policy--aside, .oj-replay--aside')" ) && str_contains( $sjs, "el.style.top = Math.round(window.innerHeight - el.offsetHeight - 16) + 'px';" ) && str_contains( $stpl, 'data-more="<?php esc_attr_e( \'Read more\', \'olivia-yoga\' ); ?>" data-less="<?php esc_attr_e( \'Show less\', \'olivia-yoga\' ); ?>"' ), 'the class page side box: on a short desktop window the notes fold to two lines with a button, so the box stays in place; an opened note keeps the bottom in view' );
+	ok( str_contains( $scss, '.aside-sticky .oj-more { display: none; }' ) && str_contains( $scss, '-webkit-line-clamp: 2;' ) && 'Kevesebb' === OYS_I18n::with( 'hu', fn() => __( 'Show less', 'olivia-yoga' ) ) && 'Bővebben' === OYS_I18n::with( 'hu', fn() => __( 'Read more', 'olivia-yoga' ) ), '… the button only when folded; „Bővebben” / „Kevesebb”' );
 	$ocj = (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' );
 	ok( str_contains( $ocj, OY_1208_BACK_NEW ) && str_contains( $ocj, OY_1208_ASANA_NEW ) && ! str_contains( $ocj, OY_1208_BACK_OLD ) && ! str_contains( $ocj, OY_1208_ASANA_OLD ), '… both in the online edition\'s content for a new install' );
 	$oj  = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
@@ -4655,7 +4684,7 @@ test( 'Olívia\'s doc of 14 November: the side column is never cut off while scr
 	ok( (bool) preg_match( '/\.aside-sticky \{ position: sticky; top: calc\(var\(--header-h\) \+ var\(--wp-bar, 0px\) \+ 24px\); align-self: start; \}/', $css ) && ! str_contains( $css, 'scrollbar-width: none' ), 'the side column: no hidden inner scroll that cuts its bottom off' );
 	$js = (string) file_get_contents( get_template_directory() . '/assets/site.js' );
 	ok( str_contains( $js, 'function fitAsides' ) && str_contains( $js, "el.style.position = 'static'" ) && ! str_contains( $js, "el.style.top = room + 'px'" ), '… it follows the page only when the whole of it fits; a taller one scrolls with the page (neither top nor bottom cut off)' );
-	ok( str_contains( $js, "el.classList.add('is-compact')" ) && str_contains( $js, "el.classList.add('is-tight')" ) && strpos( $js, "el.classList.add('is-tight')" ) < strpos( $js, "el.style.position = 'static'" ), '… before giving up it makes itself smaller – the photos go – so it stays whole and in view („ez megint kicsit levágódik ahogy görgetek lejjebb”)' );
+	ok( str_contains( $js, "var foldSteps = ['is-compact', 'is-tight'," ) && str_contains( $js, 'for (var i = 0; i < foldSteps.length && el.offsetHeight > room; i++) el.classList.add(foldSteps[i]);' ) && strpos( $js, 'el.classList.add(foldSteps[i])' ) < strpos( $js, "el.style.position = 'static'" ), '… before giving up it makes itself smaller – the photos go – so it stays whole and in view („ez megint kicsit levágódik ahogy görgetek lejjebb”)' );
 	ok( str_contains( $css, '.aside-sticky.is-compact .aside-card .frame { display: none; }' ) && str_contains( $css, '.aside-sticky.is-tight .credential img { display: none; }' ) && ! str_contains( $css, 'line-clamp: 3' ), '… the smaller steps hide photos, never cut a text short („lemaradt a vége”)' );
 	update_option( 'oy_edition', 'hu-online' );
 	$pol = OYS_Settings::get( 'cancel_policy' );
