@@ -5645,3 +5645,30 @@ msgstr "Mes siguiente: %s"
 msgctxt "calendar month"
 msgid "F Y"
 msgstr "F \\d\\e Y"
+
+msgid "Contact form"
+msgstr "Formulario de contacto"
+
+msgid "Contact form · %s"
+msgstr "Formulario de contacto · %s"
+
+msgid "Private session request, from their account"
+msgstr "Solicitud de clase privada, desde su cuenta"
+
+msgid "From their account"
+msgstr "Desde su cuenta"
+
+msgid "From their account, Messages tab"
+msgstr "Desde su cuenta, pestaña Mensajes"
+
+msgid "Contact form: %s"
+msgstr "Formulario de contacto: %s"
+
+msgid "Message from their account: %s"
+msgstr "Mensaje desde su cuenta: %s"
+
+msgid "Where from: %s"
+msgstr "Desde dónde: %s"
+
+msgid "Home page"
+msgstr "Página de inicio"

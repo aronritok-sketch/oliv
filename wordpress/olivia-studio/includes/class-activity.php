@@ -224,8 +224,9 @@ class OYS_Activity {
 
 	private static function message_entry( $thread, $body, $kind ) {
 		$who   = $thread->name ?: $thread->email;
-		$title = 'contact' === $kind ? sprintf( __( 'Website message: %s', 'olivia-studio' ), $who )
-			: ( 'request' === $kind ? sprintf( __( 'Private session request: %s', 'olivia-studio' ), $who ) : sprintf( __( 'New message: %s', 'olivia-studio' ), $who ) );
+		// Áron, 9 December: „hogy lássuk, honnan írtak” – the contact form, a private request, their account
+		$title = 'contact' === $kind ? sprintf( __( 'Contact form: %s', 'olivia-studio' ), $who )
+			: ( 'request' === $kind ? sprintf( __( 'Private session request: %s', 'olivia-studio' ), $who ) : sprintf( __( 'Message from their account: %s', 'olivia-studio' ), $who ) );
 		return array(
 			'title'  => $title,
 			'detail' => '' !== trim( $body ) ? wp_trim_words( $body, 30, '…' ) : '📷 ' . __( 'Photo', 'olivia-studio' ),

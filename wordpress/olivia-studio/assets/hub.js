@@ -641,10 +641,13 @@
 		const kind = m.kind || '';
 		const cls = 'hub-msg' + ( m.studio ? ' hub-msg--me' : '' ) + ( kind ? ' hub-msg--' + kind : '' );
 		let top = '';
+		// Áron, 9 December: „forrásmegjelölést, hogy lássuk, honnan írtak” – each customer message says where it came from
 		if ( 'request' === kind ) {
-			top = '<span class="hub-msg__tag">' + icon( 'star' ) + esc( T.request ) + '</span>';
+			top = '<span class="hub-msg__tag">' + icon( 'star' ) + esc( m.source || T.request ) + '</span>';
 		} else if ( 'contact' === kind ) {
-			top = '<span class="hub-msg__tag">' + icon( 'globe' ) + esc( T.website ) + '</span>';
+			top = '<span class="hub-msg__tag">' + icon( 'globe' ) + esc( m.source || T.website ) + '</span>';
+		} else if ( ! m.studio && m.source ) {
+			top = '<span class="hub-msg__tag hub-msg__tag--quiet">' + icon( 'user' ) + esc( m.source ) + '</span>';
 		} else if ( 'note' === kind ) {
 			top = '<span class="hub-msg__tag">' + icon( 'note' ) + esc( T.noteHint ) + '</span>';
 		}

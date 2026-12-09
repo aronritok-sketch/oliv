@@ -5175,6 +5175,63 @@ test( 'Áron, 16 November – the Hub: the website form and a private request la
 	ok( $last && str_contains( $last[0]->body, 'Hétfő este' ) && (int) $last[0]->ref_id === (int) $r->id, 'the request with what was asked, linked to the request' );
 } );
 
+test( 'Áron, 9 December – the Hub says where each message came from: „rakj forrásmegjelölést, hogy lássuk, honnan írtak (kapcsolat űrlap, fiókon belül stb)”', function () {
+	global $wpdb;
+	$page  = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Kapcsolat forrásteszt', 'post_name' => 'kapcsolat-forrasteszt' ) );
+	$front = get_option( 'page_on_front' );
+	$show  = get_option( 'show_on_front' );
+	$home  = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Kezdőlap forrásteszt' ) );
+	$admin = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0];
+	try {
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $home );
+		// the theme's contact form: the page it was sent from (the browser's referrer)
+		$_REQUEST['_wp_http_referer'] = get_permalink( $page ) . ( str_contains( get_permalink( $page ), '?' ) ? '&' : '?' ) . 'oy_sent=0';
+		eq( $page, oy_sent_from_page(), 'the contact form knows the page it was sent from' );
+		$_REQUEST['_wp_http_referer'] = home_url( '/' );
+		eq( (int) $home, oy_sent_from_page(), '… the home page too' );
+		unset( $_REQUEST['_wp_http_referer'] );
+		eq( 0, oy_sent_from_page(), '… and 0 when it is not known' );
+		ok( str_contains( (string) file_get_contents( get_template_directory() . '/inc/shortcodes.php' ), "'page_id' => oy_sent_from_page()," ), '… and passes it on to the Hub' );
+		do_action( 'oys_contact_message', array( 'name' => 'Forrás Ági', 'email' => 'forras.agi@example.test', 'phone' => '', 'topic' => '', 'message' => 'Kérdésem van.', 'page_id' => $page ) );
+		do_action( 'oys_contact_message', array( 'name' => 'Forrás Ági', 'email' => 'forras.agi@example.test', 'phone' => '', 'topic' => '', 'message' => 'A főoldalról.', 'page_id' => $home ) );
+		do_action( 'oys_contact_message', array( 'name' => 'Forrás Ági', 'email' => 'forras.agi@example.test', 'phone' => '', 'topic' => '', 'message' => 'Régi módon.' ) );
+		$ct = OYS_Hub::thread_for( 0, 'forras.agi@example.test' );
+		$cm = OYS_Hub::messages( $ct->id );
+		$hu = fn( $m, $short = false ) => OYS_I18n::with( 'hu', fn() => OYS_Hub::source( $m, $short ) );
+		eq( array( 'Kapcsolati űrlap · Kapcsolat forrásteszt', 'Kapcsolati űrlap · Főoldal', 'Kapcsolati űrlap' ), array_map( $hu, $cm ), 'the contact form, with its page (the home page by name), or without one for the older messages' );
+		eq( 'Kapcsolati űrlap', $hu( $cm[0], true ), '… in the list: „Kapcsolati űrlap”' );
+		// a customer from their account, a private request, the studio
+		$u  = make_user( 'Forrasvendeg' );
+		$t  = OYS_Hub::thread_for( $u );
+		$ml = sent_mails( fn() => OYS_Hub::add( $t, array( 'body' => 'Szia, a fiókomból írok.', 'from_studio' => false, 'author_id' => $u ) ) );
+		$wpdb->insert( OYS_Install::table( 'private_requests' ), array( 'user_id' => $u, 'topic' => 'yoga', 'duration_min' => 60, 'people' => 1, 'location_type' => 'online', 'preferred' => 'Kedd', 'status' => 'new', 'created_at' => oys_now() ) );
+		$rq = OYS_Privates::get( (int) $wpdb->insert_id );
+		OYS_Hub::on_private_request( $rq );
+		OYS_Hub::add( $t, array( 'body' => 'Szia!', 'from_studio' => true, 'author_id' => $admin, 'notify' => false ) );
+		$tm = OYS_Hub::messages( $t->id );
+		eq( array( 'A fiókjából, az Üzenetek fülről', 'Egyéni óra kérés, a fiókjából', '' ), array_map( $hu, $tm ), 'their account\'s Messages tab, a private request from their account; nothing on the studio\'s own answer' );
+		ok( 1 === count( $ml ) && ( str_contains( $ml[0]['html'] ?? '', 'Honnan: A fiókjából, az Üzenetek fülről' ) || str_contains( $ml[0]['html'] ?? '', 'Where from: From their account, Messages tab' ) ), 'the studio\'s email says where it came from' );
+		eq( OYS_Hub::source( $tm[0] ), OYS_Hub::shape_thread_msg( $tm[0] )['source'], 'the Hub (web and app) gets it with each message' );
+		wp_set_current_user( $admin );
+		$tags = array_column( OYS_Hub::inbox( 'all' ), 'tag', 'key' );
+		wp_set_current_user( 0 );
+		eq( OYS_Hub::source( $cm[2], true ), $tags[ 't' . $ct->id ] ?? null, 'the list: where they last wrote from (contact form)' );
+		eq( OYS_Hub::source( $tm[1], true ), $tags[ 't' . $t->id ] ?? null, '… (a private request, the studio\'s answer after it does not count)' );
+		$js = (string) file_get_contents( OYS_DIR . 'assets/hub.js' );
+		ok( str_contains( $js, "} else if ( ! m.studio && m.source ) {" ) && str_contains( $js, "esc( m.source || T.website )" ) && str_contains( (string) file_get_contents( OYS_DIR . 'assets/hub.css' ), '.hub-msg__tag--quiet' ), 'the Hub shows it on top of each customer message' );
+		eq( 'Üzenet a fiókjából: Forrasvendeg', OYS_I18n::with( 'hu', fn() => sprintf( __( 'Message from their account: %s', 'olivia-studio' ), 'Forrasvendeg' ) ), 'Notifications: „Üzenet a fiókjából: …”' );
+		ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-activity.php' ), "sprintf( __( 'Contact form: %s', 'olivia-studio' ), \$who )" ) && str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-studio-app.php' ), "OYS_Hub::source( \$m, true ) . ' · '" ), '… „Kapcsolati űrlap: …”; the phone app\'s notification too' );
+	} finally {
+		wp_set_current_user( 0 );
+		unset( $_REQUEST['_wp_http_referer'] );
+		update_option( 'show_on_front', $show );
+		update_option( 'page_on_front', $front );
+		wp_delete_post( $page, true );
+		wp_delete_post( $home, true );
+	}
+} );
+
 test( 'Áron, 16 November – the Hub: class chats with unread counts, an email about them outside the class, a photo in the chat', function () {
 	$s = make_session( array( 'format' => 'online', 'capacity' => 8, 'in_hours' => -30 ) );
 	$u = make_user( 'Chatelo' );

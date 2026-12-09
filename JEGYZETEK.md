@@ -2657,6 +2657,17 @@
     „Bővebben” gombbal, így kb. 480 px magas ablaktól rögzítve marad. Ha valaki kinyitja, a kártya alja marad látható
     (a teteje felcsúszik), „Kevesebb”-re visszacsukódik. Mobilon nincs változás. WebKitben és Chromiumban 340–900 px
     magas ablakokkal kipróbálva. Tesztek: 2113 sikeres, 0 hibás.
+- **2026-12-09 – Hub: minden üzenetnél látszik, honnan írtak (olivia-studio 1.34.9, oliviajoga.online 3.12.68).**
+  - Áron: „Az olivia studio chatjébe rakj forrásmegjelölést, hogy lássuk, honnan írtak (kapcsolat űrlap, fiókon belül stb)”.
+  - A beszélgetésben minden vendégüzenet tetején: „Kapcsolati űrlap · <oldal neve>” (melyik oldalról küldték, a főoldal
+    „Főoldal”), „A fiókjából, az Üzenetek fülről”, „Egyéni óra kérés, a fiókjából”. A régi kapcsolati üzeneteknél az oldal
+    nem ismert, ott csak „Kapcsolati űrlap”. Olívia saját válaszain és a belső jegyzeteken nincs ilyen.
+  - A beszélgetéslistában a címke azt mondja, honnan írt utoljára („Kapcsolati űrlap”, „A fiókjából”, „Egyéni óra kérés”).
+  - Az értesítő e-mailben „Honnan: …”, a telefonos értesítésben „A fiókjából · …”, az Értesítések fülön „Kapcsolati űrlap: …”
+    / „Üzenet a fiókjából: …”.
+  - A kapcsolati űrlap (téma) átadja a küldő oldalt (`oy_sent_from_page`, a böngésző referrere alapján); a Hub a
+    `thread_msgs.ref_id`-ben tartja (új oszlop nélkül), a címkét `OYS_Hub::source()` adja. Weben és iPhone-on (WebKit)
+    kipróbálva. Tesztek: 2127 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

@@ -450,9 +450,24 @@ function oy_handle_contact() {
 		'phone'   => sanitize_text_field( wp_unslash( $_POST['phone'] ?? '' ) ),
 		'topic'   => $topics[ sanitize_key( $_POST['topic'] ?? '' ) ] ?? '',
 		'message' => $message,
+		'page_id' => oy_sent_from_page(), // Áron, 9 December: the Hub shows which page the form was sent from
 	) );
 	wp_safe_redirect( oy_thanks_url( 'uzenet' ) ?: add_query_arg( 'oy_sent', '1', $back ) . '#book' );
 	exit;
+}
+
+/** The page a form was sent from (its id; the home page too), from the browser's referrer – 0 if unknown. */
+function oy_sent_from_page() {
+	$ref = (string) wp_get_referer();
+	if ( '' === $ref ) {
+		return 0;
+	}
+	$id = (int) url_to_postid( $ref );
+	if ( ! $id ) {
+		$path = fn( $u ) => untrailingslashit( (string) wp_parse_url( $u, PHP_URL_PATH ) );
+		$id   = $path( $ref ) === $path( home_url( '/' ) ) ? (int) get_option( 'page_on_front' ) : 0;
+	}
+	return max( 0, $id );
 }
 
 /**

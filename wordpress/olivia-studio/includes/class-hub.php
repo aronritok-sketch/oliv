@@ -155,7 +155,7 @@ class OYS_Hub {
 		}
 		$wpdb->update( self::t( 'threads' ), $row, array( 'id' => (int) $thread->id ) );
 		if ( $m['notify'] ?? true ) {
-			$studio ? ( 'note' !== $kind && self::email_customer( self::get( $thread->id ), $body, $image ) ) : self::notify_studio( $thread, $body, $image );
+			$studio ? ( 'note' !== $kind && self::email_customer( self::get( $thread->id ), $body, $image ) ) : self::notify_studio( $thread, $body, $image, self::source( (object) array( 'kind' => $kind ) ) );
 		}
 		do_action( 'oys_hub_message', $id, $thread, $studio );
 		return $id;
@@ -391,7 +391,7 @@ class OYS_Hub {
 		return array( (string) OYS_Settings::get( 'notify_email' ), 0, null );
 	}
 
-	private static function notify_studio( $thread, $body, $image ) {
+	private static function notify_studio( $thread, $body, $image, $source = '' ) {
 		list( $to, $uid, $tid ) = self::recipient( $thread->teacher_id );
 		if ( ! $to || self::hub_open( $tid ) || ( $uid && ! self::prefs( $uid )['email_messages'] ) || ( ! $uid && ! OYS_Email_Templates::enabled( 'studio_message' ) ) ) {
 			return;
@@ -403,6 +403,8 @@ class OYS_Hub {
 		set_transient( $key, 1, self::NOTIFY_MINUTE * MINUTE_IN_SECONDS );
 		$who  = $thread->name ?: $thread->email;
 		$html = '<p><b>' . esc_html( $who ) . '</b>' . ( $thread->email ? ' · <a href="mailto:' . esc_attr( $thread->email ) . '">' . esc_html( $thread->email ) . '</a>' : '' ) . '</p>'
+			/* translators: %s: where the message came from, e.g. „From their account, Messages tab” */
+			. ( '' !== $source ? '<p style="color:#6b6b6b;font-size:13px">' . esc_html( sprintf( __( 'Where from: %s', 'olivia-studio' ), $source ) ) . '</p>' : '' )
 			. self::quote_html( $body, $image );
 		OYS_Emails::send( $to, sprintf( __( 'New message: %s', 'olivia-studio' ), $who ), __( 'New message', 'olivia-studio' ), $html, array(), array( __( 'Answer in the Hub', 'olivia-studio' ), self::hub_url( 't' . (int) $thread->id, (bool) $uid && ! user_can( $uid, 'oys_manage' ) ) ) );
 	}
@@ -511,7 +513,38 @@ class OYS_Hub {
 		}
 		$body = trim( ( ! empty( $m['topic'] ) ? $m['topic'] . "\n\n" : '' ) . (string) ( $m['message'] ?? '' ) );
 		// the contact form sends its own email to the studio
-		self::add( $thread, array( 'body' => $body, 'from_studio' => false, 'author_id' => (int) $thread->user_id, 'kind' => 'contact', 'notify' => false ) );
+		$id = self::add( $thread, array( 'body' => $body, 'from_studio' => false, 'author_id' => (int) $thread->user_id, 'kind' => 'contact', 'notify' => false ) );
+		// Áron, 9 December: „forrásmegjelölést, hogy lássuk, honnan írtak” – the page the form was sent from
+		$page = max( 0, (int) ( $m['page_id'] ?? 0 ) );
+		if ( $page && ! is_wp_error( $id ) ) {
+			global $wpdb;
+			$wpdb->update( self::t( 'thread_msgs' ), array( 'ref_id' => $page ), array( 'id' => (int) $id ) );
+		}
+	}
+
+	/**
+	 * Where a customer's message came from (Áron, 9 December: „rakj forrásmegjelölést, hogy lássuk, honnan írtak
+	 * (kapcsolat űrlap, fiókon belül stb)”): the website's contact form (and on which page), their account's Messages
+	 * tab, a private session request from their account. '' for the studio's own messages. $short: for the list.
+	 */
+	public static function source( $m, $short = false ) {
+		if ( ! empty( $m->from_studio ) ) {
+			return '';
+		}
+		$kind = (string) ( $m->kind ?? '' );
+		if ( 'contact' === $kind ) {
+			$page = (int) ( $m->ref_id ?? 0 );
+			$name = '';
+			if ( ! $short && $page && get_post( $page ) ) {
+				$name = (int) get_option( 'page_on_front' ) === $page ? __( 'Home page', 'olivia-studio' ) : html_entity_decode( wp_strip_all_tags( get_the_title( $page ) ), ENT_QUOTES, 'UTF-8' );
+			}
+			/* translators: %s: the page the contact form was sent from */
+			return '' !== $name ? sprintf( __( 'Contact form · %s', 'olivia-studio' ), $name ) : __( 'Contact form', 'olivia-studio' );
+		}
+		if ( 'request' === $kind ) {
+			return $short ? __( 'Private session request', 'olivia-studio' ) : __( 'Private session request, from their account', 'olivia-studio' );
+		}
+		return $short ? __( 'From their account', 'olivia-studio' ) : __( 'From their account, Messages tab', 'olivia-studio' );
 	}
 
 	/** Account → Messages: the customer writes (with an optional photo). */
@@ -587,7 +620,16 @@ class OYS_Hub {
 				$like   = '%' . $wpdb->esc_like( $q ) . '%';
 				$where .= $wpdb->prepare( ' AND ( name LIKE %s OR email LIKE %s OR last_body LIKE %s )', $like, $like, $like );
 			}
-			foreach ( $wpdb->get_results( 'SELECT * FROM ' . self::t( 'threads' ) . " WHERE $where ORDER BY last_at DESC LIMIT 200" ) as $t ) { // phpcs:ignore
+			$rows = $wpdb->get_results( 'SELECT * FROM ' . self::t( 'threads' ) . " WHERE $where ORDER BY last_at DESC LIMIT 200" ); // phpcs:ignore
+			// where each one last wrote from (contact form, account, private request) – for the tag
+			$from = array();
+			if ( $rows ) {
+				$ids = implode( ',', array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) );
+				foreach ( (array) $wpdb->get_results( 'SELECT m.thread_id, m.kind, m.ref_id, m.from_studio FROM ' . self::t( 'thread_msgs' ) . ' m JOIN ( SELECT MAX(id) AS id FROM ' . self::t( 'thread_msgs' ) . " WHERE from_studio = 0 AND kind <> 'note' AND thread_id IN ($ids) GROUP BY thread_id ) x ON x.id = m.id" ) as $lm ) { // phpcs:ignore
+					$from[ (int) $lm->thread_id ] = self::source( $lm, true );
+				}
+			}
+			foreach ( $rows as $t ) {
 				$items[] = array(
 					'key'     => 't' . $t->id,
 					'type'    => 'thread',
@@ -598,7 +640,7 @@ class OYS_Hub {
 					'ts'      => oys_ts( $t->last_at ),
 					'unread'  => (int) $t->unread_studio,
 					'done'    => 'done' === $t->status,
-					'tag'     => $t->user_id ? '' : __( 'Website', 'olivia-studio' ),
+					'tag'     => $from[ (int) $t->id ] ?? ( $t->user_id ? '' : __( 'Website', 'olivia-studio' ) ),
 				);
 			}
 		}
@@ -673,6 +715,7 @@ class OYS_Hub {
 			'body'    => (string) $m->body,
 			'image'   => self::image_url( (string) $m->image ),
 			'kind'    => (string) $m->kind,
+			'source'  => self::source( $m ),
 			'time'    => oys_date( $m->created_at, 'M j, g:i a' ),
 			'request' => 'request' === $m->kind && (int) ( $m->ref_id ?? 0 ) ? admin_url( 'admin.php?page=oys-private&request=' . (int) $m->ref_id ) : '',
 		);

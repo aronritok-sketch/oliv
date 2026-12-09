@@ -262,6 +262,7 @@ body.oys-hub-screen .screen-reader-text:not(:focus) { position: absolute; width:
 .hub-msg__tag { display: flex; align-items: center; gap: 5px; margin: 0 0 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--hub-magenta); }
 .hub-msg__tag .hub-i { width: 15px; height: 15px; }
 .hub-msg--note .hub-msg__tag { color: #7a4b00; }
+.hub-msg__tag--quiet { color: var(--hub-muted); } /* a message from the customer's account: said, but not loud */
 .hub-msg__text { white-space: normal; }
 .hub-msg__img { display: block; margin-top: 6px; }
 .hub-msg__img:first-child { margin-top: 0; }

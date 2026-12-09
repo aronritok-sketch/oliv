@@ -439,12 +439,14 @@ JS;
 			return;
 		}
 		global $wpdb;
-		$m    = $wpdb->get_row( $wpdb->prepare( 'SELECT body, image, kind FROM ' . OYS_Hub::t( 'thread_msgs' ) . ' WHERE id = %d', (int) $message_id ) );
+		$m    = $wpdb->get_row( $wpdb->prepare( 'SELECT body, image, kind, ref_id FROM ' . OYS_Hub::t( 'thread_msgs' ) . ' WHERE id = %d', (int) $message_id ) );
 		$who  = $thread->name ?: $thread->email;
 		$kind = $m ? (string) $m->kind : '';
 		$text = $m && '' !== (string) $m->body ? preg_replace( '/\s+/', ' ', (string) $m->body ) : '📷 ' . __( 'Photo', 'olivia-studio' );
 		$title = 'request' === $kind ? sprintf( __( 'Private session request: %s', 'olivia-studio' ), $who )
-			: ( 'contact' === $kind ? sprintf( __( 'Website: %s', 'olivia-studio' ), $who ) : $who );
+			: ( 'contact' === $kind ? sprintf( __( 'Contact form: %s', 'olivia-studio' ), $who ) : $who );
+		// Áron, 9 December: where it came from, under the name (contact form and its page, account)
+		$text = ( $m && '' === $kind ? OYS_Hub::source( $m, true ) . ' · ' : '' ) . $text;
 		foreach ( self::subscribers() as $uid ) {
 			if ( OYS_Hub::can( $uid ) && OYS_Hub::can_thread( $thread, $uid ) ) {
 				self::notify( $uid, $title, $text, self::url( 't' . (int) $thread->id ), 't' . (int) $thread->id );

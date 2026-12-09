@@ -9913,3 +9913,27 @@ msgstr "Csoportos"
 msgctxt "pass to buy"
 msgid "One-to-one"
 msgstr "Egyéni"
+
+msgid "Contact form"
+msgstr "Kapcsolati űrlap"
+
+msgid "Contact form · %s"
+msgstr "Kapcsolati űrlap · %s"
+
+msgid "Private session request, from their account"
+msgstr "Egyéni óra kérés, a fiókjából"
+
+msgid "From their account"
+msgstr "A fiókjából"
+
+msgid "From their account, Messages tab"
+msgstr "A fiókjából, az Üzenetek fülről"
+
+msgid "Contact form: %s"
+msgstr "Kapcsolati űrlap: %s"
+
+msgid "Message from their account: %s"
+msgstr "Üzenet a fiókjából: %s"
+
+msgid "Where from: %s"
+msgstr "Honnan: %s"
