@@ -365,6 +365,9 @@ html.oys-live-open, html.oys-live-open body { overflow: hidden; }
 .oys-live.is-live .oys-live__bar { flex: 0 0 auto; }
 .oys-live.is-live .oys-live__owner { flex: 0 0 auto; justify-content: center; color: #F3F2EC; }
 .oys-live.is-live .oys-live__owner .btn { color: #F3F2EC; border-color: rgba(243, 242, 236, .6); }
+.oys-live.is-live .oys-live__owner .btn:hover, .oys-live.is-live .oys-live__owner .btn:focus-visible { background: rgba(243, 242, 236, .16); border-color: #F3F2EC; color: #fff; }
+.oys-live.is-live .oys-live__owner .oys-live__music [data-live-music-play].is-on { background: #DB2E5C; border-color: #DB2E5C; color: #fff; }
+.oys-live.is-live .oys-live__music-now, .oys-live.is-live .oys-live__music-vol { color: #F3F2EC; }
 .oys-live.is-live .oys-live__chat { position: static; max-height: none; height: 100%; min-height: 0; color: var(--oys-ink); }
 .oys-live.is-live .oys-live__messages { min-height: 0; }
 .oys-live__warn { margin: 0; padding: .7rem .9rem; border-left: 4px solid #D3302F; border-radius: 4px; background: #FDECEC; color: #6B1414; font-weight: 600; }
@@ -571,6 +574,10 @@ html.oys-live-open, html.oys-live-open body { overflow: hidden; }
 
 /* ---------- The waiting room (Áron, 16 November: „a váró … szarul néz ki, az is kapjon egy új dizájnt”) ---------- */
 .oys-lobby { display: block !important; padding: 0 !important; border: 0 !important; background: none !important; }
+/* Áron, 14 December (iPhone screenshot of a test room): after joining, the waiting room stayed on top of the room, the
+   button said „Belépés…” and the countdown showed zeros in an open room – the display !important above beat [hidden].
+   On the live page whatever is hidden is gone, and in the room the waiting room never shows. */
+.oys-live [hidden], .oys-live.is-live .oys-lobby { display: none !important; }
 .oys-lobby__hero { width: 100%; box-sizing: border-box; }
 .oys-lobby__hero { position: relative; overflow: hidden; isolation: isolate; display: grid; justify-items: start; gap: 1rem; padding: clamp(1.4rem, 4vw, 2.4rem); border-radius: 26px; background: #002E2C; color: #fff; box-shadow: 0 30px 60px -40px rgba(0, 46, 44, .8); }
 .oys-lobby__hero::before, .oys-lobby__hero::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; }

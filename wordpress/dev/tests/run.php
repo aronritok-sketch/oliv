@@ -5175,6 +5175,12 @@ test( 'Áron, 16 November – the Hub: the website form and a private request la
 	ok( $last && str_contains( $last[0]->body, 'Hétfő este' ) && (int) $last[0]->ref_id === (int) $r->id, 'the request with what was asked, linked to the request' );
 } );
 
+test( 'Áron, 14 December (screenshots from the iPhone and the laptop): after joining, the waiting room leaves the room', function () {
+	$css = (string) file_get_contents( OYS_DIR . 'assets/oys.css' );
+	ok( str_contains( $css, '.oys-live [hidden], .oys-live.is-live .oys-lobby { display: none !important; }' ) && strpos( $css, '.oys-lobby { display: block !important;' ) < strpos( $css, '.oys-live [hidden]' ), 'the lobby\'s display !important no longer beats [hidden]: the waiting room goes, the picture fills the room, the countdown hides in an open room' );
+	ok( str_contains( $css, '.oys-live.is-live .oys-live__owner .btn:hover, .oys-live.is-live .oys-live__owner .btn:focus-visible { background: rgba(243, 242, 236, .16); border-color: #F3F2EC; color: #fff; }' ), 'the teacher\'s buttons stay readable under the mouse („olvashatatlan a szöveg”)' );
+} );
+
 test( 'Áron, 14 December – music in the live class: „A zenét … fejleszd bele”', function () {
 	$js  = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
 	$php = (string) file_get_contents( OYS_DIR . 'includes/class-live.php' );

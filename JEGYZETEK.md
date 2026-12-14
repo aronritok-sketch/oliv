@@ -2677,6 +2677,17 @@
     indítása” kattintás ébreszti; kilépéskor a zene megáll. A tesztlabor nem veszi mikrofonnak a zenesávot.
   - Böngészőben kipróbálva (helyben, LiveKit nélkül): kiválasztás, indítás, szünet, következő, hangerők, hiba nélkül. A
     résztvevői oldali hangot a valódi LiveKittel a tesztlaborban kell meghallgatni. Tesztek: 2135 sikeres, 0 hibás.
+- **2026-12-14 – Élő óra: a váró belépés után eltűnik (olivia-studio 1.34.11, oliviajoga.online 3.12.70).** Áron
+  (képernyőképek iPhone-ról és a laptopról, tesztszoba): „az óraadónak is a belépés így kifagyott, meg résztvevőként is”,
+  „Olvashatatlan a szöveg, és javíts meg.”
+  - Ok: a váró 11.16-i új dizájnja `.oys-lobby { display: block !important }` szabályt kapott, ez felülírta a `hidden`-t. A
+    belépés sikerült (a kép és a nevek mögötte megjelentek), de a váró rajta maradt a termen, a gomb „Belépés…”-en állt,
+    a kép egy csík lett, a tippkártyák élő módban fehér alapon világos betűvel olvashatatlanok voltak, a visszaszámláló
+    nyitott teremnél is nullákon állt.
+  - Javítás: `.oys-live [hidden], .oys-live.is-live .oys-lobby { display: none !important; }`; az oktatói sáv gombjai
+    egér alatt is olvashatók, a zene neve és a csúszkák felirata világos.
+  - Ellenőrzés: WebKit, iPhone 14 Pro és 1366×768, a belépés utáni állapot: a váró eltűnik, a kép kitölti a termet.
+    Tesztek: 2137 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
