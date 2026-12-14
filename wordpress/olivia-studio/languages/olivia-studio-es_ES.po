@@ -5843,3 +5843,51 @@ msgstr "La profesora inicia la grabación"
 
 msgid "Go live as the teacher, wait until everyone is in, then „Start recording”. After „Stop recording”: save it to the computer or the Drive."
 msgstr "Entra en directo como profesora, espera a que todos estén dentro y pulsa „Empezar a grabar”. Tras „Detener la grabación”: guardar en el ordenador o en Drive."
+
+msgid "On the TV"
+msgstr "En la tele"
+
+msgid "Show it on the TV"
+msgstr "Verlo en la tele"
+
+msgid "iPhone, iPad: swipe down from the top right corner (Control Centre) → Screen Mirroring → choose the TV (Apple TV or an AirPlay TV). Then tap „Full screen” and turn the phone sideways."
+msgstr "iPhone, iPad: desliza hacia abajo desde la esquina superior derecha (Centro de control) → Duplicar pantalla → elige la tele (Apple TV o una tele con AirPlay). Luego toca „Pantalla completa” y gira el móvil."
+
+msgid "Android: swipe down twice from the top → Screen cast (on Samsung: Smart View) → choose the TV (Chromecast, Google TV, smart TV). Then tap „Full screen” and turn the phone sideways."
+msgstr "Android: desliza dos veces desde arriba → Enviar pantalla (en Samsung: Smart View) → elige la tele (Chromecast, Google TV, smart TV). Luego toca „Pantalla completa” y gira el móvil."
+
+msgid "Computer: in Chrome, ⋮ menu → Cast… → choose the TV, with this tab as the source. Or connect the computer to the TV with an HDMI cable."
+msgstr "Ordenador: en Chrome, menú ⋮ → Enviar… → elige la tele, con esta pestaña como fuente. O conecta el ordenador a la tele con un cable HDMI."
+
+msgid "On another device"
+msgstr "En otro dispositivo"
+
+msgid "The TV and the phone have to be on the same Wi-Fi."
+msgstr "La tele y el móvil tienen que estar en la misma wifi."
+
+msgid "Watch again"
+msgstr "Volver a ver"
+
+msgid "You can watch it until %s."
+msgstr "Puedes verla hasta el %s."
+
+msgid "Recording of the class"
+msgstr "Grabación de la clase"
+
+msgid "After an online class, when its recording is ready: to everyone who booked it, once"
+msgstr "Tras una clase online, cuando su grabación está lista: a todos los que la reservaron, una vez"
+
+msgid "You can watch {class} again"
+msgstr "Puedes volver a ver {class}"
+
+msgid "The recording is ready"
+msgstr "La grabación está lista"
+
+msgid "Hi {first_name}, the recording of {class} ({date_short}) is ready. Only {teacher} is on it. You can watch it until {until}, as many times as you like."
+msgstr "Hola {first_name}, la grabación de {class} ({date_short}) está lista. Solo sale {teacher}. Puedes verla hasta el {until}, tantas veces como quieras."
+
+msgid "It is also in your account, under Bookings."
+msgstr "También está en tu cuenta, en Reservas."
+
+msgid "Devices"
+msgstr "Dispositivos"

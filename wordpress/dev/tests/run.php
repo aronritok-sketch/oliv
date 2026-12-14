@@ -5175,6 +5175,47 @@ test( 'Áron, 16 November – the Hub: the website form and a private request la
 	ok( $last && str_contains( $last[0]->body, 'Hétfő este' ) && (int) $last[0]->ref_id === (int) $r->id, 'the request with what was asked, linked to the request' );
 } );
 
+test( 'Áron, 14 December: a recorded class can be watched again – in the account, with an email once; on the TV', function () {
+	live_on();
+	$u = make_user( 'Replay' );
+	$s = make_session( array( 'format' => 'online', 'in_hours' => 5 ) );
+	$b = OYS_Bookings::get( OYS_Bookings::book_manual( $u, $s, 'comp', false ) );
+	try {
+		$s = OYS_Schedule::get( OYS_Schedule::save( array( 'starts_at' => oys_utc_plus( -3 * HOUR_IN_SECONDS ), 'ends_at' => oys_utc_plus( -2 * HOUR_IN_SECONDS ) ), $s->id ) );
+		eq( array(), OYS_Live::replays_for_user( $u ), 'no recording: nothing to watch again' );
+		$id = OYS_Live::rec_start( $s, 'video/mp4' )['id'];
+		OYS_Live::rec_chunk( $s, $id, 0, str_repeat( 'v', 2048 ) );
+		$log = sent_mails( function () use ( $s, $id ) {
+			OYS_Live::rec_stop( $s, $id, 3600 );
+			OYS_Live::process_one( OYS_Live::row( $s->id ) );
+		} );
+		$r = OYS_Live::replays_for_user( $u );
+		ok( 1 === count( $r ) && (int) $r[0][0]->id === (int) $s->id && 60 === $r[0][2] && $r[0][3] === oys_ts( $s->ends_at ) + 7 * DAY_IN_SECONDS, 'recorded: the customer can watch it again, 60 minutes, for 7 days' );
+		$mine = array_values( array_filter( $log, fn( $m ) => get_userdata( $u )->user_email === $m['to'] ) );
+		ok( 1 === count( $mine ) && str_contains( $mine[0]['html'] ?? '', 'live=' . $s->id ) && str_contains( $mine[0]['html'] ?? '', 'b=' . $b->id ), 'the email „The recording is ready”, with their own link' );
+		eq( 0, count( sent_mails( fn() => OYS_Live::process_one( OYS_Live::row( $s->id ) ) ) ), '… once' );
+		wp_set_current_user( $u );
+		$_GET['tab'] = 'bookings';
+		$html        = OYS_Frontend::sc_account();
+		unset( $_GET['tab'] );
+		wp_set_current_user( 0 );
+		ok( str_contains( $html, 'class="oys-replays"' ) && str_contains( $html, esc_url( OYS_Live::url( $s->id, (int) $b->id ) ) ), 'the account: „Watch again” above the bookings, with the button' );
+		ok( OYS_Email_Templates::in_use( 'replay_ready' ), 'the email is listed under Emails (it can be edited or switched off)' );
+		eq( 'Visszanézheted: ' . oys_session_title( $s ), OYS_I18n::with( 'hu', fn() => OYS_Email_Templates::fill( OYS_Email_Templates::get( 'replay_ready', 'hu' )['subject'], OYS_Email_Templates::vars_for( $u, $s ) ) ), 'in Hungarian: „Visszanézheted: …”' );
+		$s2 = OYS_Schedule::get( OYS_Schedule::save( array( 'ends_at' => oys_utc_plus( -8 * DAY_IN_SECONDS ), 'starts_at' => oys_utc_plus( -8 * DAY_IN_SECONDS - HOUR_IN_SECONDS ) ), $s->id ) );
+		eq( array(), OYS_Live::replays_for_user( $u ), 'after 7 days it is gone from the list' );
+	} finally {
+		OYS_Live::wipe( $s->id );
+		wp_set_current_user( 0 );
+		live_off();
+	}
+	$js  = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	$css = (string) file_get_contents( OYS_DIR . 'assets/oys.css' );
+	ok( str_contains( $js, "v.setAttribute('x-webkit-airplay', 'allow');" ) && str_contains( $js, 'v.remote.prompt().catch(castHelp);' ) && str_contains( $js, 'v.webkitShowPlaybackTargetPicker();' ), 'the recording to the TV: AirPlay on Apple, Cast on Chrome and Android' );
+	ok( str_contains( $js, "button(t.tv, 'is-tv', castHelp);" ) && str_contains( $js, "var steps = { ios: t.castIos, android: t.castAndroid, pc: t.castPc };" ), 'the live class to the TV: screen mirroring, the steps for this device first' );
+	ok( str_contains( $css, '@media (orientation: landscape) and (max-height: 520px) {' ), 'a phone held sideways: the picture beside the chat' );
+} );
+
 test( 'Áron, 14 December: the teacher starts the recording herself; after it stops: her computer, the Drive, or as set', function () {
 	$js = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
 	ok( ! str_contains( $js, 'at(join.start, startRec)' ) && str_contains( $js, "recBtn.classList.toggle('is-go', !on && !rec.started);" ), 'no automatic start: „Start recording” is the first thing to press once everyone is in („a kis baszakodás ne legyen benne”)' );

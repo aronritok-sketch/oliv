@@ -248,6 +248,74 @@
 	}
 
 	// The recording is served by the site itself (only for the people who booked): play it in place.
+	/* Áron, 14 December: „telefonon nagy kijelzőre ki tudjam tenni, meg azt meg tudjam osztani tévére” – the recording goes
+	   to the TV with the device's own picker (AirPlay on Apple, Cast on Chrome / Android); the live class, which no
+	   browser can send as a video file, with the phone's screen mirroring: a short guide for this device. */
+	function platform() {
+		var ua = navigator.userAgent || '';
+		if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+			return 'ios';
+		}
+		return /Android/.test(ua) ? 'android' : 'pc';
+	}
+	function castHelp() {
+		var old = root.querySelector('.oys-cast');
+		if (old) {
+			old.remove();
+		}
+		var box = document.createElement('div');
+		box.className = 'oys-cast';
+		box.setAttribute('role', 'dialog');
+		box.setAttribute('aria-label', t.castTitle || '');
+		var steps = { ios: t.castIos, android: t.castAndroid, pc: t.castPc };
+		var mine = platform();
+		var h = document.createElement('p');
+		h.className = 'oys-cast__title';
+		h.textContent = t.castTitle || '';
+		box.appendChild(h);
+		var main = document.createElement('p');
+		main.className = 'oys-cast__main';
+		main.textContent = steps[mine] || '';
+		box.appendChild(main);
+		var more = document.createElement('details');
+		var sum = document.createElement('summary');
+		sum.textContent = t.castOther || '';
+		more.appendChild(sum);
+		['ios', 'android', 'pc'].forEach(function (k) {
+			if (k !== mine && steps[k]) {
+				var p = document.createElement('p');
+				p.textContent = steps[k];
+				more.appendChild(p);
+			}
+		});
+		box.appendChild(more);
+		var note = document.createElement('p');
+		note.className = 'oys-cast__note';
+		note.textContent = t.castNote || '';
+		box.appendChild(note);
+		var close = document.createElement('button');
+		close.type = 'button';
+		close.className = 'btn btn--primary btn--sm';
+		close.textContent = t.close || 'OK';
+		close.addEventListener('click', function () { box.remove(); });
+		box.appendChild(close);
+		(root.classList.contains('is-live') ? root : (q('[data-live-player]') || root)).appendChild(box);
+		close.focus();
+	}
+	function castVideo(v) {
+		if (v && v.remote && v.remote.prompt) {
+			v.remote.prompt().catch(castHelp);
+		} else if (v && v.webkitShowPlaybackTargetPicker) {
+			try {
+				v.webkitShowPlaybackTargetPicker();
+			} catch (e) {
+				castHelp();
+			}
+		} else {
+			castHelp();
+		}
+	}
+
 	root.querySelectorAll('[data-live-replay]').forEach(function (btn) {
 		btn.addEventListener('click', function () {
 			var box = q('[data-live-player]');
@@ -257,11 +325,15 @@
 			v.playsInline = true;
 			v.preload = 'metadata';
 			v.className = 'oys-live__player';
-			var src = document.createElement('source');
-			src.src = btn.getAttribute('data-live-replay');
-			src.type = (btn.getAttribute('data-mime') || 'video/webm').split(';')[0];
-			v.appendChild(src);
+			v.setAttribute('x-webkit-airplay', 'allow'); // the AirPlay button in Safari's own controls
+			v.src = btn.getAttribute('data-live-replay'); // a plain address: the TV (AirPlay, Chromecast) fetches it itself
 			box.appendChild(v);
+			var tv = document.createElement('button');
+			tv.type = 'button';
+			tv.className = 'btn btn--ghost btn--sm oys-live__tv';
+			tv.textContent = t.tv || 'TV';
+			tv.addEventListener('click', function () { castVideo(v); });
+			box.appendChild(tv);
 			v.play().catch(function () {});
 		});
 	});
@@ -878,8 +950,11 @@
 				fold.setAttribute('aria-expanded', on ? 'false' : 'true');
 				try { localStorage.setItem('oys-live-fold', on ? '1' : ''); } catch (e) {}
 			};
-			var folded = false;
-			try { folded = localStorage.getItem('oys-live-fold') === '1'; } catch (e) {}
+			var folded = window.matchMedia('(max-width: 820px)').matches; // a phone: folded until she opens them
+			try {
+				var saved = localStorage.getItem('oys-live-fold');
+				folded = null === saved ? folded : saved === '1';
+			} catch (e) {}
 			fold.addEventListener('click', function () { setFold(!root.classList.contains('is-folded')); });
 			ownerBar.appendChild(fold);
 			setFold(folded);
@@ -1206,6 +1281,7 @@
 			devicePickers();
 		}
 		if (!cfg.owner) {
+			button(t.tv, 'is-tv', castHelp);
 			var showHand = function () {
 				hand.textContent = myHand ? t.handDown : t.hand;
 				hand.classList.toggle('is-on', myHand);
@@ -1279,6 +1355,10 @@
 		if (!LK.Room || !LK.Room.getLocalDevices || !room.switchActiveDevice) {
 			return;
 		}
+		// on a phone the two lists wait behind one button (CSS shows it only there)
+		var devBtn = button(t.devices, 'is-devs', function () {
+			devBtn.classList.toggle('is-on', root.classList.toggle('show-devs'));
+		});
 		[['videoinput', t.camera], ['audioinput', t.microphone]].forEach(function (d) {
 			var sel = document.createElement('select');
 			sel.className = 'oys-live__dev';

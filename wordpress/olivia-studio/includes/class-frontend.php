@@ -1480,10 +1480,27 @@ class OYS_Frontend {
 	}
 
 
+	/** Áron, 14 December: the classes the customer can watch again now, each with its button and until when. */
+	private static function replays_html( $user_id, $compact = false ) {
+		$list = class_exists( 'OYS_Live' ) ? OYS_Live::replays_for_user( $user_id ) : array();
+		if ( ! $list ) {
+			return '';
+		}
+		$out = '<section class="oys-replays"><h3>' . oys_icon( 'video' ) . esc_html__( 'Watch again', 'olivia-studio' ) . '</h3><ul class="oys-replays__list">';
+		foreach ( $list as $x ) {
+			list( $s, $b, $min, $until ) = $x;
+			$out .= '<li class="oys-replays__item"><div><b>' . esc_html( oys_session_title( $s ) ) . '</b><span>' . esc_html( oys_date( $s->starts_at, 'l, F j' ) ) . ( $min ? ' · ' . esc_html( sprintf( __( '%d min', 'olivia-studio' ), $min ) ) : '' ) . '</span>'
+				/* translators: %s: a date */
+				. '<small>' . esc_html( sprintf( __( 'You can watch it until %s.', 'olivia-studio' ), rtrim( oys_date( gmdate( 'Y-m-d H:i:s', $until ), 'M j' ), '.' ) ) ) . '</small></div>'
+				. '<a class="btn btn--orchid btn--sm" href="' . esc_url( OYS_Live::url( $s->id, (int) $b->id ) ) . '">' . oys_icon( 'video' ) . esc_html__( 'Watch again', 'olivia-studio' ) . '</a></li>';
+		}
+		return $out . '</ul></section>';
+	}
+
 	private static function tab_bookings( $user_id ) {
 		$items = OYS_Bookings::for_user( $user_id, 'upcoming', array( 'confirmed' ) );
 		$paid  = OYS_Bookings::paid_with_labels();
-		$out   = '<h3>' . esc_html__( 'Upcoming bookings', 'olivia-studio' ) . '</h3>';
+		$out   = self::replays_html( $user_id ) . '<h3>' . esc_html__( 'Upcoming bookings', 'olivia-studio' ) . '</h3>';
 		if ( ! $items ) {
 			// Áron, 7 December: „órarend gomb is legyen látványosabb” – a real button, not a small link
 			$out .= '<div class="oys-empty oys-empty--go"><p>' . esc_html__( 'No upcoming classes yet.', 'olivia-studio' ) . '</p><a class="btn btn--orchid oys-empty__go" href="' . esc_url( oys_page_url( 'book' ) ) . '">' . oys_icon( 'calendar' ) . esc_html__( 'See the timetable', 'olivia-studio' ) . oys_icon( 'arrow' ) . '</a></div>';

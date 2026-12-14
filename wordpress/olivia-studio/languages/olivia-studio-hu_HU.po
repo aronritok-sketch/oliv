@@ -10105,3 +10105,48 @@ msgstr "Az oktató indítja a felvételt"
 
 msgid "Go live as the teacher, wait until everyone is in, then „Start recording”. After „Stop recording”: save it to the computer or the Drive."
 msgstr "Oktatóként élő adás, várd meg, míg mindenki bent van, aztán „Felvétel indítása”. A „Felvétel leállítása” után: mentés a gépre vagy a Drive-ra."
+
+msgid "On the TV"
+msgstr "Tévére"
+
+msgid "Show it on the TV"
+msgstr "Kivetítés a tévére"
+
+msgid "iPhone, iPad: swipe down from the top right corner (Control Centre) → Screen Mirroring → choose the TV (Apple TV or an AirPlay TV). Then tap „Full screen” and turn the phone sideways."
+msgstr "iPhone, iPad: húzd le a jobb felső sarokból a Vezérlőközpontot → Képernyőtükrözés → válaszd a tévét (Apple TV vagy AirPlay-es tévé). Utána koppints a „Teljes képernyő” gombra, és fordítsd a telefont fekvőre."
+
+msgid "Android: swipe down twice from the top → Screen cast (on Samsung: Smart View) → choose the TV (Chromecast, Google TV, smart TV). Then tap „Full screen” and turn the phone sideways."
+msgstr "Android: húzd le kétszer a felső sávot → Képernyő átküldése (Samsungon: Smart View) → válaszd a tévét (Chromecast, Google TV, okostévé). Utána koppints a „Teljes képernyő” gombra, és fordítsd a telefont fekvőre."
+
+msgid "Computer: in Chrome, ⋮ menu → Cast… → choose the TV, with this tab as the source. Or connect the computer to the TV with an HDMI cable."
+msgstr "Számítógép: Chrome-ban ⋮ menü → Átküldés… → válaszd a tévét, forrásnak ezt a lapot. Vagy kösd a gépet HDMI-kábellel a tévéhez."
+
+msgid "On another device"
+msgstr "Másik eszközön"
+
+msgid "The TV and the phone have to be on the same Wi-Fi."
+msgstr "A tévé és a telefon ugyanazon a wifin legyen."
+
+msgid "Watch again"
+msgstr "Visszanézés"
+
+msgid "You can watch it until %s."
+msgstr "Eddig nézheted vissza: %s."
+
+msgid "Recording of the class"
+msgstr "Az óra felvétele"
+
+msgid "After an online class, when its recording is ready: to everyone who booked it, once"
+msgstr "Online óra után, amikor elkészült a felvétel: mindenkinek, aki foglalt rá, egyszer"
+
+msgid "You can watch {class} again"
+msgstr "Visszanézheted: {class}"
+
+msgid "The recording is ready"
+msgstr "Elkészült a felvétel"
+
+msgid "Hi {first_name}, the recording of {class} ({date_short}) is ready. Only {teacher} is on it. You can watch it until {until}, as many times as you like."
+msgstr "Szia {first_name}! Elkészült a(z) {class} ({date_short}) felvétele. Csak {teacher} van rajta. Akárhányszor visszanézheted, eddig: {until}."
+
+msgid "It is also in your account, under Bookings."
+msgstr "A fiókodban is megtalálod, a Foglalások között."

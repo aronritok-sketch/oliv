@@ -26,6 +26,9 @@ class OYS_Email_Templates {
 			// Bookings
 			'booking_confirmed' => array( __( 'Booking confirmation', 'olivia-studio' ), 'bookings', 'customer', __( 'Right after booking or paying; with a calendar file and the join link for online', 'olivia-studio' ),
 				'Booked: {class}, {date_short}', "You're booked", "Hi {first_name}, you're booked. See you on the mat!", 'Please arrive 10 minutes early. Bring a mat if you have one, water, and a warm layer for the relaxation.', 'Manage booking' ),
+			// Áron, 14 December: the recording of an online class is ready – to everyone who booked it, once
+			'replay_ready'      => array( __( 'Recording of the class', 'olivia-studio' ), 'bookings', 'customer', __( 'After an online class, when its recording is ready: to everyone who booked it, once', 'olivia-studio' ),
+				'You can watch {class} again', 'The recording is ready', 'Hi {first_name}, the recording of {class} ({date_short}) is ready. Only {teacher} is on it. You can watch it until {until}, as many times as you like.', 'It is also in your account, under Bookings.', 'Watch the class again', array( 'teacher', 'until' ) ),
 			'guests_added'      => array( __( 'Guests added', 'olivia-studio' ), 'bookings', 'customer', __( 'When someone adds guests to their booking later', 'olivia-studio' ),
 				'Guests added: {class}, {date_short}', 'Guests added', 'Hi {first_name}, your guests are booked in with you.', '', 'Manage booking' ),
 			'guest_invite'      => array( __( 'Invitation to a guest', 'olivia-studio' ), 'bookings', 'guest', __( 'To a guest who was given an email address', 'olivia-studio' ),
@@ -164,6 +167,7 @@ class OYS_Email_Templates {
 				'birthday'   => (bool) (int) OYS_Settings::get( 'birthday_on' ),
 				'raffle'     => OYS_Rewards::period_months() > 0,
 				'waitlist'   => (bool) (int) OYS_Settings::get( 'waitlist_auto' ),
+				'live'       => class_exists( 'OYS_Live' ) && OYS_Live::enabled() && 'none' !== (string) OYS_Settings::get( 'live_record' ),
 			);
 		}
 		$needs = array(
@@ -177,6 +181,7 @@ class OYS_Email_Templates {
 			'birthday' => 'birthday',
 			'raffle_winner' => 'raffle', 'raffle_announcement' => 'raffle',
 			'waitlist_promoted' => 'waitlist',
+			'replay_ready' => 'live',
 		);
 		// Áron, 26 November: one class a week and 5-class passes – the expiry reminder is off (0 days) and not listed
 		if ( 'pass_expiring' === $key && (int) OYS_Settings::get( 'pass_expiry_days' ) < 1 ) {

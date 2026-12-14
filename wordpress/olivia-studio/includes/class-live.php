@@ -193,6 +193,7 @@ class OYS_Live {
 		$wpdb->delete( self::table( 'live_chat' ), array( 'session_id' => (int) $session_id ) );
 		delete_transient( self::hands_key( $session_id ) );
 		delete_option( 'oys_live_ended_' . (int) $session_id );
+		delete_option( 'oys_live_replay_mailed_' . (int) $session_id );
 	}
 
 	/** One recording off the list and off the disk (the lab's own check recording). */
@@ -658,6 +659,10 @@ class OYS_Live {
 		if ( ! empty( $drive ) ) {
 			OYS_Drive::queue( $session->id, $rec_id ); // „automatikusan drive-ra mentődik”
 		}
+		$row = self::row( $session->id );
+		if ( $row && 'done' === $row->state ) {
+			self::mail_replays( $session ); // the class was processed before this part arrived
+		}
 		return true;
 	}
 
@@ -858,6 +863,7 @@ class OYS_Live {
 		$update['state'] = $wait && $update['tries'] < 24 ? 'room' : 'done';
 		global $wpdb;
 		$wpdb->update( self::table(), $update, array( 'session_id' => (int) $row->session_id ) );
+		self::mail_replays( $session ); // „Az óra felvétele elérhető” – once
 	}
 
 	/** Hourly: recordings older than `live_keep_days` are deleted from the server. */
@@ -1188,6 +1194,14 @@ class OYS_Live {
 				'inUse'     => __( 'Another program is using the camera (e.g. Zoom, Teams, FaceTime). Close it, then try again.', 'olivia-studio' ),
 				'recNoAv'   => __( 'Nothing to record yet: turn on your camera or microphone.', 'olivia-studio' ),
 				'recNoSup'  => __( 'This browser can\'t record. Use Chrome, Edge or Safari on a computer.', 'olivia-studio' ),
+				'tv'         => __( 'On the TV', 'olivia-studio' ),
+				'castTitle'  => __( 'Show it on the TV', 'olivia-studio' ),
+				'castIos'    => __( 'iPhone, iPad: swipe down from the top right corner (Control Centre) → Screen Mirroring → choose the TV (Apple TV or an AirPlay TV). Then tap „Full screen” and turn the phone sideways.', 'olivia-studio' ),
+				'castAndroid' => __( 'Android: swipe down twice from the top → Screen cast (on Samsung: Smart View) → choose the TV (Chromecast, Google TV, smart TV). Then tap „Full screen” and turn the phone sideways.', 'olivia-studio' ),
+				'castPc'     => __( 'Computer: in Chrome, ⋮ menu → Cast… → choose the TV, with this tab as the source. Or connect the computer to the TV with an HDMI cable.', 'olivia-studio' ),
+				'castOther'  => __( 'On another device', 'olivia-studio' ),
+				'castNote'   => __( 'The TV and the phone have to be on the same Wi-Fi.', 'olivia-studio' ),
+				'close'      => __( 'Close', 'olivia-studio' ),
 				'endClass'   => __( 'End the class', 'olivia-studio' ),
 				'endAsk'     => __( 'End the class now? The recording is closed and saved, and everyone leaves the room.', 'olivia-studio' ),
 				'ending'     => __( 'Saving the recording, closing the room…', 'olivia-studio' ),
@@ -1196,6 +1210,7 @@ class OYS_Live {
 				'stepLate'   => __( 'Time is nearly up: say goodbye, then press „End the class”.', 'olivia-studio' ),
 				'toolsHide'  => __( 'Hide the tools', 'olivia-studio' ),
 				'toolsShow'  => __( 'Show the tools', 'olivia-studio' ),
+				'devices'    => __( 'Devices', 'olivia-studio' ),
 				'camera'     => __( 'Camera', 'olivia-studio' ),
 				'microphone' => __( 'Microphone', 'olivia-studio' ),
 				'musicPlay'  => __( 'Play music', 'olivia-studio' ),
@@ -1293,6 +1308,71 @@ class OYS_Live {
 				: '<p class="oys-small">' . esc_html( sprintf( __( 'Available until %s.', 'olivia-studio' ), oys_date( gmdate( 'Y-m-d H:i:s', oys_ts( $session->ends_at ) + $days * DAY_IN_SECONDS ), 'M j' ) ) ) . '</p>' ) . '</div>';
 		}
 		return '<div class="oys-live__after"><p class="oys-live__status">' . esc_html__( 'The class is over. Thank you for practising together!', 'olivia-studio' ) . '</p>' . $out . '</div>';
+	}
+
+	/**
+	 * Áron, 14 December: „egy mentett óra utána elérhető a vendégeknek?” → „Igen, fejlessz” – the classes a customer can
+	 * watch again now (booked, recorded, still within `live_replay_days`), newest first:
+	 * [ [ session, booking, minutes, until (timestamp) ], … ]
+	 */
+	public static function replays_for_user( $user_id ) {
+		$out  = array();
+		$days = max( 0, (int) OYS_Settings::get( 'live_replay_days' ) );
+		if ( ! $user_id || ! $days || ! self::enabled() ) {
+			return $out;
+		}
+		foreach ( OYS_Bookings::for_user( (int) $user_id, 'all', self::SEEN ) as $b ) {
+			if ( oys_ts( $b->starts_at ) > time() || oys_ts( $b->ends_at ) + $days * DAY_IN_SECONDS < time() ) {
+				continue;
+			}
+			$session = OYS_Schedule::get( $b->session_id );
+			if ( ! $session || ! self::uses_live( $session ) || 'over' !== self::phase( $session ) || ! self::replay_open( $session ) ) {
+				continue;
+			}
+			$recs = self::watchable( self::row( $session->id ) );
+			if ( $recs ) {
+				$out[] = array( $session, $b, array_sum( array_map( fn( $r ) => (int) $r['minutes'], $recs ) ), oys_ts( $session->ends_at ) + $days * DAY_IN_SECONDS );
+			}
+		}
+		usort( $out, fn( $a, $b ) => oys_ts( $b[0]->starts_at ) <=> oys_ts( $a[0]->starts_at ) );
+		return $out;
+	}
+
+	/**
+	 * The recording is ready: everyone who booked the class gets one email with their own link (once per class; not for
+	 * test rooms; the „Recording of the class” email can be switched off under Emails).
+	 */
+	public static function mail_replays( $session ) {
+		$key = 'oys_live_replay_mailed_' . (int) $session->id;
+		if ( ! $session || self::is_test( $session ) || get_option( $key ) || ! (int) OYS_Settings::get( 'live_replay_days' ) || 'over' !== self::phase( $session ) ) {
+			return 0;
+		}
+		$recs = self::watchable( self::row( $session->id ) );
+		if ( ! $recs ) {
+			return 0;
+		}
+		update_option( $key, time(), false );
+		$until = rtrim( oys_date( gmdate( 'Y-m-d H:i:s', oys_ts( $session->ends_at ) + (int) OYS_Settings::get( 'live_replay_days' ) * DAY_IN_SECONDS ), 'M j' ), '.' ); // „dec. 21” + the sentence's own full stop
+		$n     = 0;
+		foreach ( OYS_Bookings::for_session( $session->id, self::SEEN ) as $b ) {
+			if ( 'online' !== oys_mode_for( $session, $b->mode ) ) {
+				continue;
+			}
+			$uid = $b->guest_of ? 0 : (int) $b->user_id;
+			$to  = $b->guest_of ? (string) $b->guest_email : ( get_userdata( $uid ) ? get_userdata( $uid )->user_email : '' );
+			if ( ! $to ) {
+				continue;
+			}
+			$send = function () use ( $uid, $session, $b, $to, $until, &$n ) {
+				$vars = array_merge( OYS_Email_Templates::vars_for( $uid, $session ), array( 'until' => $until ) );
+				if ( $b->guest_of ) {
+					$vars['first_name'] = $b->guest_name ?: __( 'there', 'olivia-studio' );
+				}
+				$n += OYS_Emails::replay_ready_mail( $to, $vars, self::url( $session->id, (int) $b->id ) ) ? 1 : 0;
+			};
+			$uid ? OYS_I18n::with( OYS_I18n::lang_for( $uid ), $send ) : $send();
+		}
+		return $n;
 	}
 
 	/** The teacher's Drive button or state for one recording. */

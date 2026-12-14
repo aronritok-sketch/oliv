@@ -293,6 +293,11 @@ class OYS_Emails {
 		return self::compose( 'message_reply', $to, $vars, $quote_html, array(), $cta_url, '', (bool) $cta_url );
 	}
 
+	/** The recording of an online class is ready (OYS_Live::mail_replays; the language is switched on by the caller). */
+	public static function replay_ready_mail( $to, array $vars, $cta_url ) {
+		return self::compose( 'replay_ready', $to, $vars, '', array(), $cta_url );
+	}
+
 	/** The Hub: the studio wrote in a class chat after the class. */
 	public static function chat_reply_mail( $to, array $vars, $quote_html, $cta_url ) {
 		return self::compose( 'chat_reply', $to, $vars, $quote_html, array(), $cta_url );

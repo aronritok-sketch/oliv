@@ -2733,6 +2733,27 @@
     5 perces job), 20 próbálkozás; a felvétel adatai: drive = queued | uploading | done | error, drive_link.
   - A tesztlabor ellenőrzőlistája: „Az oktató indítja a felvételt”. Tesztek: 2179 sikeres, 0 hibás (a Google-hívások
     utánozva: összekötés, mappa, darabos feltöltés, automatikus és kézi mentés).
+- **2026-12-14 – Élő óra: visszanézés a fiókból és levélben, tévére kivetítés, telefonos elrendezés, eszközös próba
+  (olivia-studio 1.34.15, oliviajoga.online 3.12.74).** Áron: „egy mentett óra utána elérhető a vendégeknek?” →
+  „Igen, fejlessz minden tovább, meg telefonon nagy kijelzőre … tévére … legyen kurva jó az egész iPhone-ra,
+  Androidra, mindenre, tesztelj folyamatosan. Ez most a legprioritásban lévő projektünk.”
+  - **Visszanézés:** a vendég fiókjában a Foglalások tetején „Visszanézés” rész (óra, nap, hossz, „Eddig nézheted
+    vissza: …”, gomb a saját linkjére), amíg a felvétel elérhető (`OYS_Live::replays_for_user()`). Levél, amikor
+    elkészült: „Visszanézheted: …” (új sablon: `replay_ready`, az E-mailek alatt szerkeszthető, kikapcsolható), óránként
+    egyszer, mindenkinek, aki online foglalt (vendégnek is), a tesztszobákból soha (`OYS_Live::mail_replays()`, a
+    feldolgozáskor vagy az „Óra befejezése” után).
+  - **Tévére:** a felvétel a készülék saját választójával (AirPlay: `x-webkit-airplay`, `webkitShowPlaybackTargetPicker`;
+    Chromecast: Remote Playback API), a lejátszó alatt „Tévére” gomb. Élő órán a böngésző a videót nem tudja átküldeni,
+    ezért a „Tévére” gomb az eszköznek való képernyőtükrözési útmutatót mutatja (iPhone: Vezérlőközpont →
+    Képernyőtükrözés; Android: Képernyő átküldése / Smart View; gép: Chrome → Átküldés vagy HDMI), utána teljes képernyő.
+  - **Telefon:** az eszközös próba megtalálta: iPhone-on a gombsor 4 sorba tört és a chat alá csúszott, a tanár képe
+    120 px volt, a kamera-/mikrofonlista fehér alapon olvashatatlan. Most: tömör gombok legfeljebb két sorban, a listák
+    egy „Eszközök” gomb mögött, saját stílusú legördülő, kisebb chat és kockák, élő módban a dátumsor rejtve – iPhone 14
+    Pro-n a kép 281 px. Fekvő telefon: a kép a chat mellett; teljes képernyőben a kép kitölti a kijelzőt, a gombok rajta.
+    A tanár eszközei keskeny kijelzőn alapból összecsukva.
+  - **Eszközös próba** (`wordpress/dev/tests/live-devices/`, LiveKit-utánzattal): iPhone SE / 14 Pro (álló, fekvő) /
+    15 Pro Max, iPad Mini (álló, fekvő) WebKitben, Pixel 7 (álló, fekvő), Galaxy S9+, laptop 1366 és 1920 Chromiumban –
+    résztvevő, tanár, fiók, óra utáni lejátszó: 108/108 és 93/93 rendben. PHP-tesztek: 2190 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
