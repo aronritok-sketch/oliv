@@ -137,6 +137,9 @@ class OYS_Live_Lab {
 				return new WP_Error( 'oys_lab', 'phase' );
 		}
 		$end = 'over' === $phase ? $now - 31 * MINUTE_IN_SECONDS : $start + 90 * MINUTE_IN_SECONDS;
+		if ( 'over' !== $phase ) {
+			delete_option( 'oys_live_ended_' . (int) $s->id ); // „Óra befejezése” earlier: the room opens again
+		}
 		OYS_Schedule::save( array( 'starts_at' => gmdate( 'Y-m-d H:i:s', $start ), 'ends_at' => gmdate( 'Y-m-d H:i:s', $end ), 'status' => 'scheduled' ), $s->id );
 		$row = OYS_Live::row( $s->id );
 		if ( 'over' === $phase ) {

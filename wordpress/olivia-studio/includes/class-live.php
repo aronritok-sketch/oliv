@@ -192,6 +192,7 @@ class OYS_Live {
 		}
 		$wpdb->delete( self::table( 'live_chat' ), array( 'session_id' => (int) $session_id ) );
 		delete_transient( self::hands_key( $session_id ) );
+		delete_option( 'oys_live_ended_' . (int) $session_id );
 	}
 
 	/** One recording off the list and off the disk (the lab's own check recording). */
@@ -372,7 +373,7 @@ class OYS_Live {
 		}
 		if ( self::is_owner( $session, $user_id ) ) {
 			$u = get_userdata( $user_id );
-			return array( 'owner' => true, 'booking' => null, 'user_id' => $user_id, 'name' => $u ? ( $u->display_name ?: $u->first_name ) : '' );
+			return array( 'owner' => true, 'booking' => null, 'user_id' => $user_id, 'name' => self::person_name( $u ) );
 		}
 		$booking = null;
 		if ( $b && $k && hash_equals( self::sign( $session->id, $b ), (string) $k ) ) {
@@ -386,17 +387,48 @@ class OYS_Live {
 		if ( $booking->guest_of ) {
 			$name = $booking->guest_name ?: __( 'Guest', 'olivia-studio' );
 		} else {
-			$u    = get_userdata( $booking->user_id );
-			$name = $u ? trim( ( $u->first_name ?: $u->display_name ) . ( $u->last_name ? ' ' . mb_substr( $u->last_name, 0, 1 ) . '.' : '' ) ) : '';
+			$name = self::person_name( get_userdata( $booking->user_id ) );
 		}
 		return array( 'owner' => false, 'booking' => $booking, 'user_id' => (int) $booking->user_id, 'name' => $name ?: __( 'Guest', 'olivia-studio' ) );
+	}
+
+	/** Áron, 14 December: „mindenkinek a teljes nevén kell a chaten legyen” – the full name, as it is said („Kovács Olívia”). */
+	public static function person_name( $u ) {
+		if ( ! $u ) {
+			return '';
+		}
+		$full = class_exists( 'OYS_Customers' ) ? OYS_Customers::full_name( (string) $u->first_name, (string) $u->last_name ) : trim( $u->first_name . ' ' . $u->last_name );
+		return '' !== $full ? $full : (string) $u->display_name;
+	}
+
+	/** The teacher ended the class („Óra befejezése”): the room is closed, nobody gets back in. */
+	public static function ended( $session_id ) {
+		return (bool) get_option( 'oys_live_ended_' . (int) $session_id );
+	}
+
+	/**
+	 * Áron, 14 December: „hogyan tud lezárni egy órát, amikor vége van … legyen egy egyértelmű gomb előadóként” – the
+	 * teacher's „Óra befejezése”. Her browser has already stopped and uploaded the recording; here the room closes for
+	 * everyone (DeleteRoom), nobody can join again, and the summary of the opening words is made now, not 15 minutes later.
+	 */
+	public static function end_class( $session ) {
+		update_option( 'oys_live_ended_' . (int) $session->id, time(), false );
+		$row = self::row( $session->id );
+		if ( $row && $row->room_name && self::configured() ) {
+			self::api( 'DeleteRoom', array( 'room' => $row->room_name ) );
+		}
+		if ( $row ) {
+			self::process_one( self::row( $session->id ) );
+		}
+		delete_transient( self::hands_key( $session->id ) );
+		return true;
 	}
 
 	/** before | open | over, for joining the video. The teacher can come in an hour early. */
 	public static function phase( $session, $owner = false ) {
 		list( $opens, $closes ) = self::window( $session );
 		$now = time();
-		if ( 'completed' === $session->status || $now > $closes ) {
+		if ( 'completed' === $session->status || $now > $closes || self::ended( $session->id ) ) {
 			return 'over';
 		}
 		return $now >= $opens - ( $owner ? HOUR_IN_SECONDS : 0 ) ? 'open' : 'before';
@@ -438,6 +470,7 @@ class OYS_Live {
 				'lang'    => OYS_I18n::LANGS[ $lang ]['html'] ?? 'en-US',
 			) : null,
 			'start'  => oys_ts( $session->starts_at ) * 1000,
+			'end'    => oys_ts( $session->ends_at ) * 1000,
 		);
 	}
 
@@ -851,6 +884,16 @@ class OYS_Live {
 		$r( '/rec/(?P<rec>[a-z0-9]+)/stop', 'POST', 'rest_rec_stop' );
 		$r( '/transcript', 'POST', 'rest_transcript' );
 		$r( '/hand', 'POST', 'rest_hand' );
+		$r( '/end', 'POST', 'rest_end' );
+	}
+
+	public static function rest_end( WP_REST_Request $req ) {
+		$r = self::req( $req, true );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		self::end_class( $r[0] );
+		return rest_ensure_response( array( 'ok' => true ) );
 	}
 
 	/** [ session, who ] of a request, or a WP_Error. $owner: only the teacher. */
@@ -1074,6 +1117,15 @@ class OYS_Live {
 				'inUse'     => __( 'Another program is using the camera (e.g. Zoom, Teams, FaceTime). Close it, then try again.', 'olivia-studio' ),
 				'recNoAv'   => __( 'Nothing to record yet: turn on your camera or microphone.', 'olivia-studio' ),
 				'recNoSup'  => __( 'This browser can\'t record. Use Chrome, Edge or Safari on a computer.', 'olivia-studio' ),
+				'endClass'   => __( 'End the class', 'olivia-studio' ),
+				'endAsk'     => __( 'End the class now? The recording is closed and saved, and everyone leaves the room.', 'olivia-studio' ),
+				'ending'     => __( 'Saving the recording, closing the room…', 'olivia-studio' ),
+				'ended'      => __( 'The class is over. Thank you for coming!', 'olivia-studio' ),
+				'stepBefore' => __( 'You are live. The participants come in shortly before the class; the class and the recording start at %s. At the end: „End the class”.', 'olivia-studio' ),
+				'stepOn'     => __( 'The class is on. At the end press „End the class”.', 'olivia-studio' ),
+				'stepLate'   => __( 'Time is nearly up: say goodbye, then press „End the class”.', 'olivia-studio' ),
+				'toolsHide'  => __( 'Hide the tools', 'olivia-studio' ),
+				'toolsShow'  => __( 'Show the tools', 'olivia-studio' ),
 				'camera'     => __( 'Camera', 'olivia-studio' ),
 				'microphone' => __( 'Microphone', 'olivia-studio' ),
 				'musicPlay'  => __( 'Play music', 'olivia-studio' ),

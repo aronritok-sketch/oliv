@@ -457,6 +457,36 @@
 		}
 	}
 
+	/* Áron, 14 December: „hogyha a résztvevők közül valaki beszélni akar … az kerüljön a sor elejére, meg hogyha bekapcsolják
+	   a kamerát, akkor is” – a raised hand first, then who spoke in the last seconds, then cameras on, then the rest; one's
+	   own picture last. Only the order changes (CSS order), the videos keep playing. */
+	var spoke = {};
+	function orderTiles() {
+		if (!room || !tilesEl) {
+			return;
+		}
+		var now = Date.now();
+		Array.prototype.forEach.call(tilesEl.children, function (el) {
+			var id = el.id.replace(/^oys-tile-/, '');
+			var p = null;
+			room.remoteParticipants.forEach(function (x) {
+				if (x.identity.replace(/[^a-z0-9_-]/gi, '') === id) {
+					p = x;
+				}
+			});
+			var score = 0;
+			if (!p) {
+				score = -1; // one's own picture
+			} else {
+				score += hands[p.identity] ? 8 : 0;
+				score += p.isSpeaking || now - (spoke[p.identity] || 0) < 8000 ? 4 : 0;
+				score += p.isCameraEnabled ? 2 : 0;
+			}
+			el.style.order = String(-score);
+			el.classList.toggle('is-speaking', !!(p && p.isSpeaking));
+		});
+	}
+
 	function ensureTile(p, local) {
 		var el = tileFor(p, local);
 		var place = placeFor(p, local);
@@ -510,6 +540,7 @@
 		if (el) {
 			el.querySelector('.oys-live__hand').hidden = !up;
 		}
+		orderTiles();
 		if (cfg.owner && up) {
 			note((t.handUp || '%s').replace('%s', name || identity), 8000);
 		}
@@ -756,6 +787,79 @@
 		musicSync();
 	}
 
+	/* Áron, 14 December: „hogyan tud lezárni egy órát, amikor vége van … legyen egy egyértelmű gomb előadóként, hogy mit
+	   kell csináljon” – the teacher's bar says what to do now, and „Óra befejezése” ends the class: the music stops, the
+	   recording is closed and fully uploaded, then the room closes for everyone and the page shows the class afterwards.
+	   The tools under the picture (recording, music, cameras) fold away with one button; the choice is remembered. */
+	var endBtn = null;
+	var stepEl = null;
+	function teacherSteps(start) {
+		if (!ownerBar || !join) {
+			return;
+		}
+		if (start === true) {
+			timers.push(setInterval(teacherSteps, 20000)); // leave() clears it; going live again starts it again
+		}
+		if (!stepEl) {
+			stepEl = document.createElement('p');
+			stepEl.className = 'oys-live__step';
+			ownerBar.insertBefore(stepEl, ownerBar.firstChild);
+			var fold = document.createElement('button');
+			fold.type = 'button';
+			fold.className = 'btn btn--ghost btn--sm oys-live__fold';
+			var setFold = function (on) {
+				root.classList.toggle('is-folded', on);
+				fold.textContent = on ? t.toolsShow : t.toolsHide;
+				fold.setAttribute('aria-expanded', on ? 'false' : 'true');
+				try { localStorage.setItem('oys-live-fold', on ? '1' : ''); } catch (e) {}
+			};
+			var folded = false;
+			try { folded = localStorage.getItem('oys-live-fold') === '1'; } catch (e) {}
+			fold.addEventListener('click', function () { setFold(!root.classList.contains('is-folded')); });
+			ownerBar.appendChild(fold);
+			setFold(folded);
+		}
+		var now = Date.now();
+		var hm = function (ms) { var d = new Date(ms); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); };
+		var late = join.end && now >= join.end - 5 * 60000;
+		stepEl.textContent = now < join.start ? (t.stepBefore || '').replace('%s', hm(join.start)) : (late ? t.stepLate : t.stepOn);
+		if (endBtn) {
+			endBtn.classList.toggle('is-due', !!late);
+		}
+	}
+	function endClass() {
+		if (!room || !window.confirm(t.endAsk)) {
+			return;
+		}
+		if (endBtn) {
+			endBtn.disabled = true;
+			endBtn.textContent = t.ending;
+		}
+		if (music.el) {
+			musicStop();
+		}
+		stopRec();
+		var waited = 0;
+		var wait = setInterval(function () {
+			waited += 500;
+			if ((!rec.on && !rec.busy && !rec.queue.length) || waited > 90000) {
+				clearInterval(wait);
+				api('/end', { method: 'POST' }).then(function () {
+					leave();
+					showLobby(t.ended);
+					joinBtn.disabled = true;
+					setTimeout(function () { window.location.reload(); }, 1500);
+				}, function (err) {
+					note(err.message, 8000);
+					if (endBtn) {
+						endBtn.disabled = false;
+						endBtn.textContent = t.endClass;
+					}
+				});
+			}
+		}, 500);
+	}
+
 	function startRec() {
 		if (rec.on || !room) {
 			return;
@@ -924,24 +1028,43 @@
 	}
 	function fsLabel() {
 		if (fsBtn) {
-			fsBtn.textContent = fsOn() ? t.fullExit : t.full;
+			if (!fsOn() && root.classList.contains('is-full') && !phoneFull()) {
+				root.classList.remove('is-full'); // left the browser's full screen with Esc on a computer
+			}
+			fsBtn.textContent = fsOn() || root.classList.contains('is-full') ? t.fullExit : t.full;
 		}
 	}
-	if (head && (root.requestFullscreen || root.webkitRequestFullscreen)) {
+	/* Áron, 14 December: „telefonon nagyon rossz, hogy nincs teljes képernyő … olyan kicsibe látom a dolgokat” – the iPhone
+	   has no full screen for a page, so on a phone the button shows only the picture (no header, no chat, no teacher's
+	   tools), on top of the browser's own full screen where there is one. */
+	var phoneFull = function () {
+		return window.matchMedia('(max-width: 899px)').matches || !(root.requestFullscreen || root.webkitRequestFullscreen);
+	};
+	if (head) {
 		fsBtn = document.createElement('button');
 		fsBtn.type = 'button';
 		fsBtn.className = 'oys-live__fs';
 		fsBtn.hidden = true;
 		fsBtn.addEventListener('click', function () {
-			if (fsOn()) {
-				(document.exitFullscreen || document.webkitExitFullscreen).call(document);
+			var on = fsOn() || root.classList.contains('is-full');
+			if (on) {
+				root.classList.remove('is-full');
+				if (fsOn()) {
+					(document.exitFullscreen || document.webkitExitFullscreen).call(document);
+				}
 			} else {
+				if (phoneFull()) {
+					root.classList.add('is-full');
+				}
 				var go = root.requestFullscreen || root.webkitRequestFullscreen;
-				var r = go.call(root);
-				if (r && r.catch) {
-					r.catch(function () {});
+				if (go) {
+					var r = go.call(root);
+					if (r && r.catch) {
+						r.catch(function () {});
+					}
 				}
 			}
+			fsLabel();
 		});
 		document.addEventListener('fullscreenchange', fsLabel);
 		document.addEventListener('webkitfullscreenchange', fsLabel);
@@ -953,6 +1076,10 @@
 		document.documentElement.classList.toggle('oys-live-open', on);
 		if (fsBtn) {
 			fsBtn.hidden = !on;
+		}
+		if (!on) {
+			root.classList.remove('is-full');
+			fsLabel();
 		}
 		if (!on && fsOn()) {
 			(document.exitFullscreen || document.webkitExitFullscreen).call(document);
@@ -1036,6 +1163,7 @@
 			button(t.muteAll, 'is-muteall', function () {
 				api('/mute-all', { method: 'POST' }).then(function () { note(t.mutedAll, 4000); }, function (err) { note(err.message, 6000); });
 			});
+			endBtn = button(t.endClass, 'is-end', endClass);
 		}
 		button(t.leave, 'is-leave', function () {
 			leave();
@@ -1128,6 +1256,7 @@
 			stage.appendChild(a);
 		}
 		refresh();
+		orderTiles();
 	}
 
 	/* Olívia, 14 November: „élőben láthassuk egymást, ha valaki bekapcsolja a kameráját” – in a class where the students may
@@ -1194,12 +1323,23 @@
 					}
 				})
 
+				.on(LK.RoomEvent.ActiveSpeakersChanged, function (speakers) {
+					(speakers || []).forEach(function (x) { spoke[x.identity] = Date.now(); });
+					orderTiles();
+				})
+				.on(LK.RoomEvent.TrackMuted, orderTiles)
+				.on(LK.RoomEvent.TrackUnmuted, orderTiles)
 				.on(LK.RoomEvent.Reconnecting, function () { note(t.reconnect); })
 				.on(LK.RoomEvent.Reconnected, function () { note(''); })
-				.on(LK.RoomEvent.Disconnected, function () {
+				.on(LK.RoomEvent.Disconnected, function (reason) {
 					if (room) {
 						leave();
-						showLobby(t.left);
+						var over = LK.DisconnectReason && reason === LK.DisconnectReason.ROOM_DELETED;
+						showLobby(over ? t.ended : t.left);
+						if (over) {
+							joinBtn.disabled = true;
+							setTimeout(function () { window.location.reload(); }, 3000); // the page after the class: chat, recording
+						}
 					}
 				});
 			return room.connect(join.url, join.token, { autoSubscribe: seesEveryone() }).then(function () {
@@ -1224,6 +1364,7 @@
 				}).then(function () {
 					if (cfg.owner) {
 						ownerBar.hidden = false;
+						teacherSteps(true);
 						if (join.record) {
 							setRec(false);
 							rec.wanted = true;

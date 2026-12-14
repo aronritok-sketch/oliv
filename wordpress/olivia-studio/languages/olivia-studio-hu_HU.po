@@ -9967,3 +9967,30 @@ msgstr "Kamera"
 
 msgid "Microphone"
 msgstr "Mikrofon"
+
+msgid "End the class"
+msgstr "Óra befejezése"
+
+msgid "End the class now? The recording is closed and saved, and everyone leaves the room."
+msgstr "Befejezed az órát? A felvétel lezárul és elmentődik, és mindenki kilép a teremből."
+
+msgid "Saving the recording, closing the room…"
+msgstr "A felvétel mentése, a terem bezárása…"
+
+msgid "The class is over. Thank you for coming!"
+msgstr "Az óra véget ért. Köszönöm, hogy itt voltál!"
+
+msgid "You are live. The participants come in shortly before the class; the class and the recording start at %s. At the end: „End the class”."
+msgstr "Élőben vagy. A résztvevők pár perccel az óra előtt jönnek be; az óra és a felvétel %s-kor indul. A végén: „Óra befejezése”."
+
+msgid "The class is on. At the end press „End the class”."
+msgstr "Az óra folyik. A végén nyomd meg: „Óra befejezése”."
+
+msgid "Time is nearly up: say goodbye, then press „End the class”."
+msgstr "Mindjárt lejár az idő: köszönj el, aztán nyomd meg: „Óra befejezése”."
+
+msgid "Hide the tools"
+msgstr "Beállítások elrejtése"
+
+msgid "Show the tools"
+msgstr "Beállítások"

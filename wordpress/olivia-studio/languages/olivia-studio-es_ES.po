@@ -5702,3 +5702,30 @@ msgstr "Cámara"
 
 msgid "Microphone"
 msgstr "Micrófono"
+
+msgid "End the class"
+msgstr "Terminar la clase"
+
+msgid "End the class now? The recording is closed and saved, and everyone leaves the room."
+msgstr "¿Terminar la clase ahora? La grabación se cierra y se guarda, y todos salen de la sala."
+
+msgid "Saving the recording, closing the room…"
+msgstr "Guardando la grabación, cerrando la sala…"
+
+msgid "The class is over. Thank you for coming!"
+msgstr "La clase ha terminado. ¡Gracias por venir!"
+
+msgid "You are live. The participants come in shortly before the class; the class and the recording start at %s. At the end: „End the class”."
+msgstr "Estás en directo. Los participantes entran poco antes de la clase; la clase y la grabación empiezan a las %s. Al final: „Terminar la clase”."
+
+msgid "The class is on. At the end press „End the class”."
+msgstr "La clase está en marcha. Al final pulsa „Terminar la clase”."
+
+msgid "Time is nearly up: say goodbye, then press „End the class”."
+msgstr "Casi es la hora: despídete y pulsa „Terminar la clase”."
+
+msgid "Hide the tools"
+msgstr "Ocultar los ajustes"
+
+msgid "Show the tools"
+msgstr "Ajustes"

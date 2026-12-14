@@ -5175,6 +5175,57 @@ test( 'Áron, 16 November – the Hub: the website form and a private request la
 	ok( $last && str_contains( $last[0]->body, 'Hétfő este' ) && (int) $last[0]->ref_id === (int) $r->id, 'the request with what was asked, linked to the request' );
 } );
 
+test( 'Áron, 14 December: „Óra befejezése”, full names, the room\'s order, full screen on a phone, the tools fold away', function () {
+	live_on();
+	try {
+		$s  = make_session( array( 'format' => 'online', 'in_hours' => 3 ) );
+		$u  = make_user( 'Anna' );
+		update_user_meta( $u, 'last_name', 'Kiss' );
+		$b  = OYS_Bookings::get( OYS_Bookings::book_manual( $u, $s, 'comp', false ) );
+		$s  = OYS_Schedule::get( OYS_Schedule::save( array( 'starts_at' => oys_utc_plus( -5 * MINUTE_IN_SECONDS ), 'ends_at' => oys_utc_plus( 55 * MINUTE_IN_SECONDS ) ), $s->id ) );
+		$who = OYS_Live::who( $s, $b->id, OYS_Live::sign( $s->id, $b->id ) );
+		eq( 'Kiss Anna', OYS_I18n::with( 'hu', fn() => OYS_Live::who( $s, $b->id, OYS_Live::sign( $s->id, $b->id ) )['name'] ), 'the full name in the chat and on the picture, as it is said in Hungarian („mindenkinek a teljes nevén”)' );
+		eq( 'Anna Kiss', OYS_I18n::with( 'en', fn() => OYS_Live::who( $s, $b->id, OYS_Live::sign( $s->id, $b->id ) )['name'] ), '… „Anna Kiss” in English' );
+		eq( 'open', OYS_Live::phase( $s ), 'the class is on' );
+		$j = OYS_Live::join( $s, $who );
+		ok( ! is_wp_error( $j ) && oys_ts( $s->ends_at ) * 1000 === $j['end'], 'joining tells when the class ends (the teacher\'s steps)' );
+		OYS_Live::ensure_row( $s );
+		$admin = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0];
+		$req = new WP_REST_Request( 'POST', '/oys/v1/live/' . $s->id . '/end' );
+		$req->set_param( 'id', $s->id );
+		$req->set_param( 'b', $b->id );
+		$req->set_param( 'k', OYS_Live::sign( $s->id, $b->id ) );
+		ok( is_wp_error( OYS_Live::rest_end( $req ) ), 'only the teacher can end the class' );
+		ok( ! OYS_Live::ended( $s->id ), '… nothing changed' );
+		wp_set_current_user( $admin );
+		$req2 = new WP_REST_Request( 'POST', '/oys/v1/live/' . $s->id . '/end' );
+		$req2->set_param( 'id', $s->id );
+		ok( ! is_wp_error( OYS_Live::rest_end( $req2 ) ) && OYS_Live::ended( $s->id ), 'the teacher ends the class' );
+		ok( (bool) array_filter( lk_calls( 'DeleteRoom' ), fn( $c ) => OYS_Live::room_name( $s->id ) === $c[1]['room'] ), '… the room closes for everyone' );
+		eq( 'over', OYS_Live::phase( $s ), '… the page shows the class as over' );
+		eq( 'over', OYS_Live::phase( $s, true ), '… for the teacher too' );
+		wp_set_current_user( 0 );
+		$again = OYS_Live::join( $s, $who );
+		ok( is_wp_error( $again ) && str_contains( $again->get_error_message(), 'over' ), '… and nobody gets back in' );
+		eq( 'scheduled', OYS_Schedule::get( $s->id )->status, '… the class itself stays as it was (reviews, reports, the timetable)' );
+		ok( 'room' !== OYS_Live::row( $s->id )->state, '… the summary is made now, not 15 minutes later' );
+		OYS_Live::wipe( $s->id );
+		ok( ! OYS_Live::ended( $s->id ), 'a test room started afresh opens again' );
+	} finally {
+		wp_set_current_user( 0 );
+		live_off();
+	}
+	$js  = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	$css = (string) file_get_contents( OYS_DIR . 'assets/oys.css' );
+	ok( str_contains( $js, "endBtn = button(t.endClass, 'is-end', endClass);" ) && str_contains( $js, "if ((!rec.on && !rec.busy && !rec.queue.length) || waited > 90000) {" ) && str_contains( $js, "api('/end', { method: 'POST' })" ), '„Óra befejezése”: the music stops, the recording is closed and uploaded first, then the room ends' );
+	ok( str_contains( $js, "var over = LK.DisconnectReason && reason === LK.DisconnectReason.ROOM_DELETED;" ) && str_contains( $js, 'showLobby(over ? t.ended : t.left);' ), '… the participants read that the class is over, then see the page after the class' );
+	ok( str_contains( $js, "stepEl.textContent = now < join.start ? (t.stepBefore || '').replace('%s', hm(join.start)) : (late ? t.stepLate : t.stepOn);" ) && str_contains( $css, '.oys-live__btn.is-end.is-due { animation: oys-join 1.8s infinite; }' ), 'the teacher\'s bar says what to do now; in the last five minutes the button pulses' );
+	ok( str_contains( $js, "root.classList.toggle('is-folded', on);" ) && str_contains( $css, '.oys-live.is-folded .oys-live__music, .oys-live.is-folded [data-live-intro], .oys-live.is-folded [data-live-rec], .oys-live.is-folded .oys-live__dev { display: none !important; }' ), 'the tools under the picture fold away with one button, remembered' );
+	ok( str_contains( $js, 'score += hands[p.identity] ? 8 : 0;' ) && str_contains( $js, 'score += p.isCameraEnabled ? 2 : 0;' ) && str_contains( $js, 'el.style.order = String(-score);' ), 'the order: a raised hand, who is speaking, cameras on, then the rest' );
+	ok( str_contains( $js, "root.classList.add('is-full');" ) && str_contains( $css, '.oys-live.is-live.is-full .oys-live__chat, .oys-live.is-live.is-full .oys-live__owner { display: none; }' ), 'full screen on a phone (the iPhone too): the picture alone' );
+	eq( array( 'Óra befejezése', 'Beállítások elrejtése' ), OYS_I18n::with( 'hu', fn() => array( __( 'End the class', 'olivia-studio' ), __( 'Hide the tools', 'olivia-studio' ) ) ), 'in Hungarian' );
+} );
+
 test( 'Áron, 14 December: the camera and the microphone are chosen in the room (the iPhone camera, the wireless microphone)', function () {
 	$js = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
 	ok( str_contains( $js, "LK.Room.getLocalDevices(d[0], false)" ) && str_contains( $js, "[['videoinput', t.camera], ['audioinput', t.microphone]]" ) && str_contains( $js, 'sel.hidden = list.length < 2;' ), 'two lists in the bar for whoever sends picture and sound, only when there is a choice' );

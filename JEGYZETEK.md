@@ -2698,6 +2698,24 @@
     felvétel indul. Ha váltáskor megy a felvétel, új részben folytatódik az új eszközzel (a régi sávot a felvevő nem
     látja tovább).
   - Tesztek: 2141 sikeres, 0 hibás. Valódi eszközökkel a tesztlaborban kell kipróbálni.
+- **2026-12-14 – Élő óra: Óra befejezése, teljes képernyő telefonon, összecsukható eszközök, sorrend, teljes nevek
+  (olivia-studio 1.34.13, oliviajoga.online 3.12.72).** Áron, a tesztszobák után:
+  - „telefonon nagyon rossz, hogy nincs teljes képernyő … olyan kicsibe látom” – az iPhone-on nincs teljes képernyő egy
+    oldalnak, ezért telefonon a „Teljes képernyő” csak a képet mutatja széltől szélig, alul a gombokkal (fejléc, chat,
+    oktatói eszközök nélkül); ahol a böngészőnek van saját teljes képernyője (Android, gép), azt is bekapcsolja.
+  - „Oliviának … le tudja rejteni az alsó … beállításoknak egy nagy részét” – „Beállítások elrejtése” gomb az oktatói
+    sávban: a felvétel gombja, a zene, a kamera/mikrofon lista és a bevezető felirat eltűnik; az eszköz megjegyzi.
+  - „hogyan tud lezárni egy órát … legyen egy egyértelmű gomb előadóként” – „Óra befejezése” (pink) az oktató sávjában,
+    megerősítéssel: a zene megáll, a felvétel lezárul és teljesen feltöltődik, a terem mindenkinek bezárul (DeleteRoom),
+    senki nem léphet vissza (`oys_live_ended_<óra>` jelző, `OYS_Live::end_class()`, `POST …/end`), az összefoglaló azonnal
+    elkészül, az oldal az óra utáni nézetre vált. Az óra státusza nem változik (vélemény, kimutatások, órarend). A
+    résztvevők „Az óra véget ért. Köszönöm, hogy itt voltál!” üzenetet látnak. Felette egy sor mondja, mi a teendő
+    (előtte / közben / az utolsó 5 percben, ekkor a gomb lüktet). A tesztlabor más pillanatra állítva újranyitja.
+  - „ha … valaki beszélni akar … vagy bekapcsolják a kamerát … kerüljenek a sor elejére” – a kockák sorrendje:
+    feltartott kéz, aki az utolsó 8 másodpercben beszélt (zöld keret), bekapcsolt kamera, a többiek; a saját kép a végén.
+  - „mindenkinek a teljes nevén kell a chaten legyen” – a chatben és a képen teljes név, magyarul „Vezetéknév
+    Keresztnév” (`OYS_Live::person_name()`, `OYS_Customers::full_name()`); az oktatóé is.
+  - Tesztek: 2162 sikeres, 0 hibás; iPhone-nézetben (WebKit) a teljes képernyő kipróbálva.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
