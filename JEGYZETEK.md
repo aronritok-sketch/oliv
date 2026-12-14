@@ -2688,6 +2688,16 @@
     egér alatt is olvashatók, a zene neve és a csúszkák felirata világos.
   - Ellenőrzés: WebKit, iPhone 14 Pro és 1366×768, a belépés utáni állapot: a váró eltűnik, a kép kitölti a termet.
     Tesztek: 2137 sikeres, 0 hibás.
+- **2026-12-14 – Élő óra: kamera- és mikrofonválasztó a teremben (olivia-studio 1.34.12, oliviajoga.online 3.12.71).**
+  Áron: „folytasd … haladjál” – a zene után nyitva maradt pont.
+  - Aki képet és hangot küld (az oktató, kis csoportban és egyéni órán a résztvevő is), az élő adás alatt két listát kap
+    a sávban: „Kamera: …” és „Mikrofon: …” (csak ha több közül lehet választani; új eszköz bedugásakor frissül). Így a Camo
+    (iPhone) és a vezeték nélküli mikrofon a teremben választható, nem a Chrome beállításaiban; telefonon elő- és hátlapi
+    kamera között is lehet váltani.
+  - A választást az eszköz megjegyzi; az oktatónál a következő „Élő adás indítása” után magától visszaáll, mielőtt a
+    felvétel indul. Ha váltáskor megy a felvétel, új részben folytatódik az új eszközzel (a régi sávot a felvevő nem
+    látja tovább).
+  - Tesztek: 2141 sikeres, 0 hibás. Valódi eszközökkel a tesztlaborban kell kipróbálni.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

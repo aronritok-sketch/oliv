@@ -5696,3 +5696,9 @@ msgstr "No se pudo enviar la música a la clase. Inténtalo de nuevo."
 
 msgid "This browser can't send music to the class. Use Chrome or Edge."
 msgstr "Este navegador no puede enviar música a la clase. Usa Chrome o Edge."
+
+msgid "Camera"
+msgstr "Cámara"
+
+msgid "Microphone"
+msgstr "Micrófono"

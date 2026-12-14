@@ -1074,6 +1074,8 @@ class OYS_Live {
 				'inUse'     => __( 'Another program is using the camera (e.g. Zoom, Teams, FaceTime). Close it, then try again.', 'olivia-studio' ),
 				'recNoAv'   => __( 'Nothing to record yet: turn on your camera or microphone.', 'olivia-studio' ),
 				'recNoSup'  => __( 'This browser can\'t record. Use Chrome, Edge or Safari on a computer.', 'olivia-studio' ),
+				'camera'     => __( 'Camera', 'olivia-studio' ),
+				'microphone' => __( 'Microphone', 'olivia-studio' ),
 				'musicPlay'  => __( 'Play music', 'olivia-studio' ),
 				'musicPause' => __( 'Pause the music', 'olivia-studio' ),
 				'musicFail'  => __( 'The music could not be sent to the class. Try again.', 'olivia-studio' ),

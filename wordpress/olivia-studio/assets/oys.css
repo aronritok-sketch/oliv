@@ -297,6 +297,7 @@
 .oys-live__note { margin: 0; color: #F3F2EC; font-weight: 600; text-align: center; }
 .oys-live__note[hidden] { display: none; }
 .oys-live__bar { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.oys-live__dev { max-width: 15rem; min-height: 44px; padding: .45rem .7rem; border: 1.5px solid rgba(243, 242, 236, .55); border-radius: 999px; background: #12231A; color: #F3F2EC; font: inherit; font-size: .85rem; text-overflow: ellipsis; }
 .oys-live__btn { padding: .55rem 1.05rem; border: 0; border-radius: 999px; background: #F3F2EC; color: #12231A; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
 .oys-live__btn.is-off { background: #D3302F; color: #fff; }
 .oys-live__btn.is-hand.is-on { background: var(--oys-sun); }

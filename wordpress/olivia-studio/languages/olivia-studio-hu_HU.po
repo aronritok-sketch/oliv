@@ -9961,3 +9961,9 @@ msgstr "A zenét nem sikerült elküldeni az órára. Próbáld újra."
 
 msgid "This browser can't send music to the class. Use Chrome or Edge."
 msgstr "Ez a böngésző nem tud zenét küldeni az órára. Használd a Chrome-ot vagy az Edge-et."
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Microphone"
+msgstr "Mikrofon"

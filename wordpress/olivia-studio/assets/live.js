@@ -832,6 +832,11 @@
 					api('/rec/' + id + '/stop', { method: 'POST', body: { seconds: seconds } }).catch(function () {});
 					setRec(false);
 				}
+				if (rec.restart) {
+					rec.restart = false;
+					rec.wanted = true;
+					setTimeout(startRec, 500);
+				}
 			};
 			recorder.start(10000);
 			rec.recorder = recorder;
@@ -1007,6 +1012,7 @@
 			};
 			sync();
 			room.on(LK.RoomEvent.LocalTrackPublished, sync).on(LK.RoomEvent.LocalTrackUnpublished, sync).on(LK.RoomEvent.TrackMuted, sync).on(LK.RoomEvent.TrackUnmuted, sync);
+			devicePickers();
 		}
 		if (!cfg.owner) {
 			var showHand = function () {
@@ -1034,6 +1040,82 @@
 		button(t.leave, 'is-leave', function () {
 			leave();
 			showLobby(t.left);
+		});
+	}
+
+	/* Áron, 14 December: the camera and the microphone chosen in the room itself (the iPhone through Camo, the wireless
+	   microphone), not in the browser's settings. Who sends picture and sound gets two lists in the bar (only when there is
+	   more than one to choose from); the choice is remembered on this device, and a running recording goes on in a new part. */
+	var DEV_KEY = 'oys-live-dev-';
+	function savedDevice(kind) {
+		try {
+			return localStorage.getItem(DEV_KEY + kind) || '';
+		} catch (e) {
+			return '';
+		}
+	}
+	function switchDevice(kind, id) {
+		try {
+			localStorage.setItem(DEV_KEY + kind, id);
+		} catch (e) {}
+		if (!room || !room.switchActiveDevice) {
+			return Promise.resolve();
+		}
+		var again = cfg.owner && rec.on;
+		return room.switchActiveDevice(kind, id).then(function () {
+			if (again && rec.on) {
+				rec.restart = true; // the recorder holds the old camera / microphone: a new part with the new one
+				stopRec();
+			}
+		}, function (e) {
+			note(deviceError(e), 12000);
+		});
+	}
+	function applySavedDevices() {
+		var chain = Promise.resolve();
+		['videoinput', 'audioinput'].forEach(function (kind) {
+			var id = savedDevice(kind);
+			if (id && room && room.getActiveDevice && room.getActiveDevice(kind) !== id) {
+				chain = chain.then(function () {
+					return room ? room.switchActiveDevice(kind, id).catch(function () {}) : null;
+				});
+			}
+		});
+		return chain;
+	}
+	function devicePickers() {
+		if (!LK.Room || !LK.Room.getLocalDevices || !room.switchActiveDevice) {
+			return;
+		}
+		[['videoinput', t.camera], ['audioinput', t.microphone]].forEach(function (d) {
+			var sel = document.createElement('select');
+			sel.className = 'oys-live__dev';
+			sel.setAttribute('aria-label', d[1]);
+			sel.title = d[1];
+			sel.hidden = true;
+			barEl.appendChild(sel);
+			var fill = function () {
+				LK.Room.getLocalDevices(d[0], false).then(function (list) {
+					list = list.filter(function (x) { return x.deviceId && x.deviceId !== 'default' && x.deviceId !== 'communications'; });
+					var active = room && room.getActiveDevice ? room.getActiveDevice(d[0]) : '';
+					sel.innerHTML = '';
+					list.forEach(function (x, i) {
+						var o = document.createElement('option');
+						o.value = x.deviceId;
+						o.textContent = d[1] + ': ' + (x.label || String(i + 1));
+						o.selected = x.deviceId === active;
+						sel.appendChild(o);
+					});
+					sel.hidden = list.length < 2;
+				}, function () {
+					sel.hidden = true;
+				});
+			};
+			fill();
+			sel.addEventListener('change', function () {
+				switchDevice(d[0], sel.value).then(fill);
+			});
+			room.on(LK.RoomEvent.MediaDevicesChanged, fill).on(LK.RoomEvent.ActiveDeviceChanged, fill).on(LK.RoomEvent.LocalTrackPublished, fill);
 		});
 	}
 
@@ -1138,6 +1220,8 @@
 				refresh();
 				var publish = cfg.owner ? room.localParticipant.enableCameraAndMicrophone() : Promise.resolve();
 				return publish.catch(function (e) { note(deviceError(e)); }).then(function () {
+					return cfg.owner ? applySavedDevices() : null;
+				}).then(function () {
 					if (cfg.owner) {
 						ownerBar.hidden = false;
 						if (join.record) {

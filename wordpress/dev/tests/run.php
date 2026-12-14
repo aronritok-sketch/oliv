@@ -5175,6 +5175,14 @@ test( 'Áron, 16 November – the Hub: the website form and a private request la
 	ok( $last && str_contains( $last[0]->body, 'Hétfő este' ) && (int) $last[0]->ref_id === (int) $r->id, 'the request with what was asked, linked to the request' );
 } );
 
+test( 'Áron, 14 December: the camera and the microphone are chosen in the room (the iPhone camera, the wireless microphone)', function () {
+	$js = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	ok( str_contains( $js, "LK.Room.getLocalDevices(d[0], false)" ) && str_contains( $js, "[['videoinput', t.camera], ['audioinput', t.microphone]]" ) && str_contains( $js, 'sel.hidden = list.length < 2;' ), 'two lists in the bar for whoever sends picture and sound, only when there is a choice' );
+	ok( str_contains( $js, 'room.switchActiveDevice(kind, id)' ) && str_contains( $js, "localStorage.setItem(DEV_KEY + kind, id);" ) && str_contains( $js, "return cfg.owner ? applySavedDevices() : null;" ), '… the choice is remembered, and the teacher\'s device comes back the next time she goes live' );
+	ok( str_contains( $js, "rec.restart = true; // the recorder holds the old camera / microphone" ) && str_contains( $js, "if (rec.restart) {\n\t\t\t\t\trec.restart = false;\n\t\t\t\t\trec.wanted = true;\n\t\t\t\t\tsetTimeout(startRec, 500);" ), '… a running recording goes on in a new part with the new device' );
+	eq( array( 'Kamera', 'Mikrofon' ), OYS_I18n::with( 'hu', fn() => array( __( 'Camera', 'olivia-studio' ), __( 'Microphone', 'olivia-studio' ) ) ), 'in Hungarian' );
+} );
+
 test( 'Áron, 14 December (screenshots from the iPhone and the laptop): after joining, the waiting room leaves the room', function () {
 	$css = (string) file_get_contents( OYS_DIR . 'assets/oys.css' );
 	ok( str_contains( $css, '.oys-live [hidden], .oys-live.is-live .oys-lobby { display: none !important; }' ) && strpos( $css, '.oys-lobby { display: block !important;' ) < strpos( $css, '.oys-live [hidden]' ), 'the lobby\'s display !important no longer beats [hidden]: the waiting room goes, the picture fills the room, the countdown hides in an open room' );
