@@ -1074,6 +1074,10 @@ class OYS_Live {
 				'inUse'     => __( 'Another program is using the camera (e.g. Zoom, Teams, FaceTime). Close it, then try again.', 'olivia-studio' ),
 				'recNoAv'   => __( 'Nothing to record yet: turn on your camera or microphone.', 'olivia-studio' ),
 				'recNoSup'  => __( 'This browser can\'t record. Use Chrome, Edge or Safari on a computer.', 'olivia-studio' ),
+				'musicPlay'  => __( 'Play music', 'olivia-studio' ),
+				'musicPause' => __( 'Pause the music', 'olivia-studio' ),
+				'musicFail'  => __( 'The music could not be sent to the class. Try again.', 'olivia-studio' ),
+				'musicNoSup' => __( 'This browser can\'t send music to the class. Use Chrome or Edge.', 'olivia-studio' ),
 			),
 		);
 
@@ -1104,7 +1108,15 @@ class OYS_Live {
 				. '<li>' . oys_icon( 'video' ) . '<span>' . esc_html( $who['owner'] || self::two_way( $session ) ? __( 'Allow the camera and the microphone when your browser asks. You can turn both off in the room.', 'olivia-studio' ) : sprintf( __( 'You see and hear %s; your camera and microphone stay off. Questions go in the chat.', 'olivia-studio' ), $teacher ) ) . '</span></li>'
 				. ( self::records( $session ) ? '<li>' . oys_icon( 'check' ) . '<span>' . esc_html( sprintf( __( 'The class is recorded, but only %s is on the recording: you are not.', 'olivia-studio' ), $teacher ) ) . '</span></li>' : '' )
 				. '</ul></div>'
-				. ( $who['owner'] ? '<div class="oys-live__owner" data-live-owner hidden><span data-live-rec-state></span> <button type="button" class="btn btn--ghost btn--sm" data-live-rec hidden></button> <span class="oys-small" data-live-intro></span></div>' : '' );
+				. ( $who['owner'] ? '<div class="oys-live__owner" data-live-owner hidden><span data-live-rec-state></span> <button type="button" class="btn btn--ghost btn--sm" data-live-rec hidden></button> <span class="oys-small" data-live-intro></span>'
+					// Áron, 14 December: music for the class – files from her computer, a clean stereo track to the participants (live.js)
+					. '<div class="oys-live__music" data-live-music><label class="btn btn--ghost btn--sm oys-live__music-pick">♫ ' . esc_html__( 'Choose music', 'olivia-studio' ) . '<input type="file" accept="audio/*" multiple data-live-music-files></label>'
+					. '<button type="button" class="btn btn--ghost btn--sm" data-live-music-play hidden></button>'
+					. '<button type="button" class="btn btn--ghost btn--sm" data-live-music-next hidden>' . esc_html__( 'Next song', 'olivia-studio' ) . '</button>'
+					. '<span class="oys-small oys-live__music-now" data-live-music-now></span>'
+					. '<label class="oys-live__music-vol" data-live-music-vols hidden>' . esc_html__( 'For the participants', 'olivia-studio' ) . ' <input type="range" min="0" max="100" value="70" data-live-music-vol></label>'
+					. '<label class="oys-live__music-vol" data-live-music-vols hidden>' . esc_html__( 'Here in the room', 'olivia-studio' ) . ' <input type="range" min="0" max="100" value="60" data-live-music-room></label></div>'
+					. '</div>' : '' );
 		}
 		$out .= '</section>' . self::chat_html( $session, $who ) . '</div>';
 		if ( self::is_test( $session ) && class_exists( 'OYS_Live_Lab' ) && 'over' !== $phase ) {

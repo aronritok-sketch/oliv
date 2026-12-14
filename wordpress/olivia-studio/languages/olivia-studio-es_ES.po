@@ -5672,3 +5672,27 @@ msgstr "Desde dónde: %s"
 
 msgid "Home page"
 msgstr "Página de inicio"
+
+msgid "Choose music"
+msgstr "Elegir música"
+
+msgid "Next song"
+msgstr "Siguiente canción"
+
+msgid "For the participants"
+msgstr "Para los participantes"
+
+msgid "Here in the room"
+msgstr "Aquí en la sala"
+
+msgid "Play music"
+msgstr "Reproducir música"
+
+msgid "Pause the music"
+msgstr "Pausar la música"
+
+msgid "The music could not be sent to the class. Try again."
+msgstr "No se pudo enviar la música a la clase. Inténtalo de nuevo."
+
+msgid "This browser can't send music to the class. Use Chrome or Edge."
+msgstr "Este navegador no puede enviar música a la clase. Usa Chrome o Edge."

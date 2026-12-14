@@ -64,7 +64,7 @@
 	function tracksText(p) {
 		var cam = null, mic = null;
 		p.tracks.forEach(function (tr) {
-			if (tr.kind === 'audio') { mic = tr; } else if (tr.source !== 'screen_share') { cam = tr; }
+			if (tr.kind === 'audio') { if (tr.source !== 'screen_share_audio') { mic = tr; } } else if (tr.source !== 'screen_share') { cam = tr; }
 		});
 		if (!cam && !mic) { return t.none; }
 		var parts = [];

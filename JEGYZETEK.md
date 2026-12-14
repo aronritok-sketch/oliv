@@ -2668,6 +2668,15 @@
   - A kapcsolati űrlap (téma) átadja a küldő oldalt (`oy_sent_from_page`, a böngésző referrere alapján); a Hub a
     `thread_msgs.ref_id`-ben tartja (új oszlop nélkül), a címkét `OYS_Hub::source()` adja. Weben és iPhone-on (WebKit)
     kipróbálva. Tesztek: 2127 sikeres, 0 hibás.
+- **2026-12-14 – Zene az élő órán (olivia-studio 1.34.10, oliviajoga.online 3.12.69).** Áron: „A zenét … fejleszd bele”.
+  - Az oktatói sávban (csak az oktató látja): „♫ Zene kiválasztása” (több hangfájl a gépről), „Zene indítása” / „Zene
+    szünet”, „Következő zene”, két hangerő: „Résztvevőknél” és „Itt nálad”. A lista a végén elölről indul.
+  - A zene a böngésző hangkeverőjén megy, nem a mikrofonon (annak beszédszűrői elnyomnák): külön sztereó sáv a
+    résztvevőknek (`publishTrack`, ScreenShareAudio forrás, musicHighQualityStereo, dtx ki), és a felvételre is rákerül
+    Olívia hangjával együtt (keverő → MediaRecorder; ha a keverő nem fut, csak a hang, mint eddig). A keverőt az „Élő adás
+    indítása” kattintás ébreszti; kilépéskor a zene megáll. A tesztlabor nem veszi mikrofonnak a zenesávot.
+  - Böngészőben kipróbálva (helyben, LiveKit nélkül): kiválasztás, indítás, szünet, következő, hangerők, hiba nélkül. A
+    résztvevői oldali hangot a valódi LiveKittel a tesztlaborban kell meghallgatni. Tesztek: 2135 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

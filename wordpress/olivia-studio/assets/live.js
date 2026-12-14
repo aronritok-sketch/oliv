@@ -601,6 +601,161 @@
 		return t.noDevice;
 	}
 
+	/* Áron, 14 December: „A zenét … fejleszd bele” – music for the class. The teacher picks music files on her computer;
+	   they play through the browser's own mixer, not through the microphone (its speech filters would cut the music), and
+	   go to the participants as a separate clean stereo track with its own volume, and into the recording. She hears it in
+	   the room at a volume of her own. */
+	var music = { files: [], i: 0, el: null, ctx: null, bus: null, send: null, monitor: null, dest: null, pub: null, publishing: false };
+	var musicBox = q('[data-live-music]');
+	function musicCtx() {
+		if (!music.ctx) {
+			var AC = window.AudioContext || window.webkitAudioContext;
+			if (!AC) {
+				return null;
+			}
+			try {
+				music.ctx = new AC();
+				music.bus = music.ctx.createGain();
+				music.send = music.ctx.createGain();
+				music.monitor = music.ctx.createGain();
+				music.dest = music.ctx.createMediaStreamDestination();
+				music.bus.connect(music.send);
+				music.bus.connect(music.monitor);
+				music.send.connect(music.dest);
+				music.monitor.connect(music.ctx.destination);
+				music.send.gain.value = 0.7;
+				music.monitor.gain.value = 0.6;
+			} catch (e) {
+				music.ctx = null;
+				return null;
+			}
+		}
+		if (music.ctx.state === 'suspended') {
+			music.ctx.resume().catch(function () {});
+		}
+		return music.ctx;
+	}
+	function musicPublish() {
+		if (!room || music.pub || music.publishing || !music.dest) {
+			return;
+		}
+		var track = music.dest.stream.getAudioTracks()[0];
+		if (!track) {
+			return;
+		}
+		music.publishing = true;
+		var preset = LK.AudioPresets && LK.AudioPresets.musicHighQualityStereo ? LK.AudioPresets.musicHighQualityStereo : { maxBitrate: 128000 };
+		room.localParticipant.publishTrack(track, { name: 'music', source: LK.Track.Source.ScreenShareAudio, audioPreset: preset, dtx: false, forceStereo: true }).then(function (pub) {
+			music.pub = pub;
+			music.publishing = false;
+		}, function () {
+			music.publishing = false;
+			note(t.musicFail, 8000);
+		});
+	}
+	function musicStop() {
+		if (music.el) {
+			music.el.pause();
+		}
+		music.pub = null;
+		music.publishing = false;
+		musicSync();
+	}
+	function musicLoad(i) {
+		if (!music.files.length) {
+			return;
+		}
+		music.i = (i + music.files.length) % music.files.length;
+		if (music.el.src) {
+			URL.revokeObjectURL(music.el.src);
+		}
+		music.el.src = URL.createObjectURL(music.files[music.i]);
+	}
+	function musicWire() {
+		if (!musicCtx()) {
+			return false;
+		}
+		if (!music.src) {
+			try {
+				music.src = music.ctx.createMediaElementSource(music.el);
+				music.src.connect(music.bus);
+			} catch (e) {
+				return false;
+			}
+		}
+		return true;
+	}
+	function musicPlay() {
+		if (!musicWire()) {
+			note(t.musicNoSup, 8000);
+			return;
+		}
+		musicPublish();
+		music.el.play().then(musicSync, function () { note(t.musicFail, 8000); musicSync(); });
+	}
+	function musicSync() {
+		if (!musicBox) {
+			return;
+		}
+		var has = music.files.length > 0;
+		var playing = music.el && !music.el.paused;
+		var play = musicBox.querySelector('[data-live-music-play]');
+		play.hidden = !has;
+		play.textContent = playing ? t.musicPause : t.musicPlay;
+		play.classList.toggle('is-on', playing);
+		musicBox.querySelector('[data-live-music-next]').hidden = music.files.length < 2;
+		musicBox.querySelectorAll('[data-live-music-vols]').forEach(function (el) { el.hidden = !has; });
+		var now = musicBox.querySelector('[data-live-music-now]');
+		now.textContent = has ? (music.i + 1) + '/' + music.files.length + ' · ' + music.files[music.i].name.replace(/\.[a-z0-9]+$/i, '') : '';
+	}
+	if (cfg.owner && musicBox) {
+		music.el = new Audio();
+		music.el.preload = 'auto';
+		music.el.addEventListener('ended', function () {
+			musicLoad(music.i + 1);
+			musicPlay();
+		});
+		music.el.addEventListener('pause', musicSync);
+		music.el.addEventListener('play', musicSync);
+		musicBox.querySelector('[data-live-music-files]').addEventListener('change', function (e) {
+			var files = Array.prototype.filter.call(e.target.files || [], function (f) { return /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|webm)$/i.test(f.name); });
+			if (!files.length) {
+				return;
+			}
+			var wasPlaying = !music.el.paused;
+			music.files = files;
+			musicWire();
+			musicLoad(0);
+			if (wasPlaying) {
+				musicPlay();
+			}
+			musicSync();
+		});
+		musicBox.querySelector('[data-live-music-play]').addEventListener('click', function () {
+			if (music.el.paused) {
+				musicPlay();
+			} else {
+				music.el.pause();
+			}
+		});
+		musicBox.querySelector('[data-live-music-next]').addEventListener('click', function () {
+			var wasPlaying = !music.el.paused;
+			musicLoad(music.i + 1);
+			if (wasPlaying) {
+				musicPlay();
+			}
+			musicSync();
+		});
+		[['[data-live-music-vol]', 'send'], ['[data-live-music-room]', 'monitor']].forEach(function (v) {
+			musicBox.querySelector(v[0]).addEventListener('input', function (e) {
+				if (musicCtx() && music[v[1]]) {
+					music[v[1]].gain.setTargetAtTime(Math.max(0, Math.min(1, e.target.value / 100)), music.ctx.currentTime, 0.05);
+				}
+			});
+		});
+		musicSync();
+	}
+
 	function startRec() {
 		if (rec.on || !room) {
 			return;
@@ -616,8 +771,22 @@
 		if (cam && cam.track && cam.track.mediaStreamTrack) {
 			tracks.push(cam.track.mediaStreamTrack);
 		}
-		if (mic && mic.track && mic.track.mediaStreamTrack) {
-			tracks.push(mic.track.mediaStreamTrack);
+		var micTrack = mic && mic.track && mic.track.mediaStreamTrack ? mic.track.mediaStreamTrack : null;
+		var mixed = null;
+		if (micTrack && music.ctx && music.ctx.state === 'running') {
+			// the music goes on the recording too, at the participants' volume
+			try {
+				rec.mix = music.ctx.createMediaStreamDestination();
+				rec.micSrc = music.ctx.createMediaStreamSource(new MediaStream([micTrack]));
+				rec.micSrc.connect(rec.mix);
+				music.send.connect(rec.mix);
+				mixed = rec.mix.stream.getAudioTracks()[0] || null;
+			} catch (e) {
+				mixed = null;
+			}
+		}
+		if (mixed || micTrack) {
+			tracks.push(mixed || micTrack);
 		}
 		if (!tracks.length) {
 			setRec(false, policyBlocks() ? t.blocked : t.recNoAv);
@@ -648,6 +817,11 @@
 			recorder.onstop = function () {
 				rec.on = false;
 				rec.recorder = null;
+				if (rec.mix) {
+					try { rec.micSrc.disconnect(); music.send.disconnect(rec.mix); } catch (e) {}
+					rec.mix = null;
+					rec.micSrc = null;
+				}
 				var seconds = Math.round((Date.now() - rec.started) / 1000);
 				// the last piece arrives before onstop; mark it so the recording is closed after it
 				if (rec.queue.length) {
@@ -798,6 +972,9 @@
 		timers.forEach(function (x) { clearTimeout(x); clearInterval(x); });
 		timers = [];
 		stopRec();
+		if (music.el) {
+			musicStop();
+		}
 		if (room) {
 			var r = room;
 			room = null;
@@ -887,6 +1064,9 @@
 	}
 
 	joinBtn.addEventListener('click', function () {
+		if (cfg.owner && musicBox) {
+			musicCtx(); // started by this click, so the music and its recording mix may sound later
+		}
 		joinBtn.disabled = true;
 		joinBtn.textContent = t.joining;
 		api('/join', { method: 'POST' }).then(function (j) {

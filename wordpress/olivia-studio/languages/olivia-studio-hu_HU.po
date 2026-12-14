@@ -9937,3 +9937,27 @@ msgstr "Üzenet a fiókjából: %s"
 
 msgid "Where from: %s"
 msgstr "Honnan: %s"
+
+msgid "Choose music"
+msgstr "Zene kiválasztása"
+
+msgid "Next song"
+msgstr "Következő zene"
+
+msgid "For the participants"
+msgstr "Résztvevőknél"
+
+msgid "Here in the room"
+msgstr "Itt nálad"
+
+msgid "Play music"
+msgstr "Zene indítása"
+
+msgid "Pause the music"
+msgstr "Zene szünet"
+
+msgid "The music could not be sent to the class. Try again."
+msgstr "A zenét nem sikerült elküldeni az órára. Próbáld újra."
+
+msgid "This browser can't send music to the class. Use Chrome or Edge."
+msgstr "Ez a böngésző nem tud zenét küldeni az órára. Használd a Chrome-ot vagy az Edge-et."

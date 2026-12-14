@@ -309,6 +309,15 @@
 .oys-live__tips { margin: 0; padding-left: 1.1rem; color: var(--oys-muted); font-size: .92rem; display: grid; gap: .3rem; }
 .oys-live__owner { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; font-size: .9rem; font-weight: 600; }
 .oys-live__owner[hidden] { display: none; }
+/* Áron, 14 December: the music for the class (teacher only) */
+.oys-live__music { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; flex-basis: 100%; }
+.oys-live__music [hidden] { display: none; }
+.oys-live__music-pick { position: relative; cursor: pointer; }
+.oys-live__music-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+.oys-live__music-now { max-width: 18em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oys-live__music-vol { display: inline-flex; gap: .4rem; align-items: center; font-size: .82rem; font-weight: 600; }
+.oys-live__music-vol input { width: 110px; accent-color: #DB2E5C; }
+.oys-live__music [data-live-music-play].is-on { background: #DB2E5C; border-color: #DB2E5C; color: #fff; }
 .oys-live__rec::before { content: ""; display: inline-block; width: .65rem; height: .65rem; margin-right: .4rem; border-radius: 50%; background: var(--oys-muted); vertical-align: middle; }
 .oys-live__rec.is-on::before { background: #D3302F; }
 .oys-live__after { display: grid; gap: 1rem; }

@@ -5175,6 +5175,21 @@ test( 'Áron, 16 November – the Hub: the website form and a private request la
 	ok( $last && str_contains( $last[0]->body, 'Hétfő este' ) && (int) $last[0]->ref_id === (int) $r->id, 'the request with what was asked, linked to the request' );
 } );
 
+test( 'Áron, 14 December – music in the live class: „A zenét … fejleszd bele”', function () {
+	$js  = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	$php = (string) file_get_contents( OYS_DIR . 'includes/class-live.php' );
+	ok( str_contains( $php, '<div class="oys-live__music" data-live-music>' ) && str_contains( $php, '<input type="file" accept="audio/*" multiple data-live-music-files>' ) && str_contains( $php, 'data-live-music-vol>' ) && str_contains( $php, 'data-live-music-room>' ), 'the teacher\'s bar: choose music files, play, next, a volume for the participants and one for the room' );
+	$ob = strpos( $php, "( \$who['owner'] ? '<div class=\"oys-live__owner\" data-live-owner hidden>" );
+	$mb = strpos( $php, 'data-live-music>' );
+	ok( false !== $ob && false !== $mb && $ob < $mb && strpos( $php, ": '' );", $mb ) > $mb && 1 === substr_count( $php, 'data-live-music>' ), '… only the teacher has it' );
+	ok( str_contains( $js, 'music.src = music.ctx.createMediaElementSource(music.el);' ) && str_contains( $js, 'music.bus.connect(music.send);' ) && str_contains( $js, 'music.monitor.connect(music.ctx.destination);' ), 'the music goes through the browser\'s mixer, not the microphone (its speech filters would cut it)' );
+	ok( str_contains( $js, "publishTrack(track, { name: 'music', source: LK.Track.Source.ScreenShareAudio, audioPreset: preset, dtx: false, forceStereo: true })" ), '… to the participants as its own clean stereo track' );
+	ok( str_contains( $js, 'music.send.connect(rec.mix);' ) && str_contains( $js, "if (micTrack && music.ctx && music.ctx.state === 'running') {" ) && str_contains( $js, 'tracks.push(mixed || micTrack);' ), '… and on the recording, with her voice (without the mixer: the voice alone, as before)' );
+	ok( str_contains( $js, "musicCtx(); // started by this click" ) && str_contains( $js, "if (music.el) {\n\t\t\tmusicStop();" ), 'the mixer wakes with „Go live”; leaving stops the music' );
+	eq( array( 'Zene kiválasztása', 'Zene indítása', 'Zene szünet', 'Résztvevőknél', 'Itt nálad' ), OYS_I18n::with( 'hu', fn() => array( __( 'Choose music', 'olivia-studio' ), __( 'Play music', 'olivia-studio' ), __( 'Pause the music', 'olivia-studio' ), __( 'For the participants', 'olivia-studio' ), __( 'Here in the room', 'olivia-studio' ) ) ), 'in Hungarian' );
+	ok( str_contains( (string) file_get_contents( OYS_DIR . 'assets/live-lab.js' ), "if (tr.source !== 'screen_share_audio') { mic = tr; }" ), 'the test lab does not take the music for the microphone' );
+} );
+
 test( 'Áron, 9 December – the Hub says where each message came from: „rakj forrásmegjelölést, hogy lássuk, honnan írtak (kapcsolat űrlap, fiókon belül stb)”', function () {
 	global $wpdb;
 	$page  = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Kapcsolat forrásteszt', 'post_name' => 'kapcsolat-forrasteszt' ) );
