@@ -8,7 +8,7 @@
  *    the recording storage, the PHP limits, the camera/microphone header of the live page, the background jobs, the AI;
  *  - three test rooms that behave like the real classes: a small group (everyone may turn their camera on, recorded), a big
  *    group (only the teacher on screen, recorded) and a one-to-one session (two-way, not recorded, no summary). Each can be
- *    put into any moment of a class: open now, starting in 3 minutes (the recording starts by itself), the waiting room,
+ *    put into any moment of a class: open now, starting in 3 minutes, the waiting room,
  *    over (the replay and the summary), or started afresh;
  *  - the teacher's link and four participants' links (no login, a QR code for phones), sent by email on request;
  *  - who is in the room right now, with their camera and microphone (from LiveKit itself), muting and removing people;
@@ -102,7 +102,7 @@ class OYS_Live_Lab {
 
 	/**
 	 * Puts a test room into a moment of a class. open: started now (the recording starts at once); soon: starts in
-	 * 3 minutes (the room is open, the recording starts by itself); wait: the waiting room (opens in 5 minutes, the
+	 * 3 minutes (the room is open; the teacher starts the recording); wait: the waiting room (opens in 5 minutes, the
 	 * teacher may already go in); over: ended (everyone leaves the video, the recordings close and the summary is written
 	 * now); fresh: open now, with the earlier chat, recordings, opening words and summary deleted.
 	 */
@@ -588,7 +588,7 @@ class OYS_Live_Lab {
 				'monitor'     => array( __( 'Who is in the room', 'olivia-studio' ), __( 'On this page, under the room, the people in it appear within a few seconds, with their camera and microphone.', 'olivia-studio' ) ),
 			) ),
 			'rec'     => array( __( 'Recording and summary', 'olivia-studio' ), array(
-				'rec_auto'    => array( __( 'The recording starts with the class', 'olivia-studio' ), __( 'Set a room to „Starts in 3 minutes” and go live as the teacher: the recording starts by itself at the start.', 'olivia-studio' ) ),
+				'rec_auto'    => array( __( 'The teacher starts the recording', 'olivia-studio' ), __( 'Go live as the teacher, wait until everyone is in, then „Start recording”. After „Stop recording”: save it to the computer or the Drive.', 'olivia-studio' ) ),
 				'rec_toggle'  => array( __( 'Stopping and restarting the recording', 'olivia-studio' ), __( 'The teacher stops the recording and starts it again: both parts are saved.', 'olivia-studio' ) ),
 				'rec_teacher' => array( __( 'Only the teacher is on the recording', 'olivia-studio' ), __( 'Watch the recording: only the teacher\'s picture and sound are on it.', 'olivia-studio' ) ),
 				'replay'      => array( __( 'Watching it again', 'olivia-studio' ), __( 'After „Over” the participant link shows the recording and it plays, on a phone and on a computer.', 'olivia-studio' ) ),

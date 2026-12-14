@@ -11,7 +11,7 @@ class OYS_Admin {
 	const CAP = 'oys_manage';
 
 	/** Settings that are secrets: shown as empty password fields, an empty field keeps the saved value. */
-	const SECRETS = array( 'stripe_test_secret', 'stripe_test_webhook', 'stripe_live_secret', 'stripe_live_webhook', 'zoom_client_secret', 'livekit_api_secret', 'smtp_pass' );
+	const SECRETS = array( 'stripe_test_secret', 'stripe_test_webhook', 'stripe_live_secret', 'stripe_live_webhook', 'zoom_client_secret', 'livekit_api_secret', 'smtp_pass', 'google_client_secret' );
 
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
@@ -1077,7 +1077,33 @@ class OYS_Admin {
 			. '<option value="group"' . selected( $s['live_record'], 'group', false ) . '>' . esc_html__( 'Group classes and events', 'olivia-studio' ) . '</option>'
 			. '<option value="all"' . selected( $s['live_record'], 'all', false ) . '>' . esc_html__( 'Every online class, private sessions too', 'olivia-studio' ) . '</option>'
 			. '<option value="none"' . selected( $s['live_record'], 'none', false ) . '>' . esc_html__( 'No recording', 'olivia-studio' ) . '</option></select>'
-			. '<p class="description">' . esc_html__( 'Only the teacher is on the recording, never the participants: it is made in the teacher\'s browser from her own camera and microphone, starts by itself when the class starts and is saved on this server while she teaches.', 'olivia-studio' ) . '</p></td></tr>';
+			. '<p class="description">' . esc_html__( 'Only the teacher is on the recording, never the participants: it is made in the teacher\'s browser from her own camera and microphone (and the music), she starts it with „Start recording” once everyone is in, and it is saved on this server while she teaches.', 'olivia-studio' ) . '</p></td></tr>';
+		// Áron, 14 December: what happens with a recording after it stops, and the studio's Google Drive for them
+		echo '<tr><th>' . esc_html__( 'After a recording stops', 'olivia-studio' ) . '</th><td><select name="s[live_rec_after]">'
+			. '<option value="ask"' . selected( $s['live_rec_after'], 'ask', false ) . '>' . esc_html__( 'Ask the teacher: her computer or the Drive', 'olivia-studio' ) . '</option>'
+			. '<option value="drive"' . selected( $s['live_rec_after'], 'drive', false ) . '>' . esc_html__( 'Save it to the Drive by itself', 'olivia-studio' ) . '</option>'
+			. '<option value="site"' . selected( $s['live_rec_after'], 'site', false ) . '>' . esc_html__( 'It stays on the site (it can still be downloaded)', 'olivia-studio' ) . '</option></select>'
+			. '<p class="description">' . esc_html__( 'The recording always stays on the site too, so the participants can watch it again.', 'olivia-studio' ) . '</p></td></tr>';
+		$gd = class_exists( 'OYS_Drive' );
+		echo '<tr><th>' . esc_html__( 'Google Drive for the recordings', 'olivia-studio' ) . '</th><td>';
+		foreach ( array( 'id' => array( __( 'Google client ID', 'olivia-studio' ), 'text' ), 'secret' => array( __( 'Google client secret', 'olivia-studio' ), 'password' ) ) as $k => $l ) {
+			$const = 'OYS_GOOGLE_CLIENT_' . strtoupper( $k );
+			echo '<p><label>' . esc_html( $l[0] ) . '<br>' . ( defined( $const ) ? '<code>' . esc_html( $const ) . '</code> ' . esc_html__( '(set in wp-config.php)', 'olivia-studio' ) : $f( 'google_client_' . $k, $l[1], 'regular-text', 'autocomplete="off"' ) ) . '</label></p>'; // phpcs:ignore
+		}
+		if ( $gd ) {
+			echo '<p class="description">' . esc_html__( 'Redirect URI to add in Google Cloud (OAuth client):', 'olivia-studio' ) . ' <code>' . esc_html( OYS_Drive::redirect_uri() ) . '</code></p>';
+			if ( OYS_Drive::connected() ) {
+				echo '<p><strong>' . esc_html__( 'Connected: the recordings go to the „– recordings” folder of this Google account\'s Drive.', 'olivia-studio' ) . '</strong> <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=oys_drive_disconnect' ), 'oys_drive_disconnect' ) ) . '">' . esc_html__( 'Disconnect', 'olivia-studio' ) . '</a></p>';
+			} elseif ( OYS_Drive::configured() ) {
+				echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=oys_drive_connect' ), 'oys_drive_connect' ) ) . '">' . esc_html__( 'Connect Google Drive', 'olivia-studio' ) . '</a></p>';
+			} else {
+				echo '<p class="description">' . esc_html__( 'Save the client ID and secret first, then connect.', 'olivia-studio' ) . '</p>';
+			}
+			if ( isset( $_GET['oys_drive'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+				echo '<p><strong>' . esc_html( 'ok' === $_GET['oys_drive'] ? __( 'Google Drive is connected.', 'olivia-studio' ) : __( 'Google Drive could not be connected. Try again.', 'olivia-studio' ) ) . '</strong></p>'; // phpcs:ignore
+			}
+		}
+		echo '</td></tr>';
 		echo '<tr><th>' . esc_html__( 'Participants can watch the recording for (days)', 'olivia-studio' ) . '</th><td>' . $f( 'live_replay_days', 'number', 'small-text', 'min="0"' ) . '</td></tr>'; // phpcs:ignore
 		echo '<tr><th>' . esc_html__( 'Recordings are deleted after (days)', 'olivia-studio' ) . '</th><td>' . $f( 'live_keep_days', 'number', 'small-text', 'min="1"' ) . '<p class="description">' . esc_html__( 'Until then the teacher can download them from the live page.', 'olivia-studio' ) . '</p></td></tr>'; // phpcs:ignore
 		echo '<tr><th>' . esc_html__( 'Summary of the opening words', 'olivia-studio' ) . '</th><td><select name="s[live_summary]">'
@@ -1846,6 +1872,9 @@ class OYS_Admin {
 		$clean['currency']    = strtolower( substr( preg_replace( '/[^a-z]/i', '', $clean['currency'] ?? 'usd' ), 0, 3 ) ) ?: 'usd';
 		$clean['hold_minutes'] = max( 30, (int) ( $clean['hold_minutes'] ?? 30 ) );
 		$clean['online_per_credit'] = max( 1, (int) ( $clean['online_per_credit'] ?? 4 ) );
+		if ( isset( $clean['live_rec_after'] ) && ! in_array( $clean['live_rec_after'], array( 'ask', 'drive', 'site' ), true ) ) {
+			$clean['live_rec_after'] = 'ask';
+		}
 		if ( isset( $clean['live_record'] ) && ! in_array( $clean['live_record'], array( 'group', 'all', 'none' ), true ) ) {
 			$clean['live_record'] = 'group';
 		}

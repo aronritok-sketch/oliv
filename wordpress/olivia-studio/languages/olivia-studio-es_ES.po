@@ -5729,3 +5729,117 @@ msgstr "Ocultar los ajustes"
 
 msgid "Show the tools"
 msgstr "Ajustes"
+
+msgid "Not recording yet: start it when everyone is in."
+msgstr "Aún no se graba: empieza cuando todos estén dentro."
+
+msgid "When everyone is in, press „Start recording”. At the end: „End the class”."
+msgstr "Cuando todos estén dentro, pulsa „Empezar a grabar”. Al final: „Terminar la clase”."
+
+msgid "The recording is saved."
+msgstr "La grabación está guardada."
+
+msgid "The recording is saved, and it is going to the Drive."
+msgstr "La grabación está guardada y se está subiendo a Drive."
+
+msgid "Save to my computer"
+msgstr "Guardar en mi ordenador"
+
+msgid "Save to the Drive"
+msgstr "Guardar en Drive"
+
+msgid "Save to the Drive again"
+msgstr "Volver a guardar en Drive"
+
+msgid "Going to the Drive…"
+msgstr "Subiendo a Drive…"
+
+msgid "On the Drive: open"
+msgstr "En Drive: abrir"
+
+msgid "Fine, it stays here"
+msgstr "Vale, se queda aquí"
+
+msgid "After a recording stops"
+msgstr "Cuando se detiene una grabación"
+
+msgid "Ask the teacher: her computer or the Drive"
+msgstr "Preguntar a la profesora: su ordenador o Drive"
+
+msgid "Save it to the Drive by itself"
+msgstr "Guardarla en Drive automáticamente"
+
+msgid "It stays on the site (it can still be downloaded)"
+msgstr "Se queda en la web (se puede descargar)"
+
+msgid "The recording always stays on the site too, so the participants can watch it again."
+msgstr "La grabación siempre se queda también en la web, para que los participantes puedan volver a verla."
+
+msgid "Google Drive for the recordings"
+msgstr "Google Drive para las grabaciones"
+
+msgid "Google client ID"
+msgstr "ID de cliente de Google"
+
+msgid "Google client secret"
+msgstr "Secreto de cliente de Google"
+
+msgid "Redirect URI to add in Google Cloud (OAuth client):"
+msgstr "URI de redirección para Google Cloud (cliente OAuth):"
+
+msgid "Connected: the recordings go to the „– recordings” folder of this Google account's Drive."
+msgstr "Conectado: las grabaciones van a la carpeta „– grabaciones” del Drive de esta cuenta de Google."
+
+msgid "Disconnect"
+msgstr "Desconectar"
+
+msgid "Connect Google Drive"
+msgstr "Conectar Google Drive"
+
+msgid "Save the client ID and secret first, then connect."
+msgstr "Guarda primero el ID y el secreto de cliente, luego conecta."
+
+msgid "Google Drive is connected."
+msgstr "Google Drive está conectado."
+
+msgid "Google Drive could not be connected. Try again."
+msgstr "No se pudo conectar Google Drive. Inténtalo de nuevo."
+
+msgid "Only the teacher is on the recording, never the participants: it is made in the teacher's browser from her own camera and microphone (and the music), she starts it with „Start recording” once everyone is in, and it is saved on this server while she teaches."
+msgstr "Solo la profesora sale en la grabación, nunca los participantes: la hace su navegador con su cámara y su micrófono (y la música), ella la inicia con „Empezar a grabar” cuando todos están dentro, y se guarda en este servidor mientras enseña."
+
+msgid "Not allowed, or the Google client ID and secret are missing."
+msgstr "No permitido, o faltan el ID y el secreto de cliente de Google."
+
+msgid "Google did not give a lasting permission. Disconnect the site in your Google account's third-party access, then connect again."
+msgstr "Google no dio un permiso duradero. Desconecta la web en los accesos de terceros de tu cuenta de Google y vuelve a conectar."
+
+msgid "The Drive permission was not given."
+msgstr "No se dio el permiso de Drive."
+
+msgid "Google said no (%s)."
+msgstr "Google lo rechazó (%s)."
+
+msgid "Google Drive is not connected."
+msgstr "Google Drive no está conectado."
+
+msgid "%s – recordings"
+msgstr "%s – grabaciones"
+
+msgid "The folder could not be made on the Drive."
+msgstr "No se pudo crear la carpeta en Drive."
+
+msgid "part %d"
+msgstr "parte %d"
+
+msgid "Google Drive is not connected yet: Studio → Settings → Live online classes."
+msgstr "Google Drive aún no está conectado: Estudio → Ajustes → Clases online en directo."
+
+msgid "This recording is not ready yet, or it is on the Drive already."
+msgstr "Esta grabación aún no está lista o ya está en Drive."
+
+msgid "The teacher starts the recording"
+msgstr "La profesora inicia la grabación"
+
+msgid "Go live as the teacher, wait until everyone is in, then „Start recording”. After „Stop recording”: save it to the computer or the Drive."
+msgstr "Entra en directo como profesora, espera a que todos estén dentro y pulsa „Empezar a grabar”. Tras „Detener la grabación”: guardar en el ordenador o en Drive."

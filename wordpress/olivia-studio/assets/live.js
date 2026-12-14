@@ -564,10 +564,11 @@
 		if (!recState) {
 			return;
 		}
-		recState.textContent = text || (on ? t.recOn : (Date.now() < join.start ? t.recSoon : t.recOff));
+		recState.textContent = text || (on ? t.recOn : (rec.started ? t.recOff : t.recSoon));
 		recState.className = on ? 'oys-live__rec is-on' : 'oys-live__rec';
 		recBtn.hidden = false;
 		recBtn.textContent = on ? t.recStop : t.recStart;
+		recBtn.classList.toggle('is-go', !on && !rec.started); // the first thing to press once everyone is in
 	}
 
 	function upload() {
@@ -591,7 +592,9 @@
 			rec.queue.shift();
 			rec.busy = false;
 			if (item.last) {
-				api('/rec/' + item.id + '/stop', { method: 'POST', body: { seconds: item.seconds } }).catch(function () {});
+				api('/rec/' + item.id + '/stop', { method: 'POST', body: { seconds: item.seconds } }).then(function (j) {
+					recChoices(item.id, j);
+				}, function () {});
 				if (!rec.on) {
 					setRec(false);
 				}
@@ -605,6 +608,68 @@
 
 	/* Why the camera or microphone did not start: the site's server forbids them (Permissions-Policy), the browser
 	   was told no, there is none, or another program holds the camera. */
+	/* Áron, 14 December: „a leállítása után tudja kiválasztani, hogy lementi a gépére, vagy automatikusan drive-ra mentődik,
+	   vagy ahogy be van állítva alapból” – after a recording is saved, the teacher's bar offers her computer and the Drive
+	   (or says it is on its way to the Drive, when that is the setting). */
+	function recChoices(id, j) {
+		if (!cfg.owner || !ownerBar || !j || !j.finished) {
+			return;
+		}
+		var box = ownerBar.querySelector('.oys-live__saved');
+		if (!box) {
+			box = document.createElement('div');
+			box.className = 'oys-live__saved';
+			ownerBar.appendChild(box);
+		}
+		box.innerHTML = '';
+		var auto = j.after === 'drive' && j.canDrive;
+		var p = document.createElement('span');
+		p.textContent = auto ? t.recDriveAuto : t.recSaved;
+		box.appendChild(p);
+		var a = document.createElement('a');
+		a.className = 'btn btn--ghost btn--sm';
+		a.href = j.download;
+		a.setAttribute('download', '');
+		a.textContent = t.saveMine;
+		box.appendChild(a);
+		if (j.canDrive && !auto && j.drive !== 'done' && j.drive !== 'queued') {
+			var d = document.createElement('button');
+			d.type = 'button';
+			d.className = 'btn btn--ghost btn--sm';
+			d.textContent = t.saveDrive;
+			d.addEventListener('click', function () {
+				d.disabled = true;
+				api('/rec/' + id + '/drive', { method: 'POST' }).then(function () {
+					d.textContent = t.driveQueued;
+				}, function (err) {
+					d.disabled = false;
+					note(err.message, 8000);
+				});
+			});
+			box.appendChild(d);
+		}
+		var ok = document.createElement('button');
+		ok.type = 'button';
+		ok.className = 'btn btn--ghost btn--sm';
+		ok.textContent = auto ? 'OK' : t.keepHere;
+		ok.addEventListener('click', function () { box.remove(); });
+		box.appendChild(ok);
+	}
+	// after the class: „Save to the Drive” next to each recording
+	root.addEventListener('click', function (e) {
+		var b = e.target.closest ? e.target.closest('[data-live-drive]') : null;
+		if (!b) {
+			return;
+		}
+		b.disabled = true;
+		api('/rec/' + b.getAttribute('data-live-drive') + '/drive', { method: 'POST' }).then(function () {
+			b.textContent = t.driveQueued;
+		}, function (err) {
+			b.disabled = false;
+			b.textContent = err.message;
+		});
+	});
+
 	function policyBlocks() {
 		var pp = document.permissionsPolicy || document.featurePolicy;
 		try {
@@ -820,9 +885,8 @@
 			setFold(folded);
 		}
 		var now = Date.now();
-		var hm = function (ms) { var d = new Date(ms); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); };
 		var late = join.end && now >= join.end - 5 * 60000;
-		stepEl.textContent = now < join.start ? (t.stepBefore || '').replace('%s', hm(join.start)) : (late ? t.stepLate : t.stepOn);
+		stepEl.textContent = join.record && !rec.on && !rec.started ? t.stepRec : (late ? t.stepLate : t.stepOn);
 		if (endBtn) {
 			endBtn.classList.toggle('is-due', !!late);
 		}
@@ -1318,7 +1382,7 @@
 					if (pub.track && pub.track.kind === 'video') {
 						attachVideo(pub.track, room.localParticipant, true);
 					}
-					if (cfg.owner && join.record && rec.wanted && !rec.on && Date.now() >= join.start) {
+					if (cfg.owner && join.record && rec.wanted && !rec.on) {
 						startRec(); // the camera came back on: the recording goes on in a new part
 					}
 				})
@@ -1366,11 +1430,12 @@
 						ownerBar.hidden = false;
 						teacherSteps(true);
 						if (join.record) {
+							// Áron, 14 December: „a felvétel indítása … manuálisan Olivia indítsa el, mikor már mindenki beért” –
+							// no automatic start; the button is the first thing in her bar until she presses it
 							setRec(false);
-							rec.wanted = true;
-							at(join.start, startRec);
 							recBtn.onclick = function () {
 								rec.on ? stopRec() : startRec();
+								setTimeout(teacherSteps, 300);
 							};
 						}
 						startIntro(join.intro);

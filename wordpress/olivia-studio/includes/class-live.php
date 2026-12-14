@@ -471,6 +471,7 @@ class OYS_Live {
 			) : null,
 			'start'  => oys_ts( $session->starts_at ) * 1000,
 			'end'    => oys_ts( $session->ends_at ) * 1000,
+			'after'  => $who['owner'] ? self::rec_after() : '',
 		);
 	}
 
@@ -565,6 +566,31 @@ class OYS_Live {
 		return $row ? array_values( array_filter( (array) json_decode( (string) $row->recordings, true ), 'is_array' ) ) : array();
 	}
 
+	/** Changes fields of one recording ($if: only when it says yes). @return bool changed */
+	public static function set_rec_fields( $session_id, $rec_id, array $fields, $if = null ) {
+		$recs = self::recordings( self::row( $session_id ) );
+		$hit  = false;
+		foreach ( $recs as $i => $r ) {
+			if ( ( $r['id'] ?? '' ) === $rec_id && ( ! $if || $if( $r ) ) ) {
+				$recs[ $i ] = array_merge( $r, $fields );
+				$hit        = true;
+			}
+		}
+		if ( $hit ) {
+			self::save_recordings( $session_id, $recs );
+		}
+		return $hit;
+	}
+
+	/**
+	 * After a recording stops (Áron, 14 December): what the teacher does with it – „ask” (she chooses: her computer, the
+	 * Drive, or it just stays on the site), „drive” (it goes to the Drive by itself), „site” (it stays on the site).
+	 */
+	public static function rec_after() {
+		$v = (string) OYS_Settings::get( 'live_rec_after' );
+		return in_array( $v, array( 'ask', 'drive', 'site' ), true ) ? $v : 'ask';
+	}
+
 	private static function save_recordings( $session_id, array $recs ) {
 		global $wpdb;
 		$wpdb->update( self::table(), array( 'recordings' => wp_json_encode( array_values( $recs ) ) ), array( 'session_id' => (int) $session_id ) );
@@ -625,9 +651,13 @@ class OYS_Live {
 			if ( $r['id'] === $rec_id && 'recording' === $r['status'] ) {
 				$recs[ $i ]['status']  = (int) $r['bytes'] > 0 ? 'finished' : 'empty';
 				$recs[ $i ]['minutes'] = max( 1, (int) round( ( (int) $seconds ?: (int) $r['last'] - (int) $r['started'] ) / 60 ) );
+				$drive                 = 'finished' === $recs[ $i ]['status'] && 'drive' === self::rec_after() && class_exists( 'OYS_Drive' ) && OYS_Drive::connected();
 			}
 		}
 		self::save_recordings( $session->id, $recs );
+		if ( ! empty( $drive ) ) {
+			OYS_Drive::queue( $session->id, $rec_id ); // „automatikusan drive-ra mentődik”
+		}
 		return true;
 	}
 
@@ -882,6 +912,7 @@ class OYS_Live {
 		$r( '/rec', 'POST', 'rest_rec_start' );
 		$r( '/rec/(?P<rec>[a-z0-9]+)/chunk', 'POST', 'rest_rec_chunk' );
 		$r( '/rec/(?P<rec>[a-z0-9]+)/stop', 'POST', 'rest_rec_stop' );
+		$r( '/rec/(?P<rec>[a-z0-9]+)/drive', 'POST', 'rest_rec_drive' );
 		$r( '/transcript', 'POST', 'rest_transcript' );
 		$r( '/hand', 'POST', 'rest_hand' );
 		$r( '/end', 'POST', 'rest_end' );
@@ -956,7 +987,40 @@ class OYS_Live {
 			return $r;
 		}
 		self::rec_stop( $r[0], (string) $req['rec'], (int) $req->get_param( 'seconds' ) );
-		return rest_ensure_response( array( 'ok' => true ) );
+		return rest_ensure_response( self::rec_choices( $r[0], (string) $req['rec'], $r[1] ) );
+	}
+
+	/** What the teacher can do with a stopped recording: download it, send it to the Drive (or it is on its way). */
+	public static function rec_choices( $session, $rec_id, array $who ) {
+		$rec = null;
+		foreach ( self::recordings( self::row( $session->id ) ) as $r ) {
+			if ( $r['id'] === $rec_id ) {
+				$rec = $r;
+			}
+		}
+		$ok = $rec && 'finished' === $rec['status'];
+		return array(
+			'ok'       => true,
+			'finished' => $ok,
+			'download' => $ok ? self::replay_url( $session->id, $rec_id, $who, true ) : '',
+			'after'    => self::rec_after(),
+			'drive'    => $ok ? (string) ( $rec['drive'] ?? '' ) : '',
+			'canDrive' => class_exists( 'OYS_Drive' ) && OYS_Drive::connected(),
+		);
+	}
+
+	public static function rest_rec_drive( WP_REST_Request $req ) {
+		$r = self::req( $req, true );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		if ( ! class_exists( 'OYS_Drive' ) || ! OYS_Drive::connected() ) {
+			return new WP_Error( 'oys_live', __( 'Google Drive is not connected yet: Studio → Settings → Live online classes.', 'olivia-studio' ), array( 'status' => 409 ) );
+		}
+		if ( ! OYS_Drive::queue( $r[0]->id, (string) $req['rec'] ) ) {
+			return new WP_Error( 'oys_live', __( 'This recording is not ready yet, or it is on the Drive already.', 'olivia-studio' ), array( 'status' => 409 ) );
+		}
+		return rest_ensure_response( array( 'drive' => 'queued' ) );
 	}
 
 	public static function rest_hand( WP_REST_Request $req ) {
@@ -1103,7 +1167,14 @@ class OYS_Live {
 				'recOff'    => __( 'Not recording', 'olivia-studio' ),
 				'recStart'  => __( 'Start recording', 'olivia-studio' ),
 				'recStop'   => __( 'Stop recording', 'olivia-studio' ),
-				'recSoon'   => __( 'The recording starts with the class.', 'olivia-studio' ),
+				'recSoon'   => __( 'Not recording yet: start it when everyone is in.', 'olivia-studio' ),
+				'stepRec'   => __( 'When everyone is in, press „Start recording”. At the end: „End the class”.', 'olivia-studio' ),
+				'recSaved'  => __( 'The recording is saved.', 'olivia-studio' ),
+				'recDriveAuto' => __( 'The recording is saved, and it is going to the Drive.', 'olivia-studio' ),
+				'saveMine'  => __( 'Save to my computer', 'olivia-studio' ),
+				'saveDrive' => __( 'Save to the Drive', 'olivia-studio' ),
+				'driveQueued' => __( 'Going to the Drive…', 'olivia-studio' ),
+				'keepHere'  => __( 'Fine, it stays here', 'olivia-studio' ),
 				'saved'     => __( 'Saved.', 'olivia-studio' ),
 				'opensIn'   => __( 'The room opens in %s.', 'olivia-studio' ),
 				'min'       => __( 'min', 'olivia-studio' ),
@@ -1121,7 +1192,6 @@ class OYS_Live {
 				'endAsk'     => __( 'End the class now? The recording is closed and saved, and everyone leaves the room.', 'olivia-studio' ),
 				'ending'     => __( 'Saving the recording, closing the room…', 'olivia-studio' ),
 				'ended'      => __( 'The class is over. Thank you for coming!', 'olivia-studio' ),
-				'stepBefore' => __( 'You are live. The participants come in shortly before the class; the class and the recording start at %s. At the end: „End the class”.', 'olivia-studio' ),
 				'stepOn'     => __( 'The class is on. At the end press „End the class”.', 'olivia-studio' ),
 				'stepLate'   => __( 'Time is nearly up: say goodbye, then press „End the class”.', 'olivia-studio' ),
 				'toolsHide'  => __( 'Hide the tools', 'olivia-studio' ),
@@ -1213,7 +1283,8 @@ class OYS_Live {
 			foreach ( $recs as $i => $r ) {
 				$out .= '<button type="button" class="btn btn--primary btn--sm" data-live-replay="' . esc_url( self::replay_url( $session->id, $r['id'], $who ) ) . '" data-mime="' . esc_attr( $r['mime'] ) . '">' . esc_html( count( $recs ) > 1 ? sprintf( __( 'Part %1$d (%2$d min)', 'olivia-studio' ), $i + 1, $r['minutes'] ) : sprintf( __( 'Play the recording (%d min)', 'olivia-studio' ), $r['minutes'] ) ) . '</button> ';
 				if ( $who['owner'] ) {
-					$out .= '<a class="btn btn--ghost btn--sm" href="' . esc_url( self::replay_url( $session->id, $r['id'], $who, true ) ) . '">' . esc_html__( 'Download', 'olivia-studio' ) . '</a> ';
+					$out .= '<a class="btn btn--ghost btn--sm" href="' . esc_url( self::replay_url( $session->id, $r['id'], $who, true ) ) . '">' . esc_html__( 'Save to my computer', 'olivia-studio' ) . '</a> ';
+					$out .= self::drive_html( $r );
 				}
 			}
 			$days = (int) OYS_Settings::get( 'live_replay_days' );
@@ -1222,6 +1293,21 @@ class OYS_Live {
 				: '<p class="oys-small">' . esc_html( sprintf( __( 'Available until %s.', 'olivia-studio' ), oys_date( gmdate( 'Y-m-d H:i:s', oys_ts( $session->ends_at ) + $days * DAY_IN_SECONDS ), 'M j' ) ) ) . '</p>' ) . '</div>';
 		}
 		return '<div class="oys-live__after"><p class="oys-live__status">' . esc_html__( 'The class is over. Thank you for practising together!', 'olivia-studio' ) . '</p>' . $out . '</div>';
+	}
+
+	/** The teacher's Drive button or state for one recording. */
+	public static function drive_html( array $r ) {
+		$state = (string) ( $r['drive'] ?? '' );
+		if ( 'done' === $state ) {
+			return '<a class="btn btn--ghost btn--sm" href="' . esc_url( (string) ( $r['drive_link'] ?? '' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'On the Drive: open', 'olivia-studio' ) . '</a> ';
+		}
+		if ( in_array( $state, array( 'queued', 'uploading' ), true ) ) {
+			return '<span class="oys-small oys-live__drive">' . esc_html__( 'Going to the Drive…', 'olivia-studio' ) . '</span> ';
+		}
+		if ( ! class_exists( 'OYS_Drive' ) || ! OYS_Drive::connected() ) {
+			return '';
+		}
+		return '<button type="button" class="btn btn--ghost btn--sm" data-live-drive="' . esc_attr( $r['id'] ) . '">' . esc_html( 'error' === $state ? __( 'Save to the Drive again', 'olivia-studio' ) : __( 'Save to the Drive', 'olivia-studio' ) ) . '</button> ';
 	}
 
 	/** For the admin's class box: recordings and summary. */

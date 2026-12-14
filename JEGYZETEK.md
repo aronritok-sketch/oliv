@@ -2716,6 +2716,23 @@
   - „mindenkinek a teljes nevén kell a chaten legyen” – a chatben és a képen teljes név, magyarul „Vezetéknév
     Keresztnév” (`OYS_Live::person_name()`, `OYS_Customers::full_name()`); az oktatóé is.
   - Tesztek: 2162 sikeres, 0 hibás; iPhone-nézetben (WebKit) a teljes képernyő kipróbálva.
+- **2026-12-14 – Élő óra: a felvételt Olívia indítja; leállítás után gépre vagy Drive-ra (olivia-studio 1.34.14,
+  oliviajoga.online 3.12.73).** Áron: „a felvétel indítása … manuálisan Olivia indítsa el … mikor már mindenki beért …
+  a kis baszakodás ne legyen benne” és „a leállítása után tudja kiválasztani, hogy lementi a gépére, vagy automatikusan
+  drive-ra mentődik, vagy ahogy be van állítva alapból”.
+  - A felvétel nem indul magától az óra kezdetekor. A „Felvétel indítása” gomb pinken lüktet, amíg Olívia meg nem nyomja;
+    a sáv felirata: „Ha mindenki bent van, nyomd meg: »Felvétel indítása«. A végén: »Óra befejezése«”.
+  - Leállítás után (amikor az utolsó darab is a szerveren van) a sávban: „Mentés a gépemre”, „Mentés a Drive-ra”,
+    „Rendben, itt marad”. Az óra utáni nézetben minden felvétel mellett ugyanez, és a Drive-ra került felvételnél
+    „A Drive-on: megnyitás”. A felvétel mindig az oldalon is megmarad (visszanézés).
+  - Beállítás (Stúdió → Beállítások → Élő online órák): „A felvétel leállítása után”: kérdezze meg / magától a Drive-ra /
+    az oldalon marad. „Google Drive a felvételeknek”: Google kliensazonosító és titok (vagy `OYS_GOOGLE_CLIENT_ID` /
+    `_SECRET`), átirányítási cím kiírva, „Google Drive összekötése” / „Leválasztás”.
+  - `OYS_Drive` (`includes/class-drive.php`): OAuth (drive.file: csak a saját mappáját látja, „<oldal> – felvételek”),
+    tokenfrissítés, a fájl háttérben, folytatható feltöltéssel, 8 MB-os darabokban (`oys_drive_upload` esemény + az
+    5 perces job), 20 próbálkozás; a felvétel adatai: drive = queued | uploading | done | error, drive_link.
+  - A tesztlabor ellenőrzőlistája: „Az oktató indítja a felvételt”. Tesztek: 2179 sikeres, 0 hibás (a Google-hívások
+    utánozva: összekötés, mappa, darabos feltöltés, automatikus és kézi mentés).
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

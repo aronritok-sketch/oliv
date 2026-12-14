@@ -5175,6 +5175,98 @@ test( 'Áron, 16 November – the Hub: the website form and a private request la
 	ok( $last && str_contains( $last[0]->body, 'Hétfő este' ) && (int) $last[0]->ref_id === (int) $r->id, 'the request with what was asked, linked to the request' );
 } );
 
+test( 'Áron, 14 December: the teacher starts the recording herself; after it stops: her computer, the Drive, or as set', function () {
+	$js = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	ok( ! str_contains( $js, 'at(join.start, startRec)' ) && str_contains( $js, "recBtn.classList.toggle('is-go', !on && !rec.started);" ), 'no automatic start: „Start recording” is the first thing to press once everyone is in („a kis baszakodás ne legyen benne”)' );
+	ok( str_contains( $js, 'recChoices(item.id, j);' ) && str_contains( $js, "a.setAttribute('download', '');" ) && str_contains( $js, "api('/rec/' + id + '/drive', { method: 'POST' })" ), 'after the last piece is saved: „Save to my computer”, „Save to the Drive”, or „Fine, it stays here”' );
+	$calls = array();
+	$put   = array();
+	$fake  = function ( $pre, $args, $url ) use ( &$calls, &$put ) {
+		if ( str_starts_with( $url, 'https://oauth2.googleapis.com/token' ) ) {
+			$calls[] = 'token:' . ( $args['body']['grant_type'] ?? '' );
+			return array( 'headers' => array(), 'body' => wp_json_encode( array( 'access_token' => 'at-' . count( $calls ), 'expires_in' => 3600, 'refresh_token' => 'rt-1', 'scope' => OYS_Drive::SCOPE ) ), 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+		}
+		if ( str_starts_with( $url, OYS_Drive::API . 'files' ) ) {
+			$calls[] = 'folder:' . ( json_decode( $args['body'], true )['name'] ?? '' );
+			return array( 'headers' => array(), 'body' => wp_json_encode( array( 'id' => 'folder-1' ) ), 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+		}
+		if ( str_starts_with( $url, OYS_Drive::UPLOAD ) ) {
+			$calls[] = 'session:' . ( json_decode( $args['body'], true )['name'] ?? '' ) . '|' . implode( ',', json_decode( $args['body'], true )['parents'] ?? array() );
+			return array( 'headers' => array( 'location' => 'https://upload.test/s1' ), 'body' => '', 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+		}
+		if ( 'https://upload.test/s1' === $url ) {
+			preg_match( '#bytes (\d+)-(\d+)/(\d+)#', $args['headers']['Content-Range'], $m );
+			$put[] = array( (int) $m[1], (int) $m[2], strlen( $args['body'] ) );
+			if ( (int) $m[2] + 1 < (int) $m[3] ) {
+				return array( 'headers' => array( 'range' => 'bytes=0-' . $m[2] ), 'body' => '', 'response' => array( 'code' => 308, 'message' => 'Resume' ), 'cookies' => array(), 'filename' => null );
+			}
+			return array( 'headers' => array(), 'body' => wp_json_encode( array( 'id' => 'file-1', 'webViewLink' => 'https://drive.google.com/file/d/file-1/view' ) ), 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+		}
+		return $pre;
+	};
+	add_filter( 'pre_http_request', $fake, 7, 3 );
+	$small = fn() => 262144;
+	add_filter( 'oys_drive_chunk', $small );
+	live_on();
+	$admin = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0];
+	$s     = make_session( array( 'format' => 'online', 'in_hours' => -0.5 ) );
+	try {
+		wp_set_current_user( $admin );
+		$who = OYS_Live::who( $s );
+		$rec = function () use ( $s ) {
+			$id = OYS_Live::rec_start( $s, 'video/webm' )['id'];
+			OYS_Live::rec_chunk( $s, $id, 0, str_repeat( 'x', 700000 ) );
+			OYS_Live::rec_stop( $s, $id, 600 );
+			return $id;
+		};
+		OYS_Settings::update( array( 'google_client_id' => 'cid.apps.googleusercontent.com', 'google_client_secret' => 'csecret', 'live_rec_after' => 'ask' ) );
+		ok( OYS_Drive::configured() && ! OYS_Drive::connected(), 'the Google client set, the Drive not yet connected' );
+		$a = OYS_Drive::auth_url( 'st8' );
+		ok( str_contains( $a, rawurlencode( OYS_Drive::SCOPE ) ) && str_contains( $a, 'access_type=offline' ) && str_contains( $a, rawurlencode( admin_url( 'admin-post.php?action=oys_drive_callback' ) ) ), 'connecting: Google\'s consent screen with the drive.file permission only, a lasting permission, back to the site' );
+		$r1 = $rec();
+		$c1 = OYS_Live::rec_choices( $s, $r1, $who );
+		ok( $c1['finished'] && str_contains( $c1['download'], 'dl=1' ) && ! $c1['canDrive'] && 'ask' === $c1['after'], 'a stopped recording: „Save to my computer” right away; no Drive button while the Drive is not connected' );
+		$q = new WP_REST_Request( 'POST', '/oys/v1/live/' . $s->id . '/rec/' . $r1 . '/drive' );
+		$q->set_param( 'id', $s->id );
+		$q->set_param( 'rec', $r1 );
+		ok( is_wp_error( OYS_Live::rest_rec_drive( $q ) ), '… „Save to the Drive” says the Drive is not connected yet' );
+		ok( true === OYS_Drive::exchange( 'code-1' ) && OYS_Drive::connected(), 'the Drive connected (the code from Google\'s consent screen)' );
+		ok( OYS_Live::rec_choices( $s, $r1, $who )['canDrive'], '… now the teacher can send it to the Drive' );
+		eq( array( 'drive' => 'queued' ), OYS_Live::rest_rec_drive( $q )->get_data(), '„Save to the Drive”: on its way' );
+		add_filter( 'oys_drive_run_seconds', $long = fn() => 30 );
+		OYS_Drive::run();
+		$done = array_values( array_filter( OYS_Live::recordings( OYS_Live::row( $s->id ) ), fn( $x ) => $x['id'] === $r1 ) )[0];
+		ok( 'done' === $done['drive'] && 'https://drive.google.com/file/d/file-1/view' === $done['drive_link'], 'uploaded: the recording is on the Drive, with its link' );
+		ok( 3 === count( $put ) && 0 === $put[0][0] && 262143 === $put[0][1] && 699999 === $put[2][1], '… in pieces, each one going on where Google says the last one ended (a 1 GB class does not time out)' );
+		ok( in_array( 'folder:' . sprintf( '%s – recordings', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ), $calls, true ) && (bool) preg_grep( '#^session:.*' . preg_quote( oys_session_title( $s ), '#' ) . '\.webm\|folder-1$#', $calls ), '… into the site\'s own folder, named by the class\'s day, time and title' );
+		ok( str_contains( OYS_Live::drive_html( $done ), 'https://drive.google.com/file/d/file-1/view' ), 'after the class: „On the Drive: open”' );
+		ok( is_wp_error( OYS_Live::rest_rec_drive( $q ) ), '… and it is not sent twice' );
+		OYS_Settings::update( array( 'live_rec_after' => 'drive' ) );
+		$r2   = $rec();
+		$two  = array_values( array_filter( OYS_Live::recordings( OYS_Live::row( $s->id ) ), fn( $x ) => $x['id'] === $r2 ) )[0];
+		ok( 'queued' === ( $two['drive'] ?? '' ) && 'drive' === OYS_Live::rec_choices( $s, $r2, $who )['after'], 'set to „Save it to the Drive by itself”: a stopped recording goes to the Drive without asking' );
+		OYS_Settings::update( array( 'live_rec_after' => 'site' ) );
+		$r3    = $rec();
+		$three = array_values( array_filter( OYS_Live::recordings( OYS_Live::row( $s->id ) ), fn( $x ) => $x['id'] === $r3 ) )[0];
+		ok( '' === ( $three['drive'] ?? '' ), '„It stays on the site”: nothing goes to the Drive by itself' );
+		eq( array( 'Mentés a gépemre', 'Mentés a Drive-ra', 'Kérdezze meg az oktatót: a gépére vagy a Drive-ra' ), OYS_I18n::with( 'hu', fn() => array( __( 'Save to my computer', 'olivia-studio' ), __( 'Save to the Drive', 'olivia-studio' ), __( 'Ask the teacher: her computer or the Drive', 'olivia-studio' ) ) ), 'in Hungarian' );
+	} finally {
+		remove_filter( 'pre_http_request', $fake, 7 );
+		remove_filter( 'oys_drive_chunk', $small );
+		if ( isset( $long ) ) {
+			remove_filter( 'oys_drive_run_seconds', $long );
+		}
+		wp_clear_scheduled_hook( OYS_Drive::HOOK );
+		delete_option( OYS_Drive::TOKENS );
+		delete_option( OYS_Drive::FOLDER );
+		delete_transient( 'oys_drive_lock' );
+		OYS_Settings::update( array( 'google_client_id' => '', 'google_client_secret' => '', 'live_rec_after' => 'ask' ) );
+		OYS_Live::wipe( $s->id );
+		wp_set_current_user( 0 );
+		live_off();
+	}
+} );
+
 test( 'Áron, 14 December: „Óra befejezése”, full names, the room\'s order, full screen on a phone, the tools fold away', function () {
 	live_on();
 	try {
@@ -5219,7 +5311,7 @@ test( 'Áron, 14 December: „Óra befejezése”, full names, the room\'s order
 	$css = (string) file_get_contents( OYS_DIR . 'assets/oys.css' );
 	ok( str_contains( $js, "endBtn = button(t.endClass, 'is-end', endClass);" ) && str_contains( $js, "if ((!rec.on && !rec.busy && !rec.queue.length) || waited > 90000) {" ) && str_contains( $js, "api('/end', { method: 'POST' })" ), '„Óra befejezése”: the music stops, the recording is closed and uploaded first, then the room ends' );
 	ok( str_contains( $js, "var over = LK.DisconnectReason && reason === LK.DisconnectReason.ROOM_DELETED;" ) && str_contains( $js, 'showLobby(over ? t.ended : t.left);' ), '… the participants read that the class is over, then see the page after the class' );
-	ok( str_contains( $js, "stepEl.textContent = now < join.start ? (t.stepBefore || '').replace('%s', hm(join.start)) : (late ? t.stepLate : t.stepOn);" ) && str_contains( $css, '.oys-live__btn.is-end.is-due { animation: oys-join 1.8s infinite; }' ), 'the teacher\'s bar says what to do now; in the last five minutes the button pulses' );
+	ok( str_contains( $js, "stepEl.textContent = join.record && !rec.on && !rec.started ? t.stepRec : (late ? t.stepLate : t.stepOn);" ) && str_contains( $css, '.oys-live__btn.is-end.is-due { animation: oys-join 1.8s infinite; }' ), 'the teacher\'s bar says what to do now (start the recording when everyone is in, at the end „End the class”); in the last five minutes the button pulses' );
 	ok( str_contains( $js, "root.classList.toggle('is-folded', on);" ) && str_contains( $css, '.oys-live.is-folded .oys-live__music, .oys-live.is-folded [data-live-intro], .oys-live.is-folded [data-live-rec], .oys-live.is-folded .oys-live__dev { display: none !important; }' ), 'the tools under the picture fold away with one button, remembered' );
 	ok( str_contains( $js, 'score += hands[p.identity] ? 8 : 0;' ) && str_contains( $js, 'score += p.isCameraEnabled ? 2 : 0;' ) && str_contains( $js, 'el.style.order = String(-score);' ), 'the order: a raised hand, who is speaking, cameras on, then the rest' );
 	ok( str_contains( $js, "root.classList.add('is-full');" ) && str_contains( $css, '.oys-live.is-live.is-full .oys-live__chat, .oys-live.is-live.is-full .oys-live__owner { display: none; }' ), 'full screen on a phone (the iPhone too): the picture alone' );

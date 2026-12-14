@@ -384,6 +384,8 @@ html.oys-live-open, html.oys-live-open body { overflow: hidden; }
 }
 /* Áron, 14 December: the teacher's „Óra befejezése” (pulses in the last 5 minutes), what to do now, the tools folded away */
 .oys-live__btn.is-end { background: #DB2E5C; color: #fff; }
+.oys-live__owner [data-live-rec].is-go { background: #DB2E5C; border-color: #DB2E5C; color: #fff; animation: oys-join 1.8s infinite; }
+.oys-live__saved { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; flex-basis: 100%; font-size: .9rem; font-weight: 600; }
 .oys-live__btn.is-end.is-due { animation: oys-join 1.8s infinite; }
 .oys-live__btn.is-end:disabled { opacity: .7; cursor: wait; }
 .oys-live__step { flex-basis: 100%; margin: 0; text-align: center; font-size: .9rem; font-weight: 600; }

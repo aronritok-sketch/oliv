@@ -9994,3 +9994,114 @@ msgstr "Beállítások elrejtése"
 
 msgid "Show the tools"
 msgstr "Beállítások"
+
+msgid "Not recording yet: start it when everyone is in."
+msgstr "Még nincs felvétel: indítsd el, ha mindenki bent van."
+
+msgid "When everyone is in, press „Start recording”. At the end: „End the class”."
+msgstr "Ha mindenki bent van, nyomd meg: „Felvétel indítása”. A végén: „Óra befejezése”."
+
+msgid "The recording is saved."
+msgstr "A felvétel elmentve."
+
+msgid "The recording is saved, and it is going to the Drive."
+msgstr "A felvétel elmentve, és felkerül a Drive-ra."
+
+msgid "Save to my computer"
+msgstr "Mentés a gépemre"
+
+msgid "Save to the Drive"
+msgstr "Mentés a Drive-ra"
+
+msgid "Save to the Drive again"
+msgstr "Újra a Drive-ra"
+
+msgid "Going to the Drive…"
+msgstr "Feltöltés a Drive-ra…"
+
+msgid "On the Drive: open"
+msgstr "A Drive-on: megnyitás"
+
+msgid "Fine, it stays here"
+msgstr "Rendben, itt marad"
+
+msgid "After a recording stops"
+msgstr "A felvétel leállítása után"
+
+msgid "Ask the teacher: her computer or the Drive"
+msgstr "Kérdezze meg az oktatót: a gépére vagy a Drive-ra"
+
+msgid "Save it to the Drive by itself"
+msgstr "Magától a Drive-ra menti"
+
+msgid "It stays on the site (it can still be downloaded)"
+msgstr "Az oldalon marad (letölthető)"
+
+msgid "The recording always stays on the site too, so the participants can watch it again."
+msgstr "A felvétel mindig az oldalon is megmarad, hogy a résztvevők visszanézhessék."
+
+msgid "Google Drive for the recordings"
+msgstr "Google Drive a felvételeknek"
+
+msgid "Google client ID"
+msgstr "Google kliensazonosító (Client ID)"
+
+msgid "Google client secret"
+msgstr "Google klienstitok (Client secret)"
+
+msgid "Redirect URI to add in Google Cloud (OAuth client):"
+msgstr "Ezt az átirányítási címet add meg a Google Cloudban (OAuth-kliens):"
+
+msgid "Connected: the recordings go to the „– recordings” folder of this Google account's Drive."
+msgstr "Összekötve: a felvételek ennek a Google-fióknak a Drive-ján a „– felvételek” mappába kerülnek."
+
+msgid "Connect Google Drive"
+msgstr "Google Drive összekötése"
+
+msgid "Save the client ID and secret first, then connect."
+msgstr "Előbb mentsd el a kliensazonosítót és a titkot, aztán kösd össze."
+
+msgid "Google Drive is connected."
+msgstr "A Google Drive összekötve."
+
+msgid "Google Drive could not be connected. Try again."
+msgstr "A Google Drive-ot nem sikerült összekötni. Próbáld újra."
+
+msgid "Only the teacher is on the recording, never the participants: it is made in the teacher's browser from her own camera and microphone (and the music), she starts it with „Start recording” once everyone is in, and it is saved on this server while she teaches."
+msgstr "Csak az oktató van a felvételen, a résztvevők soha: az oktató böngészője készíti a saját kamerájából és mikrofonjából (és a zenéből), ő indítja a „Felvétel indítása” gombbal, amikor mindenki bent van, és tanítás közben erre a szerverre mentődik."
+
+msgid "Not allowed, or the Google client ID and secret are missing."
+msgstr "Nincs jogosultság, vagy hiányzik a Google kliensazonosító és titok."
+
+msgid "Google did not give a lasting permission. Disconnect the site in your Google account's third-party access, then connect again."
+msgstr "A Google nem adott tartós engedélyt. A Google-fiókod harmadik féltől származó hozzáférései között bontsd a kapcsolatot ezzel az oldallal, aztán kösd össze újra."
+
+msgid "The Drive permission was not given."
+msgstr "A Drive-engedélyt nem adtad meg."
+
+msgid "Google said no (%s)."
+msgstr "A Google elutasította (%s)."
+
+msgid "Google Drive is not connected."
+msgstr "A Google Drive nincs összekötve."
+
+msgid "%s – recordings"
+msgstr "%s – felvételek"
+
+msgid "The folder could not be made on the Drive."
+msgstr "Nem sikerült létrehozni a mappát a Drive-on."
+
+msgid "part %d"
+msgstr "%d. rész"
+
+msgid "Google Drive is not connected yet: Studio → Settings → Live online classes."
+msgstr "A Google Drive még nincs összekötve: Stúdió → Beállítások → Élő online órák."
+
+msgid "This recording is not ready yet, or it is on the Drive already."
+msgstr "Ez a felvétel még nincs kész, vagy már a Drive-on van."
+
+msgid "The teacher starts the recording"
+msgstr "Az oktató indítja a felvételt"
+
+msgid "Go live as the teacher, wait until everyone is in, then „Start recording”. After „Stop recording”: save it to the computer or the Drive."
+msgstr "Oktatóként élő adás, várd meg, míg mindenki bent van, aztán „Felvétel indítása”. A „Felvétel leállítása” után: mentés a gépre vagy a Drive-ra."
