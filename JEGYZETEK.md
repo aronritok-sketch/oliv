@@ -2755,6 +2755,13 @@
     15 Pro Max, iPad Mini (álló, fekvő) WebKitben, Pixel 7 (álló, fekvő), Galaxy S9+, laptop 1366 és 1920 Chromiumban –
     résztvevő, tanár, fiók, óra utáni lejátszó: 108/108 és 93/93 rendben. PHP-tesztek: 2190 sikeres, 0 hibás.
 
+- **2026-12-14 – Óra közben ébren marad a kijelző (olivia-studio 1.34.16, oliviajoga.online 3.12.75).** A matrac mellé
+  tett telefon egy perc érintés nélkül lezárná a kijelzőt, és vele az órát. Belépéskor a terem Screen Wake Lockot kér
+  (iOS 16.4+ Safari, Android Chrome, laptop), lapváltás után visszatérve újra kéri, kilépéskor elengedi (`keepAwake()` a
+  `live.js`-ben, a `stageMode()` hívja). Az eszközös próba ezt is nézi (belépés után kérés, kilépés után elengedés):
+  WebKit 120/120, Chromium 103/103. PHP-tesztek: 2191 sikeres, 0 hibás. Az útmutató új fejezete: „Telefon, tévé,
+  visszanézés”.
+
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
 - Tagság: csomagváltás (upgrade/downgrade), szüneteltetés, próbaidőszak – ha kell.

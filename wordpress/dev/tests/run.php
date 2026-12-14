@@ -5213,6 +5213,7 @@ test( 'Áron, 14 December: a recorded class can be watched again – in the acco
 	$css = (string) file_get_contents( OYS_DIR . 'assets/oys.css' );
 	ok( str_contains( $js, "v.setAttribute('x-webkit-airplay', 'allow');" ) && str_contains( $js, 'v.remote.prompt().catch(castHelp);' ) && str_contains( $js, 'v.webkitShowPlaybackTargetPicker();' ), 'the recording to the TV: AirPlay on Apple, Cast on Chrome and Android' );
 	ok( str_contains( $js, "button(t.tv, 'is-tv', castHelp);" ) && str_contains( $js, "var steps = { ios: t.castIos, android: t.castAndroid, pc: t.castPc };" ), 'the live class to the TV: screen mirroring, the steps for this device first' );
+	ok( str_contains( $js, "navigator.wakeLock.request('screen')" ) && str_contains( $js, "keepAwake(on);" ) && str_contains( $js, "document.visibilityState === 'visible' && root.classList.contains('is-live')" ), 'in the class the phone screen stays on, asked again after a tab switch, let go on leaving' );
 	ok( str_contains( $css, '@media (orientation: landscape) and (max-height: 520px) {' ), 'a phone held sideways: the picture beside the chat' );
 } );
 

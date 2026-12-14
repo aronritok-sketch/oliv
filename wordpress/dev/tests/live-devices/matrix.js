@@ -30,6 +30,8 @@ const overflow = p => p.evaluate(() => { const W = innerWidth; let m = 0; docume
       const ctx = await b.newContext(o); const p = await ctx.newPage();
       const errs = []; p.on('pageerror', e => errs.push(e.message));
       await p.route('**/livekit-client.umd.js*', r => r.fulfill({ contentType: 'application/javascript', body: FAKE }));
+      // the screen has to stay on during the class: count the wake lock requests and releases
+      await p.addInitScript(() => { window.__wake = { req: 0, rel: 0 }; const lock = { request: () => { window.__wake.req++; return Promise.resolve({ release: () => { window.__wake.rel++; return Promise.resolve(); }, addEventListener() {} }); } }; try { Object.defineProperty(Navigator.prototype, 'wakeLock', { get: () => lock, configurable: true }); } catch (e) {} });
       await p.goto(U.guest, { waitUntil: 'load' }); await cookies(p);
       const jb = await p.$('[data-live-join]'); const jr = jb && await jb.boundingBox();
       check(name, 'váró: belépés gomb látszik, elég nagy', !!jr && jr.height >= 44, jr ? Math.round(jr.height) + 'px' : 'nincs');
@@ -37,6 +39,8 @@ const overflow = p => p.evaluate(() => { const W = innerWidth; let m = 0; docume
       await p.click('[data-live-join]'); await p.waitForTimeout(1500);
       const st = await p.evaluate(() => { const r = el => el.getBoundingClientRect(); const m = r(document.querySelector('[data-live-main]')); const bar = [...document.querySelectorAll('.oys-live__bar .oys-live__btn, .oys-live__bar select')].filter(e => e.offsetParent); return { live: document.querySelector('[data-oys-live]').classList.contains('is-live'), lobby: getComputedStyle(document.querySelector('[data-live-lobby]')).display, mainH: m.height, mainW: m.width, vh: innerHeight, vw: innerWidth, bar: bar.map(e => { const x = r(e); return [e.textContent.trim(), Math.round(x.top), Math.round(x.bottom), Math.round(x.height), Math.round(x.left), Math.round(x.right)]; }) }; });
       check(name, 'belépés után: terem, váró eltűnt', st.live && st.lobby === 'none', st.lobby);
+      const wk = await p.evaluate(() => window.__wake);
+      check(name, 'belépés után: a kijelző ébren marad (wake lock)', wk.req >= 1 && wk.rel === 0, JSON.stringify(wk));
       check(name, 'a tanár képe nagy (≥ 35% magas)', st.mainH >= st.vh * 0.35, Math.round(st.mainH) + '/' + st.vh);
       const out = st.bar.filter(x => x[2] > st.vh + 1 || x[1] < 0 || x[4] < 0 || x[5] > st.vw + 1);
       check(name, 'gombok a képernyőn belül', out.length === 0, out.map(x => x[0]).join(',') || st.bar.length + ' gomb');
@@ -61,6 +65,10 @@ const overflow = p => p.evaluate(() => { const W = innerWidth; let m = 0; docume
       const fu = await p.evaluate(() => { const m = document.querySelector('[data-live-main]').getBoundingClientRect(); const bar = document.querySelector('[data-live-bar]').getBoundingClientRect(); return { full: document.querySelector('[data-oys-live]').classList.contains('is-full') || !!document.fullscreenElement, h: m.height, vh: innerHeight, barIn: bar.bottom <= innerHeight + 1 }; });
       check(name, phone ? 'teljes képernyő: a kép kitölti (≥ 70%)' : 'teljes képernyő: a böngésző teljes képernyője', phone ? fu.full && fu.h >= fu.vh * 0.7 && fu.barIn : fu.full, Math.round(fu.h) + '/' + fu.vh);
       if (phone) { await p.screenshot({ path: `${__dirname}/shot-${shotName}-full.png` }); }
+      await p.click('.oys-live__fs'); await p.waitForTimeout(200);
+      await p.click('.oys-live__btn.is-leave'); await p.waitForTimeout(500);
+      const wk2 = await p.evaluate(() => window.__wake);
+      check(name, 'kilépés után: a kijelző újra lezárhat', wk2.rel >= 1, JSON.stringify(wk2));
       check(name, 'résztvevő: nincs JS-hiba', errs.length === 0, errs.join('|'));
       await ctx.close();
     }

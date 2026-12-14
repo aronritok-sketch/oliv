@@ -1223,7 +1223,48 @@
 		if (!on && fsOn()) {
 			(document.exitFullscreen || document.webkitExitFullscreen).call(document);
 		}
+		keepAwake(on);
 	}
+
+	/* A phone lying next to the mat would lock its screen after a minute without a touch: while in the class the
+	   screen stays on (Screen Wake Lock; the browser drops it when the tab is hidden, so it is asked again on return). */
+	var wake = null;
+	function keepAwake(on) {
+		if (!navigator.wakeLock) {
+			return;
+		}
+		if (!on) {
+			if (wake && wake.release) {
+				wake.release().catch(function () {});
+			}
+			wake = null;
+			return;
+		}
+		if (wake || document.visibilityState !== 'visible') {
+			return;
+		}
+		wake = 'asking';
+		navigator.wakeLock.request('screen').then(function (w) {
+			if (!root.classList.contains('is-live')) {
+				w.release().catch(function () {});
+				wake = null;
+				return;
+			}
+			wake = w;
+			w.addEventListener('release', function () {
+				if (wake === w) {
+					wake = null;
+				}
+			});
+		}).catch(function () {
+			wake = null;
+		});
+	}
+	document.addEventListener('visibilitychange', function () {
+		if (document.visibilityState === 'visible' && root.classList.contains('is-live')) {
+			keepAwake(true);
+		}
+	});
 
 	function showLobby(msg) {
 		stageMode(false);
