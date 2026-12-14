@@ -2762,6 +2762,15 @@
   WebKit 120/120, Chromium 103/103. PHP-tesztek: 2191 sikeres, 0 hibás. Az útmutató új fejezete: „Telefon, tévé,
   visszanézés”.
 
+- **2026-12-14 – Tesztüzem: az élő óra újrapróbálható (olivia-studio 1.34.17, oliviajoga.online 3.12.76).** Áron: a
+  véglegeset akarják 100%-ban tesztelni. A Tesztüzem élő órája valódi csoportos óra (kind `group`, csak az órarendről
+  rejtett, szimulált fizetés), így minden úgy megy, mint élesben: foglalás, levelek, terem, felvétel, „Óra
+  befejezése”, visszanézős levél, Fiókom → Visszanézés. Eddig az „Óra befejezése” után az „Élő óra” gomb ugyanazt a
+  lezárt órát adta vissza; most újat csinál, a régi rejtve marad (a vendég fiókjában visszanézhető), és a
+  „Tesztadatok törlése” azt is viszi (`OYS_Testbench::session()`). A Laborban (Élő óra teszt, kind `test`) más:
+  „Próba résztvevő” nevek, eszközellenőrző panel, nincs foglalás, ezért nincs visszanézős levél és fiókos
+  Visszanézés. PHP-tesztek: 2194 sikeres, 0 hibás.
+
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
 - Tagság: csomagváltás (upgrade/downgrade), szüneteltetés, próbaidőszak – ha kell.

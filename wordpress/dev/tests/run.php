@@ -1922,6 +1922,14 @@ test( 'test mode: every process with one tap, the emails to the teacher\'s own m
 	$st   = OYS_Testbench::state();
 	$live = OYS_Schedule::get( $st['sessions']['live'] );
 	ok( $live && str_starts_with( $live->title, 'TESZT – ' ) && oys_ts( $live->starts_at ) < time() + 15 * MINUTE_IN_SECONDS, 'the live test class starts in a few minutes (its room is open at once)' );
+	eq( (int) $live->id, (int) OYS_Testbench::session( 'live' )->id, 'the live test class is used again while it runs' );
+	update_option( 'oys_live_ended_' . (int) $live->id, time(), false ); // the teacher pressed „End the class”
+	$again = OYS_Testbench::session( 'live' );
+	ok( $again && (int) $again->id !== (int) $live->id && str_starts_with( $again->title, 'TESZT – ' ), 'after „End the class” the next live test is a new class, so the whole way can be tried again' );
+	ok( in_array( (int) $live->id, array_map( 'intval', OYS_Testbench::state()['sessions'] ), true ), 'the ended test class stays hidden from the timetable and goes with „Delete the test data”' );
+	delete_option( 'oys_live_ended_' . (int) $live->id );
+	$st   = OYS_Testbench::state();
+	$live = OYS_Schedule::get( $st['sessions']['live'] );
 	wp_set_current_user( 0 );
 	$pub = wp_list_pluck( OYS_Schedule::upcoming_public( 30 ), 'id' );
 	wp_set_current_user( (int) $admin );

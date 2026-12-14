@@ -125,7 +125,9 @@ class OYS_Testbench {
 	public static function session( $role ) {
 		$s   = self::state();
 		$cur = isset( $s['sessions'][ $role ] ) ? OYS_Schedule::get( (int) $s['sessions'][ $role ] ) : null;
-		if ( $cur && 'scheduled' === $cur->status && ( 'past' === $role || oys_ts( $cur->ends_at ) > time() + 10 * MINUTE_IN_SECONDS ) ) {
+		// a class the teacher ended („End the class”) is over: the next run makes a new one, so the whole way can be tried again
+		$ended = $cur && 'past' !== $role && class_exists( 'OYS_Live' ) && OYS_Live::ended( $cur->id );
+		if ( $cur && ! $ended && 'scheduled' === $cur->status && ( 'past' === $role || oys_ts( $cur->ends_at ) > time() + 10 * MINUTE_IN_SECONDS ) ) {
 			return $cur;
 		}
 		$m     = self::model();
@@ -156,7 +158,10 @@ class OYS_Testbench {
 			'note'               => __( 'Test class (Studio → Test mode): only the studio sees it.', 'olivia-studio' ),
 			'status'             => 'scheduled',
 		) );
-		$s                      = self::state();
+		$s = self::state();
+		if ( $cur ) {
+			$s['sessions'][ $role . '-' . (int) $cur->id ] = (int) $cur->id; // the earlier one stays hidden and goes with „Delete the test data”
+		}
 		$s['sessions'][ $role ] = $id;
 		self::save( $s );
 		if ( 'past' !== $role && class_exists( 'OYS_Live' ) && OYS_Live::uses_live( OYS_Schedule::get( $id ) ) ) {
