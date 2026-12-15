@@ -49,6 +49,7 @@
 	var form = q('[data-live-form]');
 	var last = 0;
 	var timer = null;
+	var chatReady = false; // the first load is the history: only what comes after it counts as new
 
 	function nearBottom() {
 		return list.scrollHeight - list.scrollTop - list.clientHeight < 80;
@@ -121,6 +122,9 @@
 		}
 		list.appendChild(li);
 		last = Math.max(last, m.id);
+		if (chatReady && !m.mine && typeof window.oysLiveChatNew === 'function') {
+			window.oysLiveChatNew(m); // in the room with the chat closed: a count on the Chat button and a short preview
+		}
 	}
 
 	function poll() {
@@ -147,7 +151,10 @@
 			if (typeof j.hand === 'boolean' && typeof window.oysLiveMyHand === 'function') {
 				window.oysLiveMyHand(j.hand); // the teacher may have lowered it
 			}
-		}).catch(function () {}).then(next);
+		}).catch(function () {}).then(function () {
+			chatReady = true;
+			next();
+		});
 	}
 
 	function next() {
@@ -163,6 +170,11 @@
 
 	if (form) {
 		var area = form.querySelector('textarea');
+		var grow = function () { // one line to start with, up to five as the text grows
+			area.style.height = 'auto';
+			area.style.height = Math.min(area.scrollHeight + 2, 132) + 'px';
+		};
+		area.addEventListener('input', grow);
 		var photo = form.querySelector('[data-live-photo]');
 		var preview = form.querySelector('[data-live-preview]');
 		var clearPhoto = function () {
@@ -217,6 +229,7 @@
 			}
 			req.then(function () {
 				area.value = '';
+				grow();
 				clearPhoto();
 				list.scrollTop = list.scrollHeight;
 				poll();
@@ -352,10 +365,146 @@
 	var noteEl = q('[data-live-note]');
 	var status = q('[data-live-status]');
 	var ownerBar = q('[data-live-owner]');
-	var recBtn = q('[data-live-rec]');
+	var recBtn = null; // the Record button in the bar (made on going live)
 	var recState = q('[data-live-rec-state]');
 	var introEl = q('[data-live-intro]');
 	var LK = null;
+	root.classList.toggle('is-owner', !!cfg.owner);
+
+	/* ---------- The room's look ----------
+	   Áron, 15 December: „a live-ba a front-end nagyon gyatra … túl sok információ … minden gomb egyforma … a
+	   legmodernebb ilyen szoftvereket nézd meg … nagyon profi, nagyon szép, könnyen használható”. Like Google Meet and
+	   LiveKit Meet: a slim top bar (live, the class, the time left, how many are in, full screen), the picture as big as
+	   it gets, one row of round buttons with short names (the state in the colour: red = off), Leave apart in red, the
+	   chat in a panel that opens with its button (a count and a short preview when something comes), everything else
+	   under „More”. The teacher's recording and music have their own buttons, the music its own panel. */
+	var ICON = {
+		mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+		micOff: '<path d="m2 2 20 20"/><path d="M18.9 13.2A7 7 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.3V5a3 3 0 0 0-5.7-1.3"/><path d="M9 9v3a3 3 0 0 0 5.1 2.1"/><path d="M12 19v3"/>',
+		cam: '<path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+		camOff: '<path d="m2 2 20 20"/><path d="M10.7 6H14a2 2 0 0 1 2 2v2.5l5.2-3a.5.5 0 0 1 .8.4v8.3"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/>',
+		hand: '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/>',
+		chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+		more: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+		leave: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+		full: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+		fullExit: '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
+		tv: '<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8"/><path d="M2 16a5 5 0 0 1 4 4"/><path d="M2 20h.01"/>',
+		music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+		people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+		devices: '<path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/>',
+		close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+		rec: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
+		stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
+		muteAll: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
+		end: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>'
+	};
+	function svg(name) {
+		return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON[name] || '') + '</svg>';
+	}
+	function el(tag, cls, text) {
+		var e = document.createElement(tag);
+		if (cls) {
+			e.className = cls;
+		}
+		if (text) {
+			e.textContent = text;
+		}
+		return e;
+	}
+
+	// panels over the room (More, Camera and microphone, Music): one open at a time, Esc or a tap elsewhere closes it
+	var pops = [];
+	function popover(cls, title) {
+		var p = el('div', 'oys-live__pop ' + cls);
+		p.hidden = true;
+		p.setAttribute('role', 'dialog');
+		p.setAttribute('aria-label', title || '');
+		var h = el('div', 'oys-live__pop-head');
+		h.appendChild(el('p', 'oys-live__pop-title', title));
+		var x = el('button', 'oys-live__x');
+		x.type = 'button';
+		x.setAttribute('aria-label', t.close || '×');
+		x.innerHTML = svg('close');
+		x.addEventListener('click', closePops);
+		h.appendChild(x);
+		p.appendChild(h);
+		stage.appendChild(p);
+		pops.push(p);
+		return p;
+	}
+	function closePops() {
+		pops.forEach(function (p) { p.hidden = true; });
+		root.querySelectorAll('.oys-live__btn.is-open').forEach(function (b) {
+			b.classList.remove('is-open');
+			b.setAttribute('aria-expanded', 'false');
+		});
+	}
+	function togglePop(p, btn) {
+		var open = p.hidden;
+		closePops();
+		if (open) {
+			p.hidden = false;
+			if (btn) {
+				btn.classList.add('is-open');
+				btn.setAttribute('aria-expanded', 'true');
+			}
+			var first = p.querySelector('.oys-live__mi:not([hidden]), select, input, .btn');
+			if (first && first.focus && !window.matchMedia('(pointer: coarse)').matches) {
+				first.focus();
+			}
+		}
+	}
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') {
+			closePops();
+		}
+	});
+	document.addEventListener('click', function (e) {
+		if (!root.classList.contains('is-live') || !e.target.closest || e.target.closest('.oys-live__pop, .oys-live__btn.is-open')) {
+			return;
+		}
+		closePops();
+	});
+
+	// the row of buttons: the main ones in the middle, Leave (and the teacher's End) apart on the right
+	var dockMain = null;
+	var dockSide = null;
+	function dock() {
+		barEl.innerHTML = '';
+		dockMain = el('div', 'oys-live__dock');
+		dockSide = el('div', 'oys-live__dock oys-live__dock--side');
+		barEl.appendChild(dockMain);
+		barEl.appendChild(dockSide);
+	}
+	function setBtn(b, label, ico, aria) {
+		b.querySelector('.oys-live__lbl').textContent = label;
+		if (ico) {
+			b.querySelector('.oys-live__ico').innerHTML = svg(ico);
+		}
+		b.setAttribute('aria-label', aria || label);
+		b.title = aria || label;
+	}
+
+	// the menu under „More”
+	var menu = null;
+	function menuItem(label, ico, onClick, cls) {
+		var b = el('button', 'oys-live__mi ' + (cls || ''));
+		b.type = 'button';
+		b.innerHTML = svg(ico) + '<span></span>';
+		b.querySelector('span').textContent = label;
+		b.addEventListener('click', function () {
+			closePops();
+			onClick();
+		});
+		menu.appendChild(b);
+		return b;
+	}
+
+	// over the picture, top middle: the short notes (a raised hand, reconnecting), the teacher's next step, the saved recording
+	var topEl = el('div', 'oys-live__top');
+	stage.appendChild(topEl);
+	topEl.appendChild(noteEl);
 	if (cfg.owner && lobby && policyBlocks()) { // say it before she tries: the browser will not even ask
 		var warn = document.createElement('p');
 		warn.className = 'oys-live__warn';
@@ -450,13 +599,13 @@
 		return !!p && (String(p.identity || '').indexOf('teacher-') === 0);
 	}
 
-	function button(label, cls, onClick) {
-		var b = document.createElement('button');
+	function button(label, cls, onClick, ico, side) {
+		var b = el('button', 'oys-live__btn ' + (cls || ''));
 		b.type = 'button';
-		b.className = 'oys-live__btn ' + (cls || '');
-		b.textContent = label;
+		b.innerHTML = '<span class="oys-live__ico"></span><span class="oys-live__lbl"></span>';
+		setBtn(b, label, ico || 'more');
 		b.addEventListener('click', onClick);
-		barEl.appendChild(b);
+		(side ? dockSide : dockMain).appendChild(b);
 		return b;
 	}
 
@@ -581,14 +730,17 @@
 		var teacherHere = cfg.owner || Array.from(room.remoteParticipants.values()).some(isTeacher);
 		mainEl.classList.toggle('is-waiting', !teacherHere);
 		mainEl.setAttribute('data-waiting', teacherHere ? '' : t.waiting);
-		if (cfg.owner && ownerBar) {
-			var people = ownerBar.querySelector('.oys-live__people');
+		if (head) {
+			var people = head.querySelector('.oys-live__people');
 			if (!people) {
-				people = document.createElement('span');
-				people.className = 'oys-live__people';
-				ownerBar.insertBefore(people, ownerBar.firstChild);
+				people = el('span', 'oys-live__people');
+				head.insertBefore(people, fsBtn);
 			}
-			people.textContent = (t.people || '%d').replace('%d', room.remoteParticipants.size);
+			var n = room.remoteParticipants.size + 1;
+			people.innerHTML = svg('people') + '<b></b>';
+			people.querySelector('b').textContent = String(n);
+			people.title = (t.people || '%d').replace('%d', n);
+			people.setAttribute('aria-label', people.title);
 		}
 	}
 
@@ -633,14 +785,21 @@
 	}
 
 	function setRec(on, text) {
-		if (!recState) {
-			return;
+		if (text && text !== t.recUp) {
+			note(text, 12000); // why it did not start
+			text = '';
 		}
-		recState.textContent = text || (on ? t.recOn : (rec.started ? t.recOff : t.recSoon));
-		recState.className = on ? 'oys-live__rec is-on' : 'oys-live__rec';
-		recBtn.hidden = false;
-		recBtn.textContent = on ? t.recStop : t.recStart;
-		recBtn.classList.toggle('is-go', !on && !rec.started); // the first thing to press once everyone is in
+		if (recState) {
+			recState.textContent = text || (on ? 'REC' : '');
+			recState.title = on ? t.recOn : text;
+			recState.hidden = !on && !text;
+			recState.className = on ? 'oys-live__rec is-on' : 'oys-live__rec';
+		}
+		if (recBtn) {
+			setBtn(recBtn, t.recShort, on ? 'stop' : 'rec', on ? t.recStop : t.recStart);
+			recBtn.classList.toggle('is-recording', on);
+			recBtn.classList.toggle('is-go', !on && !rec.started); // the first thing to press once everyone is in
+		}
 	}
 
 	function upload() {
@@ -684,14 +843,13 @@
 	   vagy ahogy be van állítva alapból” – after a recording is saved, the teacher's bar offers her computer and the Drive
 	   (or says it is on its way to the Drive, when that is the setting). */
 	function recChoices(id, j) {
-		if (!cfg.owner || !ownerBar || !j || !j.finished) {
+		if (!cfg.owner || !j || !j.finished) {
 			return;
 		}
-		var box = ownerBar.querySelector('.oys-live__saved');
+		var box = topEl.querySelector('.oys-live__saved');
 		if (!box) {
-			box = document.createElement('div');
-			box.className = 'oys-live__saved';
-			ownerBar.appendChild(box);
+			box = el('div', 'oys-live__saved');
+			topEl.appendChild(box);
 		}
 		box.innerHTML = '';
 		var auto = j.after === 'drive' && j.canDrive;
@@ -775,6 +933,12 @@
 	   the room at a volume of her own. */
 	var music = { files: [], i: 0, el: null, ctx: null, bus: null, send: null, monitor: null, dest: null, pub: null, publishing: false };
 	var musicBox = q('[data-live-music]');
+	var musicBtn = null;
+	var musicPop = null;
+	if (cfg.owner && musicBox) {
+		musicPop = popover('oys-live__musicpop', t.music);
+		musicPop.appendChild(musicBox);
+	}
 	function musicCtx() {
 		if (!music.ctx) {
 			var AC = window.AudioContext || window.webkitAudioContext;
@@ -875,6 +1039,9 @@
 		musicBox.querySelectorAll('[data-live-music-vols]').forEach(function (el) { el.hidden = !has; });
 		var now = musicBox.querySelector('[data-live-music-now]');
 		now.textContent = has ? (music.i + 1) + '/' + music.files.length + ' · ' + music.files[music.i].name.replace(/\.[a-z0-9]+$/i, '') : '';
+		if (musicBtn) {
+			musicBtn.classList.toggle('is-on', !!playing);
+		}
 	}
 	if (cfg.owner && musicBox) {
 		music.el = new Audio();
@@ -925,43 +1092,39 @@
 	}
 
 	/* Áron, 14 December: „hogyan tud lezárni egy órát, amikor vége van … legyen egy egyértelmű gomb előadóként, hogy mit
-	   kell csináljon” – the teacher's bar says what to do now, and „Óra befejezése” ends the class: the music stops, the
-	   recording is closed and fully uploaded, then the room closes for everyone and the page shows the class afterwards.
-	   The tools under the picture (recording, music, cameras) fold away with one button; the choice is remembered. */
+	   kell csináljon” – a short line over the picture says what to do now (until the recording starts; „the class is on”
+	   for a few seconds; the last five minutes), and „Óra befejezése” ends the class: the music stops, the recording is
+	   closed and fully uploaded, then the room closes for everyone and the page shows the class afterwards. */
 	var endBtn = null;
 	var stepEl = null;
+	var stepText = '';
 	function teacherSteps(start) {
-		if (!ownerBar || !join) {
+		if (!cfg.owner || !join) {
 			return;
 		}
 		if (start === true) {
 			timers.push(setInterval(teacherSteps, 20000)); // leave() clears it; going live again starts it again
 		}
 		if (!stepEl) {
-			stepEl = document.createElement('p');
-			stepEl.className = 'oys-live__step';
-			ownerBar.insertBefore(stepEl, ownerBar.firstChild);
-			var fold = document.createElement('button');
-			fold.type = 'button';
-			fold.className = 'btn btn--ghost btn--sm oys-live__fold';
-			var setFold = function (on) {
-				root.classList.toggle('is-folded', on);
-				fold.textContent = on ? t.toolsShow : t.toolsHide;
-				fold.setAttribute('aria-expanded', on ? 'false' : 'true');
-				try { localStorage.setItem('oys-live-fold', on ? '1' : ''); } catch (e) {}
-			};
-			var folded = window.matchMedia('(max-width: 820px)').matches; // a phone: folded until she opens them
-			try {
-				var saved = localStorage.getItem('oys-live-fold');
-				folded = null === saved ? folded : saved === '1';
-			} catch (e) {}
-			fold.addEventListener('click', function () { setFold(!root.classList.contains('is-folded')); });
-			ownerBar.appendChild(fold);
-			setFold(folded);
+			stepEl = el('p', 'oys-live__step');
+			topEl.insertBefore(stepEl, topEl.firstChild);
 		}
 		var now = Date.now();
 		var late = join.end && now >= join.end - 5 * 60000;
-		stepEl.textContent = join.record && !rec.on && !rec.started ? t.stepRec : (late ? t.stepLate : t.stepOn);
+		var need = join.record && !rec.on && !rec.started;
+		var text = need ? t.stepRec : (late ? t.stepLate : t.stepOn);
+		if (text !== stepText) {
+			stepText = text;
+			stepEl.textContent = text;
+			stepEl.hidden = false;
+			if (!need && !late) {
+				timers.push(setTimeout(function () {
+					if (stepText === text) {
+						stepEl.hidden = true;
+					}
+				}, 10000));
+			}
+		}
 		if (endBtn) {
 			endBtn.classList.toggle('is-due', !!late);
 		}
@@ -972,7 +1135,7 @@
 		}
 		if (endBtn) {
 			endBtn.disabled = true;
-			endBtn.textContent = t.ending;
+			setBtn(endBtn, t.ending, 'end');
 		}
 		if (music.el) {
 			musicStop();
@@ -992,7 +1155,7 @@
 					note(err.message, 8000);
 					if (endBtn) {
 						endBtn.disabled = false;
-						endBtn.textContent = t.endClass;
+						setBtn(endBtn, t.endClass, 'end');
 					}
 				});
 			}
@@ -1162,6 +1325,7 @@
 	   and the full screen button hides the browser too. */
 	var head = q('.oys-live__head');
 	var fsBtn = null;
+	var fullItem = null; // „Full screen” under More too
 	function fsOn() {
 		return !!(document.fullscreenElement || document.webkitFullscreenElement);
 	}
@@ -1170,7 +1334,13 @@
 			if (!fsOn() && root.classList.contains('is-full') && !phoneFull()) {
 				root.classList.remove('is-full'); // left the browser's full screen with Esc on a computer
 			}
-			fsBtn.textContent = fsOn() || root.classList.contains('is-full') ? t.fullExit : t.full;
+			var on = fsOn() || root.classList.contains('is-full');
+			fsBtn.innerHTML = svg(on ? 'fullExit' : 'full') + '<span class="screen-reader-text"></span>';
+			fsBtn.querySelector('span').textContent = on ? t.fullExit : t.full;
+			fsBtn.title = on ? t.fullExit : t.full;
+			if (fullItem) {
+				fullItem.querySelector('span').textContent = on ? t.fullExit : t.full;
+			}
 		}
 	}
 	/* Áron, 14 December: „telefonon nagyon rossz, hogy nincs teljes képernyő … olyan kicsibe látom a dolgokat” – the iPhone
@@ -1209,6 +1379,111 @@
 		document.addEventListener('webkitfullscreenchange', fsLabel);
 		fsLabel();
 		head.appendChild(fsBtn);
+		// the teacher's recording state and opening words: small chips in the top bar, after the title
+		var h2 = head.querySelector('h2');
+		[introEl, recState].forEach(function (x) {
+			if (x && h2) {
+				h2.insertAdjacentElement('afterend', x);
+			}
+		});
+	}
+
+	// the time in the top bar: when it starts, then the minutes left (yellow in the last five)
+	var clockEl = null;
+	function clock() {
+		if (!join || !head) {
+			return;
+		}
+		if (!clockEl) {
+			clockEl = el('span', 'oys-live__clock');
+			head.insertBefore(clockEl, head.querySelector('.oys-live__people') || fsBtn);
+		}
+		var now = Date.now();
+		if (join.start && now < join.start) {
+			var at = new Date(join.start).toLocaleTimeString(document.documentElement.lang || undefined, { hour: '2-digit', minute: '2-digit' });
+			clockEl.textContent = (t.startsAt || '%s').replace('%s', at);
+		} else if (join.end && now < join.end) {
+			clockEl.textContent = (t.minLeft || '%d').replace('%d', Math.max(1, Math.ceil((join.end - now) / 60000)));
+		} else {
+			clockEl.textContent = t.overTime || '';
+		}
+		clockEl.classList.toggle('is-late', !!(join.end && now >= join.end - 5 * 60000));
+	}
+
+	// the chat beside the picture (a sheet from below on a phone), opened and closed with its button; the choice is kept
+	var chatBtn = null;
+	var unread = 0;
+	var toastEl = null;
+	var toastTimer = 0;
+	function chatIsOpen() {
+		return root.classList.contains('chat-open');
+	}
+	function chatBadge() {
+		if (!chatBtn) {
+			return;
+		}
+		var ico = chatBtn.querySelector('.oys-live__ico');
+		var b = ico.querySelector('.oys-live__count');
+		if (!b) {
+			b = el('span', 'oys-live__count');
+			ico.appendChild(b);
+		}
+		b.textContent = unread > 9 ? '9+' : String(unread);
+		b.hidden = !unread;
+	}
+	function hideToast() {
+		if (toastEl) {
+			toastEl.hidden = true;
+		}
+	}
+	function setChat(on, keep) {
+		root.classList.toggle('chat-open', on);
+		if (on) {
+			unread = 0;
+			hideToast();
+			list.scrollTop = list.scrollHeight;
+		}
+		if (chatBtn) {
+			chatBtn.classList.toggle('is-on', on);
+			chatBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+			setBtn(chatBtn, t.chat, 'chat', on ? t.chatHide : t.chatShow);
+			chatBadge();
+		}
+		if (keep) {
+			try { localStorage.setItem('oys-live-chat', on ? '1' : '0'); } catch (e) {}
+		}
+	}
+	function chatAtStart() {
+		var saved = null;
+		try { saved = localStorage.getItem('oys-live-chat'); } catch (e) {}
+		if (saved === '1' || saved === '0') {
+			return saved === '1';
+		}
+		return !!cfg.owner && window.matchMedia('(min-width: 900px)').matches; // the teacher on her laptop sees the questions
+	}
+	window.oysLiveChatNew = function (m) {
+		if (!root.classList.contains('is-live') || chatIsOpen()) {
+			return;
+		}
+		unread++;
+		chatBadge();
+		if (!toastEl) {
+			toastEl = el('button', 'oys-live__toast');
+			toastEl.type = 'button';
+			toastEl.addEventListener('click', function () { setChat(true, true); });
+			stage.appendChild(toastEl);
+		}
+		toastEl.innerHTML = '';
+		toastEl.appendChild(el('b', '', m.name || t.newMsg));
+		toastEl.appendChild(el('span', '', m.body || t.photo || ''));
+		toastEl.setAttribute('aria-label', (t.newMsg || '') + ': ' + (m.name || ''));
+		toastEl.hidden = false;
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(hideToast, 6000);
+	};
+	var chatX = q('[data-live-chat-close]');
+	if (chatX) {
+		chatX.addEventListener('click', function () { setChat(false, true); });
 	}
 	function stageMode(on) {
 		root.classList.toggle('is-live', on);
@@ -1295,61 +1570,118 @@
 		mainEl.innerHTML = '';
 		tilesEl.innerHTML = '';
 		barEl.innerHTML = '';
+		closePops();
+		hideToast();
+		stepText = '';
+		if (stepEl) {
+			stepEl.hidden = true;
+		}
+		if (recState) {
+			recState.hidden = true;
+		}
 	}
 
 	function controls() {
-		barEl.innerHTML = '';
+		dock();
+		closePops();
 		var lp = room.localParticipant;
 		var canSend = cfg.owner || join.twoWay;
 		if (canSend) {
-			var mic = button(t.micOn, 'is-mic', function () {
+			var mic = button(t.microphone, 'is-mic', function () {
 				lp.setMicrophoneEnabled(!lp.isMicrophoneEnabled).then(sync, function (e) { note(deviceError(e), 12000); });
-			});
-			var cam = button(t.camOn, 'is-cam', function () {
+			}, 'mic');
+			var cam = button(t.camera, 'is-cam', function () {
 				lp.setCameraEnabled(!lp.isCameraEnabled).then(sync, function (e) { note(deviceError(e), 12000); });
-			});
+			}, 'cam');
 			var sync = function () {
-				mic.textContent = lp.isMicrophoneEnabled ? t.micOn : t.micOff;
-				mic.classList.toggle('is-off', !lp.isMicrophoneEnabled);
-				cam.textContent = lp.isCameraEnabled ? t.camOn : t.camOff;
-				cam.classList.toggle('is-off', !lp.isCameraEnabled);
-				if (!lp.isCameraEnabled) {
+				var m = lp.isMicrophoneEnabled;
+				var c = lp.isCameraEnabled;
+				setBtn(mic, t.microphone, m ? 'mic' : 'micOff', m ? t.micOn : t.micOff);
+				mic.classList.toggle('is-off', !m);
+				setBtn(cam, t.camera, c ? 'cam' : 'camOff', c ? t.camOn : t.camOff);
+				cam.classList.toggle('is-off', !c);
+				if (!c) {
 					detachVideo(lp);
 				}
 			};
 			sync();
 			room.on(LK.RoomEvent.LocalTrackPublished, sync).on(LK.RoomEvent.LocalTrackUnpublished, sync).on(LK.RoomEvent.TrackMuted, sync).on(LK.RoomEvent.TrackUnmuted, sync);
-			devicePickers();
 		}
-		if (!cfg.owner) {
-			button(t.tv, 'is-tv', castHelp);
+		if (cfg.owner) {
+			if (join.record) {
+				recBtn = button(t.recShort, 'is-record', function () {
+					rec.on ? stopRec() : startRec();
+					setTimeout(teacherSteps, 300);
+				}, 'rec');
+				recBtn.setAttribute('data-live-rec', '');
+			}
+			if (musicPop) {
+				musicBtn = button(t.music, 'is-music', function () { togglePop(musicPop, musicBtn); }, 'music');
+				musicBtn.setAttribute('aria-expanded', 'false');
+				musicSync();
+			}
+		} else {
 			var showHand = function () {
-				hand.textContent = myHand ? t.handDown : t.hand;
+				setBtn(hand, t.handShort, 'hand', myHand ? t.handDown : t.hand);
 				hand.classList.toggle('is-on', myHand);
+				hand.setAttribute('aria-pressed', myHand ? 'true' : 'false');
 			};
-			var hand = button(t.hand, 'is-hand', function () {
+			var hand = button(t.handShort, 'is-hand', function () {
 				myHand = !myHand;
 				handAt = Date.now();
 				showHand();
 				// through our server, like the chat: the teacher sees it within seconds, even if she comes in later
 				api('/hand', { method: 'POST', body: { up: myHand } }).catch(function () {});
-			});
+			}, 'hand');
+			showHand();
 			window.oysLiveMyHand = function (up) {
 				if (up !== myHand && Date.now() - handAt > 10000) {
 					myHand = up;
 					showHand();
 				}
 			};
-		} else {
-			button(t.muteAll, 'is-muteall', function () {
-				api('/mute-all', { method: 'POST' }).then(function () { note(t.mutedAll, 4000); }, function (err) { note(err.message, 6000); });
-			});
-			endBtn = button(t.endClass, 'is-end', endClass);
 		}
-		button(t.leave, 'is-leave', function () {
-			leave();
-			showLobby(t.left);
-		});
+		chatBtn = button(t.chat, 'is-chat', function () { setChat(!chatIsOpen(), true); }, 'chat');
+		chatBtn.setAttribute('aria-controls', 'oys-live-chat');
+		var moreBtn = button(t.more, 'is-more', function () { togglePop(menu, moreBtn); }, 'more');
+		moreBtn.setAttribute('aria-haspopup', 'true');
+		moreBtn.setAttribute('aria-expanded', 'false');
+
+		// under More: what is needed once or rarely
+		if (!menu) {
+			menu = popover('oys-live__menu', t.more);
+		}
+		menu.querySelectorAll('.oys-live__mi').forEach(function (x) { x.remove(); });
+		if (fsBtn) {
+			fullItem = menuItem(t.full, 'full', function () { fsBtn.click(); }, 'is-full-item');
+			fsLabel();
+		}
+		if (!cfg.owner) {
+			menuItem(t.tv, 'tv', castHelp, 'is-tv');
+		}
+		if (canSend) {
+			devItem = menuItem(t.devicesTitle, 'devices', function () { togglePop(devSheet); }, 'is-devs');
+			devItem.hidden = true; // until there is something to choose from
+		}
+		if (cfg.owner) {
+			menuItem(t.muteAll, 'muteAll', function () {
+				api('/mute-all', { method: 'POST' }).then(function () { note(t.mutedAll, 4000); }, function (err) { note(err.message, 6000); });
+			}, 'is-muteall');
+			menuItem(t.leave, 'leave', function () {
+				leave();
+				showLobby(t.left);
+			}, 'is-leave');
+			endBtn = button(t.endClass, 'is-end', endClass, 'end', true);
+		} else {
+			button(t.leave, 'is-leave', function () {
+				leave();
+				showLobby(t.left);
+			}, 'leave', true);
+		}
+		if (canSend) {
+			devicePickers();
+		}
+		setChat(chatAtStart(), false);
 	}
 
 	/* Áron, 14 December: the camera and the microphone chosen in the room itself (the iPhone through Camo, the wireless
@@ -1392,21 +1724,26 @@
 		});
 		return chain;
 	}
+	var devItem = null;
+	var devSheet = null;
 	function devicePickers() {
 		if (!LK.Room || !LK.Room.getLocalDevices || !room.switchActiveDevice) {
 			return;
 		}
-		// on a phone the two lists wait behind one button (CSS shows it only there)
-		var devBtn = button(t.devices, 'is-devs', function () {
-			devBtn.classList.toggle('is-on', root.classList.toggle('show-devs'));
-		});
+		// under More → Camera and microphone: one list each, shown when there is more than one to choose from
+		if (!devSheet) {
+			devSheet = popover('oys-live__devs', t.devicesTitle);
+		}
+		devSheet.querySelectorAll('.oys-live__field').forEach(function (x) { x.remove(); });
+		var fields = [];
 		[['videoinput', t.camera], ['audioinput', t.microphone]].forEach(function (d) {
-			var sel = document.createElement('select');
-			sel.className = 'oys-live__dev';
-			sel.setAttribute('aria-label', d[1]);
-			sel.title = d[1];
-			sel.hidden = true;
-			barEl.appendChild(sel);
+			var wrap = el('label', 'oys-live__field');
+			wrap.hidden = true;
+			wrap.appendChild(el('span', '', d[1]));
+			var sel = el('select', 'oys-live__dev');
+			wrap.appendChild(sel);
+			devSheet.appendChild(wrap);
+			fields.push(wrap);
 			var fill = function () {
 				LK.Room.getLocalDevices(d[0], false).then(function (list) {
 					list = list.filter(function (x) { return x.deviceId && x.deviceId !== 'default' && x.deviceId !== 'communications'; });
@@ -1415,13 +1752,17 @@
 					list.forEach(function (x, i) {
 						var o = document.createElement('option');
 						o.value = x.deviceId;
-						o.textContent = d[1] + ': ' + (x.label || String(i + 1));
+						o.textContent = x.label || d[1] + ' ' + (i + 1);
 						o.selected = x.deviceId === active;
 						sel.appendChild(o);
 					});
-					sel.hidden = list.length < 2;
+					wrap.hidden = list.length < 2;
 				}, function () {
-					sel.hidden = true;
+					wrap.hidden = true;
+				}).then(function () {
+					if (devItem) {
+						devItem.hidden = fields.every(function (f) { return f.hidden; });
+					}
 				});
 			};
 			fill();
@@ -1543,6 +1884,8 @@
 				}
 				controls();
 				refresh();
+				clock();
+				timers.push(setInterval(clock, 15000));
 				var publish = cfg.owner ? room.localParticipant.enableCameraAndMicrophone() : Promise.resolve();
 				return publish.catch(function (e) { note(deviceError(e)); }).then(function () {
 					return cfg.owner ? applySavedDevices() : null;
@@ -1552,12 +1895,8 @@
 						teacherSteps(true);
 						if (join.record) {
 							// Áron, 14 December: „a felvétel indítása … manuálisan Olivia indítsa el, mikor már mindenki beért” –
-							// no automatic start; the button is the first thing in her bar until she presses it
+							// no automatic start; the Record button glows until she presses it
 							setRec(false);
-							recBtn.onclick = function () {
-								rec.on ? stopRec() : startRec();
-								setTimeout(teacherSteps, 300);
-							};
 						}
 						startIntro(join.intro);
 					}

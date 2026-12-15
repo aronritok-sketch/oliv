@@ -471,6 +471,7 @@ class OYS_Live {
 				'lang'    => OYS_I18n::LANGS[ $lang ]['html'] ?? 'en-US',
 			) : null,
 			'start'  => oys_ts( $session->starts_at ) * 1000,
+			'start'  => oys_ts( $session->starts_at ) * 1000,
 			'end'    => oys_ts( $session->ends_at ) * 1000,
 			'after'  => $who['owner'] ? self::rec_after() : '',
 		);
@@ -1217,11 +1218,25 @@ class OYS_Live {
 				'musicPause' => __( 'Pause the music', 'olivia-studio' ),
 				'musicFail'  => __( 'The music could not be sent to the class. Try again.', 'olivia-studio' ),
 				'musicNoSup' => __( 'This browser can\'t send music to the class. Use Chrome or Edge.', 'olivia-studio' ),
+				// Áron, 15 December: „a live-ba a front-end nagyon gyatra … túl sok információ … minden gomb egyforma” – the room
+				// like the modern meeting apps: one row of round buttons with short names, the rest under „More”
+				'chat'       => __( 'Chat', 'olivia-studio' ),
+				'chatShow'   => __( 'Open the chat', 'olivia-studio' ),
+				'chatHide'   => __( 'Close the chat', 'olivia-studio' ),
+				'more'       => __( 'More', 'olivia-studio' ),
+				'handShort'  => __( 'Hand', 'olivia-studio' ),
+				'recShort'   => __( 'Record', 'olivia-studio' ),
+				'music'      => __( 'Music', 'olivia-studio' ),
+				'devicesTitle' => __( 'Camera and microphone', 'olivia-studio' ),
+				'minLeft'    => __( '%d min left', 'olivia-studio' ),
+				'startsAt'   => __( 'Starts at %s', 'olivia-studio' ),
+				'overTime'   => __( 'Time is up', 'olivia-studio' ),
+				'newMsg'     => __( 'New message', 'olivia-studio' ),
 			),
 		);
 
 		$when = oys_date( $session->starts_at, 'l, F j · g:i a' ) . '–' . oys_time( $session->ends_at );
-		$out  = '<div class="oys-live" data-oys-live="' . esc_attr( wp_json_encode( $cfg ) ) . '">'
+		$out  = '<div class="oys-live' . ( 'over' === $phase ? ' is-over' : '' ) . '" data-oys-live="' . esc_attr( wp_json_encode( $cfg ) ) . '">'
 			. '<header class="oys-live__head"><p class="oys-live__kicker">' . esc_html__( 'Live online', 'olivia-studio' ) . '</p><h2>' . esc_html( oys_session_title( $session ) ) . '</h2>'
 			. '<p class="oys-live__when">' . esc_html( $when ) . ' · ' . esc_html( $teacher ) . '</p></header>'
 			. '<div class="oys-live__grid"><section class="oys-live__stage">';
@@ -1241,13 +1256,14 @@ class OYS_Live {
 				. '<span><b data-u="m">00</b><small>' . esc_html__( 'minutes', 'olivia-studio' ) . '</small></span><span><b data-u="s">00</b><small>' . esc_html__( 'seconds', 'olivia-studio' ) . '</small></span></div>'
 				. '<p class="oys-lobby__opens">' . oys_icon( 'clock' ) . esc_html( sprintf( __( 'Opens %1$s · the class: %2$s', 'olivia-studio' ), oys_date( gmdate( 'Y-m-d H:i:s', self::window( $session )[0] ), 'l, F j · g:i a' ), oys_time( $session->starts_at ) . '–' . oys_time( $session->ends_at ) ) ) . '</p>'
 				. '<button type="button" class="btn btn--primary oys-lobby__join" data-live-join' . ( 'open' === $phase ? '' : ' disabled' ) . '>' . oys_icon( 'video' ) . esc_html( $who['owner'] ? __( 'Go live', 'olivia-studio' ) : __( 'Join the class', 'olivia-studio' ) ) . '</button>'
-				. '</div><h3 class="oys-lobby__h">' . esc_html__( 'Before the class', 'olivia-studio' ) . '</h3><ul class="oys-live__tips oys-lobby__tips">'
+				. '<ul class="oys-live__tips oys-lobby__tips" aria-label="' . esc_attr__( 'Before the class', 'olivia-studio' ) . '">'
 				. '<li>' . oys_icon( 'screen' ) . '<span>' . esc_html__( 'In your browser, no app needed. On a phone or tablet, open this page in Chrome or Safari.', 'olivia-studio' ) . '</span></li>'
 				. ( $who['owner'] ? '' : '<li>' . oys_icon( 'heart' ) . '<span>' . esc_html__( 'Charge your device or plug it in, so it does not run out during the class.', 'olivia-studio' ) . '</span></li>' ) // Olívia, 14 November: „ne felejtse el feltölteni az eszközét”
 				. '<li>' . oys_icon( 'video' ) . '<span>' . esc_html( $who['owner'] || self::two_way( $session ) ? __( 'Allow the camera and the microphone when your browser asks. You can turn both off in the room.', 'olivia-studio' ) : sprintf( __( 'You see and hear %s; your camera and microphone stay off. Questions go in the chat.', 'olivia-studio' ), $teacher ) ) . '</span></li>'
 				. ( self::records( $session ) ? '<li>' . oys_icon( 'check' ) . '<span>' . esc_html( sprintf( __( 'The class is recorded, but only %s is on the recording: you are not.', 'olivia-studio' ), $teacher ) ) . '</span></li>' : '' )
-				. '</ul></div>'
-				. ( $who['owner'] ? '<div class="oys-live__owner" data-live-owner hidden><span data-live-rec-state></span> <button type="button" class="btn btn--ghost btn--sm" data-live-rec hidden></button> <span class="oys-small" data-live-intro></span>'
+				. '</ul></div></div>'
+				// the teacher's tools: the recording's state and the opening words go to the top bar, the music to its own panel (live.js)
+				. ( $who['owner'] ? '<div class="oys-live__owner" data-live-owner hidden><span data-live-rec-state hidden></span><span class="oys-small" data-live-intro></span>'
 					// Áron, 14 December: music for the class – files from her computer, a clean stereo track to the participants (live.js)
 					. '<div class="oys-live__music" data-live-music><label class="btn btn--ghost btn--sm oys-live__music-pick">♫ ' . esc_html__( 'Choose music', 'olivia-studio' ) . '<input type="file" accept="audio/*" multiple data-live-music-files></label>'
 					. '<button type="button" class="btn btn--ghost btn--sm" data-live-music-play hidden></button>'
@@ -1266,13 +1282,15 @@ class OYS_Live {
 
 	private static function chat_html( $session, array $who ) {
 		$open = $who['owner'] || self::chat_open( $session );
-		return '<aside class="oys-live__chat" aria-label="' . esc_attr__( 'Class chat', 'olivia-studio' ) . '"><h3>' . oys_icon( 'chat' ) . esc_html__( 'Class chat', 'olivia-studio' ) . '</h3>'
+		return '<aside class="oys-live__chat" id="oys-live-chat" aria-label="' . esc_attr__( 'Class chat', 'olivia-studio' ) . '"><div class="oys-live__chat-head"><h3>' . oys_icon( 'chat' ) . esc_html__( 'Class chat', 'olivia-studio' ) . '</h3>'
+			. '<button type="button" class="oys-live__x" data-live-chat-close aria-label="' . esc_attr__( 'Close the chat', 'olivia-studio' ) . '">' . oys_icon( 'close' ) . '</button></div>'
 			. '<p class="oys-small">' . esc_html( sprintf( _n( 'Stays here after the class: you can keep talking for %d day.', 'Stays here after the class: you can keep talking for %d days.', max( 1, (int) OYS_Settings::get( 'live_chat_days' ) ), 'olivia-studio' ), max( 1, (int) OYS_Settings::get( 'live_chat_days' ) ) ) ) . '</p>'
 			. '<ol class="oys-live__messages" data-live-messages aria-live="polite"></ol>'
-			. ( $open ? '<form class="oys-live__form" data-live-form><div class="oys-live__preview" data-live-preview hidden></div><label class="screen-reader-text" for="oys-live-msg">' . esc_html__( 'Message', 'olivia-studio' ) . '</label><textarea id="oys-live-msg" name="body" rows="2" maxlength="1000" placeholder="' . esc_attr__( 'Write to the class…', 'olivia-studio' ) . '"></textarea>'
+			. ( $open ? '<form class="oys-live__form" data-live-form><div class="oys-live__preview" data-live-preview hidden></div>'
 				// Áron, 16 November: „teremnek a csetjébe lehessen képeket csatolni”
 				. '<div class="oys-live__form-row"><label class="oys-live__photo" title="' . esc_attr__( 'Add a photo', 'olivia-studio' ) . '">' . oys_icon( 'camera' ) . '<span class="screen-reader-text">' . esc_html__( 'Add a photo', 'olivia-studio' ) . '</span><input type="file" accept="image/*" data-live-photo hidden></label>'
-				. '<button class="btn btn--primary btn--sm" type="submit">' . esc_html__( 'Send', 'olivia-studio' ) . '</button></div></form>'
+				. '<label class="screen-reader-text" for="oys-live-msg">' . esc_html__( 'Message', 'olivia-studio' ) . '</label><textarea id="oys-live-msg" name="body" rows="1" maxlength="1000" placeholder="' . esc_attr__( 'Write to the class…', 'olivia-studio' ) . '"></textarea>'
+				. '<button class="btn btn--primary btn--sm oys-live__send" type="submit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span>' . esc_html__( 'Send', 'olivia-studio' ) . '</span></button></div></form>'
 				: '<p class="oys-small">' . esc_html__( 'The chat of this class is closed.', 'olivia-studio' ) . '</p>' )
 			. '</aside>';
 	}

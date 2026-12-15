@@ -2771,6 +2771,26 @@
   „Próba résztvevő” nevek, eszközellenőrző panel, nincs foglalás, ezért nincs visszanézős levél és fiókos
   Visszanézés. PHP-tesztek: 2194 sikeres, 0 hibás.
 
+- **2026-12-15 – Az élő terem új felülete (olivia-studio 1.34.18, oliviajoga.online 3.12.77).** Áron: „a live-ba a
+  front-end nagyon gyatra … túl sok információ … minden gomb egyforma … a legmodernebb ilyen szoftvereket nézd meg …
+  nagyon profi, nagyon szép, könnyen használható”. Minta: Google Meet, LiveKit Meet.
+  - **Felső sáv:** ÉLŐ jelző, az óra neve, „Kezdés: 18:30” / „még 42 perc” (az utolsó 5 percben sárga), létszám, teljes
+    képernyő ikon. A tanárnál REC jelző és az óra eleji leírás jelzése.
+  - **Gombsor:** egy sor kerek ikonos gomb rövid névvel (Mikrofon, Kamera, Kéz fel, Chat, Több), az állapot a színben
+    (piros = kikapcsolva), a Kilépés külön jobbra, pirosan. A tanárnál: Mikrofon, Kamera, Felvétel (lüktet, amíg nem
+    indította; felvétel közben piros), Zene (saját panel: zene kiválasztása, indítás, következő, két hangerő), Chat, Több;
+    jobbra az „Óra befejezése”. A „mit tegyen most” sor a kép tetején (a „folyik az óra” 10 mp után eltűnik).
+  - **Több menü:** teljes képernyő, Tévére, Kamera és mikrofon (két lista, csak ha van miből választani); a tanárnál
+    Mindenki némítása és Kilépés. Esc vagy mellékattintás bezárja.
+  - **Chat:** saját panel, a Chat gombbal nyílik; résztvevőnek alapból csukva, a tanárnak laptopon nyitva (a választást
+    megjegyzi). Új üzenetnél szám a gombon és 6 mp-es előnézet (rákoppintva nyílik). Buborékok (a saját jobbra), egy
+    sorban fotó · szöveg (növekszik) · küldés. Telefonon a kép fölötti kártya, a gombok alatta elérhetők; fekvő telefonon
+    a kép mellett.
+  - **Váró:** csak a kártya (állapot, visszaszámlálás, belépés), a tippek rövid sorokban a kártyában; a chat a teremben vár.
+  - A „Beállítások elrejtése” gomb megszűnt (nincs mit elrejteni). Eszközös próba: WebKit 159/159, Chromium 136/136 (új
+    ellenőrzések: egy sor, ≥ 40 px gombok, chat, új üzenet jelzése, Több menü, Zene panel, Kamera és mikrofon). PHP-tesztek:
+    2205 sikeres, 0 hibás. Döntés felvéve: hlprv `dontesek/2-weboldalak.md`.
+
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
 - Tagság: csomagváltás (upgrade/downgrade), szüneteltetés, próbaidőszak – ha kell.

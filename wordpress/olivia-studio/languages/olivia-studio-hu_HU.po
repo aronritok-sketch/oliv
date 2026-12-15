@@ -10150,3 +10150,32 @@ msgstr "Szia {first_name}! Elkészült a(z) {class} ({date_short}) felvétele. C
 
 msgid "It is also in your account, under Bookings."
 msgstr "A fiókodban is megtalálod, a Foglalások között."
+
+msgid "Open the chat"
+msgstr "Chat megnyitása"
+
+msgid "Close the chat"
+msgstr "Chat bezárása"
+
+msgid "Hand"
+msgstr "Kéz fel"
+
+msgid "Record"
+msgstr "Felvétel"
+
+msgid "Music"
+msgstr "Zene"
+
+msgid "Camera and microphone"
+msgstr "Kamera és mikrofon"
+
+#, php-format
+msgid "%d min left"
+msgstr "még %d perc"
+
+#, php-format
+msgid "Starts at %s"
+msgstr "Kezdés: %s"
+
+msgid "Time is up"
+msgstr "Lejárt az idő"

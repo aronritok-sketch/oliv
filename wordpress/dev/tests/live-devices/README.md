@@ -8,11 +8,13 @@ helyett `fake-lk.js` fut (egy tanár és három résztvevő, rajzolt képpel), �
 
 Mit néz:
 
-- **Résztvevő:** váró → belépés (a váró eltűnik); a tanár képe elég nagy; a gombok a képernyőn belül vannak és elég
-  nagyok; a sorrend (beszélő elöl, kamera nélküli hátul); a teljes név; a „Tévére” útmutató az eszköznek valót mutatja;
-  telefonon a teljes képernyő kitölti a kijelzőt; nincs JS-hiba.
-- **Tanár:** a „Felvétel indítása” lüktet; ott az „Óra befejezése”; a kamera- és mikrofonlista; a Beállítások gomb;
-  nincs kilógás.
+- **Résztvevő:** váró → belépés (a váró eltűnik); a kijelző ébren marad; a tanár képe elég nagy; a gombok egy sorban,
+  a képernyőn belül, elég nagyok (≥ 40 px); a chat alapból csukva, új üzenetnél szám a Chat gombon és rövid előnézet,
+  kinyitva a képernyőn belül, a gombok elérhetők, a ✕ bezárja; a sorrend (beszélő elöl, kamera nélküli hátul); a
+  teljes név; a Több menü a képernyőn belül; a „Tévére” útmutató az eszköznek valót mutatja; telefonon a teljes képernyő
+  kitölti a kijelzőt; kilépéskor a kijelző újra lezárhat; nincs JS-hiba.
+- **Tanár:** a „Felvétel” lüktet, ott az „Óra befejezése” és a mit tegyen most sor; a chat laptopon nyitva, telefonon
+  csukva; a gombok egy sorban; a Zene panel nyílik és csukódik; Több → Kamera és mikrofon: két lista; nincs kilógás.
 - **Fiók:** a „Visszanézés” rész és gombja.
 - **Óra után:** a lejátszó (AirPlay) és a „Tévére” gomb.
 

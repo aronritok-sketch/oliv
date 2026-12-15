@@ -5891,3 +5891,32 @@ msgstr "También está en tu cuenta, en Reservas."
 
 msgid "Devices"
 msgstr "Dispositivos"
+
+msgid "Open the chat"
+msgstr "Abrir el chat"
+
+msgid "Close the chat"
+msgstr "Cerrar el chat"
+
+msgid "Hand"
+msgstr "Mano"
+
+msgid "Record"
+msgstr "Grabar"
+
+msgid "Music"
+msgstr "Música"
+
+msgid "Camera and microphone"
+msgstr "Cámara y micrófono"
+
+#, php-format
+msgid "%d min left"
+msgstr "quedan %d min"
+
+#, php-format
+msgid "Starts at %s"
+msgstr "Empieza a las %s"
+
+msgid "Time is up"
+msgstr "Se acabó el tiempo"

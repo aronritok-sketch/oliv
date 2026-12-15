@@ -19,6 +19,9 @@ async function login(p, user, pass) {
 }
 // how far anything reaches past the right edge – the site header left out (the local test site has the long sample menu)
 const overflow = p => p.evaluate(() => { const W = innerWidth; let m = 0; document.querySelectorAll('body *').forEach(e => { if (e.closest('.site-header, header.header, svg') || getComputedStyle(e).position === 'fixed') return; const x = e.getBoundingClientRect(); if (x.width > 0 && x.right - W > m) m = Math.round(x.right - W); }); return Math.min(m, document.documentElement.scrollWidth - W); });
+// Áron, 15 December (the new room): the buttons in one row, round and big enough, the panels inside the screen
+const inScreen = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if (!e || e.hidden || !e.offsetParent && getComputedStyle(e).position !== 'fixed') return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1; }, sel);
+const barInfo = p => p.evaluate(() => { const btns = [...document.querySelectorAll('.oys-live__bar .oys-live__btn')].filter(e => e.offsetParent); const ico = btns.map(e => (e.classList.contains('is-end') ? e : e.querySelector('.oys-live__ico') || e).getBoundingClientRect()); const tops = btns.map(e => Math.round(e.getBoundingClientRect().top)); return { n: btns.length, rowSpread: tops.length ? Math.max(...tops) - Math.min(...tops) : 0, minIco: ico.length ? Math.round(Math.min(...ico.map(r => Math.min(r.width, r.height)))) : 0, out: btns.filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).map(e => e.getAttribute('aria-label')) }; });
 (async () => {
   const b = await pw[engine].launch();
   for (const [name, opt] of sets[engine]) {
@@ -37,15 +40,29 @@ const overflow = p => p.evaluate(() => { const W = innerWidth; let m = 0; docume
       check(name, 'váró: belépés gomb látszik, elég nagy', !!jr && jr.height >= 44, jr ? Math.round(jr.height) + 'px' : 'nincs');
       check(name, 'váró: nincs vízszintes kilógás', (await overflow(p)) <= 1, await overflow(p));
       await p.click('[data-live-join]'); await p.waitForTimeout(1500);
-      const st = await p.evaluate(() => { const r = el => el.getBoundingClientRect(); const m = r(document.querySelector('[data-live-main]')); const bar = [...document.querySelectorAll('.oys-live__bar .oys-live__btn, .oys-live__bar select')].filter(e => e.offsetParent); return { live: document.querySelector('[data-oys-live]').classList.contains('is-live'), lobby: getComputedStyle(document.querySelector('[data-live-lobby]')).display, mainH: m.height, mainW: m.width, vh: innerHeight, vw: innerWidth, bar: bar.map(e => { const x = r(e); return [e.textContent.trim(), Math.round(x.top), Math.round(x.bottom), Math.round(x.height), Math.round(x.left), Math.round(x.right)]; }) }; });
+      const st = await p.evaluate(() => { const r = el => el.getBoundingClientRect(); const m = r(document.querySelector('[data-live-main]')); return { live: document.querySelector('[data-oys-live]').classList.contains('is-live'), lobby: getComputedStyle(document.querySelector('[data-live-lobby]')).display, mainH: m.height, mainW: m.width, vh: innerHeight, vw: innerWidth, chat: document.querySelector('[data-oys-live]').classList.contains('chat-open') }; });
+      const bi = await barInfo(p);
       check(name, 'belépés után: terem, váró eltűnt', st.live && st.lobby === 'none', st.lobby);
       const wk = await p.evaluate(() => window.__wake);
       check(name, 'belépés után: a kijelző ébren marad (wake lock)', wk.req >= 1 && wk.rel === 0, JSON.stringify(wk));
       check(name, 'a tanár képe nagy (≥ 35% magas)', st.mainH >= st.vh * 0.35, Math.round(st.mainH) + '/' + st.vh);
-      const out = st.bar.filter(x => x[2] > st.vh + 1 || x[1] < 0 || x[4] < 0 || x[5] > st.vw + 1);
-      check(name, 'gombok a képernyőn belül', out.length === 0, out.map(x => x[0]).join(',') || st.bar.length + ' gomb');
-      const small = st.bar.filter(x => x[3] < 36);
-      check(name, 'gombok elég nagyok (≥ 36px)', small.length === 0, small.map(x => x[0] + ':' + x[3]).join(',') || 'ok');
+      check(name, 'gombok a képernyőn belül', bi.out.length === 0 && bi.n >= 5, bi.out.join(',') || bi.n + ' gomb');
+      check(name, 'gombok egy sorban', bi.rowSpread <= 2, bi.rowSpread + 'px');
+      check(name, 'gombok elég nagyok (≥ 40px)', bi.minIco >= 40, bi.minIco + 'px');
+      check(name, 'résztvevő: a chat alapból csukva, a kép a fő', !st.chat, '');
+      // the chat: opens with its button, inside the screen, the buttons stay reachable; a new message: count + preview
+      await p.evaluate(() => window.oysLiveChatNew({ name: 'Kiss Anna', body: 'Sziasztok!' }));
+      await p.waitForTimeout(100);
+      const nb = await p.evaluate(() => { const c = document.querySelector('.oys-live__btn.is-chat .oys-live__count'); const t = document.querySelector('.oys-live__toast'); return { n: c && !c.hidden ? c.textContent : '', toast: !!t && !t.hidden && t.textContent.includes('Kiss Anna') }; });
+      check(name, 'új üzenet: szám a Chat gombon és rövid előnézet', nb.n === '1' && nb.toast, JSON.stringify(nb));
+      await p.click('.oys-live__btn.is-chat'); await p.waitForTimeout(350);
+      const ch = await p.evaluate(() => ({ open: document.querySelector('[data-oys-live]').classList.contains('chat-open'), badge: (document.querySelector('.oys-live__btn.is-chat .oys-live__count') || { hidden: true }).hidden }));
+      const chIn = await inScreen(p, '.oys-live__chat');
+      const chBtns = await barInfo(p);
+      check(name, 'chat: kinyílik, a képernyőn belül, a gombok elérhetők', ch.open && ch.badge && chIn && chBtns.out.length === 0, JSON.stringify(ch) + ' in:' + chIn);
+      if (phone) { await p.screenshot({ path: `${__dirname}/shot-${shotName}-chat.png` }); }
+      await p.click('.oys-live__chat [data-live-chat-close]'); await p.waitForTimeout(150);
+      check(name, 'chat: a ✕ bezárja', !(await p.evaluate(() => document.querySelector('[data-oys-live]').classList.contains('chat-open'))), '');
       // the order: who speaks first, cameras on, the camera off last
       await p.evaluate(() => { const r = window.__lkRoom; const e = r.remoteParticipants.get('b3'); e.isSpeaking = true; r.emit('as', [e]); });
       await p.waitForTimeout(200);
@@ -53,7 +70,9 @@ const overflow = p => p.evaluate(() => { const W = innerWidth; let m = 0; docume
       const others = ord.filter(x => x !== 'Te');
       check(name, 'sorrend: beszélő elöl, kamera nélküli hátul', others[0] === 'Szabó Éva' && others[others.length - 1] === 'Nagy Péter', ord.join(' > '));
       check(name, 'teljes név a képen', ord.includes('Kiss Anna'), '');
-      await p.click('.oys-live__btn.is-tv');
+      await p.click('.oys-live__btn.is-more'); await p.waitForTimeout(200);
+      check(name, 'Több menü: a képernyőn belül', await inScreen(p, '.oys-live__menu'), '');
+      await p.click('.oys-live__mi.is-tv');
       await p.waitForTimeout(200);
       const cast = await p.evaluate(() => { const c = document.querySelector('.oys-cast'); if (!c) return null; const r = c.getBoundingClientRect(); return { t: c.querySelector('.oys-cast__main').textContent.slice(0, 30), in: r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1 }; });
       const want = /iPhone|iPad/.test(name) ? 'iPhone' : (/Pixel|Galaxy/.test(name) ? 'Android' : 'Számítógép');
@@ -80,18 +99,23 @@ const overflow = p => p.evaluate(() => { const W = innerWidth; let m = 0; docume
       await login(p, 'hubteszt', 'hub-teszt-123');
       await p.goto(U.teacher, { waitUntil: 'load' }); await cookies(p);
       await p.click('[data-live-join]'); await p.waitForTimeout(1500);
-      const t = await p.evaluate(() => ({ go: !!document.querySelector('[data-live-rec].is-go'), end: !!document.querySelector('.oys-live__btn.is-end'), devs: [...document.querySelectorAll('.oys-live__dev')].filter(e => !e.hidden).length, step: (document.querySelector('.oys-live__step') || {}).textContent || '', fold: !!document.querySelector('.oys-live__fold') }));
-      check(name, 'tanár: „Felvétel indítása” lüktet, „Óra befejezése” ott van', t.go && t.end, t.step.slice(0, 40));
-      check(name, 'tanár: kamera- és mikrofonlista', t.devs === 2, t.devs);
-      const fs0 = await p.evaluate(() => getComputedStyle(document.querySelector('.oys-live__music')).display);
-      const narrow = await p.evaluate(() => innerWidth <= 820);
-      check(name, 'tanár: keskeny kijelzőn a beállítások alapból rejtve, szélesen látszanak', narrow ? fs0 === 'none' : fs0 !== 'none', fs0);
-      await p.click('.oys-live__fold'); await p.waitForTimeout(150);
-      const f = await p.evaluate(() => ({ music: getComputedStyle(document.querySelector('.oys-live__music')).display, devs: [...document.querySelectorAll('.oys-live__dev')].map(e => getComputedStyle(e).display) }));
-      check(name, 'tanár: Beállítások gomb ki-be kapcsol', (f.music === 'none') !== (fs0 === 'none'), fs0 + ' → ' + f.music);
+      const t = await p.evaluate(() => ({ go: !!document.querySelector('.oys-live__bar [data-live-rec].is-go'), end: !!document.querySelector('.oys-live__btn.is-end'), step: (document.querySelector('.oys-live__step') || {}).textContent || '', chat: document.querySelector('[data-oys-live]').classList.contains('chat-open'), wide: innerWidth >= 900 }));
+      check(name, 'tanár: „Felvétel” lüktet, „Óra befejezése” ott van, mit tegyen most', t.go && t.end && t.step.length > 10, t.step.slice(0, 40));
+      check(name, 'tanár: a chat laptopon nyitva, telefonon csukva', t.chat === t.wide, String(t.chat));
+      const tb = await barInfo(p);
+      check(name, 'tanár: gombok egy sorban, a képernyőn belül, elég nagyok', tb.rowSpread <= 2 && tb.out.length === 0 && tb.minIco >= 40, JSON.stringify(tb));
+      await p.click('.oys-live__btn.is-music'); await p.waitForTimeout(200);
+      const mu = await inScreen(p, '.oys-live__musicpop');
+      await p.click('.oys-live__btn.is-music'); await p.waitForTimeout(150);
+      const muClosed = await p.evaluate(() => document.querySelector('.oys-live__musicpop').hidden);
+      check(name, 'tanár: Zene gomb – panel nyílik a képernyőn belül, újra megnyomva csukódik', mu && muClosed, mu + '/' + muClosed);
+      await p.click('.oys-live__btn.is-more'); await p.waitForTimeout(200);
+      await p.click('.oys-live__mi.is-devs'); await p.waitForTimeout(300);
+      const dv = await p.evaluate(() => [...document.querySelectorAll('.oys-live__devs .oys-live__field')].filter(e => !e.hidden).length);
+      check(name, 'tanár: Több → Kamera és mikrofon: két lista, a képernyőn belül', dv === 2 && await inScreen(p, '.oys-live__devs'), dv);
+      await p.keyboard.press('Escape');
       check(name, 'tanár: nincs vízszintes kilógás', (await overflow(p)) <= 1, await overflow(p));
       await p.screenshot({ path: `${__dirname}/shot-${shotName}-tanar.png` });
-      await p.click('.oys-live__fold');
       check(name, 'tanár: nincs JS-hiba', errs.length === 0, errs.join('|'));
       await ctx.close();
     }
