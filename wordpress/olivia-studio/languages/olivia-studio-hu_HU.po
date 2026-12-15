@@ -10194,3 +10194,69 @@ msgid "Only %1$d person is booked (minimum %2$d), but automatic cancelling is sw
 msgid_plural "Only %1$d people are booked (minimum %2$d), but automatic cancelling is switched off, so the class goes ahead."
 msgstr[0] "Csak %1$d fő foglalt (a minimum %2$d), de az automatikus lemondás ki van kapcsolva, ezért az óra megy."
 msgstr[1] "Csak %1$d fő foglalt (a minimum %2$d), de az automatikus lemondás ki van kapcsolva, ezért az óra megy."
+
+msgid "Backup LiveKit project (optional)"
+msgstr "Tartalék LiveKit-projekt (nem kötelező)"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "API key"
+msgstr "API-kulcs"
+
+msgid "API secret"
+msgstr "API-titok"
+
+msgid "A second LiveKit project, best under another account (its own free minutes). When a room does not work, everyone is moved to a new room within seconds by itself; if the first project's service does not answer, the new room is in this one."
+msgstr "Egy második LiveKit-projekt, lehetőleg másik fiókban (saját ingyenes percekkel). Ha egy szoba nem működik, mindenki magától, másodpercek alatt átkerül egy új szobába; ha az első projekt szolgáltatása nem válaszol, az új szoba ebben lesz."
+
+msgid "Emergency link (optional)"
+msgstr "Vész-link (nem kötelező)"
+
+msgid "A meeting of another service, made in advance. If nothing else works, the teacher presses More → „Everyone to the emergency link” in the room, and every participant sees a big button to it."
+msgstr "Egy előre létrehozott megbeszélés egy másik szolgáltatásban (Zoom, Google Meet). Ha semmi más nem működik, az oktató a teremben megnyomja: Több → „Mindenki a vész-linkre”, és minden résztvevő egy nagy gombot lát, ami oda visz."
+
+msgid "There is no emergency link yet (Settings → Live online classes)."
+msgstr "Még nincs vész-link (Beállítások → Élő online órák)."
+
+msgid "The connection dropped"
+msgstr "Megszakadt a kapcsolat"
+
+msgid "Taking you back into the class… You don't need to do anything."
+msgstr "Visszaviszünk az órára… Nem kell semmit csinálnod."
+
+msgid "You are back in the class."
+msgstr "Újra bent vagy az órán."
+
+msgid "Moving to a new room"
+msgstr "Átköltözés egy új szobába"
+
+msgid "New room (if it is not working well)"
+msgstr "Új szoba (ha akadozik)"
+
+msgid "Move the class to a new room? Everyone comes over by themselves within a few seconds; the recording and the music go on."
+msgstr "Átviszed az órát egy új szobába? Mindenki magától átjön pár másodpercen belül; a felvétel és a zene megy tovább."
+
+msgid "Everyone to the emergency link"
+msgstr "Mindenki a vész-linkre"
+
+msgid "Emergency link off (back to the room)"
+msgstr "Vész-link ki (vissza a terembe)"
+
+msgid "Send everyone to the emergency link? Its meeting opens in a new tab for you: start it there. Every participant sees a big button to it."
+msgstr "Mindenkit átküldesz a vész-linkre? A megbeszélés új lapon nyílik meg neked: ott indítsd el. Minden résztvevő egy nagy gombot lát, ami oda visz."
+
+msgid "The participants see the button to the emergency link."
+msgstr "A résztvevők látják a gombot a vész-linkhez."
+
+msgid "The emergency link is off."
+msgstr "A vész-link kikapcsolva."
+
+msgid "The class goes on at another place"
+msgstr "Az óra máshol folytatódik"
+
+msgid "The video here is not working right now. Tap the button: the class goes on there."
+msgstr "Itt most nem megy a videó. Koppints a gombra: ott folytatjuk az órát."
+
+msgid "Join there"
+msgstr "Belépek oda"

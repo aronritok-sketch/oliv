@@ -82,6 +82,12 @@ class OYS_Settings {
 			'livekit_url'             => '',
 			'livekit_api_key'         => '',
 			'livekit_api_secret'      => '',
+			// Áron, 16 December: a second LiveKit project to move to when the first one fails, and a link of another service
+			// (Zoom, Google Meet) for the worst case – both optional
+			'livekit2_url'            => '',
+			'livekit2_api_key'        => '',
+			'livekit2_api_secret'     => '',
+			'live_emergency_url'      => '',
 			'live_on'                 => 1,
 			'live_open_minutes'       => 10,
 			'live_grid_max'           => 25,

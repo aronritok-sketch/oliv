@@ -5935,3 +5935,69 @@ msgid "Only %1$d person is booked (minimum %2$d), but automatic cancelling is sw
 msgid_plural "Only %1$d people are booked (minimum %2$d), but automatic cancelling is switched off, so the class goes ahead."
 msgstr[0] "Solo hay %1$d persona reservada (mínimo %2$d), pero la cancelación automática está desactivada, así que la clase se imparte."
 msgstr[1] "Solo hay %1$d personas reservadas (mínimo %2$d), pero la cancelación automática está desactivada, así que la clase se imparte."
+
+msgid "Backup LiveKit project (optional)"
+msgstr "Proyecto LiveKit de reserva (opcional)"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "API key"
+msgstr "Clave API"
+
+msgid "API secret"
+msgstr "Secreto API"
+
+msgid "A second LiveKit project, best under another account (its own free minutes). When a room does not work, everyone is moved to a new room within seconds by itself; if the first project's service does not answer, the new room is in this one."
+msgstr "Un segundo proyecto de LiveKit, mejor en otra cuenta (con sus propios minutos gratis). Si una sala no funciona, todos pasan solos a una sala nueva en segundos; si el servicio del primer proyecto no responde, la sala nueva está en este."
+
+msgid "Emergency link (optional)"
+msgstr "Enlace de emergencia (opcional)"
+
+msgid "A meeting of another service, made in advance. If nothing else works, the teacher presses More → „Everyone to the emergency link” in the room, and every participant sees a big button to it."
+msgstr "Una reunión de otro servicio (Zoom, Google Meet), creada de antemano. Si nada más funciona, la profesora pulsa Más → «Todos al enlace de emergencia» en la sala, y cada participante ve un botón grande hacia él."
+
+msgid "There is no emergency link yet (Settings → Live online classes)."
+msgstr "Todavía no hay enlace de emergencia (Ajustes → Clases en directo)."
+
+msgid "The connection dropped"
+msgstr "Se cortó la conexión"
+
+msgid "Taking you back into the class… You don't need to do anything."
+msgstr "Te llevamos de vuelta a la clase… No tienes que hacer nada."
+
+msgid "You are back in the class."
+msgstr "Ya estás de vuelta en la clase."
+
+msgid "Moving to a new room"
+msgstr "Pasando a una sala nueva"
+
+msgid "New room (if it is not working well)"
+msgstr "Sala nueva (si no va bien)"
+
+msgid "Move the class to a new room? Everyone comes over by themselves within a few seconds; the recording and the music go on."
+msgstr "¿Pasar la clase a una sala nueva? Todos llegan solos en unos segundos; la grabación y la música siguen."
+
+msgid "Everyone to the emergency link"
+msgstr "Todos al enlace de emergencia"
+
+msgid "Emergency link off (back to the room)"
+msgstr "Enlace de emergencia desactivado (volver a la sala)"
+
+msgid "Send everyone to the emergency link? Its meeting opens in a new tab for you: start it there. Every participant sees a big button to it."
+msgstr "¿Enviar a todos al enlace de emergencia? La reunión se abre para ti en una pestaña nueva: iníciala allí. Cada participante ve un botón grande hacia ella."
+
+msgid "The participants see the button to the emergency link."
+msgstr "Los participantes ven el botón al enlace de emergencia."
+
+msgid "The emergency link is off."
+msgstr "El enlace de emergencia está desactivado."
+
+msgid "The class goes on at another place"
+msgstr "La clase sigue en otro lugar"
+
+msgid "The video here is not working right now. Tap the button: the class goes on there."
+msgstr "El vídeo aquí no funciona ahora. Toca el botón: la clase sigue allí."
+
+msgid "Join there"
+msgstr "Entrar allí"

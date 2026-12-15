@@ -1,7 +1,7 @@
 <?php
 // Local device-test data (local test site only): live on with dummy keys, an open test room, a past recorded class booked by the test customer.
 require $argv[1] . '/wp-load.php';
-OYS_Settings::update( array( 'live_on' => 1, 'livekit_url' => 'wss://local-test.invalid', 'livekit_api_key' => 'devkey', 'livekit_api_secret' => 'devsecret-devsecret-devsecret-123', 'live_record' => 'group', 'live_replay_days' => 7 ) );
+OYS_Settings::update( array( 'live_on' => 1, 'livekit_url' => 'wss://local-test.invalid', 'livekit_api_key' => 'devkey', 'livekit_api_secret' => 'devsecret-devsecret-devsecret-123', 'live_record' => 'group', 'live_replay_days' => 7, 'live_emergency_url' => 'https://meet.example.test/oliviajoga-tartalek' ) );
 if ( ! get_user_by( 'login', 'hubteszt' ) ) {
 	wp_insert_user( array( 'user_login' => 'hubteszt', 'user_pass' => 'hub-teszt-123', 'user_email' => 'hubteszt@example.test', 'role' => 'administrator', 'first_name' => 'Olívia', 'last_name' => 'Kovács' ) );
 }
@@ -17,4 +17,4 @@ $s     = OYS_Schedule::get( OYS_Schedule::save( array( 'starts_at' => gmdate( 'Y
 $rec   = OYS_Live::rec_start( $s, 'video/mp4' )['id'];
 OYS_Live::rec_chunk( $s, $rec, 0, str_repeat( 'v', 4096 ) );
 OYS_Live::rec_stop( $s, $rec, 5400 );
-echo wp_json_encode( array( 'teacher' => $links['teacher'], 'guest' => $links['people'][1], 'after' => OYS_Live::url( $sid, (int) $bid ), 'past' => $sid ) );
+echo wp_json_encode( array( 'teacher' => $links['teacher'], 'guest' => $links['people'][1], 'guest2' => $links['people'][2], 'test' => $tid, 'after' => OYS_Live::url( $sid, (int) $bid ), 'past' => $sid ) );

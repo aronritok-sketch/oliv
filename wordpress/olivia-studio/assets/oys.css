@@ -581,7 +581,23 @@ html.oys-live-open, html.oys-live-open body { overflow: hidden; }
 	.oys-live.is-live.is-full { --rm-dock: 62px; }
 	.oys-live.is-live.is-full .oys-live__bar { padding-top: 1.6rem; }
 }
+/* Áron, 16 December: „nem szakadhat meg ez a 90 perc” – over the picture while the browser takes everyone back in;
+   the emergency link as a big button on every participant's screen */
+.oys-live__back { position: absolute; z-index: 26; inset: 0 0 var(--rm-dock, 86px); display: grid; place-content: center; justify-items: center; gap: .5rem; padding: 1.5rem; border-radius: 20px; background: rgba(11, 22, 20, .86); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #EEF3F1; text-align: center; }
+.oys-live__back p { margin: 0; max-width: 30rem; }
+.oys-live__back-title { font-size: 1.15rem; font-weight: 800; }
+.oys-live__back-text { color: #A7B8B3; font-size: .95rem; }
+.oys-live__spin { width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(238, 243, 241, .2); border-top-color: #DB2E5C; animation: oys-spin .9s linear infinite; }
+@keyframes oys-spin { to { transform: rotate(360deg); } }
+.oys-live.is-live .oys-live__bar.is-busy { opacity: .45; pointer-events: none; }
+.oys-live__mi.is-sos { color: #FFDF22; }
+.oys-live__mi.is-sos svg { color: inherit; }
+.oys-live__sos { position: fixed; z-index: 100003; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 12px); transform: translateX(-50%); display: grid; justify-items: center; gap: .45rem; width: min(calc(100vw - 24px), 30rem); padding: 1.1rem 1.2rem 1.2rem; border-radius: 20px; background: #FFDF22; color: #12231A; box-shadow: 0 24px 60px -16px rgba(0, 0, 0, .6); text-align: center; }
+.oys-live__sos p { margin: 0; }
+.oys-live__sos-title { font-size: 1.1rem; font-weight: 800; }
+.oys-live__sos-go { min-height: 48px; padding: .7rem 1.4rem; background: #DB2E5C !important; border-color: #DB2E5C !important; color: #fff !important; font-size: 1rem; }
 @media (prefers-reduced-motion: reduce) {
+	.oys-live__spin { animation-duration: 3s; }
 	.oys-live.is-live .oys-live__kicker::before, .oys-live__head .oys-live__rec.is-on::before, .oys-live__btn.is-record.is-go .oys-live__ico, .oys-live__btn.is-end.is-due { animation: none; }
 }
 /* Áron, 14 December: „tévére” – the guide to mirroring the screen, over the room (or under the recording) */

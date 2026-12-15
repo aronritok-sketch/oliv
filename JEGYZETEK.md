@@ -2806,6 +2806,28 @@
     `oy_migrate_*` ne `OYS_Settings::get()`-re döntsön egy aznap bevezetett kulcsnál, mert a frissítő kérésben még a régi
     osztály fut. PHP-tesztek: 2217 sikeres, 0 hibás.
 
+- **2026-12-16 – Az élő óra nem szakadhat meg: visszalépés, új szoba, tartalék projekt, vész-link (olivia-studio 1.34.21,
+  oliviajoga.online 3.12.80).** Áron, az első óra előtti napon: „ha bármi lenne a LiveKit szerverrel, vagy akármivel,
+  akkor azonnal dobjon át minket egy új szobába … nem szakadhat meg ez a 90 perc”.
+  - **Visszalépés magától:** ha valakit kidob (hálózat, szolgáltatás), a böngészője újra és újra visszalépteti
+    (1, 2, 4 … 10 mp), közben a kép helyén „Megszakadt a kapcsolat – visszaviszünk az órára”. A kilépés, a másik
+    eszközön megnyitás és a kivétel nem számít kiesésnek.
+  - **Felvétel és zene megy tovább:** a felvétel a kamera és a mikrofon másolatából készül (`rec.clones`), így egy
+    kiesés nem szakítja meg; némításkor a másolat is elnémul. A szóló zene az új szobába is átmegy.
+  - **Új szoba:** ha Olívia két próbálkozásra sem jut vissza ugyanabba a szobába, a böngészője új szobába viszi az
+    órát (`/failover`): a szerver növeli a szoba sorszámát (`oys_live_gen_<óra>`, a szoba neve `…-r1`, `…-r2`), a régi
+    szobát lezárja. Ha a projekt szolgáltatása nem válaszol, és van tartalék projekt, az új szoba abban lesz
+    (`livekit2_url/api_key/api_secret`, a sor `room_url` mezője mutatja, melyikben). Mindenki chat-lekérdezése
+    (4 mp) hozza az új sorszámot, és a böngésző magától átlép. Kézzel: Több → „Új szoba (ha akadozik)”.
+  - **Vész-link:** a beállításokban megadható egy előre elkészített Zoom- vagy Meet-link; a tanár Több →
+    „Mindenki a vész-linkre” → neki új lapon megnyílik, minden résztvevő nagy sárga gombot lát (`/sos`).
+  - **Beállítás:** Stúdió → Beállítások → Élő online órák → „Tartalék LiveKit-projekt” (lehetőleg másik fiók, saját
+    ingyenes percekkel) és „Vész-link”. Mindkettő nem kötelező; nélkülük is működik a visszalépés és az új szoba.
+  - **Tesztek:** `wordpress/dev/tests/live-devices/failover.js` (a résztvevő kiesik → vissza; a tanárnál nem válaszol a
+    szolgáltatás → új szoba, a résztvevő követi; Új szoba; vész-link be/ki; a felvétel végig egy darab): 12/12.
+    `node failover.js 90` a 90 perces próba (két résztvevő, percenként chat, kiesés a harmadánál és kétharmadánál).
+    PHP-tesztek: 2236 sikeres, 0 hibás. Eszközös próba: WebKit 159/159, Chromium 136/136.
+
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
 - Tagság: csomagváltás (upgrade/downgrade), szüneteltetés, próbaidőszak – ha kell.

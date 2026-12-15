@@ -18,6 +18,11 @@ Mit néz:
 - **Fiók:** a „Visszanézés” rész és gombja.
 - **Óra után:** a lejátszó (AirPlay) és a „Tévére” gomb.
 
+**Kiesés, új szoba, vész-link (`failover.js`, Áron, 2026-12-16: „nem szakadhat meg ez a 90 perc”):** a tanár felvesz, a
+résztvevő bent van; a résztvevőt kidobja (magától vissza), a tanárnál nem válaszol a szolgáltatás (új szoba, a résztvevő
+követi), Több → Új szoba, a vész-link be és ki; a felvétel végig egy darab. `node failover.js 90`: ugyanez 90 percig,
+két résztvevővel, percenként chat-üzenettel, a kiesések a harmadánál és kétharmadánál.
+
 Futtatás:
 
 ```

@@ -36,7 +36,9 @@
 		}).then(function (r) {
 			return r.json().catch(function () { return {}; }).then(function (j) {
 				if (!r.ok) {
-					throw new Error((j && j.message) || t.error);
+					var err = new Error((j && j.message) || t.error);
+					err.code = (j && j.code) || '';
+					throw err;
 				}
 				return j;
 			});
@@ -150,6 +152,12 @@
 			}
 			if (typeof j.hand === 'boolean' && typeof window.oysLiveMyHand === 'function') {
 				window.oysLiveMyHand(j.hand); // the teacher may have lowered it
+			}
+			if (typeof j.gen === 'number' && typeof window.oysLiveGen === 'function') {
+				window.oysLiveGen(j.gen); // the class moved to a new room: everyone follows
+			}
+			if ('sos' in j && typeof window.oysLiveSos === 'function') {
+				window.oysLiveSos(j.sos || ''); // the teacher sent everyone to the emergency link
 			}
 		}).catch(function () {}).then(function () {
 			chatReady = true;
@@ -397,7 +405,9 @@
 		rec: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
 		stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
 		muteAll: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
-		end: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>'
+		end: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>',
+		refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
+		sos: '<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>'
 	};
 	function svg(name) {
 		return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON[name] || '') + '</svg>';
@@ -1174,10 +1184,19 @@
 		var cam = lp.getTrackPublication(LK.Track.Source.Camera);
 		var mic = lp.getTrackPublication(LK.Track.Source.Microphone);
 		var tracks = [];
+		// Áron, 16 December („nem szakadhat meg ez a 90 perc”): the recording is made from copies of the camera and the
+		// microphone, so when the connection to the video service drops and comes back, the recording goes on unbroken
+		rec.clones = {};
 		if (cam && cam.track && cam.track.mediaStreamTrack) {
-			tracks.push(cam.track.mediaStreamTrack);
+			rec.clones.camera = cam.track.mediaStreamTrack.clone();
+			rec.clones.camera.enabled = !cam.isMuted;
+			tracks.push(rec.clones.camera);
 		}
-		var micTrack = mic && mic.track && mic.track.mediaStreamTrack ? mic.track.mediaStreamTrack : null;
+		if (mic && mic.track && mic.track.mediaStreamTrack) {
+			rec.clones.microphone = mic.track.mediaStreamTrack.clone();
+			rec.clones.microphone.enabled = !mic.isMuted;
+		}
+		var micTrack = rec.clones.microphone || null;
 		var mixed = null;
 		if (micTrack && music.ctx && music.ctx.state === 'running') {
 			// the music goes on the recording too, at the participants' volume
@@ -1223,6 +1242,10 @@
 			recorder.onstop = function () {
 				rec.on = false;
 				rec.recorder = null;
+				Object.keys(rec.clones || {}).forEach(function (k) {
+					try { rec.clones[k].stop(); } catch (e) { /* already stopped */ }
+				});
+				rec.clones = {};
 				if (rec.mix) {
 					try { rec.micSrc.disconnect(); music.send.disconnect(rec.mix); } catch (e) {}
 					rec.mix = null;
@@ -1558,6 +1581,10 @@
 	function leave() {
 		timers.forEach(function (x) { clearTimeout(x); clearInterval(x); });
 		timers = [];
+		clearInterval(clockTimer);
+		back.on = false;
+		clearTimeout(back.timer);
+		showBack('');
 		stopRec();
 		if (music.el) {
 			musicStop();
@@ -1570,6 +1597,7 @@
 		mainEl.innerHTML = '';
 		tilesEl.innerHTML = '';
 		barEl.innerHTML = '';
+		stage.querySelectorAll('audio[data-for]').forEach(function (x) { x.remove(); });
 		closePops();
 		hideToast();
 		stepText = '';
@@ -1583,6 +1611,7 @@
 
 	function controls() {
 		dock();
+		barEl.classList.remove('is-busy');
 		closePops();
 		var lp = room.localParticipant;
 		var canSend = cfg.owner || join.twoWay;
@@ -1664,6 +1693,8 @@
 			devItem.hidden = true; // until there is something to choose from
 		}
 		if (cfg.owner) {
+			menuItem(t.newRoom, 'refresh', newRoom, 'is-newroom');
+			sosItem = cfg.sosSet ? menuItem(cfg.sos ? t.sosOff : t.sosOn, 'sos', sosToggle, 'is-sos') : null;
 			menuItem(t.muteAll, 'muteAll', function () {
 				api('/mute-all', { method: 'POST' }).then(function () { note(t.mutedAll, 4000); }, function (err) { note(err.message, 6000); });
 			}, 'is-muteall');
@@ -1800,109 +1831,343 @@
 		}
 	}
 
-	joinBtn.addEventListener('click', function () {
-		if (cfg.owner && musicBox) {
-			musicCtx(); // started by this click, so the music and its recording mix may sound later
+	/* ---------- Into the room, and back into it ----------
+	   Áron, 16 December, the day before the first class: „ha bármi lenne a LiveKit szerverrel, vagy akármivel, akkor
+	   azonnal dobjon át minket egy új szobába … nem szakadhat meg ez a 90 perc”.
+	   - Whoever drops out (their network, the video service) is taken back in by the browser, again and again, until it
+	     works; meanwhile the picture area says so. The teacher's recording (made from copies of her camera and
+	     microphone) and the music go on; the music is sent to the new room.
+	   - The teacher's browser moves the class to a new room after two failed tries in the same one (the server takes
+	     the backup project if this one's service does not answer); she can also press More → „New room”.
+	   - Everyone's chat poll brings the current room: when it changes, the browser goes over by itself.
+	   - The worst case: More → „Everyone to the emergency link” – a big button to another service on every screen. */
+	var curGen = 0;
+	var back = { on: false, tries: 0, timer: 0 };
+	var clockTimer = 0;
+	var backEl = null;
+
+	function wire(r) {
+		var mine = function (fn) {
+			return function () {
+				if (r === room) {
+					fn.apply(null, arguments);
+				}
+			};
+		};
+		r
+			.on(LK.RoomEvent.TrackSubscribed, mine(onTrack))
+			.on(LK.RoomEvent.TrackUnsubscribed, function (track, pub, p) {
+				track.detach().forEach(function (x) { x.remove(); });
+				if (r === room && track.kind === 'video') {
+					detachVideo(p);
+				}
+			})
+			.on(LK.RoomEvent.TrackPublished, mine(function (pub, p) {
+				subscribeTeacher(p);
+			}))
+			.on(LK.RoomEvent.ParticipantConnected, mine(function (p) {
+				if (seesEveryone() || isTeacher(p)) {
+					ensureTile(p, false);
+				}
+				subscribeTeacher(p);
+				refresh();
+			}))
+			.on(LK.RoomEvent.ParticipantDisconnected, mine(function (p) {
+				removeTile(p);
+				refresh();
+			}))
+			.on(LK.RoomEvent.LocalTrackPublished, mine(function (pub) {
+				if (pub.track && pub.track.kind === 'video') {
+					attachVideo(pub.track, room.localParticipant, true);
+				}
+				recMute(pub, false);
+				if (cfg.owner && join.record && rec.wanted && !rec.on) {
+					startRec(); // the camera came back on: the recording goes on in a new part
+				}
+			}))
+			.on(LK.RoomEvent.LocalTrackUnpublished, mine(function (pub) { recMute(pub, true); }))
+			.on(LK.RoomEvent.ActiveSpeakersChanged, mine(function (speakers) {
+				(speakers || []).forEach(function (x) { spoke[x.identity] = Date.now(); });
+				orderTiles();
+			}))
+			.on(LK.RoomEvent.TrackMuted, mine(function (pub, p) {
+				if (p && room && p === room.localParticipant) {
+					recMute(pub, true);
+				}
+				orderTiles();
+			}))
+			.on(LK.RoomEvent.TrackUnmuted, mine(function (pub, p) {
+				if (p && room && p === room.localParticipant) {
+					recMute(pub, false);
+				}
+				orderTiles();
+			}))
+			.on(LK.RoomEvent.Reconnecting, mine(function () { note(t.reconnect); }))
+			.on(LK.RoomEvent.Reconnected, mine(function () { note(''); }))
+			.on(LK.RoomEvent.Disconnected, function (reason) {
+				if (r !== room) {
+					return; // closed by us (leaving, moving)
+				}
+				var R = LK.DisconnectReason || {};
+				if (reason === R.CLIENT_INITIATED || reason === R.DUPLICATE_IDENTITY || reason === R.PARTICIPANT_REMOVED) {
+					leave();
+					showLobby(t.left); // left, opened on another device, or taken out: no way back by itself
+					return;
+				}
+				comeBack(t.backLost); // the network, the service, the room closed or moved: back in (or the end, if it ended)
+			});
+	}
+
+	// the teacher turned her microphone or camera off: the recording goes quiet / dark too (it is made from copies)
+	function recMute(pub, off) {
+		if (!pub || !rec.clones || !LK) {
+			return;
 		}
-		joinBtn.disabled = true;
-		joinBtn.textContent = t.joining;
-		api('/join', { method: 'POST' }).then(function (j) {
-			join = j;
-			return loadLK();
-		}).then(function (L) {
+		var k = pub.source === LK.Track.Source.Microphone ? 'microphone' : (pub.source === LK.Track.Source.Camera ? 'camera' : '');
+		if (k && rec.clones[k]) {
+			rec.clones[k].enabled = !off;
+		}
+	}
+
+	// out of the room for a moment (moving, or the connection dropped): the recording and the music go on
+	function softLeave() {
+		if (room) {
+			var r = room;
+			room = null;
+			try { r.disconnect(); } catch (e) { /* gone */ }
+		}
+		mainEl.innerHTML = '';
+		tilesEl.innerHTML = '';
+		stage.querySelectorAll('audio[data-for]').forEach(function (x) { x.remove(); });
+		music.pub = null;
+		music.publishing = false;
+		closePops();
+	}
+
+	function enter(resume) {
+		return api('/join', { method: 'POST' }).then(function (j) {
+			return enterWith(j, resume);
+		});
+	}
+
+	function enterWith(j, resume) {
+		join = j;
+		curGen = j.gen || 0;
+		return loadLK().then(function (L) {
 			LK = L;
-			leave();
+			if (resume) {
+				softLeave();
+			} else {
+				leave();
+			}
 			room = new LK.Room({
 				adaptiveStream: true,
 				dynacast: true,
 				videoCaptureDefaults: { resolution: LK.VideoPresets.h720.resolution },
 				publishDefaults: { simulcast: true }
 			});
-			room
-				.on(LK.RoomEvent.TrackSubscribed, onTrack)
-				.on(LK.RoomEvent.TrackUnsubscribed, function (track, pub, p) {
-					track.detach().forEach(function (el) { el.remove(); });
-					if (track.kind === 'video') {
-						detachVideo(p);
-					}
-				})
-				.on(LK.RoomEvent.TrackPublished, function (pub, p) {
-					subscribeTeacher(p);
-				})
-				.on(LK.RoomEvent.ParticipantConnected, function (p) {
-					if (seesEveryone() || isTeacher(p)) {
-						ensureTile(p, false);
-					}
-					subscribeTeacher(p);
-					refresh();
-				})
-				.on(LK.RoomEvent.ParticipantDisconnected, function (p) {
-					removeTile(p);
-					refresh();
-				})
-				.on(LK.RoomEvent.LocalTrackPublished, function (pub) {
-					if (pub.track && pub.track.kind === 'video') {
-						attachVideo(pub.track, room.localParticipant, true);
-					}
-					if (cfg.owner && join.record && rec.wanted && !rec.on) {
-						startRec(); // the camera came back on: the recording goes on in a new part
-					}
-				})
-
-				.on(LK.RoomEvent.ActiveSpeakersChanged, function (speakers) {
-					(speakers || []).forEach(function (x) { spoke[x.identity] = Date.now(); });
-					orderTiles();
-				})
-				.on(LK.RoomEvent.TrackMuted, orderTiles)
-				.on(LK.RoomEvent.TrackUnmuted, orderTiles)
-				.on(LK.RoomEvent.Reconnecting, function () { note(t.reconnect); })
-				.on(LK.RoomEvent.Reconnected, function () { note(''); })
-				.on(LK.RoomEvent.Disconnected, function (reason) {
-					if (room) {
-						leave();
-						var over = LK.DisconnectReason && reason === LK.DisconnectReason.ROOM_DELETED;
-						showLobby(over ? t.ended : t.left);
-						if (over) {
-							joinBtn.disabled = true;
-							setTimeout(function () { window.location.reload(); }, 3000); // the page after the class: chat, recording
-						}
-					}
-				});
+			wire(room);
+			var r = room;
 			return room.connect(join.url, join.token, { autoSubscribe: seesEveryone() }).then(function () {
-				lobby.hidden = true;
-				stage.hidden = false;
-				stageMode(true);
-				room.startAudio().catch(function () {});
-				room.remoteParticipants.forEach(function (p) {
-					if (seesEveryone() || isTeacher(p)) {
-						ensureTile(p, false);
-					}
-					subscribeTeacher(p);
-				});
-				if (cfg.owner) {
-					ensureTile(room.localParticipant, true);
+				if (r !== room) {
+					return null;
 				}
-				controls();
-				refresh();
-				clock();
-				timers.push(setInterval(clock, 15000));
-				var publish = cfg.owner ? room.localParticipant.enableCameraAndMicrophone() : Promise.resolve();
-				return publish.catch(function (e) { note(deviceError(e)); }).then(function () {
-					return cfg.owner ? applySavedDevices() : null;
-				}).then(function () {
-					if (cfg.owner) {
-						ownerBar.hidden = false;
-						teacherSteps(true);
-						if (join.record) {
-							// Áron, 14 December: „a felvétel indítása … manuálisan Olivia indítsa el, mikor már mindenki beért” –
-							// no automatic start; the Record button glows until she presses it
-							setRec(false);
-						}
-						startIntro(join.intro);
-					}
-				});
+				return entered(resume);
 			});
-		}).catch(function (err) {
+		});
+	}
+
+	function entered(resume) {
+		lobby.hidden = true;
+		stage.hidden = false;
+		if (!resume) {
+			stageMode(true);
+		}
+		room.startAudio().catch(function () {});
+		room.remoteParticipants.forEach(function (p) {
+			if (seesEveryone() || isTeacher(p)) {
+				ensureTile(p, false);
+			}
+			subscribeTeacher(p);
+		});
+		if (cfg.owner) {
+			ensureTile(room.localParticipant, true);
+		}
+		controls();
+		refresh();
+		clock();
+		clearInterval(clockTimer);
+		clockTimer = setInterval(clock, 15000);
+		var publish = cfg.owner ? room.localParticipant.enableCameraAndMicrophone() : Promise.resolve();
+		return publish.catch(function (e) { note(deviceError(e)); }).then(function () {
+			return cfg.owner ? applySavedDevices() : null;
+		}).then(function () {
+			if (!cfg.owner) {
+				return;
+			}
+			ownerBar.hidden = false;
+			if (!resume) {
+				teacherSteps(true);
+				if (join.record) {
+					// Áron, 14 December: „a felvétel indítása … manuálisan Olivia indítsa el, mikor már mindenki beért” –
+					// no automatic start; the Record button glows until she presses it
+					setRec(false);
+				}
+				startIntro(join.intro);
+			} else {
+				if (join.record) {
+					setRec(rec.on);
+				}
+				teacherSteps();
+				if (music.el && !music.el.paused) {
+					musicPublish(); // the music plays on: to the new room
+				}
+			}
+		});
+	}
+
+	// over the picture while the browser takes us back in
+	function showBack(text) {
+		if (!backEl) {
+			if (!text) {
+				return;
+			}
+			backEl = el('div', 'oys-live__back');
+			backEl.setAttribute('role', 'status');
+			backEl.appendChild(el('span', 'oys-live__spin'));
+			backEl.appendChild(el('p', 'oys-live__back-title'));
+			backEl.appendChild(el('p', 'oys-live__back-text', t.backText));
+			stage.appendChild(backEl);
+		}
+		backEl.querySelector('.oys-live__back-title').textContent = text || '';
+		backEl.hidden = !text;
+		barEl.classList.toggle('is-busy', !!text);
+	}
+
+	function comeBack(text) {
+		if (back.on) {
+			return;
+		}
+		back.on = true;
+		back.tries = 0;
+		softLeave();
+		showBack(text || t.backLost);
+		tryBack();
+	}
+
+	function tryBack() {
+		clearTimeout(back.timer);
+		if (!back.on) {
+			return;
+		}
+		back.tries++;
+		// the teacher: two failed tries in the same room → the class moves to a new one (the server picks the project)
+		var go = cfg.owner && back.tries % 3 === 0
+			? api('/failover', { method: 'POST', body: { gen: curGen, reason: 'connect' } }).then(function (j) { return enterWith(j, true); })
+			: enter(true);
+		go.then(function () {
+			back.on = false;
+			showBack('');
+			note(t.backIn, 4000);
+		}, function (err) {
+			if (!back.on) {
+				return; // she left meanwhile
+			}
+			if (err && err.code === 'oys_live_over') {
+				back.on = false;
+				showBack('');
+				leave();
+				showLobby(t.ended);
+				joinBtn.disabled = true;
+				setTimeout(function () { window.location.reload(); }, 3000); // the page after the class: chat, recording
+				return;
+			}
+			back.timer = setTimeout(tryBack, Math.min(10000, 1000 * Math.pow(2, back.tries - 1)));
+		});
+	}
+
+	// the chat poll: the class is in another room now → over we go
+	window.oysLiveGen = function (g) {
+		if (room && !back.on && g !== curGen) {
+			comeBack(t.moving);
+		}
+	};
+
+	// the teacher: More → „New room”
+	function newRoom() {
+		if (!room || back.on || !window.confirm(t.newRoomAsk)) {
+			return;
+		}
+		back.on = true;
+		back.tries = 0;
+		showBack(t.moving);
+		api('/failover', { method: 'POST', body: { gen: curGen, reason: 'manual' } }).then(function (j) {
+			return enterWith(j, true);
+		}).then(function () {
+			back.on = false;
+			showBack('');
+			note(t.backIn, 4000);
+		}, function () {
+			softLeave();
+			tryBack();
+		});
+	}
+
+	// the emergency link (another service): a big button on every participant's screen; the teacher switches it on and off
+	var sosEl = null;
+	var sosItem = null;
+	window.oysLiveSos = function (url) {
+		cfg.sos = url || '';
+		if (!sosEl) {
+			if (!url) {
+				return;
+			}
+			sosEl = el('div', 'oys-live__sos');
+			sosEl.setAttribute('role', 'alert');
+			root.appendChild(sosEl);
+		}
+		sosEl.hidden = !url || !!cfg.owner;
+		sosEl.innerHTML = '';
+		if (url && !cfg.owner) {
+			sosEl.appendChild(el('p', 'oys-live__sos-title', t.sosTitle));
+			sosEl.appendChild(el('p', 'oys-live__sos-text', t.sosText));
+			var a = el('a', 'btn btn--primary oys-live__sos-go', t.sosGo);
+			a.href = url;
+			a.target = '_blank';
+			a.rel = 'noopener';
+			sosEl.appendChild(a);
+		}
+		if (sosItem) {
+			sosItem.querySelector('span').textContent = url ? t.sosOff : t.sosOn;
+		}
+	};
+	function sosToggle() {
+		var on = !cfg.sos;
+		if (on && !window.confirm(t.sosAsk)) {
+			return;
+		}
+		if (on && cfg.sosUrl) {
+			window.open(cfg.sosUrl, '_blank', 'noopener'); // she starts the meeting there herself
+		}
+		api('/sos', { method: 'POST', body: { on: on } }).then(function (j) {
+			window.oysLiveSos(j.sos || '');
+			note(on ? t.sosSent : t.sosBack, 6000);
+		}, function (err) {
+			note(err.message, 8000);
+		});
+	}
+
+	if (cfg.sos) {
+		window.oysLiveSos(cfg.sos); // already sent there before this page opened
+	}
+
+	joinBtn.addEventListener('click', function () {
+		if (cfg.owner && musicBox) {
+			musicCtx(); // started by this click, so the music and its recording mix may sound later
+		}
+		joinBtn.disabled = true;
+		joinBtn.textContent = t.joining;
+		enter(false).catch(function (err) {
 			leave();
 			showLobby(err.message || t.error);
 		});

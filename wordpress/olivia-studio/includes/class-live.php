@@ -38,20 +38,34 @@ class OYS_Live {
 
 	/* ---------- Configuration ---------- */
 
-	private static function conf( $key ) {
-		$const = 'OYS_LIVEKIT_' . strtoupper( $key );
-		return trim( defined( $const ) ? (string) constant( $const ) : (string) OYS_Settings::get( 'livekit_' . $key ) );
+	/** A setting of the LiveKit project: the first one, or with $alt the backup project (livekit2_…, OYS_LIVEKIT2_…). */
+	private static function conf( $key, $alt = false ) {
+		$const = ( $alt ? 'OYS_LIVEKIT2_' : 'OYS_LIVEKIT_' ) . strtoupper( $key );
+		return trim( defined( $const ) ? (string) constant( $const ) : (string) OYS_Settings::get( ( $alt ? 'livekit2_' : 'livekit_' ) . $key ) );
 	}
 
 	/** wss://<project>.livekit.cloud – where the browsers connect. */
-	public static function ws_url() {
-		$url = self::conf( 'url' );
+	public static function ws_url( $alt = false ) {
+		$url = self::conf( 'url', $alt );
 		return '' === $url ? '' : preg_replace( '#^http(s?)://#', 'ws$1://', $url );
 	}
 
 	/** https://… – the same server's API (Twirp). */
-	public static function api_base() {
-		return defined( 'OYS_LIVEKIT_API_BASE' ) ? OYS_LIVEKIT_API_BASE : preg_replace( '#^ws(s?)://#', 'http$1://', self::ws_url() );
+	public static function api_base( $alt = false ) {
+		if ( defined( $alt ? 'OYS_LIVEKIT2_API_BASE' : 'OYS_LIVEKIT_API_BASE' ) ) {
+			return constant( $alt ? 'OYS_LIVEKIT2_API_BASE' : 'OYS_LIVEKIT_API_BASE' );
+		}
+		return preg_replace( '#^ws(s?)://#', 'http$1://', self::ws_url( $alt ) );
+	}
+
+	/** The backup project is filled in (and is not the first one again). */
+	public static function backup_configured() {
+		return '' !== self::ws_url( true ) && '' !== self::conf( 'api_key', true ) && '' !== self::conf( 'api_secret', true ) && self::ws_url( true ) !== self::ws_url();
+	}
+
+	/** Is the class's room in the backup project now? (The row keeps the address of the project its room is in.) */
+	public static function row_alt( $row ) {
+		return $row && self::backup_configured() && (string) $row->room_url === self::ws_url( true );
 	}
 
 	public static function configured() {
@@ -194,6 +208,8 @@ class OYS_Live {
 		delete_transient( self::hands_key( $session_id ) );
 		delete_option( 'oys_live_ended_' . (int) $session_id );
 		delete_option( 'oys_live_replay_mailed_' . (int) $session_id );
+		delete_option( 'oys_live_gen_' . (int) $session_id );
+		delete_option( 'oys_live_emergency_' . (int) $session_id );
 	}
 
 	/** One recording off the list and off the disk (the lab's own check recording). */
@@ -231,10 +247,10 @@ class OYS_Live {
 	}
 
 	/** A LiveKit access token (JWT, HS256). $grant: the „video” grant (room, roomJoin, canPublish …). */
-	public static function token( $identity, $name, array $grant, $ttl = 600, $metadata = '' ) {
+	public static function token( $identity, $name, array $grant, $ttl = 600, $metadata = '', $alt = false ) {
 		$now    = time();
 		$claims = array_filter( array(
-			'iss'      => self::conf( 'api_key' ),
+			'iss'      => self::conf( 'api_key', $alt ),
 			'sub'      => (string) $identity,
 			'name'     => (string) $name,
 			'nbf'      => $now - 10,
@@ -244,13 +260,13 @@ class OYS_Live {
 			'metadata' => (string) $metadata,
 		), fn( $v ) => '' !== $v && array() !== $v );
 		$seg = self::b64( wp_json_encode( array( 'alg' => 'HS256', 'typ' => 'JWT' ) ) ) . '.' . self::b64( wp_json_encode( $claims ) );
-		return $seg . '.' . self::b64( hash_hmac( 'sha256', $seg, self::conf( 'api_secret' ), true ) );
+		return $seg . '.' . self::b64( hash_hmac( 'sha256', $seg, self::conf( 'api_secret', $alt ), true ) );
 	}
 
-	/** RoomService call (Twirp, JSON). @return array|WP_Error */
-	public static function api( $method, array $body, array $grant = array() ) {
-		$auth = self::token( 'oys-server', '', $grant ?: array( 'roomCreate' => true, 'roomList' => true, 'roomAdmin' => true, 'room' => (string) ( $body['room'] ?? '' ) ), 300 );
-		$res  = wp_remote_post( rtrim( self::api_base(), '/' ) . '/twirp/livekit.RoomService/' . $method, array(
+	/** RoomService call (Twirp, JSON), in the first or ($alt) the backup project. @return array|WP_Error */
+	public static function api( $method, array $body, array $grant = array(), $alt = false ) {
+		$auth = self::token( 'oys-server', '', $grant ?: array( 'roomCreate' => true, 'roomList' => true, 'roomAdmin' => true, 'room' => (string) ( $body['room'] ?? '' ) ), 300, '', $alt );
+		$res  = wp_remote_post( rtrim( self::api_base( $alt ), '/' ) . '/twirp/livekit.RoomService/' . $method, array(
 			'timeout' => 15,
 			'headers' => array( 'Authorization' => 'Bearer ' . $auth, 'Content-Type' => 'application/json' ),
 			'body'    => wp_json_encode( (object) $body ),
@@ -268,8 +284,8 @@ class OYS_Live {
 		return is_array( $data ) ? $data : array();
 	}
 
-	public static function test_connection() {
-		$res = self::api( 'ListRooms', array(), array( 'roomList' => true ) );
+	public static function test_connection( $alt = false ) {
+		$res = self::api( 'ListRooms', array(), array( 'roomList' => true ), $alt );
 		return is_wp_error( $res ) ? $res : true;
 	}
 
@@ -316,7 +332,7 @@ class OYS_Live {
 		}
 		$s = OYS_Schedule::get( $session_id );
 		if ( ! $s || 'cancelled' === $s->status || ! oys_has_online( $s ) || '' !== (string) $s->online_url ) {
-			self::api( 'DeleteRoom', array( 'room' => $row->room_name ) );
+			self::api( 'DeleteRoom', array( 'room' => $row->room_name ), array(), self::row_alt( $row ) );
 			global $wpdb;
 			$wpdb->update( self::table(), array( 'state' => 'closed' ), array( 'session_id' => (int) $session_id ) );
 		}
@@ -416,13 +432,61 @@ class OYS_Live {
 		update_option( 'oys_live_ended_' . (int) $session->id, time(), false );
 		$row = self::row( $session->id );
 		if ( $row && $row->room_name && self::configured() ) {
-			self::api( 'DeleteRoom', array( 'room' => $row->room_name ) );
+			self::api( 'DeleteRoom', array( 'room' => $row->room_name ), array(), self::row_alt( $row ) );
 		}
 		if ( $row ) {
 			self::process_one( self::row( $session->id ) );
 		}
 		delete_transient( self::hands_key( $session->id ) );
 		return true;
+	}
+
+	/* ---------- When something goes wrong (Áron, 16 December, the day before the first class: „ha bármi lenne a
+	   LiveKit szerverrel, vagy akármivel, akkor azonnal dobjon át minket egy új szobába … nem szakadhat meg ez a 90
+	   perc”) ----------
+	   1. Anyone who drops out (their network, the phone) is taken back in by their browser, the teacher's recording
+	      and music go on (live.js).
+	   2. If the teacher cannot get back into the room, or presses More → „New room”, the class moves to a new room:
+	      the generation goes up, the room gets a new name, and if the project's service does not answer, it moves to
+	      the backup project (when there is one). Everyone's browser sees the new generation in the chat poll (every
+	      4 seconds) and goes over by itself; the old room is closed.
+	   3. The worst case: the teacher sends everyone to the emergency link (another service, set in advance). */
+
+	/** Which room of the class is the current one (0 = the first). */
+	public static function gen( $session_id ) {
+		return (int) get_option( 'oys_live_gen_' . (int) $session_id, 0 );
+	}
+
+	/**
+	 * Move the class to a new room. $from_gen: the room the teacher is in – if someone moved it meanwhile, it stays.
+	 * @return array|WP_Error the teacher's way into the new room
+	 */
+	public static function failover( $session, array $who, $from_gen, $reason = 'manual' ) {
+		global $wpdb;
+		$row = self::ensure_row( $session );
+		$gen = self::gen( $session->id );
+		if ( (int) $from_gen === $gen ) {
+			$old = $row;
+			$alt = self::row_alt( $row );
+			$ok  = ! is_wp_error( self::test_connection( $alt ) );
+			if ( ! $ok && ( $alt || self::backup_configured() ) ) {
+				$alt = ! $alt; // this project's service does not answer: the other project
+			}
+			$gen++;
+			update_option( 'oys_live_gen_' . (int) $session->id, $gen, false );
+			$wpdb->update( self::table(), array( 'room_name' => self::room_name( $session->id ) . '-r' . $gen, 'room_url' => self::ws_url( $alt ) ), array( 'session_id' => (int) $session->id ) );
+			if ( $ok ) {
+				self::api( 'DeleteRoom', array( 'room' => $old->room_name ), array(), self::row_alt( $old ) ); // whoever is still in the old room comes over
+			}
+			oys_log( 'Live class moved to a new room', array( 'session' => (int) $session->id, 'gen' => $gen, 'reason' => sanitize_key( $reason ), 'backup' => $alt, 'service_ok' => $ok ) );
+		}
+		return self::join( $session, $who );
+	}
+
+	/** The emergency link (another service), when the teacher has sent everyone there; '' otherwise. */
+	public static function emergency( $session ) {
+		$url = (string) OYS_Settings::get( 'live_emergency_url' );
+		return '' !== $url && get_option( 'oys_live_emergency_' . (int) $session->id ) ? $url : '';
 	}
 
 	/** before | open | over, for joining the video. The teacher can come in an hour early. */
@@ -449,18 +513,23 @@ class OYS_Live {
 	/** @return array|WP_Error what the live page needs to connect: the server, a token, and the teacher's tasks */
 	public static function join( $session, array $who ) {
 		if ( 'open' !== self::phase( $session, $who['owner'] ) ) {
-			return new WP_Error( 'oys_live', 'over' === self::phase( $session ) ? __( 'This class is over.', 'olivia-studio' ) : __( 'The room opens shortly before the class.', 'olivia-studio' ) );
+			$over = 'over' === self::phase( $session );
+			// „oys_live_over”: the browser trying to get back in stops and shows the page after the class
+			return new WP_Error( $over ? 'oys_live_over' : 'oys_live', $over ? __( 'This class is over.', 'olivia-studio' ) : __( 'The room opens shortly before the class.', 'olivia-studio' ) );
 		}
 		$row = self::ensure_row( $session );
 		list( , $closes ) = self::window( $session );
 		$two      = self::two_way( $session );
 		$identity = self::identity( $who );
 		$grant    = self::grant( $session, $who, $row->room_name );
+		$alt      = self::row_alt( $row );
 		$lang = self::lang( $session );
 		do_action( 'oys_live_joined', $session, $who ); // the attendance sheet: who came into the room (OYS_Hub_Classes)
 		return array(
-			'url'    => self::ws_url(),
-			'token'  => self::token( $identity, mb_substr( $who['name'], 0, 60 ), $grant, $closes - time(), wp_json_encode( array( 'role' => $who['owner'] ? 'teacher' : 'student' ) ) ),
+			'url'    => self::ws_url( $alt ),
+			'token'  => self::token( $identity, mb_substr( $who['name'], 0, 60 ), $grant, $closes - time(), wp_json_encode( array( 'role' => $who['owner'] ? 'teacher' : 'student' ) ), $alt ),
+			'gen'    => self::gen( $session->id ),
+			'backup' => $alt,
 			'me'     => $identity,
 			'owner'  => (bool) $who['owner'],
 			'twoWay' => $two,
@@ -470,7 +539,6 @@ class OYS_Live {
 				'minutes' => (int) OYS_Settings::get( 'live_intro_minutes' ),
 				'lang'    => OYS_I18n::LANGS[ $lang ]['html'] ?? 'en-US',
 			) : null,
-			'start'  => oys_ts( $session->starts_at ) * 1000,
 			'start'  => oys_ts( $session->starts_at ) * 1000,
 			'end'    => oys_ts( $session->ends_at ) * 1000,
 			'after'  => $who['owner'] ? self::rec_after() : '',
@@ -503,7 +571,7 @@ class OYS_Live {
 		if ( ! $row ) {
 			return 0;
 		}
-		$list = self::api( 'ListParticipants', array( 'room' => $row->room_name ) );
+		$list = self::api( 'ListParticipants', array( 'room' => $row->room_name ), array(), self::row_alt( $row ) );
 		if ( is_wp_error( $list ) ) {
 			return $list;
 		}
@@ -515,7 +583,7 @@ class OYS_Live {
 			foreach ( (array) ( $p['tracks'] ?? array() ) as $t ) {
 				$audio = 'AUDIO' === ( $t['type'] ?? '' ) || 1 === ( $t['type'] ?? null ) || 'MICROPHONE' === ( $t['source'] ?? '' );
 				if ( $audio && empty( $t['muted'] ) ) {
-					$res = self::api( 'MutePublishedTrack', array( 'room' => $row->room_name, 'identity' => $p['identity'], 'track_sid' => $t['sid'], 'muted' => true ) );
+					$res = self::api( 'MutePublishedTrack', array( 'room' => $row->room_name, 'identity' => $p['identity'], 'track_sid' => $t['sid'], 'muted' => true ), array(), self::row_alt( $row ) );
 					$n  += is_wp_error( $res ) ? 0 : 1;
 				}
 			}
@@ -923,6 +991,8 @@ class OYS_Live {
 		$r( '/transcript', 'POST', 'rest_transcript' );
 		$r( '/hand', 'POST', 'rest_hand' );
 		$r( '/end', 'POST', 'rest_end' );
+		$r( '/failover', 'POST', 'rest_failover' );
+		$r( '/sos', 'POST', 'rest_sos' );
 	}
 
 	public static function rest_end( WP_REST_Request $req ) {
@@ -932,6 +1002,29 @@ class OYS_Live {
 		}
 		self::end_class( $r[0] );
 		return rest_ensure_response( array( 'ok' => true ) );
+	}
+
+	/** The teacher's browser moves the class to a new room (it could not get back in, or she pressed „New room”). */
+	public static function rest_failover( WP_REST_Request $req ) {
+		$r = self::req( $req, true );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		$res = self::failover( $r[0], $r[1], (int) $req->get_param( 'gen' ), (string) $req->get_param( 'reason' ) );
+		return is_wp_error( $res ) ? self::fail( $res ) : rest_ensure_response( $res );
+	}
+
+	/** The teacher sends everyone to the emergency link (on), or back to the room (off). */
+	public static function rest_sos( WP_REST_Request $req ) {
+		$r = self::req( $req, true );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		if ( '' === (string) OYS_Settings::get( 'live_emergency_url' ) ) {
+			return self::fail( new WP_Error( 'oys_live', __( 'There is no emergency link yet (Settings → Live online classes).', 'olivia-studio' ) ) );
+		}
+		$req->get_param( 'on' ) ? update_option( 'oys_live_emergency_' . (int) $r[0]->id, time(), false ) : delete_option( 'oys_live_emergency_' . (int) $r[0]->id );
+		return rest_ensure_response( array( 'sos' => self::emergency( $r[0] ) ) );
 	}
 
 	/** [ session, who ] of a request, or a WP_Error. $owner: only the teacher. */
@@ -1073,6 +1166,8 @@ class OYS_Live {
 			'open'     => $who['owner'] || self::chat_open( $session ),
 			'phase'    => self::phase( $session, $who['owner'] ),
 			'hands'    => $who['owner'] ? (object) self::hands( $session->id ) : null,
+			'gen'      => self::gen( $session->id ),
+			'sos'      => self::emergency( $session ),
 			'hand'     => $who['owner'] ? null : isset( self::hands( $session->id )[ 'b' . (int) $who['booking']->id ] ),
 		) );
 	}
@@ -1142,6 +1237,9 @@ class OYS_Live {
 			'owner'    => $who['owner'],
 			'opens'    => self::window( $session )[0] * 1000,
 			'chatOpen' => $who['owner'] || self::chat_open( $session ),
+			'sosSet'   => $who['owner'] && '' !== (string) OYS_Settings::get( 'live_emergency_url' ),
+			'sosUrl'   => $who['owner'] ? (string) OYS_Settings::get( 'live_emergency_url' ) : '',
+			'sos'      => self::emergency( $session ),
 			'i18n'     => array(
 				'join'      => $who['owner'] ? __( 'Go live', 'olivia-studio' ) : __( 'Join the class', 'olivia-studio' ),
 				'joining'   => __( 'Joining…', 'olivia-studio' ),
@@ -1232,6 +1330,21 @@ class OYS_Live {
 				'startsAt'   => __( 'Starts at %s', 'olivia-studio' ),
 				'overTime'   => __( 'Time is up', 'olivia-studio' ),
 				'newMsg'     => __( 'New message', 'olivia-studio' ),
+				// Áron, 16 December: „nem szakadhat meg ez a 90 perc” – back into the room by itself, a new room, the emergency link
+				'backLost'   => __( 'The connection dropped', 'olivia-studio' ),
+				'backText'   => __( 'Taking you back into the class… You don\'t need to do anything.', 'olivia-studio' ),
+				'backIn'     => __( 'You are back in the class.', 'olivia-studio' ),
+				'moving'     => __( 'Moving to a new room', 'olivia-studio' ),
+				'newRoom'    => __( 'New room (if it is not working well)', 'olivia-studio' ),
+				'newRoomAsk' => __( 'Move the class to a new room? Everyone comes over by themselves within a few seconds; the recording and the music go on.', 'olivia-studio' ),
+				'sosOn'      => __( 'Everyone to the emergency link', 'olivia-studio' ),
+				'sosOff'     => __( 'Emergency link off (back to the room)', 'olivia-studio' ),
+				'sosAsk'     => __( 'Send everyone to the emergency link? Its meeting opens in a new tab for you: start it there. Every participant sees a big button to it.', 'olivia-studio' ),
+				'sosSent'    => __( 'The participants see the button to the emergency link.', 'olivia-studio' ),
+				'sosBack'    => __( 'The emergency link is off.', 'olivia-studio' ),
+				'sosTitle'   => __( 'The class goes on at another place', 'olivia-studio' ),
+				'sosText'    => __( 'The video here is not working right now. Tap the button: the class goes on there.', 'olivia-studio' ),
+				'sosGo'      => __( 'Join there', 'olivia-studio' ),
 			),
 		);
 

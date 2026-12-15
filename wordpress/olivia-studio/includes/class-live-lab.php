@@ -144,7 +144,7 @@ class OYS_Live_Lab {
 		$row = OYS_Live::row( $s->id );
 		if ( 'over' === $phase ) {
 			if ( $row && $row->room_name && OYS_Live::configured() ) {
-				OYS_Live::api( 'DeleteRoom', array( 'room' => $row->room_name ) ); // everyone still in the video leaves
+				OYS_Live::api( 'DeleteRoom', array( 'room' => $row->room_name ), array(), OYS_Live::row_alt( $row ) ); // everyone still in the video leaves
 			}
 			if ( $row ) {
 				OYS_Live::process_one( $row ); // what the background job does 15 minutes after a class: now
@@ -373,7 +373,7 @@ class OYS_Live_Lab {
 			$parts = array();
 			$err   = '';
 			if ( $row && $row->room_name && OYS_Live::configured() ) {
-				$res = OYS_Live::api( 'ListParticipants', array( 'room' => $row->room_name ), array( 'roomAdmin' => true, 'room' => $row->room_name ) );
+				$res = OYS_Live::api( 'ListParticipants', array( 'room' => $row->room_name ), array( 'roomAdmin' => true, 'room' => $row->room_name ), OYS_Live::row_alt( $row ) );
 				if ( is_wp_error( $res ) ) {
 					$err = $res->get_error_message();
 				} else {
@@ -417,16 +417,16 @@ class OYS_Live_Lab {
 		}
 		$identity = sanitize_text_field( (string) $identity );
 		if ( 'remove' === $do ) {
-			return OYS_Live::api( 'RemoveParticipant', array( 'room' => $row->room_name, 'identity' => $identity ), array( 'roomAdmin' => true, 'room' => $row->room_name ) );
+			return OYS_Live::api( 'RemoveParticipant', array( 'room' => $row->room_name, 'identity' => $identity ), array( 'roomAdmin' => true, 'room' => $row->room_name ), OYS_Live::row_alt( $row ) );
 		}
-		$p = OYS_Live::api( 'GetParticipant', array( 'room' => $row->room_name, 'identity' => $identity ), array( 'roomAdmin' => true, 'room' => $row->room_name ) );
+		$p = OYS_Live::api( 'GetParticipant', array( 'room' => $row->room_name, 'identity' => $identity ), array( 'roomAdmin' => true, 'room' => $row->room_name ), OYS_Live::row_alt( $row ) );
 		if ( is_wp_error( $p ) ) {
 			return $p;
 		}
 		$n = 0;
 		foreach ( self::shape_participant( $p )['tracks'] as $t ) {
 			if ( 'audio' === $t['kind'] && ! $t['muted'] ) {
-				$r  = OYS_Live::api( 'MutePublishedTrack', array( 'room' => $row->room_name, 'identity' => $identity, 'track_sid' => $t['sid'], 'muted' => true ), array( 'roomAdmin' => true, 'room' => $row->room_name ) );
+				$r  = OYS_Live::api( 'MutePublishedTrack', array( 'room' => $row->room_name, 'identity' => $identity, 'track_sid' => $t['sid'], 'muted' => true ), array( 'roomAdmin' => true, 'room' => $row->room_name ), OYS_Live::row_alt( $row ) );
 				$n += is_wp_error( $r ) ? 0 : 1;
 			}
 		}

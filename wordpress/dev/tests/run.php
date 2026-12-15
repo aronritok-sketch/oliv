@@ -3144,6 +3144,79 @@ test( 'live: the test class – open any time, test participants without booking
 	}
 } );
 
+test( 'Áron, 16 December: the class never breaks – a new room, the backup project, the emergency link', function () {
+	live_on( array( 'livekit2_url' => 'wss://backup.livekit.test', 'livekit2_api_key' => 'APIbackup', 'livekit2_api_secret' => 'backup-secret', 'live_emergency_url' => 'https://meet.example.test/oliviajoga' ) );
+	$GLOBALS['lk_down'] = false;
+	$net = function ( $pre, $args, $url ) {
+		$ok = array( 'headers' => array(), 'body' => '{}', 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+		if ( str_starts_with( $url, 'https://backup.livekit.test/twirp/' ) ) {
+			$GLOBALS['lk_calls'][] = array( 'backup:' . substr( $url, strrpos( $url, '/' ) + 1 ), json_decode( $args['body'] ?? '{}', true ), $args['headers']['Authorization'] ?? '' );
+			return $ok;
+		}
+		if ( ! empty( $GLOBALS['lk_down'] ) && str_starts_with( $url, 'https://olivia.livekit.test/twirp/' ) ) {
+			return new WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out' );
+		}
+		return $pre;
+	};
+	add_filter( 'pre_http_request', $net, 5, 3 );
+	try {
+		$s    = make_session( array( 'format' => 'online', 'in_hours' => 0.1 ) );
+		$b    = OYS_Bookings::get( OYS_Bookings::book_manual( make_user( 'Rita' ), $s, 'comp', false, true ) );
+		$q    = '?b=' . $b->id . '&k=' . OYS_Live::sign( $s->id, $b->id );
+		$base = OYS_Live::room_name( $s->id );
+		list( , $j0 ) = api( 'POST', '/live/' . $s->id . '/join' . $q );
+		ok( 0 === $j0['gen'] && 'wss://olivia.livekit.test' === $j0['url'] && false === $j0['backup'] && $base === lk_claims( $j0['token'] )['video']['room'], 'at first: the first room, in the first project' );
+		// the teacher's „New room” (the service answers): a new room in the same project, the old one closes
+		$GLOBALS['lk_calls'] = array();
+		list( $code, $j1 ) = live_owner_req( 'POST', '/live/' . $s->id . '/failover', array( 'gen' => 0, 'reason' => 'manual' ) );
+		ok( 200 === $code && 1 === $j1['gen'] && $base . '-r1' === lk_claims( $j1['token'] )['video']['room'] && 'wss://olivia.livekit.test' === $j1['url'], 'New room: the next room, same project' );
+		ok( (bool) array_filter( lk_calls( 'DeleteRoom' ), fn( $c ) => $base === $c[1]['room'] ), '… the old room closes (whoever is left there comes over)' );
+		list( , $again ) = live_owner_req( 'POST', '/live/' . $s->id . '/failover', array( 'gen' => 0, 'reason' => 'connect' ) );
+		eq( 1, $again['gen'], 'a second request from the old room does not move it again' );
+		list( , $poll ) = api( 'GET', '/live/' . $s->id . '/chat' . $q );
+		ok( 1 === $poll['gen'] && '' === $poll['sos'], 'the participants\' chat poll brings the new room (their browser goes over by itself)' );
+		// the first project's service does not answer: the class moves to the backup project
+		$GLOBALS['lk_down'] = true;
+		list( , $j2 ) = live_owner_req( 'POST', '/live/' . $s->id . '/failover', array( 'gen' => 1, 'reason' => 'connect' ) );
+		[ $h, $pl, $sg ] = explode( '.', $j2['token'] );
+		$claims = json_decode( base64_decode( strtr( $pl, '-_', '+/' ) ), true );
+		$signed = hash_equals( rtrim( strtr( base64_encode( hash_hmac( 'sha256', "$h.$pl", 'backup-secret', true ) ), '+/', '-_' ), '=' ), $sg );
+		ok( 2 === $j2['gen'] && 'wss://backup.livekit.test' === $j2['url'] && true === $j2['backup'] && $signed && 'APIbackup' === $claims['iss'] && $base . '-r2' === $claims['video']['room'], 'the service does not answer: the new room is in the backup project, the token signed with its key' );
+		list( , $jb ) = api( 'POST', '/live/' . $s->id . '/join' . $q );
+		ok( 'wss://backup.livekit.test' === $jb['url'] && null === lk_claims( $jb['token'] ) && 2 === $jb['gen'], 'the participants come into the backup project too' );
+		// the emergency link: only the teacher switches it; everyone's poll brings it
+		list( $code ) = api( 'POST', '/live/' . $s->id . '/sos' . $q, array( 'on' => 1 ) );
+		eq( 403, $code, 'a participant cannot send everyone to the emergency link' );
+		list( , $sos ) = live_owner_req( 'POST', '/live/' . $s->id . '/sos', array( 'on' => 1 ) );
+		list( , $poll ) = api( 'GET', '/live/' . $s->id . '/chat' . $q );
+		ok( 'https://meet.example.test/oliviajoga' === $sos['sos'] && 'https://meet.example.test/oliviajoga' === $poll['sos'], 'the teacher sends everyone there: every participant\'s poll brings the link' );
+		live_owner_req( 'POST', '/live/' . $s->id . '/sos', array( 'on' => 0 ) );
+		list( , $poll ) = api( 'GET', '/live/' . $s->id . '/chat' . $q );
+		eq( '', $poll['sos'], '… and off again' );
+		// the end: the room in the backup project closes; the way back in stops
+		$GLOBALS['lk_calls'] = array();
+		live_owner_req( 'POST', '/live/' . $s->id . '/end' );
+		ok( (bool) array_filter( $GLOBALS['lk_calls'], fn( $c ) => 'backup:DeleteRoom' === $c[0] && $base . '-r2' === $c[1]['room'] ), '„End the class” closes the room where the class is (the backup project)' );
+		list( $code, $err ) = api( 'POST', '/live/' . $s->id . '/join' . $q );
+		ok( 409 === $code && 'oys_live_over' === $err['code'], 'after the end the browser trying to get back in is told „over” (it shows the page after the class)' );
+		OYS_Live::wipe( $s->id );
+		ok( 0 === OYS_Live::gen( $s->id ) && false === get_option( 'oys_live_emergency_' . $s->id ), 'the class\'s data goes: no room number, no emergency flag' );
+		// the browser's side
+		$js = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+		ok( str_contains( $js, "comeBack(t.backLost); // the network, the service, the room closed or moved" ) && str_contains( $js, "back.timer = setTimeout(tryBack, Math.min(10000, 1000 * Math.pow(2, back.tries - 1)));" ), 'whoever drops out is taken back in by the browser, again and again (1, 2, 4 … 10 seconds)' );
+		ok( str_contains( $js, "var go = cfg.owner && back.tries % 3 === 0" ) && str_contains( $js, "api('/failover', { method: 'POST', body: { gen: curGen, reason: 'connect' } })" ), 'the teacher: after two failed tries the class moves to a new room' );
+		ok( str_contains( $js, 'rec.clones.camera = cam.track.mediaStreamTrack.clone();' ) && str_contains( $js, 'rec.clones[k].enabled = !off;' ), 'the recording is made from copies of the camera and microphone (it goes on through a drop; quiet when she mutes)' );
+		ok( str_contains( $js, 'musicPublish(); // the music plays on: to the new room' ) && str_contains( $js, "if (reason === R.CLIENT_INITIATED || reason === R.DUPLICATE_IDENTITY || reason === R.PARTICIPANT_REMOVED) {" ), 'the music goes on in the new room; leaving, another device and being taken out are not drops' );
+		ok( in_array( 'livekit2_api_secret', OYS_Admin::SECRETS, true ), 'the backup project\'s secret is kept like the first one\'s' );
+		eq( array( 'Megszakadt a kapcsolat', 'Mindenki a vész-linkre', 'Új szoba (ha akadozik)' ), OYS_I18n::with( 'hu', fn() => array( __( 'The connection dropped', 'olivia-studio' ), __( 'Everyone to the emergency link', 'olivia-studio' ), __( 'New room (if it is not working well)', 'olivia-studio' ) ) ), 'in Hungarian' );
+	} finally {
+		remove_filter( 'pre_http_request', $net, 5 );
+		unset( $GLOBALS['lk_down'] );
+		OYS_Settings::update( array( 'livekit2_url' => '', 'livekit2_api_key' => '', 'livekit2_api_secret' => '', 'live_emergency_url' => '' ) );
+		live_off();
+	}
+} );
+
 test( 'live: raise hand – the teacher sees it in her chat poll and lowers it', function () {
 	live_on();
 	try {
@@ -5404,7 +5477,7 @@ test( 'Áron, 14 December: „Óra befejezése”, full names, the room\'s order
 	$js  = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
 	$css = (string) file_get_contents( OYS_DIR . 'assets/oys.css' );
 	ok( str_contains( $js, "endBtn = button(t.endClass, 'is-end', endClass, 'end', true);" ) && str_contains( $js, "if ((!rec.on && !rec.busy && !rec.queue.length) || waited > 90000) {" ) && str_contains( $js, "api('/end', { method: 'POST' })" ), '„Óra befejezése”: the music stops, the recording is closed and uploaded first, then the room ends' );
-	ok( str_contains( $js, "var over = LK.DisconnectReason && reason === LK.DisconnectReason.ROOM_DELETED;" ) && str_contains( $js, 'showLobby(over ? t.ended : t.left);' ), '… the participants read that the class is over, then see the page after the class' );
+	ok( str_contains( $js, "if (err && err.code === 'oys_live_over') {" ) && str_contains( $js, "showLobby(t.ended);" ) && str_contains( $js, "setTimeout(function () { window.location.reload(); }, 3000); // the page after the class: chat, recording" ), '… the participants (their room closed, the way back in says „over”) read that the class is over, then see the page after the class' );
 	ok( str_contains( $js, "var text = need ? t.stepRec : (late ? t.stepLate : t.stepOn);" ) && str_contains( $css, '.oys-live__btn.is-end.is-due { animation: oys-join 1.8s infinite; }' ), 'a line over the picture says what to do now (start the recording when everyone is in, at the end „End the class”); in the last five minutes the button pulses' );
 	ok( str_contains( $js, "if (!need && !late) {" ) && str_contains( $js, "stepEl.hidden = true;" ), '… „the class is on” goes after a few seconds; the recording and the last minutes stay' );
 	ok( str_contains( $js, 'score += hands[p.identity] ? 8 : 0;' ) && str_contains( $js, 'score += p.isCameraEnabled ? 2 : 0;' ) && str_contains( $js, 'el.style.order = String(-score);' ), 'the order: a raised hand, who is speaking, cameras on, then the rest' );

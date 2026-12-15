@@ -11,7 +11,7 @@ class OYS_Admin {
 	const CAP = 'oys_manage';
 
 	/** Settings that are secrets: shown as empty password fields, an empty field keeps the saved value. */
-	const SECRETS = array( 'stripe_test_secret', 'stripe_test_webhook', 'stripe_live_secret', 'stripe_live_webhook', 'zoom_client_secret', 'livekit_api_secret', 'smtp_pass', 'google_client_secret' );
+	const SECRETS = array( 'stripe_test_secret', 'stripe_test_webhook', 'stripe_live_secret', 'stripe_live_webhook', 'zoom_client_secret', 'livekit_api_secret', 'livekit2_api_secret', 'smtp_pass', 'google_client_secret' );
 
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
@@ -1071,6 +1071,14 @@ class OYS_Admin {
 			echo '<tr><th>' . esc_html( $l[0] ) . '</th><td>' . ( defined( $const ) ? '<code>' . esc_html( $const ) . '</code> ' . esc_html__( '(set in wp-config.php)', 'olivia-studio' ) : $f( 'livekit_' . $k, $l[1], 'regular-text', $l[2] ) ) . '</td></tr>'; // phpcs:ignore
 		}
 		echo '<tr><th>' . esc_html__( 'Live classes', 'olivia-studio' ) . '</th><td>' . $check( 'live_on', __( 'Online classes run in our own live room (not Zoom)', 'olivia-studio' ) ) . '</td></tr>'; // phpcs:ignore
+		// Áron, 16 December: „ha bármi lenne a LiveKit szerverrel … azonnal dobjon át minket egy új szobába”
+		echo '<tr><th>' . esc_html__( 'Backup LiveKit project (optional)', 'olivia-studio' ) . '</th><td>';
+		foreach ( array( 'url' => array( __( 'URL', 'olivia-studio' ), 'text', 'placeholder="wss://….livekit.cloud"' ), 'api_key' => array( __( 'API key', 'olivia-studio' ), 'text', 'autocomplete="off"' ), 'api_secret' => array( __( 'API secret', 'olivia-studio' ), 'password', 'autocomplete="off"' ) ) as $k => $l ) {
+			echo '<p><label>' . esc_html( $l[0] ) . '<br>' . $f( 'livekit2_' . $k, $l[1], 'regular-text', $l[2] ) . '</label></p>'; // phpcs:ignore
+		}
+		echo '<p class="description">' . esc_html__( 'A second LiveKit project, best under another account (its own free minutes). When a room does not work, everyone is moved to a new room within seconds by itself; if the first project\'s service does not answer, the new room is in this one.', 'olivia-studio' ) . '</p></td></tr>';
+		echo '<tr><th>' . esc_html__( 'Emergency link (optional)', 'olivia-studio' ) . '</th><td>' . $f( 'live_emergency_url', 'url', 'large-text', 'placeholder="https://zoom.us/j/… / https://meet.google.com/…"' )
+			. '<p class="description">' . esc_html__( 'A meeting of another service, made in advance. If nothing else works, the teacher presses More → „Everyone to the emergency link” in the room, and every participant sees a big button to it.', 'olivia-studio' ) . '</p></td></tr>'; // phpcs:ignore
 		echo '<tr><th>' . esc_html__( 'The room opens (minutes before the class)', 'olivia-studio' ) . '</th><td>' . $f( 'live_open_minutes', 'number', 'small-text', 'min="5"' ) . '<p class="description">' . esc_html__( 'The teacher can go live an hour before.', 'olivia-studio' ) . '</p></td></tr>'; // phpcs:ignore
 		echo '<tr><th>' . esc_html__( 'Students can turn their camera on up to', 'olivia-studio' ) . '</th><td>' . $f( 'live_grid_max', 'number', 'small-text', 'min="0"' ) . ' ' . esc_html__( 'online places', 'olivia-studio' ) . '<p class="description">' . esc_html__( 'In smaller classes everyone who turns their camera on is seen by all, in a grid; in bigger ones only the teacher is on screen. Private sessions are always two-way.', 'olivia-studio' ) . '</p></td></tr>'; // phpcs:ignore
 		echo '<tr><th>' . esc_html__( 'Recording', 'olivia-studio' ) . '</th><td><select name="s[live_record]">'
@@ -1885,10 +1893,13 @@ class OYS_Admin {
 		if ( isset( $clean['live_summary'] ) && ! in_array( $clean['live_summary'], array( 'auto', 'review', 'off' ), true ) ) {
 			$clean['live_summary'] = 'auto';
 		}
-		foreach ( array( 'livekit_url', 'livekit_api_key', 'livekit_api_secret' ) as $k ) {
+		foreach ( array( 'livekit_url', 'livekit_api_key', 'livekit_api_secret', 'livekit2_url', 'livekit2_api_key', 'livekit2_api_secret' ) as $k ) {
 			if ( isset( $clean[ $k ] ) ) {
 				$clean[ $k ] = trim( $clean[ $k ] );
 			}
+		}
+		if ( isset( $in['live_emergency_url'] ) ) {
+			$clean['live_emergency_url'] = esc_url_raw( trim( (string) $in['live_emergency_url'] ), array( 'https' ) );
 		}
 		if ( isset( $clean['live_open_minutes'] ) ) {
 			$clean['live_open_minutes'] = max( 5, $clean['live_open_minutes'] );
