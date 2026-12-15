@@ -2894,6 +2894,8 @@
   kóddal (`OY-…`). A kódok sem a repóba, sem a naplóba nem kerülnek: Stúdió → Kuponok és jutalmak, megjegyzés
   „Áron, 2026-12-15 – 100% (1/3…3/3)”. Törölt kód a következő frissítéssel sem jön vissza. 100%-os kóddal nincs
   Stripe-oldal, a foglalás azonnal kész. Tesztek: PHP 2299 sikeres, 0 hibás.
+  - **3.12.87:** Áron: „csak alkalmi órákra legyen a kupon” – `oy_migrate_coupons_1215b` a már létrehozott 3 kódot
+    „Csak alkalmi órákra” állítja (a kódok ugyanazok maradnak), és az új létrehozás is így megy. PHP 2303 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

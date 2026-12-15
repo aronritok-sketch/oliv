@@ -75,6 +75,7 @@ add_action( 'hpv_child_setup', function ( $from, $to, $slug ) {
 	$log = array_merge( $log, oy_migrate_takehome_1208() ); // the group class page: three more points under „Amit hazaviszel” (once)
 	$log = array_merge( $log, oy_migrate_min_1215() ); // every class goes ahead, however many booked; the minimum stays in the texts (once)
 	$log = array_merge( $log, oy_migrate_coupons_1215() ); // three single-use 100% coupons, random codes made on the site (once)
+	$log = array_merge( $log, oy_migrate_coupons_1215b() ); // … drop-in classes only (once; the codes stay)
 	kses_remove_filters();
 	$log = array_merge( $log, oy_import_all( false ) );
 	kses_init_filters();

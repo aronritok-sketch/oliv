@@ -7517,7 +7517,7 @@ test( 'Áron, 15 December: „Csinálj 3 kupont, ami 100% kedvezményt ad.”', 
 	$log  = oy_migrate_coupons_1215();
 	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE note LIKE %s ORDER BY id", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) );
 	eq( 3, count( $rows ), 'three codes on the online site' );
-	ok( 3 === count( array_filter( $rows, fn( $c ) => 'percent' === $c->kind && 100 === (int) $c->value && 1 === (int) $c->max_uses && 'all' === $c->applies && ! $c->expires_at && 0 === (int) $c->user_id ) ), 'each 100% off a pass or a class, single use, anyone, no end date' );
+	ok( 3 === count( array_filter( $rows, fn( $c ) => 'percent' === $c->kind && 100 === (int) $c->value && 1 === (int) $c->max_uses && 'classes' === $c->applies && ! $c->expires_at && 0 === (int) $c->user_id ) ), 'each 100% off a drop-in class („csak alkalmi órákra”), single use, anyone, no end date' );
 	eq( 3, count( array_unique( array_column( $rows, 'code' ) ) ), 'three different random codes' );
 	ok( $log && str_contains( $log[0], '3 coupon' ), 'the update log says so (not the codes)' );
 	ok( ! str_contains( implode( ' ', $log ), $rows[0]->code ), '… the codes are not in the log' );
@@ -7529,8 +7529,18 @@ test( 'Áron, 15 December: „Csinálj 3 kupont, ami 100% kedvezményt ad.”', 
 	$u  = make_user( 'Kupon' );
 	$s  = make_session( array( 'price' => 300000 ) );
 	$c  = OYS_Coupons::validate( $rows[1]->code, $u, 'classes' );
-	ok( ! is_wp_error( $c ), 'the code works for a class' );
-	ok( ! is_wp_error( OYS_Coupons::validate( $rows[1]->code, $u, 'passes' ) ), '… and for a pass' );
+	ok( ! is_wp_error( $c ), 'the code works for a drop-in class' );
+	ok( is_wp_error( OYS_Coupons::validate( $rows[1]->code, $u, 'passes' ) ), '… not for a pass' );
+	// the codes already made on the live site as „passes and classes” become classes only, keeping their codes
+	$wpdb->query( $wpdb->prepare( "UPDATE $t SET applies = 'all' WHERE note LIKE %s", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) );
+	$before = $wpdb->get_col( $wpdb->prepare( "SELECT code FROM $t WHERE note LIKE %s ORDER BY id", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) );
+	delete_option( 'oy_coupons_1215b_rev' );
+	$log2 = oy_migrate_coupons_1215b();
+	eq( array( 'classes' ), array_values( array_unique( $wpdb->get_col( $wpdb->prepare( "SELECT applies FROM $t WHERE note LIKE %s", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) ) ) ), 'the live codes: drop-in classes only' );
+	eq( $before, $wpdb->get_col( $wpdb->prepare( "SELECT code FROM $t WHERE note LIKE %s ORDER BY id", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) ), '… the same codes (already sent ones still work)' );
+	ok( $log2 && str_contains( $log2[0], 'drop-in classes only' ), '… and the update log says so' );
+	eq( array(), oy_migrate_coupons_1215b(), '… once' );
+	delete_option( 'oy_coupons_1215b_rev' );
 	$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE note LIKE %s", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) );
 	update_option( 'oy_edition', $keep );
 	delete_option( 'oy_coupons_1215_rev' );

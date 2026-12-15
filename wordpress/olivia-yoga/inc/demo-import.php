@@ -1150,7 +1150,8 @@ function oy_migrate_min_1215() {
 }
 
 /**
- * Áron, 15 December: „Csinálj 3 kupont, ami 100% kedvezményt ad.” – three single-use codes, 100% off a pass or a class,
+ * Áron, 15 December: „Csinálj 3 kupont, ami 100% kedvezményt ad.” – three single-use codes, 100% off a drop-in class
+ * (Áron: „csak alkalmi órákra legyen a kupon”),
  * no end date, made on the site itself with random codes (the codes are never in the repository or a chat): Studio →
  * Coupons & rewards lists them. Once; not again if they are there (or were deleted).
  */
@@ -1165,10 +1166,25 @@ function oy_migrate_coupons_1215() {
 	$have = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . OYS_Install::table( 'coupons' ) . ' WHERE note LIKE %s', $wpdb->esc_like( $note ) . '%' ) );
 	$made = 0;
 	for ( $i = $have + 1; $i <= 3; $i++ ) {
-		$id = OYS_Coupons::create( array( 'kind' => 'percent', 'value' => 100, 'applies' => 'all', 'max_uses' => 1, 'expires' => null, 'source' => 'manual', 'note' => $note . ' (' . $i . '/3)', 'prefix' => 'OY' ) );
+		$id = OYS_Coupons::create( array( 'kind' => 'percent', 'value' => 100, 'applies' => 'classes', 'max_uses' => 1, 'expires' => null, 'source' => 'manual', 'note' => $note . ' (' . $i . '/3)', 'prefix' => 'OY' ) );
 		$made += is_wp_error( $id ) || ! $id ? 0 : 1;
 	}
-	return $made ? array( sprintf( '%d coupon(s): 100%% off, single use (Studio → Coupons & rewards)', $made ) ) : array();
+	return $made ? array( sprintf( '%d coupon(s): 100%% off a drop-in class, single use (Studio → Coupons & rewards)', $made ) ) : array();
+}
+
+/**
+ * Áron, 15 December: „csak alkalmi órákra legyen a kupon” – the three 100% codes made above (if they were made as „passes
+ * and classes”) become drop-in classes only. The codes stay the same. Once.
+ */
+function oy_migrate_coupons_1215b() {
+	$rev = '2026-12-15b';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_coupons_1215b_rev' ) === $rev || ! class_exists( 'OYS_Install' ) ) {
+		return array();
+	}
+	update_option( 'oy_coupons_1215b_rev', $rev );
+	global $wpdb;
+	$n = (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . OYS_Install::table( 'coupons' ) . " SET applies = 'classes' WHERE applies <> 'classes' AND note LIKE %s", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) );
+	return $n ? array( sprintf( '%d coupon(s): drop-in classes only', $n ) ) : array();
 }
 
 /**
