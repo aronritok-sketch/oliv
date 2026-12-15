@@ -2827,6 +2827,11 @@
     szolgáltatás → új szoba, a résztvevő követi; Új szoba; vész-link be/ki; a felvétel végig egy darab): 12/12.
     `node failover.js 90` a 90 perces próba (két résztvevő, percenként chat, kiesés a harmadánál és kétharmadánál).
     PHP-tesztek: 2236 sikeres, 0 hibás. Eszközös próba: WebKit 159/159, Chromium 136/136.
+  - **90 perces próba (helyi WordPress, LiveKit-utánzattal, 2026-12-15):** 15/15 rendben. Tanár felvétellel + két
+    résztvevő, percenként chat (90/90/90 mindenkinél), a 30. és a 60. percben kiesés és szolgáltatás-leállás →
+    új szoba (`-r1`, `-r2`), a résztvevők 4 mp-en belül követték, a felvétel végig ment. A végén egy darab felvétel a
+    szerveren: kész, 452 darabból, 90 perc 17 mp (ffprobe), a böngésző memóriája végig ~10–11 MB, JS-hiba nincs.
+    A valódi LiveKit-átvitelt ez nem méri: azt a laborban (Élő óra teszt) kell egyszer végigvinni.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
