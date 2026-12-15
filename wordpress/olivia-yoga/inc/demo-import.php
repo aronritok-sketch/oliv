@@ -1150,6 +1150,28 @@ function oy_migrate_min_1215() {
 }
 
 /**
+ * Áron, 15 December: „Csinálj 3 kupont, ami 100% kedvezményt ad.” – three single-use codes, 100% off a pass or a class,
+ * no end date, made on the site itself with random codes (the codes are never in the repository or a chat): Studio →
+ * Coupons & rewards lists them. Once; not again if they are there (or were deleted).
+ */
+function oy_migrate_coupons_1215() {
+	$rev = '2026-12-15';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_coupons_1215_rev' ) === $rev || ! class_exists( 'OYS_Coupons' ) || ! class_exists( 'OYS_Install' ) ) {
+		return array();
+	}
+	update_option( 'oy_coupons_1215_rev', $rev );
+	global $wpdb;
+	$note = 'Áron, 2026-12-15 – 100%';
+	$have = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . OYS_Install::table( 'coupons' ) . ' WHERE note LIKE %s', $wpdb->esc_like( $note ) . '%' ) );
+	$made = 0;
+	for ( $i = $have + 1; $i <= 3; $i++ ) {
+		$id = OYS_Coupons::create( array( 'kind' => 'percent', 'value' => 100, 'applies' => 'all', 'max_uses' => 1, 'expires' => null, 'source' => 'manual', 'note' => $note . ' (' . $i . '/3)', 'prefix' => 'OY' ) );
+		$made += is_wp_error( $id ) || ! $id ? 0 : 1;
+	}
+	return $made ? array( sprintf( '%d coupon(s): 100%% off, single use (Studio → Coupons & rewards)', $made ) ) : array();
+}
+
+/**
  * Áron, 26 November (the Motibro email in his inbox): „közvetlen legyen az a gomb, hogy elfelejtett jelszó” – a saved copy
  * of the held_online email's old closing and button (as they were, the studio saving the email unchanged) goes back to
  * the new default (the steps, „Jelszót állítok be”). Texts the studio wrote itself stay, and the log says so.

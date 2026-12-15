@@ -2888,6 +2888,12 @@
     késői lemondásnál). Súgó: „Az óra névsora: lemondás, hozzáadás”.
   - A háttérben a régi automatikus jelölés (élő terem alapján) a kimutatásokhoz megmaradt, a felületen nem látszik.
   - Próba: WebKit iPhone 13 7/7, PHP 2289 sikeres, 0 hibás.
+- **2026-12-15 – Három 100%-os kupon (oliviajoga.online 3.12.86).** Áron: „Csinálj 3 kupont, ami 100% kedvezményt ad.”
+  Az éles adminhoz nincs hozzáférésünk, ezért egyszeri frissítési lépés (`oy_migrate_coupons_1215`, hpv.php) hozza
+  létre az éles oldalon: 3 db, 100%, bérletre és alkalmi órára is, egyszer használható, bárki, lejárat nélkül, véletlen
+  kóddal (`OY-…`). A kódok sem a repóba, sem a naplóba nem kerülnek: Stúdió → Kuponok és jutalmak, megjegyzés
+  „Áron, 2026-12-15 – 100% (1/3…3/3)”. Törölt kód a következő frissítéssel sem jön vissza. 100%-os kóddal nincs
+  Stripe-oldal, a foglalás azonnal kész. Tesztek: PHP 2299 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

@@ -7507,6 +7507,36 @@ test( 'Áron, 15 December: no „came / did not come” – Olivia edits the lis
 	}
 } );
 
+test( 'Áron, 15 December: „Csinálj 3 kupont, ami 100% kedvezményt ad.”', function () {
+	global $wpdb;
+	$t    = OYS_Install::table( 'coupons' );
+	$keep = get_option( 'oy_edition' );
+	$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE note LIKE %s", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) );
+	delete_option( 'oy_coupons_1215_rev' );
+	update_option( 'oy_edition', 'hu-online' );
+	$log  = oy_migrate_coupons_1215();
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE note LIKE %s ORDER BY id", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) );
+	eq( 3, count( $rows ), 'three codes on the online site' );
+	ok( 3 === count( array_filter( $rows, fn( $c ) => 'percent' === $c->kind && 100 === (int) $c->value && 1 === (int) $c->max_uses && 'all' === $c->applies && ! $c->expires_at && 0 === (int) $c->user_id ) ), 'each 100% off a pass or a class, single use, anyone, no end date' );
+	eq( 3, count( array_unique( array_column( $rows, 'code' ) ) ), 'three different random codes' );
+	ok( $log && str_contains( $log[0], '3 coupon' ), 'the update log says so (not the codes)' );
+	ok( ! str_contains( implode( ' ', $log ), $rows[0]->code ), '… the codes are not in the log' );
+	eq( array(), oy_migrate_coupons_1215(), 'once' );
+	$wpdb->delete( $t, array( 'id' => $rows[0]->id ) );
+	oy_migrate_coupons_1215();
+	eq( 2, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE note LIKE %s", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) ), 'a code deleted on the site does not come back with the next update' );
+	// with a code: a drop-in class is free, no Stripe page
+	$u  = make_user( 'Kupon' );
+	$s  = make_session( array( 'price' => 300000 ) );
+	$c  = OYS_Coupons::validate( $rows[1]->code, $u, 'classes' );
+	ok( ! is_wp_error( $c ), 'the code works for a class' );
+	ok( ! is_wp_error( OYS_Coupons::validate( $rows[1]->code, $u, 'passes' ) ), '… and for a pass' );
+	$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE note LIKE %s", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) );
+	update_option( 'oy_edition', $keep );
+	delete_option( 'oy_coupons_1215_rev' );
+	ok( str_contains( (string) file_get_contents( dirname( realpath( OYS_DIR ) ) . '/hpv/hpv.php' ), 'oy_migrate_coupons_1215()' ), 'it runs with the theme update' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );
