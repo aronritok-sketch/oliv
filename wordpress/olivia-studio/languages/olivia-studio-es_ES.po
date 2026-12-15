@@ -989,8 +989,8 @@ msgstr ""
 
 #: includes/class-orders.php:189
 #: includes/class-memberships.php:380
-msgid "Checkout started"
-msgstr "Pago iniciado"
+msgid "Not paid yet"
+msgstr "Aún no pagado"
 
 #: includes/class-orders.php:191
 msgid "Abandoned"
@@ -6001,3 +6001,9 @@ msgstr "El vídeo aquí no funciona ahora. Toca el botón: la clase sigue allí.
 
 msgid "Join there"
 msgstr "Entrar allí"
+
+msgid "Opened the payment page: %s"
+msgstr "Abrió la página de pago: %s"
+
+msgid "not paid yet"
+msgstr "aún no ha pagado"

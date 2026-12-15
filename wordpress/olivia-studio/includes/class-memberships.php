@@ -377,7 +377,7 @@ class OYS_Memberships {
 
 	public static function statuses() {
 		return array(
-			'incomplete' => __( 'Checkout started', 'olivia-studio' ),
+			'incomplete' => __( 'Not paid yet', 'olivia-studio' ),
 			'trialing'   => __( 'Trial', 'olivia-studio' ),
 			'active'     => __( 'Active', 'olivia-studio' ),
 			'past_due'   => __( 'Payment failed', 'olivia-studio' ),

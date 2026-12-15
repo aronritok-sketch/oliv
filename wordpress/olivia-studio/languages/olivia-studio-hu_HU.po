@@ -989,8 +989,8 @@ msgstr "Értesítések a stúdiónak"
 
 #: includes/class-orders.php:189
 #: includes/class-memberships.php:380
-msgid "Checkout started"
-msgstr "Fizetés elkezdve"
+msgid "Not paid yet"
+msgstr "Még nem fizetett"
 
 #: includes/class-orders.php:191
 msgid "Abandoned"
@@ -9758,11 +9758,11 @@ msgstr "a helyszínen fizet"
 msgid "late: the session is used up"
 msgstr "későn: az alkalom elhasználódott"
 
-msgid "Checkout started: %s"
-msgstr "Fizetést kezdett: %s"
+msgid "Opened the payment page: %s"
+msgstr "Megnyitotta a fizetési oldalt: %s"
 
-msgid "on the payment page now"
-msgstr "most a fizetési oldalon van"
+msgid "not paid yet"
+msgstr "még nem fizetett"
 
 msgid "Payment failed: %s"
 msgstr "Sikertelen fizetés: %s"

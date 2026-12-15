@@ -347,11 +347,12 @@ $groups = array(
 
 	<section class="g-sec" id="fizetesek">
 		<h2>Fizetések</h2>
-		<p><a href="<?php echo $admin( 'oys-orders' ); // phpcs:ignore ?>">Stúdió → Fizetések</a>. Minden befizetés: dátum, vendég, mit vett, összeg, állapot. Szűrők: Mind, Fizetés elkezdve, Fizetve, Félbehagyva, Sikertelen, Visszatérítve, Részben visszatérítve.</p>
+		<p><a href="<?php echo $admin( 'oys-orders' ); // phpcs:ignore ?>">Stúdió → Fizetések</a>. Minden befizetés: dátum, vendég, mit vett, összeg, állapot. Szűrők: Mind, Még nem fizetett, Fizetve, Félbehagyva, Sikertelen, Visszatérítve, Részben visszatérítve.</p>
 		<ul>
 			<li><b>Nyugta:</b> a befizetés nyugtája megnyitható, kinyomtatható.</li>
 			<li><b>Visszatérítés:</b> a befizetésnél a <b>„Visszatérítés”</b> gomb (megerősítés után a pénz visszamegy a vendég kártyájára).</li>
-			<li>A „Félbehagyva” azt jelenti, hogy valaki elkezdte a fizetést, de nem fejezte be; a helyét a rendszer felszabadította.</li>
+			<li>A „Még nem fizetett” azt jelenti, hogy a vendég megnyitotta a kártyás fizetési oldalt, de még nem fizetett. A Stripe-ban ilyenkor még nem látszik semmi: ott csak akkor jelenik meg tétel, ha beírta a kártyáját és megnyomta a Fizetés gombot. Ha 30 percen belül nem fizet, magától „Félbehagyva” lesz.</li>
+			<li>A „Félbehagyva” azt jelenti, hogy valaki megnyitotta a fizetési oldalt, de nem fizetett; a helyét a rendszer felszabadította.</li>
 		</ul>
 	</section>
 

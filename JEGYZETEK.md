@@ -2846,6 +2846,16 @@
   - Ha egyszer a CRM webhookjára is felkerül a `checkout.session.expired`, az is működik (az oldal már kezeli), de nem
     szükséges.
   - Tesztek: PHP 2244 sikeres, 0 hibás.
+- **2026-12-15 – „Fizetés elkezdve” helyett „Még nem fizetett” (olivia-studio 1.34.23, oliviajoga.online 3.12.82).**
+  Áron: „ezt javíts ki, mert ez így félrevezető mindenkinek”. A vendég csak megnyitotta a Stripe-oldalt, a Stúdió
+  mégis azt írta, „Fizetést kezdett · most a fizetési oldalon van”, a Fizetéseknél „Fizetés elkezdve” – a Stripe-ban
+  közben nem volt semmi.
+  - Fizetések állapota és szűrője: **„Még nem fizetett”** (`pending`; a bérletnél az `incomplete` is).
+  - Stúdió-hírfolyam: **„Megnyitotta a fizetési oldalt: <név>” · „még nem fizetett”**. A már bent lévő bejegyzéseket
+    az adatbázis-frissítés (`OYS_DB_VERSION` 19) átírja.
+  - Súgó (Fizetések): mit jelent a „Még nem fizetett”, miért nem látszik a Stripe-ban, és hogy 30 perc után magától
+    „Félbehagyva” lesz (az 1.34.22 óta tényleg az lesz).
+  - Tesztek: PHP 2252 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

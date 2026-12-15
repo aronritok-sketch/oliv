@@ -314,7 +314,7 @@ class OYS_Activity {
 		if ( ! $o || 'pending' !== $o->status || (int) $o->amount_cents <= 0 ) {
 			return;
 		}
-		$e = self::order_entry( $o, __( 'Checkout started: %s', 'olivia-studio' ), __( 'on the payment page now', 'olivia-studio' ) );
+		$e = self::order_entry( $o, __( 'Opened the payment page: %s', 'olivia-studio' ), __( 'not paid yet', 'olivia-studio' ) );
 		$e && self::log( 'checkout', $e + array( 'ref' => 'oc' . (int) $o->id ) );
 	}
 
@@ -637,7 +637,7 @@ class OYS_Activity {
 		}
 		// payments
 		foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . OYS_Install::table( 'orders' ) . ' WHERE created_at >= %s OR paid_at >= %s', $cut, $cut ) ) as $o ) {
-			if ( (int) $o->amount_cents > 0 && ( $e = self::order_entry( $o, __( 'Checkout started: %s', 'olivia-studio' ) ) ) ) {
+			if ( (int) $o->amount_cents > 0 && ( $e = self::order_entry( $o, __( 'Opened the payment page: %s', 'olivia-studio' ) ) ) ) {
 				$add( 'checkout', $o->created_at, $e + array( 'ref' => 'oc' . $o->id ) );
 			}
 			if ( $o->paid_at && in_array( $o->status, array( 'paid', 'refunded', 'partially_refunded' ), true ) && ( $e = self::order_entry( $o, __( 'Paid: %s', 'olivia-studio' ) ) ) ) {

@@ -29,6 +29,11 @@ class OYS_Install {
 			if ( 28 === (int) OYS_Settings::get( 'booking_window_days' ) ) {
 				OYS_Settings::update( array( 'booking_window_days' => 42 ) );
 			}
+			// v19: the studio's feed said „Fizetést kezdett · most a fizetési oldalon van” for a guest who only opened the
+			// Stripe page (Áron, 15 December: „félrevezető mindenkinek”): the entries already there get the new words too.
+			foreach ( array( array( 'Fizetést kezdett:', 'Megnyitotta a fizetési oldalt:', 'most a fizetési oldalon van', 'még nem fizetett' ), array( 'Checkout started:', 'Opened the payment page:', 'on the payment page now', 'not paid yet' ) ) as $w ) {
+				$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::table( 'activity' ) . " SET title = REPLACE( title, %s, %s ), detail = REPLACE( detail, %s, %s ) WHERE type = 'checkout'", $w[0], $w[1], $w[2], $w[3] ) );
+			}
 			// v4: every booking of an online class is an online booking.
 			$wpdb->query( 'UPDATE ' . self::table( 'bookings' ) . ' b JOIN ' . self::table( 'sessions' ) . " s ON s.id = b.session_id SET b.mode = 'online' WHERE s.format = 'online' AND b.mode <> 'online'" );
 		}

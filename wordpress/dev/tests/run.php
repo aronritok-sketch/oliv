@@ -7385,6 +7385,28 @@ test( 'Áron, 15 December: an unfinished card payment does not stay „Fizetés 
 	}
 } );
 
+test( 'Áron, 15 December: „ez így félrevezető mindenkinek” – an opened payment page says „Még nem fizetett”', function () {
+	global $wpdb;
+	eq( 'Még nem fizetett', OYS_I18n::with( 'hu', fn() => OYS_Orders::statuses()['pending'] ), 'the payments list: „Még nem fizetett”, not „Fizetés elkezdve”' );
+	eq( 'Még nem fizetett', OYS_I18n::with( 'hu', fn() => OYS_Memberships::statuses()['incomplete'] ), '… the same for a membership whose first payment is not done' );
+	eq( 'Megnyitotta a fizetési oldalt: %s', OYS_I18n::with( 'hu', fn() => __( 'Opened the payment page: %s', 'olivia-studio' ) ), 'the studio feed: „Megnyitotta a fizetési oldalt”' );
+	eq( 'még nem fizetett', OYS_I18n::with( 'hu', fn() => __( 'not paid yet', 'olivia-studio' ) ), '… „még nem fizetett”, not „most a fizetési oldalon van”' );
+	$src = (string) file_get_contents( OYS_DIR . 'includes/class-activity.php' ) . file_get_contents( OYS_DIR . 'includes/class-orders.php' );
+	ok( ! str_contains( $src, "'Checkout started" ) && ! str_contains( $src, 'on the payment page now' ), 'the old words are gone from the code' );
+	$guide = (string) file_get_contents( OYS_DIR . 'includes/views/studio-guide-hu.php' );
+	ok( str_contains( $guide, 'Még nem fizetett' ) && ! str_contains( $guide, 'Fizetés elkezdve' ) && str_contains( $guide, 'A Stripe-ban ilyenkor még nem látszik semmi' ), 'the Studio guide explains it' );
+
+	// the entries already in the feed get the new words (database upgrade)
+	$wpdb->insert( OYS_Activity::table(), array( 'created_at' => oys_now(), 'type' => 'checkout', 'cat' => 'payments', 'title' => 'Fizetést kezdett: Próba Vendég', 'detail' => 'Alkalmi jegy · 3 000 Ft · most a fizetési oldalon van', 'ref' => 'oc-mig-' . wp_generate_password( 6, false ) ) );
+	$id = (int) $wpdb->insert_id;
+	update_option( 'oys_db_version', '18' );
+	OYS_Install::maybe_upgrade();
+	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT title, detail FROM ' . OYS_Activity::table() . ' WHERE id = %d', $id ) );
+	ok( 'Megnyitotta a fizetési oldalt: Próba Vendég' === $row->title && 'Alkalmi jegy · 3 000 Ft · még nem fizetett' === $row->detail, 'an old „Fizetést kezdett … most a fizetési oldalon van” entry now reads right' );
+	eq( OYS_DB_VERSION, get_option( 'oys_db_version' ), 'the upgrade ran once' );
+	$wpdb->delete( OYS_Activity::table(), array( 'id' => $id ) );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

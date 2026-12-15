@@ -192,7 +192,7 @@ class OYS_Orders {
 
 	public static function statuses() {
 		return array(
-			'pending'            => __( 'Checkout started', 'olivia-studio' ),
+			'pending'            => __( 'Not paid yet', 'olivia-studio' ), // opened the Stripe page, nothing paid (Áron, 15 December: „félrevezető”)
 			'paid'               => __( 'Paid', 'olivia-studio' ),
 			'expired'            => __( 'Abandoned', 'olivia-studio' ),
 			'failed'             => __( 'Failed', 'olivia-studio' ),
