@@ -7407,6 +7407,14 @@ test( 'Áron, 15 December: „ez így félrevezető mindenkinek” – an opened
 	$wpdb->delete( OYS_Activity::table(), array( 'id' => $id ) );
 } );
 
+test( 'Áron, 15 December (iPhone screenshot): the bottom bar does not ride up over the keyboard while typing', function () {
+	$js  = (string) file_get_contents( get_template_directory() . '/assets/site.js' );
+	$css = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
+	ok( str_contains( $js, "addEventListener('focusin'" ) && str_contains( $js, "doc.classList.add('is-typing')" ) && str_contains( $js, "doc.classList.remove('is-typing')" ), 'a field that opens the keyboard marks the page as typing, leaving it clears it' );
+	ok( str_contains( $js, ':not([type=checkbox])' ) && str_contains( $js, ':not([type=submit])' ), '… ticks and buttons do not count' );
+	ok( str_contains( $css, '.is-typing body:not(.nav-open) .tabbar { display: none; }' ), 'while typing the bar steps aside (not while the menu is open)' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

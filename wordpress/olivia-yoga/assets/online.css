@@ -1604,6 +1604,8 @@ a.oj-voucher:hover, a.oj-voucher:focus-visible { transform: translateY(-2px); bo
 	.nav-open .tabbar__menu .i-close { display: inline; }
 	.nav-open .tabbar__menu { color: var(--orchid); }
 	.nav-open .tabbar { transform: none !important; }
+	/* typing: the keyboard has the bottom of the screen (site.js sets .is-typing) */
+	.is-typing body:not(.nav-open) .tabbar { display: none; }
 	.drawer { padding-top: calc(40px + env(safe-area-inset-top, 0px)); padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 	body:has(.tabbar) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 }

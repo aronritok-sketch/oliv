@@ -2856,6 +2856,12 @@
   - Súgó (Fizetések): mit jelent a „Még nem fizetett”, miért nem látszik a Stripe-ban, és hogy 30 perc után magától
     „Félbehagyva” lesz (az 1.34.22 óta tényleg az lesz).
   - Tesztek: PHP 2252 sikeres, 0 hibás.
+- **2026-12-15 – Gépelés közben eltűnik az alsó menüsáv a telefonon (oliviajoga.online 3.12.83).** Áron iPhone-os
+  képernyőfotója: a bejelentkezésnél a billentyűzettel együtt felcsúszott az alsó sáv (Órák · Foglalás · Fiók · Menü),
+  és ráült a Safari „⌃ ⌄ ✓” sorára. Most: amíg egy szövegmező, jelszó, legördülő stb. aktív, a `site.js` `is-typing`
+  osztályt tesz a `<html>`-re, és az `online.css` elrejti a `.tabbar`-t (nyitott menünél nem); mezőről mezőre lépve
+  rejtve marad, a mezőből kilépve visszajön. Jelölőnégyzet, gomb nem számít. Próba: WebKit iPhone 13 emuláció 7/7,
+  PHP 2255 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

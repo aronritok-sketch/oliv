@@ -20,6 +20,16 @@
 	}
 	window.addEventListener('scroll', onScroll, { passive: true });
 
+	/* While typing, the phone's bottom bar steps aside (Áron, 15 December: on an iPhone it rode up with the keyboard and
+	   sat over Safari's „⌃ ⌄ ✓” row). Any field that opens a keyboard or a picker counts; buttons and ticks do not. */
+	var FIELD = 'input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]), textarea, select, [contenteditable=""], [contenteditable="true"]';
+	function typing(el) { return !!(el && el.matches && el.matches(FIELD)); }
+	document.addEventListener('focusin', function (e) { if (typing(e.target)) doc.classList.add('is-typing'); });
+	document.addEventListener('focusout', function () {
+		// moving from one field to the next (the „⌄” arrow) keeps it hidden
+		setTimeout(function () { if (!typing(document.activeElement)) doc.classList.remove('is-typing'); }, 80);
+	});
+
 	/* Mobile drawer */
 	// the header's round button, and on the online site's phones the bottom bar's „Menü” too
 	var toggles = Array.prototype.slice.call(document.querySelectorAll('[data-nav-toggle]'));
