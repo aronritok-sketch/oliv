@@ -1129,6 +1129,24 @@ function oy_migrate_1126() {
 }
 
 /**
+ * Áron, 15 December: „most még ne legyen ez a szabály az egész Olivia Yoga online-ba, hogy 3 alatt nem indul el az óra,
+ * mindenhogy meg lesz tartva … Ne szedd ki [a szövegekből]. Csak rendszerbeállítás szinten, hogy automatikusan nem mondja
+ * le.” – automatic cancelling off on the online site (Studio → Locations); the minimum stays in every text. Once.
+ */
+function oy_migrate_min_1215() {
+	$rev = '2026-12-15';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_min_1215_rev' ) === $rev || ! class_exists( 'OYS_Settings' ) ) {
+		return array();
+	}
+	update_option( 'oy_min_1215_rev', $rev );
+	if ( ! (int) OYS_Settings::get( 'min_auto_cancel' ) ) {
+		return array();
+	}
+	OYS_Settings::update( array( 'min_auto_cancel' => 0 ) );
+	return array( 'no automatic cancelling for too few people (the minimum stays in the texts)' );
+}
+
+/**
  * Áron, 26 November (the Motibro email in his inbox): „közvetlen legyen az a gomb, hogy elfelejtett jelszó” – a saved copy
  * of the held_online email's old closing and button (as they were, the studio saving the email unchanged) goes back to
  * the new default (the steps, „Jelszót állítok be”). Texts the studio wrote itself stay, and the log says so.

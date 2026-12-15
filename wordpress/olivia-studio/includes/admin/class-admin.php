@@ -1196,7 +1196,10 @@ class OYS_Admin {
 		echo '<h2>' . esc_html__( 'Defaults', 'olivia-studio' ) . '</h2><table class="form-table">'
 			. '<tr><th>' . esc_html__( 'Minimum people (places not listed)', 'olivia-studio' ) . '</th><td><input type="number" min="0" class="small-text" name="min_people_default" value="' . (int) $s['min_people_default'] . '"></td></tr>'
 			. '<tr><th>' . esc_html__( 'Decide (hours before, places not listed)', 'olivia-studio' ) . '</th><td><input type="number" min="1" class="small-text" name="decide_hours_default" value="' . (int) $s['decide_hours_default'] . '"></td></tr>'
-			. '<tr><th>' . esc_html__( '"Bring a friend" email', 'olivia-studio' ) . '</th><td>' . sprintf( esc_html__( '%s hours before the decision, to the people booked when a class is short (0 = off)', 'olivia-studio' ), '<input type="number" min="0" class="small-text" name="min_nudge_hours" value="' . (int) $s['min_nudge_hours'] . '">' ) . '</td></tr></table>';
+			. '<tr><th>' . esc_html__( '"Bring a friend" email', 'olivia-studio' ) . '</th><td>' . sprintf( esc_html__( '%s hours before the decision, to the people booked when a class is short (0 = off)', 'olivia-studio' ), '<input type="number" min="0" class="small-text" name="min_nudge_hours" value="' . (int) $s['min_nudge_hours'] . '">' ) . '</td></tr>'
+			// Áron, 15 December: for now every class goes ahead; the minimum stays in the texts
+			. '<tr><th>' . esc_html__( 'Automatic cancelling', 'olivia-studio' ) . '</th><td><label><input type="checkbox" name="min_auto_cancel" value="1"' . checked( (int) $s['min_auto_cancel'], 1, false ) . '> ' . esc_html__( 'Cancel a class automatically when fewer than the minimum are booked at the decision time', 'olivia-studio' ) . '</label>'
+			. '<p class="description">' . esc_html__( 'Off: every class goes ahead, however many are booked. The minimum stays in the texts (booking page, emails), the studio still gets the „class is on” email at the decision time, and the „bring a friend” email does not go out.', 'olivia-studio' ) . '</p></td></tr></table>';
 		submit_button( __( 'Save locations', 'olivia-studio' ) );
 		echo '</form></div>';
 	}
@@ -1207,6 +1210,7 @@ class OYS_Admin {
 			'min_people_default'   => max( 0, (int) ( $_POST['min_people_default'] ?? 2 ) ),
 			'decide_hours_default' => max( 1, (int) ( $_POST['decide_hours_default'] ?? 3 ) ),
 			'min_nudge_hours'      => max( 0, (int) ( $_POST['min_nudge_hours'] ?? 0 ) ),
+			'min_auto_cancel'      => empty( $_POST['min_auto_cancel'] ) ? 0 : 1,
 		) );
 		self::back( 'oys-locations', array(), __( 'Locations saved.', 'olivia-studio' ) );
 	}

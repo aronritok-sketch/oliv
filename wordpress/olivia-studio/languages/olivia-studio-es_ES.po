@@ -5920,3 +5920,18 @@ msgstr "Empieza a las %s"
 
 msgid "Time is up"
 msgstr "Se acabó el tiempo"
+
+msgid "Automatic cancelling"
+msgstr "Cancelación automática"
+
+msgid "Cancel a class automatically when fewer than the minimum are booked at the decision time"
+msgstr "Cancelar la clase automáticamente si, en el momento de decidir, hay menos reservas que el mínimo"
+
+msgid "Off: every class goes ahead, however many are booked. The minimum stays in the texts (booking page, emails), the studio still gets the „class is on” email at the decision time, and the „bring a friend” email does not go out."
+msgstr "Desactivado: todas las clases se imparten, haya las reservas que haya. El mínimo sigue en los textos (página de reserva, correos), el estudio sigue recibiendo el correo de «la clase se imparte» y no se envía el correo de «trae a un amigo»."
+
+#, php-format
+msgid "Only %1$d person is booked (minimum %2$d), but automatic cancelling is switched off, so the class goes ahead."
+msgid_plural "Only %1$d people are booked (minimum %2$d), but automatic cancelling is switched off, so the class goes ahead."
+msgstr[0] "Solo hay %1$d persona reservada (mínimo %2$d), pero la cancelación automática está desactivada, así que la clase se imparte."
+msgstr[1] "Solo hay %1$d personas reservadas (mínimo %2$d), pero la cancelación automática está desactivada, así que la clase se imparte."

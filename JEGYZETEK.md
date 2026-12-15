@@ -2791,6 +2791,16 @@
     ellenőrzések: egy sor, ≥ 40 px gombok, chat, új üzenet jelzése, Több menü, Zene panel, Kamera és mikrofon). PHP-tesztek:
     2205 sikeres, 0 hibás. Döntés felvéve: hlprv `dontesek/2-weboldalak.md`.
 
+- **2026-12-15 – Nincs automatikus lemondás kevés foglalás miatt (olivia-studio 1.34.19, oliviajoga.online 3.12.78).**
+  Áron: „most még ne legyen ez a szabály … hogy 3 alatt nem indul el az óra, mindenhogy meg lesz tartva … Ne szedd ki [a
+  szövegekből]. Csak rendszerbeállítás szinten, hogy automatikusan nem mondja le.” Új kapcsoló: Stúdió → Helyszínek →
+  Alapértékek → **Automatikus lemondás** (`min_auto_cancel`, alapból be). Kikapcsolva a döntés idején az óra „megy”
+  állapotba kerül akárhány foglalással, a stúdió levelet kap: „Csak X fő foglalt (a minimum 3), de az automatikus
+  lemondás ki van kapcsolva, ezért az óra megy.” A „hozz egy barátot” levél ilyenkor nem megy ki, mert azt írja, hogy az
+  óra elmaradhat. A minimumot említő szövegek változatlanok. Az online oldalon a frissítés egyszer kikapcsolja
+  (`oy_migrate_min_1215`), egy új online oldal kikapcsolva indul. A már lemondott órák nem jönnek vissza. PHP-tesztek:
+  2216 sikeres, 0 hibás.
+
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
 - Tagság: csomagváltás (upgrade/downgrade), szüneteltetés, próbaidőszak – ha kell.

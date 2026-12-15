@@ -126,12 +126,23 @@ class OYS_Locations {
 				$done[ self::decide( $s ) ? 'on' : 'cancelled' ]++;
 				continue;
 			}
-			$nudge = (int) OYS_Settings::get( 'min_nudge_hours' );
+			// the „bring a friend” email says the class may be cancelled: only while that can happen
+			$nudge = self::auto_cancel() ? (int) OYS_Settings::get( 'min_nudge_hours' ) : 0;
 			if ( $nudge && ! (int) $s->nudge_sent && time() >= $at - $nudge * HOUR_IN_SECONDS && self::nudge( $s ) ) {
 				$done['nudged']++;
 			}
 		}
 		return $done;
+	}
+
+	/**
+	 * Whether a class with too few people is cancelled automatically (Studio → Locations). Áron, 15 December: „most még ne
+	 * legyen ez a szabály … 3 alatt nem indul el az óra, mindenhogy meg lesz tartva … Ne szedd ki [a szövegekből]. Csak
+	 * rendszerbeállítás szinten, hogy automatikusan nem mondja le” – off: every class goes ahead; the minimum stays in the
+	 * texts (booking page, emails), and the studio still hears at the decision time how many are booked.
+	 */
+	public static function auto_cancel() {
+		return (bool) (int) OYS_Settings::get( 'min_auto_cancel' );
 	}
 
 	/**
@@ -142,19 +153,19 @@ class OYS_Locations {
 		[ $min ] = self::rule( $s );
 		$people  = self::people( $s );
 		$t       = OYS_Install::table( 'sessions' );
+		$keep    = $people < $min && ! self::auto_cancel(); // too few, but automatic cancelling is off: it goes ahead
 		// Claim the decision so two cron runs can't both act on it.
-		$state = $people >= $min ? 1 : 2;
+		$state = $people >= $min || $keep ? 1 : 2;
 		if ( 1 !== (int) $wpdb->query( $wpdb->prepare( "UPDATE $t SET min_state = %d WHERE id = %d AND min_state = 0 AND status = 'scheduled'", $state, $s->id ) ) ) {
 			return 1 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT min_state FROM $t WHERE id = %d", $s->id ) );
 		}
 		$when = oys_session_title( $s ) . ', ' . oys_date( $s->starts_at, 'D M j, g:i a' ) . ( $s->location ? ' · ' . $s->location : '' );
 		if ( 1 === $state ) {
-			OYS_Emails::admin_notice(
-				sprintf( __( 'Class is on: %s', 'olivia-studio' ), $when ),
-				sprintf( _n( '%1$d person is booked (minimum %2$d), so the class goes ahead.', '%1$d people are booked (minimum %2$d), so the class goes ahead.', $people, 'olivia-studio' ), $people, $min ),
-				'studio_minimum'
-			);
-			OYS_Emails::teacher_notice( $s, sprintf( __( 'Class is on: %s', 'olivia-studio' ), $when ), sprintf( _n( '%1$d person is booked (minimum %2$d), so the class goes ahead.', '%1$d people are booked (minimum %2$d), so the class goes ahead.', $people, 'olivia-studio' ), $people, $min ) );
+			$why = $keep
+				? sprintf( _n( 'Only %1$d person is booked (minimum %2$d), but automatic cancelling is switched off, so the class goes ahead.', 'Only %1$d people are booked (minimum %2$d), but automatic cancelling is switched off, so the class goes ahead.', $people, 'olivia-studio' ), $people, $min )
+				: sprintf( _n( '%1$d person is booked (minimum %2$d), so the class goes ahead.', '%1$d people are booked (minimum %2$d), so the class goes ahead.', $people, 'olivia-studio' ), $people, $min );
+			OYS_Emails::admin_notice( sprintf( __( 'Class is on: %s', 'olivia-studio' ), $when ), $why, 'studio_minimum' );
+			OYS_Emails::teacher_notice( $s, sprintf( __( 'Class is on: %s', 'olivia-studio' ), $when ), $why );
 			do_action( 'oys_class_confirmed', (int) $s->id, $people );
 			return true;
 		}

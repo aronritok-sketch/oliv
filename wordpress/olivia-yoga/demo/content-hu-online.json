@@ -33,7 +33,8 @@
 			"cancel_extend_days": 7,
 			"schedule_empty_days": "no",
 			"weeks_ahead": 10,
-			"pass_expiry_days": 0
+			"pass_expiry_days": 0,
+			"min_auto_cancel": 0
 		},
 		"products": {
 			"online-1": {

@@ -2105,6 +2105,42 @@ test( 'minimum: too few people → cancelled with other dates; enough → the cl
 	eq( 'cancelled', OYS_Schedule::get( $empty->id )->status, 'nobody booked: cancelled' );
 } );
 
+test( 'Áron, 15 December: automatic cancelling off – every class goes ahead, the minimum stays in the texts', function () {
+	OYS_Settings::update( array( 'min_people_default' => 3, 'decide_hours_default' => 3, 'min_nudge_hours' => 12, 'min_auto_cancel' => 0 ) );
+	try {
+		$u     = make_user( 'Noa' );
+		$short = make_session( array( 'in_hours' => 2, 'location' => 'Beach' ) );
+		OYS_Bookings::book_manual( $u, $short, 'comp', false );
+		$soon  = make_session( array( 'in_hours' => 10, 'location' => 'Beach' ) );
+		OYS_Bookings::book_manual( $u, $soon, 'comp', false );
+		$empty = make_session( array( 'in_hours' => 1.5, 'location' => 'Beach' ) );
+		$log   = sent_mails( fn() => OYS_Locations::run() );
+		eq( array( 'scheduled', 1 ), array( OYS_Schedule::get( $short->id )->status, (int) OYS_Schedule::get( $short->id )->min_state ), 'one person of three: the class goes ahead' );
+		eq( 'scheduled', OYS_Schedule::get( $empty->id )->status, 'nobody booked yet: still on' );
+		eq( 0, count( array_filter( $log, fn( $m ) => get_userdata( $u )->user_email === $m['to'] ) ), 'no cancellation, no „bring a friend” email to the guest (its text says the class may be cancelled)' );
+		$studio = array_values( array_filter( $log, fn( $m ) => str_starts_with( $m['subject'], '[Studio] Class is on:' ) && str_contains( $m['subject'], 'Beach' ) ) );
+		ok( $studio && str_contains( $studio[0]['html'], 'automatic cancelling is switched off' ), 'the studio hears how many are booked, and why it still goes ahead' );
+		ok( ! array_filter( $log, fn( $m ) => str_contains( $m['subject'], 'Cancelled automatically' ) ), 'nothing cancelled' );
+		ok( str_contains( OYS_Locations::notice( OYS_Schedule::get( $soon->id ) ), 'goes ahead with 3 or more people' ), 'the booking page still says the minimum (the texts stay)' );
+		eq( 'Csak 1 fő foglalt (a minimum 3), de az automatikus lemondás ki van kapcsolva, ezért az óra megy.', OYS_I18n::with( 'hu', fn() => sprintf( _n( 'Only %1$d person is booked (minimum %2$d), but automatic cancelling is switched off, so the class goes ahead.', 'Only %1$d people are booked (minimum %2$d), but automatic cancelling is switched off, so the class goes ahead.', 1, 'olivia-studio' ), 1, 3 ) ), 'in Hungarian' );
+		// the online site: switched off once with the update; a new online site starts without it
+		require_once get_template_directory() . '/inc/demo-import.php';
+		OYS_Settings::update( array( 'min_auto_cancel' => 1 ) );
+		update_option( 'oy_edition', 'hu-online' );
+		delete_option( 'oy_min_1215_rev' );
+		$m = oy_migrate_min_1215();
+		eq( 0, (int) OYS_Settings::get( 'min_auto_cancel' ), 'oliviajoga.online: off with the update' );
+		ok( $m && ! oy_migrate_min_1215(), '… once (switched back on in the studio, it stays on)' );
+		update_option( 'oy_edition', 'fort-myers' );
+		$data = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
+		eq( 0, $data['setup']['studio']['min_auto_cancel'] ?? null, 'a new online site starts without it' );
+		ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/admin/class-admin.php' ), "name=\"min_auto_cancel\"" ), 'Studio → Locations: the switch' );
+	} finally {
+		OYS_Settings::update( array( 'min_people_default' => 2, 'min_nudge_hours' => 12, 'min_auto_cancel' => 1 ) );
+		update_option( 'oy_edition', 'fort-myers' );
+	}
+} );
+
 test( 'minimum: bring-a-friend email before the decision, once', function () {
 	OYS_Settings::update( array( 'min_people_default' => 3, 'decide_hours_default' => 3, 'min_nudge_hours' => 12 ) );
 	$u = make_user( 'Fay' );

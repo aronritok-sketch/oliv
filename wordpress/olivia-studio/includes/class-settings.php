@@ -56,6 +56,7 @@ class OYS_Settings {
 			'min_people_default'      => 2,
 			'decide_hours_default'    => 3,
 			'min_nudge_hours'         => 12,
+			'min_auto_cancel'         => 1, // Áron, 15 December: off = every class goes ahead, the minimum stays in the texts
 			'birthday_on'             => 1,
 			'birthday_percent'        => 20,
 			'birthday_days'           => 30,

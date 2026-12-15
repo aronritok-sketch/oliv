@@ -10179,3 +10179,18 @@ msgstr "Kezdés: %s"
 
 msgid "Time is up"
 msgstr "Lejárt az idő"
+
+msgid "Automatic cancelling"
+msgstr "Automatikus lemondás"
+
+msgid "Cancel a class automatically when fewer than the minimum are booked at the decision time"
+msgstr "Az óra automatikus lemondása, ha a döntés idején a minimumnál kevesebben foglaltak"
+
+msgid "Off: every class goes ahead, however many are booked. The minimum stays in the texts (booking page, emails), the studio still gets the „class is on” email at the decision time, and the „bring a friend” email does not go out."
+msgstr "Kikapcsolva: minden óra megy, akárhányan foglaltak. A minimum a szövegekben marad (foglalási oldal, levelek), a stúdió a döntés idején továbbra is megkapja az „óra megy” levelet, a „hozz egy barátot” levél pedig nem megy ki."
+
+#, php-format
+msgid "Only %1$d person is booked (minimum %2$d), but automatic cancelling is switched off, so the class goes ahead."
+msgid_plural "Only %1$d people are booked (minimum %2$d), but automatic cancelling is switched off, so the class goes ahead."
+msgstr[0] "Csak %1$d fő foglalt (a minimum %2$d), de az automatikus lemondás ki van kapcsolva, ezért az óra megy."
+msgstr[1] "Csak %1$d fő foglalt (a minimum %2$d), de az automatikus lemondás ki van kapcsolva, ezért az óra megy."
