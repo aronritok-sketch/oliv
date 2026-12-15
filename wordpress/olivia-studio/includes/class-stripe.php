@@ -277,6 +277,40 @@ class OYS_Stripe {
 		return OYS_Orders::get( $order->id );
 	}
 
+	/**
+	 * Unfinished card payments whose Stripe page has run out (Áron, 15 December: a guest's „Fizetés elkezdve” stayed so,
+	 * nothing in Stripe). The CRM's Stripe webhook listens only for completed and async payments, not for
+	 * checkout.session.expired, so an abandoned page never came back as „Félbehagyva”. Every few minutes the site asks
+	 * Stripe itself about the pending orders older than the page's life: expired → abandoned (the seat is freed), paid →
+	 * paid (a missed webhook). A session it can't read is left alone for six hours. @return int orders asked about
+	 */
+	public static function sweep( $limit = 5 ) {
+		global $wpdb;
+		$t    = OYS_Install::table( 'orders' );
+		$life = max( 30, (int) OYS_Settings::get( 'hold_minutes' ) ) + 2;
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT id, stripe_session_id FROM $t WHERE status = 'pending' AND stripe_session_id IS NOT NULL AND stripe_session_id <> '' AND created_at < %s AND created_at > %s ORDER BY id LIMIT 30",
+			oys_utc_plus( -$life * MINUTE_IN_SECONDS ),
+			oys_utc_plus( -7 * DAY_IN_SECONDS )
+		) );
+		$asked = 0;
+		foreach ( (array) $rows as $r ) {
+			if ( $asked >= $limit ) {
+				break;
+			}
+			if ( get_transient( 'oys_sweep_' . (int) $r->id ) ) {
+				continue;
+			}
+			++$asked;
+			$res = self::sync_session( (string) $r->stripe_session_id );
+			if ( is_wp_error( $res ) ) {
+				set_transient( 'oys_sweep_' . (int) $r->id, 1, 6 * HOUR_IN_SECONDS );
+				oys_log( 'Unfinished payment check failed', array( 'order' => (int) $r->id, 'error' => $res->get_error_message() ) );
+			}
+		}
+		return $asked;
+	}
+
 	/** Close an unpaid Stripe page so it can't be paid later. */
 	public static function expire_session( $order ) {
 		return self::request( 'POST', '/v1/checkout/sessions/' . rawurlencode( $order->stripe_session_id ) . '/expire', array(), '', OYS_Connect::account_for_order( $order ) );

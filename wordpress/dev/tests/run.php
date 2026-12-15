@@ -7330,6 +7330,61 @@ test( 'Áron 26 Nov: „Nincs helyszíni fizetés … online fizetés van csak. 
 	OYS_Settings::update( array( 'pay_later' => $keep ) );
 } );
 
+test( 'Áron, 15 December: an unfinished card payment does not stay „Fizetés elkezdve” for ever – the site asks Stripe', function () {
+	global $wpdb;
+	$asked = array();
+	$fake  = function ( $pre, $args, $url ) use ( &$asked ) {
+		if ( ! str_starts_with( $url, OYS_Stripe::api_base() ) || ! preg_match( '#/v1/checkout/sessions/(cs_sweep_\w+)#', $url, $m ) ) {
+			return $pre;
+		}
+		$asked[] = $m[1];
+		$code    = 200;
+		$json    = array( 'id' => $m[1], 'status' => 'open', 'payment_status' => 'unpaid' );
+		if ( 'cs_sweep_exp' === $m[1] ) {
+			$json['status'] = 'expired';
+		} elseif ( 'cs_sweep_paid' === $m[1] ) {
+			$json = array( 'id' => $m[1], 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 300000, 'payment_intent' => array( 'id' => 'pi_sweep', 'latest_charge' => array( 'receipt_url' => 'https://pay.stripe.test/r' ) ) );
+		} elseif ( 'cs_sweep_err' === $m[1] ) {
+			$code = 404;
+			$json = array( 'error' => array( 'message' => 'No such checkout.session' ) );
+		}
+		return array( 'headers' => array(), 'body' => wp_json_encode( $json ), 'response' => array( 'code' => $code, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+	};
+	add_filter( 'pre_http_request', $fake, 4, 3 );
+	$t     = OYS_Install::table( 'orders' );
+	$order = function ( $cs, $minutes_ago ) use ( $wpdb, $t ) {
+		$u  = make_user( 'Sweep' );
+		$s  = make_session();
+		$id = OYS_Orders::create( array( 'user_id' => $u, 'type' => 'dropin', 'session_id' => $s->id, 'amount_cents' => 300000 ) );
+		OYS_Bookings::hold( $u, $s, $id );
+		OYS_Orders::update( $id, array( 'stripe_session_id' => $cs ) );
+		$wpdb->update( $t, array( 'created_at' => oys_utc_plus( -$minutes_ago * MINUTE_IN_SECONDS ) ), array( 'id' => $id ) );
+		delete_transient( 'oys_sweep_' . $id );
+		return $id;
+	};
+	$exp  = $order( 'cs_sweep_exp', 40 );
+	$paid = $order( 'cs_sweep_paid', 40 );
+	$err  = $order( 'cs_sweep_err', 40 );
+	$open = $order( 'cs_sweep_new', 8 ); // the guest may still be typing her card
+	$old  = $order( 'cs_sweep_old', 60 * 24 * 10 );
+	OYS_Stripe::sweep( 10 );
+	eq( 'expired', OYS_Orders::get( $exp )->status, 'the Stripe page ran out → „Félbehagyva”' );
+	eq( array(), array_filter( OYS_Bookings::for_order( $exp ), fn( $b ) => 'pending' === $b->status ), '… and her seat is free' );
+	ok( 'paid' === OYS_Orders::get( $paid )->status && 'pi_sweep' === OYS_Orders::get( $paid )->stripe_payment_intent, 'a payment whose webhook got lost is booked as paid' );
+	ok( 'pending' === OYS_Orders::get( $open )->status && ! in_array( 'cs_sweep_new', $asked, true ), 'an 8-minute-old one is not asked about: the page is still open' );
+	ok( ! in_array( 'cs_sweep_old', $asked, true ), 'nothing older than a week' );
+	eq( 'pending', OYS_Orders::get( $err )->status, 'a session Stripe can\'t find stays as it is' );
+	$asked = array();
+	OYS_Stripe::sweep( 10 );
+	ok( ! in_array( 'cs_sweep_err', $asked, true ) && ! in_array( 'cs_sweep_exp', $asked, true ), '… and is not asked again every five minutes; the finished ones are not asked again' );
+	ok( false !== has_action( 'oys_frequent', array( 'OYS_Cron', 'frequent' ) ) && str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-cron.php' ), 'OYS_Stripe::sweep()' ), 'it runs with the five-minute jobs' );
+	remove_filter( 'pre_http_request', $fake, 4 );
+	foreach ( array( $exp, $paid, $err, $open, $old ) as $id ) {
+		delete_transient( 'oys_sweep_' . $id );
+		$wpdb->update( $t, array( 'status' => 'failed' ), array( 'id' => $id, 'status' => 'pending' ) );
+	}
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

@@ -37,6 +37,7 @@ class OYS_Cron {
 
 	public static function frequent() {
 		OYS_Bookings::expire_holds();
+		OYS_Stripe::sweep(); // unfinished payments: ask Stripe, the CRM doesn't pass on expired pages
 		self::send_reminders();
 		self::send_join_reminders();
 		OYS_Locations::run();

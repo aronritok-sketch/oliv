@@ -2832,6 +2832,20 @@
     új szoba (`-r1`, `-r2`), a résztvevők 4 mp-en belül követték, a felvétel végig ment. A végén egy darab felvétel a
     szerveren: kész, 452 darabból, 90 perc 17 mp (ffprobe), a böngésző memóriája végig ~10–11 MB, JS-hiba nincs.
     A valódi LiveKit-átvitelt ez nem méri: azt a laborban (Élő óra teszt) kell egyszer végigvinni.
+- **2026-12-15 – A félbehagyott kártyás fizetés nem marad örökre „Fizetés elkezdve” (olivia-studio 1.34.22,
+  oliviajoga.online 3.12.81).** Áron: egy vendég elkezdte a fizetést, a Stúdióban „Fizetés elkezdve” állt, a Stripe-ban
+  nem látszott semmi. Ok: a Stripe a fizetési oldal megnyitásakor még nem hoz létre tranzakciót (csak a Fizetés
+  gombra), és a CRM Stripe-webhookja csak a `checkout.session.completed`, `…async_payment_succeeded` és
+  `…async_payment_failed` eseményre figyel, a `checkout.session.expired`-re nem – így a lejárt oldal sosem jött vissza
+  „Félbehagyva” állapotként (a helyet a saját időzítőnk 35 perc után amúgy is felszabadította).
+  - **Javítás az oldalon (a CRM-hez nem kellett nyúlni):** `OYS_Stripe::sweep()` az 5 perces cronban a fizetési oldal
+    élettartamánál (`hold_minutes` + 2 perc) régebbi, legfeljebb egyhetes „pending” rendelésekről megkérdezi a
+    Stripe-ot (a CRM-en át, `GET /v1/checkout/sessions/{id}`, ez engedett): lejárt → „Félbehagyva” (Stúdió:
+    „Félbehagyott fizetés”), fizetett → „Fizetve” (elveszett webhook pótlása). Amit a Stripe nem talál, azt 6 óráig
+    nem kérdezi újra. Futásonként legfeljebb 5 rendelés.
+  - Ha egyszer a CRM webhookjára is felkerül a `checkout.session.expired`, az is működik (az oldal már kezeli), de nem
+    szükséges.
+  - Tesztek: PHP 2244 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
