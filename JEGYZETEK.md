@@ -2869,6 +2869,25 @@
   is felajánlja a mentést. Az üdvözlő „Válassz jelszót” oldal a saját „mutasd gépelés közben” kapcsolóját tartja
   (`data-oys-eye="0"`). `oys.js` + `oys.css` (`.oys-pw`, `.oys-pw__eye`, 44 px). Próba: WebKit iPhone 13 10/10,
   PHP 2263 sikeres, 0 hibás.
+- **2026-12-15 – Nincs „eljött / nem jött el”: Olívia szerkeszti a névsort (olivia-studio 1.34.26, oliviajoga.online
+  3.12.85).** Áron (a Stúdió óra-lapjáról készült fotó alapján): „ez most így teljesen értelmetlen, mert automatikusan
+  vonódik le a bérletből az alkalom a szabályok szerint … legyen egy funkció, hogy editálni tudja Olivia a névsort …
+  mert van, aki majd Messengeren fog neki írni, vagy bárhol máshol jelez, hogy nem tud jönni”.
+  - **Stúdió-app, óra lapja:** kikerült a „0 eljött · 0 nem jött el” számláló, a ✓ / ✕ gombok, a „Mindenki itt volt”
+    és az „óra után 3 órával magától kitöltődik” szöveg. Helyette: „N foglalva”, és minden név mellett
+    **„Lemondás”** → megerősítés: „Lemondod X foglalását?”, alatta mit mond a szabály (időben: visszakapja az alkalmat;
+    későn: levonódik), késői lemondásnál **„Mégis visszakapja az alkalmat”** pipa, „Erről e-mailt kap.”, „Lemondom” /
+    „Mégse”. Utána: „Lemondva. Az alkalom visszakerült a bérletére.” stb. A „Valaki hozzáadása” maradt.
+  - **Szerver:** `OYS_Bookings::cancel( …, array( 'staff' => true, 'forgive' => … ) )` – a lemondási szabály dönt, mintha
+    a vendég mondta volna le; a stúdió az óra kezdete után és a (régi, automatikus) jelölés után is lemondhat; a vendég a
+    szokásos lemondó e-mailt kapja, Olívia nem kap „X lemondta” értesítést a saját lépéséről.
+    `OYS_Hub_Classes::cancel()` + `POST …/hub/class/{id}/cancel`.
+  - Kikerült: a Ma fül „Óra után: ki jött el?” blokkja, a naptár „3 jelöletlen / 4-ből 4 eljött” címkéi, az óra utáni
+    „Ki jött el?” értesítés (és a kapcsolója), a reggeli összefoglaló „kitöltendő jelenléti ív” része.
+  - Asztali névsor (Stúdió → Névsorok): az „Itt van / Nem jött el” helyett ugyanez a lemondás („Mégis visszakapja” pipa
+    késői lemondásnál). Súgó: „Az óra névsora: lemondás, hozzáadás”.
+  - A háttérben a régi automatikus jelölés (élő terem alapján) a kimutatásokhoz megmaradt, a felületen nem látszik.
+  - Próba: WebKit iPhone 13 7/7, PHP 2289 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

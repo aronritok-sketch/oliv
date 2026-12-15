@@ -10266,3 +10266,48 @@ msgstr "Jelszó megjelenítése"
 
 msgid "Hide password"
 msgstr "Jelszó elrejtése"
+
+msgid "With their pass if they have one (one class is used), else to pay at the studio."
+msgstr "A bérletével, ha van neki (egy alkalom levonódik), különben a helyszínen fizet."
+
+msgid "Cancel %s's booking?"
+msgstr "Lemondod %s foglalását?"
+
+msgid "In time (at least %d hours before the class): the class goes back to them."
+msgstr "Időben van (legalább %d órával az óra előtt): visszakapja az alkalmat."
+
+msgid "Late (less than %d hours before the class): by the rules the class is used up."
+msgstr "Késői lemondás (kevesebb mint %d órával az óra előtt): a szabály szerint az alkalom levonódik."
+
+msgid "Give the class back anyway"
+msgstr "Mégis visszakapja az alkalmat"
+
+msgid "They get an email about it."
+msgstr "Erről e-mailt kap."
+
+msgid "Cancel the booking"
+msgstr "Lemondom"
+
+msgid "Keep it"
+msgstr "Mégse"
+
+msgid "Someone wrote or called that they can't come? Cancel their booking here. The cancellation rules decide whether the class goes back to them, as if they had cancelled themselves – and you can give it back anyway."
+msgstr "Valaki írt vagy telefonált, hogy nem tud jönni (Messenger, SMS, bárhol)? Itt lemondhatod helyette. A lemondási szabály dönti el, visszakapja-e az alkalmat, mintha ő maga mondta volna le – de késői lemondásnál is visszaadhatod."
+
+msgid "Cancelled. The class is back on their pass."
+msgstr "Lemondva. Az alkalom visszakerült a bérletére."
+
+msgid "Cancelled. They got a class credit instead."
+msgstr "Lemondva. Kapott helyette egy alkalmat."
+
+msgid "Cancelled. It does not count towards their membership."
+msgstr "Lemondva. Nem számít bele a tagságába."
+
+msgid "Cancelled. The card payment is being refunded."
+msgstr "Lemondva. A kártyás fizetést visszautaljuk."
+
+msgid "Cancelled. By the rules the class is used up."
+msgstr "Lemondva. A szabály szerint az alkalom levonódott."
+
+msgid "Cancel this booking? They get an email about it."
+msgstr "Lemondod ezt a foglalást? Erről e-mailt kap."

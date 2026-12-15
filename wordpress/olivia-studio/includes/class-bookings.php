@@ -572,12 +572,15 @@ class OYS_Bookings {
 	 * Cancel a booking. Cancelling the customer's own row cancels their guests too;
 	 * a guest row can also be cancelled on its own.
 	 * $opts: by_studio (bool) — the studio cancelled, so the class always comes back;
+	 *        staff (bool) — the studio cancels for the customer (they wrote on Messenger, called…): the cancellation
+	 *        rules decide as if they had done it, also after the class has started or been marked (Áron, 15 December);
+	 *        forgive (bool) — with staff: the class comes back even if it is late;
 	 *        reason (string); notify (bool, default true);
 	 *        email (template key instead of the default), email_extra (html added to the email)
 	 * @return string|WP_Error outcome of the row: returned | credit | membership | late | none
 	 */
 	public static function cancel( $booking_id, array $opts = array() ) {
-		$opts    = wp_parse_args( $opts, array( 'by_studio' => false, 'reason' => '', 'notify' => true, 'email' => '', 'email_extra' => '' ) );
+		$opts    = wp_parse_args( $opts, array( 'by_studio' => false, 'staff' => false, 'forgive' => false, 'reason' => '', 'notify' => true, 'email' => '', 'email_extra' => '' ) );
 		$booking = self::get( $booking_id );
 		if ( ! $booking ) {
 			return new WP_Error( 'oys_missing', __( 'Booking not found.', 'olivia-studio' ) );
@@ -586,17 +589,18 @@ class OYS_Bookings {
 			self::abandon_unfinished( $booking->user_id, $booking->session_id );
 			return 'none';
 		}
-		if ( 'confirmed' !== $booking->status ) {
+		$live = $opts['staff'] ? array( 'confirmed', 'attended', 'no_show' ) : array( 'confirmed' );
+		if ( ! in_array( $booking->status, $live, true ) ) {
 			return new WP_Error( 'oys_state', __( 'This booking can no longer be cancelled.', 'olivia-studio' ) );
 		}
 		$session = OYS_Schedule::get( $booking->session_id );
-		if ( ! $opts['by_studio'] && oys_ts( $session->starts_at ) < time() ) {
+		if ( ! $opts['by_studio'] && ! $opts['staff'] && oys_ts( $session->starts_at ) < time() ) {
 			return new WP_Error( 'oys_started', __( 'This class has already started.', 'olivia-studio' ) );
 		}
-		$on_time  = $opts['by_studio'] || self::in_cancel_window( $booking, $session );
+		$on_time  = $opts['by_studio'] || ( $opts['staff'] && $opts['forgive'] ) || self::in_cancel_window( $booking, $session );
 		$rows     = array( $booking );
 		if ( ! $booking->guest_of ) {
-			$rows = array_merge( $rows, self::guests_of( $booking->id, array( 'confirmed', 'pending' ) ) );
+			$rows = array_merge( $rows, self::guests_of( $booking->id, array_merge( $live, array( 'pending' ) ) ) );
 		}
 		$outcomes = array();
 		foreach ( $rows as $b ) {
@@ -607,7 +611,7 @@ class OYS_Bookings {
 			$outcomes[ $b->id ] = self::cancel_row( $b, $session, $on_time );
 		}
 		if ( $opts['notify'] ) {
-			OYS_Emails::booking_cancelled( $booking_id, $outcomes[ $booking_id ], $opts['by_studio'], $opts['reason'], array_keys( $outcomes ), $opts['email'], $opts['email_extra'] );
+			OYS_Emails::booking_cancelled( $booking_id, $outcomes[ $booking_id ], $opts['by_studio'], $opts['reason'], array_keys( $outcomes ), $opts['email'], $opts['email_extra'], $opts['staff'] );
 		}
 		foreach ( $outcomes as $id => $outcome ) {
 			do_action( 'oys_booking_cancelled', $id, $outcome );

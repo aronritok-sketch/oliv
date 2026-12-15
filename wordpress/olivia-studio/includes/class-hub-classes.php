@@ -100,7 +100,7 @@ class OYS_Hub_Classes {
 			'now'      => time() >= oys_ts( $s->starts_at ) - 15 * MINUTE_IN_SECONDS && time() <= oys_ts( $s->ends_at ),
 			'here'     => $tally['attended'],
 			'missed'   => $tally['no_show'],
-			'open'     => $over ? $tally['confirmed'] : 0, // still to mark
+			'open'     => 0, // no attendance to mark any more (Áron, 15 December): the pass rules count the class
 		);
 	}
 
@@ -113,20 +113,12 @@ class OYS_Hub_Classes {
 		return $out;
 	}
 
-	/** Classes over in the last two days with someone not marked yet: the „after class” to-dos on Today. */
+	/**
+	 * The „after class: who came?” to-dos on Today – none any more (Áron, 15 December: „ez most így teljesen
+	 * értelmetlen, mert automatikusan vonódik le a bérletből az alkalom a szabályok szerint”). Kept for the callers (Today, the morning summary).
+	 */
 	public static function to_mark() {
-		$list = OYS_Schedule::query( array( 'from' => oys_utc_plus( -2 * DAY_IN_SECONDS ), 'to' => oys_now(), 'status' => 'scheduled' ) );
-		$out  = array();
-		foreach ( $list as $s ) {
-			if ( oys_ts( $s->ends_at ) <= time() && OYS_Hub::can_session( $s ) ) {
-				$c = self::card( $s );
-				if ( $c['open'] ) {
-					$c['day'] = oys_date( $s->starts_at, 'D M j' );
-					$out[]    = $c;
-				}
-			}
-		}
-		return $out;
+		return array();
 	}
 
 	/* ---------- The attendance sheet ---------- */
@@ -137,6 +129,7 @@ class OYS_Hub_Classes {
 		$labels = OYS_Bookings::paid_with_labels();
 		$people = array();
 		$rows   = OYS_Bookings::for_session( $s->id, array( 'confirmed', 'attended', 'no_show' ) );
+		$hours  = 'private' === $s->kind ? (int) OYS_Settings::get( 'private_cancel_hours' ) : (int) OYS_Settings::get( 'cancel_hours' );
 		$visits = self::visits( $s, array_map( fn( $b ) => (int) $b->user_id, array_filter( $rows, fn( $b ) => ! $b->guest_of ) ) );
 		foreach ( $rows as $b ) {
 			$pass = '';
@@ -158,6 +151,8 @@ class OYS_Hub_Classes {
 				'visit'   => $b->guest_of ? '' : ( $visits[ (int) $b->user_id ] ?? array( 'first' => true, 'line' => __( 'First class', 'olivia-studio' ), 'away' => false ) )['line'],
 				'first'   => ! $b->guest_of && ( $visits[ (int) $b->user_id ]['first'] ?? true ),
 				'away'    => ! $b->guest_of && ( $visits[ (int) $b->user_id ]['away'] ?? false ),
+				// cancelling for them: would the rules give the class back? („late”: no, unless she gives it back anyway)
+				'late'    => ! OYS_Bookings::in_cancel_window( $b, $s ),
 			);
 		}
 		$tally = self::tally( $s->id );
@@ -173,6 +168,8 @@ class OYS_Hub_Classes {
 			'tally'   => $tally,
 			'waitlist' => count( OYS_Bookings::waitlist( $s->id ) ),
 			'auto'    => (int) OYS_Settings::get( 'auto_attendance_hours' ),
+			'hours'   => $hours,
+			'canCancel' => 'scheduled' === $s->status && oys_ts( $s->ends_at ) > time() - 2 * DAY_IN_SECONDS,
 			'canAdd'  => 'scheduled' === $s->status && oys_ts( $s->ends_at ) > time() - 2 * DAY_IN_SECONDS,
 		);
 	}
@@ -232,6 +229,31 @@ class OYS_Hub_Classes {
 		}
 		OYS_Bookings::leave_waitlist( $user_id, $s->id );
 		return true;
+	}
+
+	/**
+	 * Someone wrote on Messenger, called, told her after class: the teacher takes them off the list (Áron, 15 December:
+	 * „legyen egy funkció, hogy editálni tudja Olivia a névsort”). The cancellation rules decide as if they had cancelled
+	 * themselves (in time: the class comes back; late: it is used up), unless she gives it back anyway ($forgive). They
+	 * get the usual cancellation email. @return string|WP_Error what happened, in words
+	 */
+	public static function cancel( $s, $booking_id, $forgive = false ) {
+		$b = OYS_Bookings::get( (int) $booking_id );
+		if ( ! $b || (int) $b->session_id !== (int) $s->id || ! in_array( $b->status, array( 'confirmed', 'attended', 'no_show' ), true ) ) {
+			return new WP_Error( 'oys_hub', __( 'This booking is not in this class.', 'olivia-studio' ), array( 'status' => 400 ) );
+		}
+		$out = OYS_Bookings::cancel( $b->id, array( 'staff' => true, 'forgive' => (bool) $forgive ) );
+		if ( is_wp_error( $out ) ) {
+			return $out;
+		}
+		$words = array(
+			'returned'   => __( 'Cancelled. The class is back on their pass.', 'olivia-studio' ),
+			'credit'     => __( 'Cancelled. They got a class credit instead.', 'olivia-studio' ),
+			'membership' => __( 'Cancelled. It does not count towards their membership.', 'olivia-studio' ),
+			'refunded'   => __( 'Cancelled. The card payment is being refunded.', 'olivia-studio' ),
+			'late'       => __( 'Cancelled. By the rules the class is used up.', 'olivia-studio' ),
+		);
+		return $words[ $out ] ?? __( 'Cancelled.', 'olivia-studio' );
 	}
 
 	/** Mark one booking (or a guest) of the class. */
@@ -440,6 +462,7 @@ class OYS_Hub_Classes {
 		register_rest_route( $ns, '/hub/class/(?P<id>\d+)', array( 'methods' => 'GET', 'permission_callback' => $can, 'callback' => array( __CLASS__, 'rest_sheet' ) ) );
 		register_rest_route( $ns, '/hub/class/(?P<id>\d+)/mark', array( 'methods' => 'POST', 'permission_callback' => $can, 'callback' => array( __CLASS__, 'rest_mark' ) ) );
 		register_rest_route( $ns, '/hub/class/(?P<id>\d+)/add', array( 'methods' => 'POST', 'permission_callback' => $can, 'callback' => array( __CLASS__, 'rest_add' ) ) );
+		register_rest_route( $ns, '/hub/class/(?P<id>\d+)/cancel', array( 'methods' => 'POST', 'permission_callback' => $can, 'callback' => array( __CLASS__, 'rest_cancel' ) ) );
 		register_rest_route( $ns, '/hub/class/(?P<id>\d+)/collect', array( 'methods' => 'POST', 'permission_callback' => $can, 'callback' => array( __CLASS__, 'rest_collect' ) ) );
 		register_rest_route( $ns, '/hub/reports', array( 'methods' => 'GET', 'permission_callback' => $manage, 'callback' => fn( WP_REST_Request $r ) => self::report( (string) $r->get_param( 'month' ) ) ) );
 	}
@@ -486,6 +509,18 @@ class OYS_Hub_Classes {
 		}
 		$res = self::add( $s, $uid );
 		return is_wp_error( $res ) ? $res : self::sheet( OYS_Schedule::get( $s->id ) );
+	}
+
+	public static function rest_cancel( WP_REST_Request $req ) {
+		$s = self::session_req( $req );
+		if ( is_wp_error( $s ) ) {
+			return $s;
+		}
+		if ( ! self::sheet( $s )['canCancel'] ) {
+			return new WP_Error( 'oys_hub', __( 'This class is closed.', 'olivia-studio' ), array( 'status' => 400 ) );
+		}
+		$done = self::cancel( $s, (int) $req->get_param( 'booking' ), (bool) $req->get_param( 'forgive' ) );
+		return is_wp_error( $done ) ? $done : array_merge( self::sheet( OYS_Schedule::get( $s->id ) ), array( 'done' => $done ) );
 	}
 
 	public static function rest_collect( WP_REST_Request $req ) {

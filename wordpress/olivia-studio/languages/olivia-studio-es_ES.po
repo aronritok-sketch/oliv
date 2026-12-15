@@ -6013,3 +6013,48 @@ msgstr "Mostrar contraseña"
 
 msgid "Hide password"
 msgstr "Ocultar contraseña"
+
+msgid "With their pass if they have one (one class is used), else to pay at the studio."
+msgstr "Con su bono si tiene (se usa una clase); si no, paga en el estudio."
+
+msgid "Cancel %s's booking?"
+msgstr "¿Cancelar la reserva de %s?"
+
+msgid "In time (at least %d hours before the class): the class goes back to them."
+msgstr "A tiempo (al menos %d horas antes de la clase): recupera la clase."
+
+msgid "Late (less than %d hours before the class): by the rules the class is used up."
+msgstr "Tarde (menos de %d horas antes de la clase): según las reglas, la clase se consume."
+
+msgid "Give the class back anyway"
+msgstr "Devolverle la clase de todos modos"
+
+msgid "They get an email about it."
+msgstr "Recibirá un correo."
+
+msgid "Cancel the booking"
+msgstr "Cancelar la reserva"
+
+msgid "Keep it"
+msgstr "Mantener"
+
+msgid "Someone wrote or called that they can't come? Cancel their booking here. The cancellation rules decide whether the class goes back to them, as if they had cancelled themselves – and you can give it back anyway."
+msgstr "¿Alguien escribió o llamó que no puede venir? Cancela su reserva aquí. Las reglas de cancelación deciden si recupera la clase, como si hubiera cancelado él mismo, y puedes devolvérsela de todos modos."
+
+msgid "Cancelled. The class is back on their pass."
+msgstr "Cancelada. La clase vuelve a su bono."
+
+msgid "Cancelled. They got a class credit instead."
+msgstr "Cancelada. Recibió un crédito de clase."
+
+msgid "Cancelled. It does not count towards their membership."
+msgstr "Cancelada. No cuenta para su membresía."
+
+msgid "Cancelled. The card payment is being refunded."
+msgstr "Cancelada. Se está reembolsando el pago con tarjeta."
+
+msgid "Cancelled. By the rules the class is used up."
+msgstr "Cancelada. Según las reglas, la clase se consume."
+
+msgid "Cancel this booking? They get an email about it."
+msgstr "¿Cancelar esta reserva? Recibirá un correo."

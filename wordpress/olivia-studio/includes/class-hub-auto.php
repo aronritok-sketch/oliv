@@ -6,7 +6,7 @@
  *
  * On the teacher's phone (push, OYS_Studio_App; each can be switched off in Hub → My settings):
  * - a booking, a cancellation, someone on the waitlist (push_bookings);
- * - the class is over: „who came?” – opens the attendance sheet (push_sheet), 10–70 minutes after the end, once;
+ * - (until 15 December: „who came?” after the class – no more; the pass rules count the class);
  * - every morning around 7:30 the day: classes, who's booked, what is waiting, yesterday's attendance (push_daily).
  * To the customers (emails, editable and switched off by default in Studio → Emails):
  * - we_miss_you: came regularly, not in the last 30 days, nothing booked – once in 60 days;
@@ -95,22 +95,12 @@ class OYS_Hub_Auto {
 		self::morning();
 	}
 
-	/** 10–70 minutes after a class with people still to mark: once, „who came?” → the attendance sheet. */
+	/**
+	 * (Before 15 December) 10–70 minutes after a class: „who came?” → the attendance sheet. Not sent any more: nothing
+	 * to mark, the pass rules count the class (Áron, 15 December).
+	 */
 	public static function sheet_reminders() {
-		foreach ( OYS_Schedule::query( array( 'from' => oys_utc_plus( -6 * HOUR_IN_SECONDS ), 'to' => oys_now(), 'status' => 'scheduled' ) ) as $s ) {
-			$end = oys_ts( $s->ends_at );
-			if ( $end > time() - 10 * MINUTE_IN_SECONDS || $end < time() - 70 * MINUTE_IN_SECONDS || get_option( 'oys_sheet_pushed_' . (int) $s->id ) ) {
-				continue;
-			}
-			$open = count( OYS_Bookings::for_session( $s->id, array( 'confirmed' ) ) );
-			update_option( 'oys_sheet_pushed_' . (int) $s->id, time(), false );
-			if ( ! $open ) {
-				continue;
-			}
-			foreach ( self::listeners( $s, 'push_sheet' ) as $uid ) {
-				OYS_Studio_App::notify( $uid, sprintf( __( 'Class over: %s', 'olivia-studio' ), oys_session_title( $s ) ), sprintf( _n( 'Who came? %d person to mark – one tap each.', 'Who came? %d people to mark – one tap each.', $open, 'olivia-studio' ), $open ), OYS_Studio_App::url( 's' . (int) $s->id ), 's' . (int) $s->id );
-			}
-		}
+		return;
 	}
 
 	/** Around 7:30 in the morning (studio time), once a day: the day ahead and what is waiting. */

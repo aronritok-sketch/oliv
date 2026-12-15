@@ -373,7 +373,7 @@
 		w.days.forEach( ( d ) => {
 			h += '<section class="hub-day' + ( d.today ? ' is-today' : '' ) + ( d.classes.length ? '' : ' is-empty' ) + '"><h2 class="hub-day__h"><b>' + esc( d.name ) + '</b><span>' + esc( d.day ) + '</span></h2>';
 			h += d.classes.length ? d.classes.map( ( c ) => {
-				const state = c.over ? ( c.open ? '<i class="hub-tag hub-tag--warn">' + esc( fmt( T.toMark, c.open ) ) + '</i>' : '<i class="hub-tag hub-tag--ok">' + esc( fmt( T.came, c.here, c.booked ) ) + '</i>' ) : ( c.now ? '<i class="hub-tag hub-tag--hot">LIVE</i>' : '' );
+				const state = c.now ? '<i class="hub-tag hub-tag--hot">LIVE</i>' : ''; // no „who came?” any more (Áron, 15 December)
 				return '<button type="button" class="hub-wclass' + ( c.over ? ' is-over' : '' ) + '" data-sheet="' + c.id + '"><span class="hub-wclass__time">' + esc( c.time ) + '</span><span class="hub-wclass__body"><b>' + esc( c.title ) + '</b><small>' + esc( fmt( T.booked, c.booked, c.capacity ) ) + '</small></span>' + state + '</button>';
 			} ).join( '' ) : '<p class="hub-day__none">' + esc( T.noClassDay ) + '</p>';
 			h += '</section>';
@@ -383,7 +383,8 @@
 		$$( '[data-sheet]', p ).forEach( ( b ) => b.addEventListener( 'click', () => openSheet( parseInt( b.dataset.sheet, 10 ) ) ) );
 	}
 
-	/* ---------- The attendance sheet (a class's list, after class one tap per person) ---------- */
+	/* ---------- A class's list: who is booked, and the teacher edits it (Áron, 15 December: no „came / did not come” –
+	   the pass rules count the class; someone writes on Messenger that they can't come → she cancels them here) ---------- */
 	async function openSheet( id ) {
 		let el = document.querySelector( '.hub-sheet--class' );
 		if ( ! el ) {
@@ -422,23 +423,29 @@
 			const sub = [ p.first ? '' : p.visit, p.due ? '' : p.paid, p.pass, p.due ? fmt( T.dueHere, p.due ) : '' ].filter( Boolean ).join( ' · ' );
 			const badge = p.first ? ' <i class="hub-tag hub-tag--hot">' + esc( T.firstClass ) + '</i>' : ( p.away ? ' <i class="hub-tag hub-tag--warn">' + esc( T.wasAway ) + '</i>' : '' );
 			const room = null === p.joined ? '' : ( p.joined ? '<i class="hub-tag hub-tag--ok">' + esc( T.wasInRoom ) + '</i>' : ( d.over ? '<i class="hub-tag">' + esc( T.notInRoom ) + '</i>' : '' ) );
-			return '<li class="hub-att is-' + esc( p.status ) + '">' +
+			return '<li class="hub-att">' +
 				'<div class="hub-att__who">' + ( p.user ? '<button type="button" class="hub-att__name" data-person="' + p.user + '">' + esc( p.name ) + '</button>' : '<b class="hub-att__name">' + esc( p.name ) + '</b>' ) +
 				( p.health ? ' <i class="hub-flag" title="' + esc( p.health ) + '">' + esc( T.health ) + '</i>' : '' ) + badge + room +
 				'<small>' + esc( sub ) + '</small>' + ( p.health ? '<small class="hub-att__health">' + esc( p.health ) + '</small>' : '' ) + '</div>' +
 				'<div class="hub-att__do" role="group">' +
-				'<button type="button" class="hub-att__btn hub-att__btn--here' + ( 'attended' === p.status ? ' is-on' : '' ) + '" data-mark="' + p.booking + '" data-st="' + ( 'attended' === p.status ? 'confirmed' : 'attended' ) + '">' + icon( 'check' ) + '<span>' + esc( T.here ) + '</span></button>' +
-				'<button type="button" class="hub-att__btn hub-att__btn--miss' + ( 'no_show' === p.status ? ' is-on' : '' ) + '" data-mark="' + p.booking + '" data-st="' + ( 'no_show' === p.status ? 'confirmed' : 'no_show' ) + '">' + icon( 'x' ) + '<span>' + esc( T.missed ) + '</span></button>' +
 				( p.due ? '<button type="button" class="hub-att__btn hub-att__btn--pay" data-collect="' + p.booking + '">' + icon( 'card' ) + '<span>' + esc( T.paidCash ) + '</span></button>' : '' ) +
-				'</div></li>';
+				( d.canCancel ? '<button type="button" class="hub-att__btn hub-att__btn--cancel" data-cancel="' + p.booking + '" aria-expanded="false">' + icon( 'x' ) + '<span>' + esc( T.cancelBk ) + '</span></button>' : '' ) +
+				'</div>' +
+				( d.canCancel ? '<div class="hub-att__ask" data-ask="' + p.booking + '" hidden>' +
+					'<p class="hub-att__q">' + esc( fmt( T.cancelAsk, p.name ) ) + '</p>' +
+					'<p class="hub-small">' + esc( fmt( p.late ? T.cancelLate : T.cancelOnTime, d.hours ) ) + '</p>' +
+					( p.late ? '<label class="hub-check"><input type="checkbox" data-forgive> <span>' + esc( T.cancelForgive ) + '</span></label>' : '' ) +
+					'<p class="hub-muted hub-small">' + esc( T.cancelMail ) + '</p>' +
+					'<p class="hub-row"><button type="button" class="hub-btn hub-btn--danger" data-cancel-go="' + p.booking + '">' + esc( T.cancelGo ) + '</button> <button type="button" class="hub-btn hub-btn--ghost" data-cancel-keep="' + p.booking + '">' + esc( T.cancelKeep ) + '</button></p>' +
+				'</div>' : '' ) +
+				'</li>';
 		};
 		requestAnimationFrame( () => nudge( $( '.hub-sheet__box', el ) ) );
 		el.innerHTML = '<div class="hub-sheet__box hub-sheet__box--wide">' +
 			'<header class="hub-sheet__head"><div><h2>' + esc( d.title ) + '</h2><p class="hub-muted">' + esc( d.when ) + '</p></div><button type="button" class="hub-btn hub-btn--icon" data-close aria-label="' + esc( T.close ) + '">' + icon( 'x' ) + '</button></header>' +
-			'<div class="hub-tally"><span class="is-here"><b>' + ( t.attended || 0 ) + '</b>' + esc( T.cameN ) + '</span><span class="is-miss"><b>' + ( t.no_show || 0 ) + '</b>' + esc( T.missedN ) + '</span><span><b>' + ( t.confirmed || 0 ) + '</b>' + esc( d.over ? T.unmarked : T.bookedN ) + '</span>' + ( d.waitlist ? '<span><b>' + d.waitlist + '</b>' + esc( T.waitingN ) + '</span>' : '' ) + '</div>' +
-			( d.people.length && t.confirmed && d.started ? '<p class="hub-row"><button type="button" class="hub-btn hub-btn--primary" data-all="attended">' + icon( 'check' ) + esc( T.allHere ) + '</button></p>' : '' ) +
+			'<div class="hub-tally"><span><b>' + ( ( t.confirmed || 0 ) + ( t.attended || 0 ) + ( t.no_show || 0 ) ) + '</b>' + esc( T.bookedN ) + '</span>' + ( d.waitlist ? '<span><b>' + d.waitlist + '</b>' + esc( T.waitingN ) + '</span>' : '' ) + '</div>' +
 			( d.people.length ? '<ul class="hub-atts">' + d.people.map( row ).join( '' ) + '</ul>' : '<p class="hub-muted">' + esc( T.nobody ) + '</p>' ) +
-			( d.auto && ! d.over ? '<p class="hub-muted hub-small">' + esc( fmt( d.live ? T.autoLive : T.autoPlain, d.auto ) ) + '</p>' : '' ) +
+			( d.people.length && d.canCancel ? '<p class="hub-muted hub-small">' + esc( T.cancelHelp ) + '</p>' : '' ) +
 			( d.canAdd ? '<details class="hub-addp"><summary class="hub-btn hub-btn--ghost">' + icon( 'plus' ) + esc( T.addPerson ) + '</summary><p class="hub-muted hub-small">' + esc( T.addHelp ) + '</p><label class="hub-search">' + icon( 'search' ) + '<input type="search" placeholder="' + esc( T.findCustomer ) + '" data-addfind aria-label="' + esc( T.addPerson ) + '"></label><ul class="hub-found" data-addfound></ul></details>' : '' ) +
 			'<p class="hub-row hub-sheet__links">' + ( d.live ? '<a class="hub-btn" href="' + esc( d.live ) + '" target="_blank" rel="noopener">' + icon( 'video' ) + esc( T.room ) + '</a><button type="button" class="hub-btn" data-chat="' + d.id + '">' + icon( 'chat' ) + esc( T.chat ) + '</button>' : '' ) +
 			'<a class="hub-btn hub-btn--ghost" href="' + esc( d.roster ) + '">' + icon( 'list' ) + esc( T.fullRoster ) + '</a></p></div>';
@@ -449,8 +456,36 @@
 				toast( e.message, true );
 			}
 		};
-		$$( '[data-mark]', el ).forEach( ( b ) => b.addEventListener( 'click', () => send( 'mark', { booking: parseInt( b.dataset.mark, 10 ), status: b.dataset.st } ) ) );
-		$$( '[data-all]', el ).forEach( ( b ) => b.addEventListener( 'click', () => send( 'mark', { all: 1, status: b.dataset.all } ) ) );
+		// taking someone off the list: ask first, say what the rules do, then cancel (the guest gets the usual email)
+		$$( '[data-cancel]', el ).forEach( ( b ) => b.addEventListener( 'click', () => {
+			const ask = $( '[data-ask="' + b.dataset.cancel + '"]', el );
+			$$( '[data-ask]', el ).forEach( ( a ) => {
+				if ( a !== ask ) {
+					a.hidden = true;
+				}
+			} );
+			$$( '[data-cancel]', el ).forEach( ( x ) => x.setAttribute( 'aria-expanded', x === b && ask.hidden ? 'true' : 'false' ) );
+			ask.hidden = ! ask.hidden;
+		} ) );
+		$$( '[data-cancel-keep]', el ).forEach( ( b ) => b.addEventListener( 'click', () => {
+			$( '[data-ask="' + b.dataset.cancelKeep + '"]', el ).hidden = true;
+			const c = $( '[data-cancel="' + b.dataset.cancelKeep + '"]', el );
+			if ( c ) {
+				c.setAttribute( 'aria-expanded', 'false' );
+			}
+		} ) );
+		$$( '[data-cancel-go]', el ).forEach( ( b ) => b.addEventListener( 'click', async () => {
+			const f = $( '[data-forgive]', $( '[data-ask="' + b.dataset.cancelGo + '"]', el ) );
+			b.disabled = true;
+			try {
+				const r = await api( 'class/' + d.id + '/cancel', { method: 'POST', json: { booking: parseInt( b.dataset.cancelGo, 10 ), forgive: f && f.checked ? 1 : 0 } } );
+				renderSheet( r );
+				toast( r.done || T.cancelled );
+			} catch ( e ) {
+				b.disabled = false;
+				toast( e.message, true );
+			}
+		} ) );
 		$$( '[data-collect]', el ).forEach( ( b ) => b.addEventListener( 'click', () => send( 'collect', { booking: parseInt( b.dataset.collect, 10 ), with: 'cash' } ) ) );
 		const addIn = $( '[data-addfind]', el );
 		if ( addIn ) {
@@ -988,7 +1023,7 @@
 			'<label class="hub-switch"><input type="checkbox" name="email_chat"' + ( m.email_chat ? ' checked' : '' ) + '><span></span>' + esc( T.emailChat ) + '</label>' +
 			'<p class="hub-muted">' + esc( T.emailNote ) + ( B.manage && B.emails ? ' <a href="' + esc( B.emails ) + '">' + esc( T.studioEmails ) + '</a>' : '' ) + '</p></section>' +
 			'<section class="hub-card"><h2 class="hub-h">' + icon( 'bell' ) + esc( T.pushMe ) + '</h2>' +
-			[ [ 'push_bookings', T.pushBookings ], [ 'push_sheet', T.pushSheet ], [ 'push_daily', T.pushDaily ] ].concat( B.manage ? [ [ 'push_activity', T.pushActivity ] ] : [] ).map( ( k ) => '<label class="hub-switch"><input type="checkbox" name="' + k[ 0 ] + '"' + ( m[ k[ 0 ] ] ? ' checked' : '' ) + '><span></span>' + esc( k[ 1 ] ) + '</label>' ).join( '' ) +
+			[ [ 'push_bookings', T.pushBookings ], [ 'push_daily', T.pushDaily ] ].concat( B.manage ? [ [ 'push_activity', T.pushActivity ] ] : [] ).map( ( k ) => '<label class="hub-switch"><input type="checkbox" name="' + k[ 0 ] + '"' + ( m[ k[ 0 ] ] ? ' checked' : '' ) + '><span></span>' + esc( k[ 1 ] ) + '</label>' ).join( '' ) +
 			'<p class="hub-muted">' + esc( T.pushNote ) + '</p></section>' +
 			'<section class="hub-card"><h2 class="hub-h">' + icon( 'user' ) + esc( T.chatName ) + '</h2><input type="text" name="chat_name" value="' + esc( m.chat_name || '' ) + '" placeholder="' + esc( m.name || B.name ) + '"></section>' +
 			'<section class="hub-card"><h2 class="hub-h">' + icon( 'bolt' ) + esc( T.replies ) + '</h2><p class="hub-muted">' + esc( T.repliesHelp ) + '</p><textarea name="replies" rows="6">' + esc( ( m.replies || [] ).join( '\n' ) ) + '</textarea></section>' +

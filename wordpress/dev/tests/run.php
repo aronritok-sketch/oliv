@@ -5900,8 +5900,8 @@ test( 'Áron, 16 November (Motibro) – the Hub: the week, the attendance sheet 
 		$found = array_merge( ...array_map( fn( $d ) => array_column( $d['classes'], 'id' ), $week['days'] ) );
 		ok( in_array( (int) $s->id, $found, true ), 'the class is in its week' );
 		$card = OYS_Hub_Classes::card( $s );
-		eq( 3, $card['open'], 'over, three people still to mark' );
-		ok( in_array( (int) $s->id, array_column( OYS_Hub_Classes::to_mark(), 'id' ), true ), 'on Today under „after class”' );
+		eq( 0, $card['open'], 'nothing to mark after class any more (Áron, 15 December)' );
+		ok( ! in_array( (int) $s->id, array_column( OYS_Hub_Classes::to_mark(), 'id' ), true ), 'no „after class: who came?” on Today' );
 		$sheet = OYS_Hub_Classes::sheet( $s );
 		eq( 3, count( $sheet['people'] ), 'the sheet lists the three' );
 		OYS_Hub_Classes::mark( $s, $ids[ $a ], 'attended' );
@@ -5998,7 +5998,7 @@ test( 'Áron, 16 November (Motibro automations) – pushes on bookings, „who c
 		$got = array();
 		OYS_Hub_Auto::sheet_reminders();
 		$hit = array_values( array_filter( $got, fn( $g ) => 's' . $over->id === $g['tag'] ) );
-		ok( $hit && str_contains( $hit[0]['url'], 'open=s' . $over->id ), 'after class: „who came?” opens the attendance sheet' );
+		eq( array(), $hit, 'no „who came?” push after class any more (Áron, 15 December)' );
 		$got = array();
 		OYS_Hub_Auto::sheet_reminders();
 		eq( array(), array_filter( $got, fn( $g ) => 's' . $over->id === $g['tag'] ), 'only once' );
@@ -7428,6 +7428,83 @@ test( 'Áron, 15 December: „Oda menjen egy szemecske, hogy megnézze a jelszó
 	$inline = implode( '', (array) wp_scripts()->get_data( 'olivia-studio', 'before' ) );
 	ok( str_contains( $inline, 'window.oysPw=' ), 'the words come with the page, in its language' );
 	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-welcome.php' ), 'id="oys-setpass-password" data-oys-eye="0"' ), 'the welcome page keeps its own „show while I type” switch' );
+} );
+
+test( 'Áron, 15 December: no „came / did not come” – Olivia edits the list (someone wrote on Messenger that they can\'t come)', function () {
+	global $wpdb;
+	$admin = make_user( 'Olivia Roster' );
+	get_userdata( $admin )->set_role( 'administrator' );
+	$prev = get_current_user_id();
+	wp_set_current_user( $admin );
+	$hours = (int) OYS_Settings::get( 'cancel_hours' );
+	$early = make_session( array( 'format' => 'online', 'in_hours' => $hours + 24 ) );
+	$late  = make_session( array( 'format' => 'online', 'in_hours' => max( 1, $hours - 2 ) ) );
+	$past  = make_session( array( 'format' => 'online', 'in_hours' => -2 ) );
+	$who   = array();
+	foreach ( array( 'Messenger', 'Keso', 'Mar', 'Megbocsat', 'Utana' ) as $n ) {
+		$who[ $n ] = make_user( $n );
+		OYS_Passes::grant( $who[ $n ], array( 'credits' => 5, 'kind' => 'online' ) );
+	}
+	try {
+		$b1 = OYS_Bookings::book_with_credit( $who['Messenger'], $early, false, 'online' );
+		$b2 = OYS_Bookings::book_with_credit( $who['Keso'], $late, false, 'online' );
+		$b3 = OYS_Bookings::book_with_credit( $who['Megbocsat'], $late, false, 'online' );
+		$b4 = OYS_Bookings::book_manual( $who['Utana'], $past, 'comp', false, true, 'online' );
+		OYS_Bookings::set_attendance( $b4, 'no_show' ); // the old automatic marking ran already
+		ok( ! is_wp_error( $b1 ) && ! is_wp_error( $b2 ) && ! is_wp_error( $b3 ), 'three people booked with their passes' );
+		$bal = fn( $u ) => OYS_Passes::balance( $u, 'online' );
+		eq( 4, $bal( $who['Messenger'] ), 'booking took one class from the pass' );
+
+		$sheet = OYS_Hub_Classes::sheet( $early );
+		ok( $sheet['canCancel'] && $hours === $sheet['hours'] && false === $sheet['people'][0]['late'], 'the list can be edited; in time → the class goes back' );
+		ok( true === OYS_Hub_Classes::sheet( $late )['people'][0]['late'], 'inside the window → late' );
+
+		$mails = sent_mails( function () use ( $early, $b1, &$done ) { $done = OYS_Hub_Classes::cancel( $early, $b1 ); } );
+		eq( 'Lemondva. Az alkalom visszakerült a bérletére.', OYS_I18n::with( 'hu', fn() => __( 'Cancelled. The class is back on their pass.', 'olivia-studio' ) ), 'what she reads (hu)' );
+		eq( 'Cancelled. The class is back on their pass.', $done, 'in time: cancelled, the class back on the pass' );
+		eq( 'cancelled', OYS_Bookings::get( $b1 )->status, '… off the list' );
+		eq( 5, $bal( $who['Messenger'] ), '… the pass has it back' );
+		$to = array_column( $mails, 'to' );
+		ok( in_array( get_userdata( $who['Messenger'] )->user_email, $to, true ), 'the guest gets the usual cancellation email' );
+		ok( 1 === count( $mails ), '… and Olivia gets no „X cancelled” about what she did herself' );
+
+		eq( 'Cancelled. By the rules the class is used up.', OYS_Hub_Classes::cancel( $late, $b2 ), 'late: by the rules the class is used up' );
+		ok( 'late_cancelled' === OYS_Bookings::get( $b2 )->status && 4 === $bal( $who['Keso'] ), '… late cancel, the pass stays at 4' );
+		eq( 'Cancelled. The class is back on their pass.', OYS_Hub_Classes::cancel( $late, $b3, true ), 'late, but „Give the class back anyway”' );
+		ok( 'cancelled' === OYS_Bookings::get( $b3 )->status && 5 === $bal( $who['Megbocsat'] ), '… the pass has it back' );
+
+		ok( ! is_wp_error( OYS_Hub_Classes::cancel( $past, $b4 ) ) && 'late_cancelled' === OYS_Bookings::get( $b4 )->status, 'after the class too, even if it was marked already (she hears about it later)' );
+		ok( is_wp_error( OYS_Hub_Classes::cancel( $early, $b4 ) ), 'a booking of another class is refused' );
+		ok( is_wp_error( OYS_Hub_Classes::cancel( $early, $b1 ) ), 'a cancelled one can not be cancelled again' );
+
+		// a customer still can't cancel after the start (only the studio can)
+		$c  = make_user( 'Ugyfel' );
+		$cs = make_session( array( 'format' => 'online', 'in_hours' => -0.2 ) );
+		$cb = OYS_Bookings::book_manual( $c, $cs, 'comp', false, true, 'online' );
+		ok( is_wp_error( OYS_Bookings::cancel( $cb ) ), 'the customer\'s own cancel after the start is still refused' );
+
+		// through the Hub's REST
+		$b5  = OYS_Bookings::book_with_credit( $who['Mar'], $early, false, 'online' );
+		$req = new WP_REST_Request( 'POST', '/' . OYS_Hub::NS . '/hub/class/' . (int) $early->id . '/cancel' );
+		$req->set_param( 'booking', $b5 );
+		$res = rest_do_request( $req );
+		$d   = $res->get_data();
+		ok( 200 === $res->get_status() && 'Cancelled. The class is back on their pass.' === ( $d['done'] ?? '' ) && ! in_array( $b5, array_column( $d['people'], 'booking' ), true ), 'the app: one tap + confirm, the sheet comes back without them and says what happened' );
+
+		// the app: no „came / did not come” any more
+		$js = (string) file_get_contents( OYS_DIR . 'assets/hub.js' );
+		ok( ! str_contains( $js, 'data-mark=' ) && ! str_contains( $js, 'data-all="attended"' ) && ! str_contains( $js, 'T.autoLive' ), 'the ✓ / ✕ buttons, „Everyone came” and the auto-marking note are gone' );
+		ok( str_contains( $js, 'data-cancel="' ) && str_contains( $js, 'data-forgive' ) && str_contains( $js, "'class/' + d.id + '/cancel'" ), 'instead: „Lemondás” per person, with „Mégis visszakapja az alkalmat” when late' );
+		ok( ! str_contains( $js, "[ 'push_sheet', T.pushSheet ]" ), 'no „who came?” notification setting' );
+		eq( 'Lemondod %s foglalását?', OYS_I18n::with( 'hu', fn() => __( 'Cancel %s\'s booking?', 'olivia-studio' ) ), '„Lemondod … foglalását?”' );
+		eq( 'Mégis visszakapja az alkalmat', OYS_I18n::with( 'hu', fn() => __( 'Give the class back anyway', 'olivia-studio' ) ), '„Mégis visszakapja az alkalmat”' );
+		$guide = (string) file_get_contents( OYS_DIR . 'includes/views/studio-guide-hu.php' );
+		ok( str_contains( $guide, 'Lemondás valaki helyett' ) && ! str_contains( $guide, '✓ Itt volt' ), 'the Studio guide explains the new way' );
+		$admin_src = (string) file_get_contents( OYS_DIR . 'includes/admin/class-admin.php' );
+		ok( ! str_contains( $admin_src, '<button name="do" value="no_show"' ) && str_contains( $admin_src, 'OYS_Hub_Classes::cancel( $s, (int) $_POST[\'booking\'], ! empty( $_POST[\'forgive\'] ) )' ), 'the desktop list: no „Here / No-show”, the same cancel' );
+	} finally {
+		wp_set_current_user( $prev );
+	}
 } );
 
 $t = $GLOBALS['oys_t'];

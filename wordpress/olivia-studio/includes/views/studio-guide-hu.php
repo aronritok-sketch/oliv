@@ -14,7 +14,7 @@ $link   = esc_html( preg_replace( '#^https?://#', '', $app['link'] ) );
 $admin  = fn( $page ) => esc_url( admin_url( 'admin.php?page=' . $page ) );
 $groups = array(
 	'Kezdés'              => array( 'teendok' => 'Az első lépéseid', 'app' => 'A Stúdió a telefonodon' ),
-	'A Hub'               => array( 'hub' => 'A Hub fülei', 'heti-naptar' => 'Heti naptár', 'jelenleti-iv' => 'Óra után: jelenléti ív', 'kimutatasok' => 'Kimutatások', 'berletek-osszesito' => 'Bérletek és alkalmak', 'uzenetek' => 'Üzenetek', 'ertesitesek' => 'Értesítések' ),
+	'A Hub'               => array( 'hub' => 'A Hub fülei', 'heti-naptar' => 'Heti naptár', 'jelenleti-iv' => 'Az óra névsora: lemondás, hozzáadás', 'kimutatasok' => 'Kimutatások', 'berletek-osszesito' => 'Bérletek és alkalmak', 'uzenetek' => 'Üzenetek', 'ertesitesek' => 'Értesítések' ),
 	'Az admin, menüpontonként' => array(
 		'menu'         => 'Az admin felépítése',
 		'attekintes'   => 'Áttekintés',
@@ -130,7 +130,6 @@ $groups = array(
 				<ul>
 					<li><b>Rád vár:</b> hány új üzenet, olvasatlan órai chat és egyéni kérés van. Koppints rá, és odavisz.</li>
 					<li><b>A következő órák:</b> mikor, hányan foglaltak, ki jön (egészségügyi megjegyzéssel, ha van), és hányan várnak a várólistán. A kártyán: <b>„Belépés a terembe”</b> (az óra idején <b>„Óra indítása”</b>), <b>„Névsor”</b>, <b>„Chat”</b>. Egy névre koppintva egyből írhatsz neki.</li>
-					<li><b>Óra után: ki jött el?</b> Az elmúlt két nap órái, ahol még van jelöletlen vendég: koppints rá, és kitöltöd a jelenléti ívet (<a href="#jelenleti-iv">lent</a>).</li>
 					<li><b>Bérletek és alkalmak:</b> az összesítő (<a href="#berletek-osszesito">lent részletesen</a>).</li>
 					<li><b>A számok:</b> az elmúlt 30 nap bevétele, a következő 7 nap foglaltsága, a vendégek száma és a legutóbbi befizetések.</li>
 				</ul>
@@ -157,27 +156,24 @@ $groups = array(
 
 	<section class="g-sec" id="heti-naptar">
 		<h2>Heti naptár</h2>
-		<p>A Hub <b>Naptár</b> fülén a hét minden napja látszik, hétfőtől vasárnapig, minden órával: mikor kezdődik, hányan foglaltak, és ha már véget ért, hogy kitöltötted-e a jelenléti ívet (<i>„3 jelöletlen”</i> vagy <i>„4-ból 4 eljött”</i>). A mai nap ki van emelve.</p>
+		<p>A Hub <b>Naptár</b> fülén a hét minden napja látszik, hétfőtől vasárnapig, minden órával: mikor kezdődik és hányan foglaltak. A mai nap ki van emelve.</p>
 		<ul>
 			<li>Felül a nyilakkal lapozol a hetek között; az <b>„Ez a hét”</b> gomb visszahoz.</li>
-			<li>Egy órára koppintva megnyílik a <a href="#jelenleti-iv">jelenléti íve</a>.</li>
+			<li>Egy órára koppintva megnyílik a <a href="#jelenleti-iv">névsora</a>.</li>
 			<li>Új órát, áthelyezést, lemondást az <b>„Új óra, áthelyezés, lemondás”</b> gomb nyit meg (a nagy naptár, <a href="#naptar">lent</a>).</li>
 		</ul>
 	</section>
 
 	<section class="g-sec" id="jelenleti-iv">
-		<h2>Óra után: jelenléti ív</h2>
-		<p>Minden órának van jelenléti íve: a Ma fülön az óra kártyáján a <b>„Névsor”</b>, a Naptárban az órára koppintva, vagy óra után a Ma fülön az <b>„Óra után: ki jött el?”</b> résznél nyílik meg.</p>
+		<h2>Az óra névsora: lemondás, hozzáadás</h2>
+		<p>Minden órának van névsora: a Ma fülön az óra kártyáján a <b>„Névsor”</b>, vagy a Naptárban az órára koppintva nyílik meg. Jelenlétet nem kell vezetned: a bérletből az alkalom a szabályok szerint magától vonódik le (Áron, december 15.). Aki időben lemondja, visszakapja; aki nem mondja le, annak levonódik.</p>
 		<ul>
-			<li>Felül a számok: hányan jöttek el, hányan nem, és hány vendég jelöletlen még.</li>
-			<li>Mindenki mellett két gomb: <b>✓ Itt volt</b> és <b>✕ Nem jött el</b>. Egy koppintás, és kész; ha mellényúltál, koppints újra.</li>
-			<li><b>„Mindenki itt volt”</b>: aki még jelöletlen, az mind eljött. A legtöbbször ez az egy koppintás elég, és utána csak azt jelölöd, aki nem jött.</li>
+			<li>Felül: hányan foglaltak, és ha van, hányan várnak a várólistán.</li>
+			<li><b>Lemondás valaki helyett:</b> ha valaki Messengeren, SMS-ben, telefonon vagy bárhol máshol szól, hogy nem tud jönni, a neve mellett a <b>„Lemondás”</b> gombbal leveszed a névsorról. Előtte a rendszer megírja, mi lesz: ha <b>időben</b> van (a lemondási határidő előtt), <i>visszakapja az alkalmat</i>; ha <b>későn</b>, a szabály szerint <i>levonódik</i> – de bepipálhatod, hogy <b>„Mégis visszakapja az alkalmat”</b>. A vendég e-mailt kap a lemondásról, a hely felszabadul (a várólistáról jöhet a következő).</li>
 			<li>Minden vendégnél látod, hogyan fizetett (bérlet, kártya, helyszínen), <b>hány alkalom maradt a bérletén</b>, és ha van, az egészségügyi megjegyzését.</li>
 			<li><b>Hányadik órája:</b> mindenki mellett ott van, hányadik órája nálad („3. óra”). Akinek ez az első, annál egy rózsaszín <b>„Első óra”</b> címke áll, akinél 45 napnál több telt el az előző óta, annál egy sárga <b>„Rég nem járt”</b>: nekik jólesik egy személyes szó az óra elején.</li>
-			<li><b>Valaki hozzáadása:</b> a lista alatt a <b>„Valaki hozzáadása”</b> gombbal bárkit felveszel az órára, óra előtt vagy után is (pl. ha valaki foglalás nélkül jött be). Írd be a nevét vagy az e-mail-címét, koppints rá, és kész: ha van bérlete, abból vonódik le, ha nincs, „a helyszínen fizet” lesz, és a <b>„Fizetve”</b> gombbal jelölöd, ha kifizette. Óra után hozzáadva egyből „itt volt”.</li>
+			<li><b>Valaki hozzáadása:</b> a lista alatt a <b>„Valaki hozzáadása”</b> gombbal bárkit felveszel az órára, óra előtt vagy után is (pl. ha valaki szólt, hogy mégis jön). Írd be a nevét vagy az e-mail-címét, koppints rá, és kész: ha van bérlete, abból vonódik le egy alkalom, ha nincs, „a helyszínen fizet” lesz, és a <b>„Fizetve”</b> gombbal jelölöd, ha kifizette.</li>
 			<li><b>Élő online óránál</b> azt is látod, ki volt bent a teremben (<i>„bent volt a teremben”</i> / <i>„nem lépett be a terembe”</i>).</li>
-			<li><b>Magától is kitöltődik:</b> ha nem jelölöd, 3 órával az óra után a rendszer kitölti: aki bent volt az élő teremben, az „itt volt”, aki nem, az „nem jött el”. Amit te jelöltél, az úgy marad. (Beállítások → Foglalási szabályok, 0 = kikapcsolva.)</li>
-			<li><b>Foglalt, de nem jött el:</b> a bérletes alkalom ilyenkor is elhasználódik (a foglaláskor vonódik le), ahogy eddig is. A „Nem jött el” jelölés a kimutatásokba kerül.</li>
 			<li>Ha valaki a helyszínen fizet, mellette a <b>„Fizetve”</b> gombbal jelölöd, hogy kifizette. A kártyás befizetések számlája automatikusan elkészül, ehhez nem kell semmit tenned.</li>
 			<li>Alul: <b>Belépés a terembe</b>, <b>Chat</b>, és a <b>Teljes névsor</b> (ott vehetsz fel valakit kézzel, és írhatsz mindenkinek).</li>
 		</ul>
@@ -244,9 +240,8 @@ $groups = array(
 		<ul>
 			<li><b>A telefonodon (app):</b> minden új üzenetről, kérésről és az órán kívüli órai chatről, azonnal (<a href="#app">bekapcsolás fent</a>). És ezekről is, maguktól:
 				<ul>
-					<li><b>Új foglalás, lemondás, várólista:</b> ha valaki foglal, lemond vagy várólistára jelentkezik (amit te magad csinálsz, arról nem jön). Koppintásra megnyílik az óra jelenléti íve.</li>
-					<li><b>Óra után: „ki jött el?”</b> – az óra vége után 10 perccel, ha még van jelöletlen vendég. Koppintásra egyből a jelenléti ív nyílik meg, és egy-egy koppintással kész.</li>
-					<li><b>Minden reggel 7:30 körül:</b> a napod egy mondatban – a mai órák és hányan foglaltak, mi vár rád (üzenet, órai chat, kérés, kitöltendő jelenléti ív), és hányan jöttek el tegnap. Ha nincs semmi, nem jön.</li>
+					<li><b>Új foglalás, lemondás, várólista:</b> ha valaki foglal, lemond vagy várólistára jelentkezik (amit te magad csinálsz, arról nem jön). Koppintásra megnyílik az óra névsora.</li>
+					<li><b>Minden reggel 7:30 körül:</b> a napod egy mondatban – a mai órák és hányan foglaltak, mi vár rád (üzenet, órai chat, kérés), és hányan voltak tegnap. Ha nincs semmi, nem jön.</li>
 				</ul>
 				Ezeket egyenként kikapcsolhatod: Hub → Beállításaim → <b>Értesítések a telefonon</b>.</li>
 			<li><b>E-mailben:</b> ha valaki ír neked, vagy az órán kívül ír egy órai chatbe. Beszélgetésenként legfeljebb 15 percenként egyet, és egyet sem, amíg a Hub nyitva van, vagy amíg az óra tart. A Beállításaimban kikapcsolhatod.</li>
@@ -301,7 +296,7 @@ $groups = array(
 		<h2>Névsorok és lista</h2>
 		<p><a href="<?php echo $admin( 'oys-schedule' ); // phpcs:ignore ?>">Stúdió → Névsorok és lista</a>. Az órák listája: <b>Közelgő</b> és <b>Korábbiak</b>. Egy órára (<b>„Névsor”</b>) kattintva:</p>
 		<ul>
-			<li><b>Ki jön:</b> név, telefon, fizetés módja, egészségügyi megjegyzés, állapot. Jelenlét: <b>„Itt van”</b> vagy <b>„Nem jött el”</b>. Egy foglalást le is mondhatsz (az alkalom visszajár).</li>
+			<li><b>Ki jön:</b> név, telefon, fizetés módja, egészségügyi megjegyzés, állapot. A <b>„Lemondás”</b> gombbal leveszel valakit a névsorról (ha szólt, hogy nem jön): a lemondási szabály szerint kapja vissza az alkalmat, késői lemondásnál a <b>„Mégis visszakapja az alkalmat”</b> pipával visszaadhatod. A vendég e-mailt kap róla.</li>
 			<li><b>Valaki hozzáadása:</b> e-mail vagy név alapján felveszel valakit kézzel: a bérletéből, „a helyszínen fizetett”, „a helyszínen fog fizetni” vagy ajándékba; kérhetsz visszaigazoló e-mailt.</li>
 			<li><b>Üzenet minden foglalónak:</b> tárgy és üzenet, és választhatod, hogy a várólista is megkapja.</li>
 			<li><b>Várólista:</b> kik várnak, és kaptak-e már értesítést.</li>

@@ -681,3 +681,16 @@ html.oys-app body.oys-hub-screen #wpcontent { margin-left: 0 !important; }
 	.hub-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 	.hub-sheet { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
+
+/* Editing a class's list (Áron, 15 December): „Lemondás” per person instead of „came / did not come” */
+.hub-att__btn--cancel { flex-direction: row; gap: 6px; min-height: 40px; padding: 8px 12px; border-color: #f3c3d0; color: var(--hub-magenta); font-size: 12.5px; }
+.hub-att__btn--cancel[aria-expanded="true"] { border-color: var(--hub-magenta); background: #fdeef2; }
+@media (max-width: 420px) { .hub-att__btn--cancel span { display: inline; } .hub-att__btn--cancel { min-width: 0; } }
+.hub-att__ask { grid-column: 1 / -1; margin: 2px 0 4px; padding: 12px 14px; border-radius: 14px; background: #fdeef2; }
+.hub-att__ask p { margin: 0 0 8px; }
+.hub-att__ask .hub-row { margin: 10px 0 0; }
+.hub-att__q { font-weight: 700; color: var(--hub-ink); }
+.hub-check { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.hub-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--hub-magenta); }
+.hub-btn--danger { background: var(--hub-magenta); border-color: var(--hub-magenta); color: #fff; }
+.hub-btn--danger:hover { filter: brightness(.95); color: #fff; }

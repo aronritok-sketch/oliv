@@ -296,7 +296,20 @@ class OYS_Hub_Admin {
 			'heldHow'         => __( 'Redeem or make bookable online', 'olivia-studio' ),
 			'wasAway'         => __( 'Back after a long time', 'olivia-studio' ),
 			'addPerson'       => __( 'Add someone', 'olivia-studio' ),
-			'addHelp'         => __( 'With their pass if they have one, else to pay at the studio. After the class they are marked as came.', 'olivia-studio' ),
+			'addHelp'         => __( 'With their pass if they have one (one class is used), else to pay at the studio.', 'olivia-studio' ),
+			'cancelBk'        => __( 'Cancel', 'olivia-studio' ),
+			/* translators: %s: the person's name */
+			'cancelAsk'       => __( 'Cancel %s\'s booking?', 'olivia-studio' ),
+			/* translators: %d: hours */
+			'cancelOnTime'    => __( 'In time (at least %d hours before the class): the class goes back to them.', 'olivia-studio' ),
+			/* translators: %d: hours */
+			'cancelLate'      => __( 'Late (less than %d hours before the class): by the rules the class is used up.', 'olivia-studio' ),
+			'cancelForgive'   => __( 'Give the class back anyway', 'olivia-studio' ),
+			'cancelMail'      => __( 'They get an email about it.', 'olivia-studio' ),
+			'cancelGo'        => __( 'Cancel the booking', 'olivia-studio' ),
+			'cancelKeep'      => __( 'Keep it', 'olivia-studio' ),
+			'cancelled'       => __( 'Cancelled.', 'olivia-studio' ),
+			'cancelHelp'      => __( 'Someone wrote or called that they can\'t come? Cancel their booking here. The cancellation rules decide whether the class goes back to them, as if they had cancelled themselves – and you can give it back anyway.', 'olivia-studio' ),
 			'added'           => __( 'Added to the class', 'olivia-studio' ),
 			'prevMonth'       => __( 'Previous month', 'olivia-studio' ),
 			'nextMonth'       => __( 'Next month', 'olivia-studio' ),

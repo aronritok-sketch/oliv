@@ -353,13 +353,12 @@ class OYS_Admin {
 				$name .= ' <span class="oys-online-tag">' . esc_html__( 'Online', 'olivia-studio' ) . '</span>';
 			}
 			echo '<tr' . ( $b->guest_of ? ' class="oys-guest-row"' : '' ) . '><td>' . $name . '</td><td>' . esc_html( $b->guest_of ? '' : get_user_meta( $b->user_id, 'oys_phone', true ) ) . '</td><td>' . self::paid_cell( $b, $id ) . '</td><td class="oys-health">' . esc_html( $b->guest_of ? '' : get_user_meta( $b->user_id, 'oys_health_notes', true ) ) . '</td><td>' . esc_html( $st[ $b->status ] ?? $b->status ) . '</td><td>'; // phpcs:ignore
-			if ( $active ) {
-				echo self::form( 'roster', 'class="oys-inline"' ) . '<input type="hidden" name="session" value="' . (int) $id . '"><input type="hidden" name="booking" value="' . (int) $b->id . '">' // phpcs:ignore
-					. '<button name="do" value="attended" class="button button-small' . ( 'attended' === $b->status ? ' button-primary' : '' ) . '">' . esc_html__( 'Here', 'olivia-studio' ) . '</button> '
-					. '<button name="do" value="no_show" class="button button-small">' . esc_html__( 'No-show', 'olivia-studio' ) . '</button></form> ';
-				if ( 'confirmed' === $b->status ) {
-					echo self::form( 'cancel_booking', 'class="oys-inline" onsubmit="return confirm(\'' . esc_js( __( 'Cancel this booking and give the class back?', 'olivia-studio' ) ) . '\')"' ) . '<input type="hidden" name="session" value="' . (int) $id . '"><input type="hidden" name="booking" value="' . (int) $b->id . '"><button class="button button-small button-link-delete">' . esc_html__( 'Cancel', 'olivia-studio' ) . '</button></form>'; // phpcs:ignore
-				}
+			// no „Here / No-show” any more (Áron, 15 December): the pass rules count the class; she edits the list instead
+			if ( $active && 'scheduled' === $s->status ) {
+				$late = ! OYS_Bookings::in_cancel_window( $b, $s );
+				echo self::form( 'cancel_booking', 'class="oys-inline" onsubmit="return confirm(\'' . esc_js( __( 'Cancel this booking? They get an email about it.', 'olivia-studio' ) ) . '\')"' ) . '<input type="hidden" name="session" value="' . (int) $id . '"><input type="hidden" name="booking" value="' . (int) $b->id . '">' // phpcs:ignore
+					. ( $late ? '<label title="' . esc_attr( sprintf( __( 'Late (less than %d hours before the class): by the rules the class is used up.', 'olivia-studio' ), (int) OYS_Settings::get( 'private' === $s->kind ? 'private_cancel_hours' : 'cancel_hours' ) ) ) . '"><input type="checkbox" name="forgive" value="1"> ' . esc_html__( 'Give the class back anyway', 'olivia-studio' ) . '</label> ' : '' )
+					. '<button class="button button-small button-link-delete">' . esc_html__( 'Cancel', 'olivia-studio' ) . '</button></form>';
 			}
 			echo '</td></tr>';
 		}
@@ -498,9 +497,11 @@ class OYS_Admin {
 		self::back( 'oys-schedule', array( 'session' => $session_id ) );
 	}
 
+	/** The studio cancels for the customer: by the cancellation rules, or giving the class back anyway (Áron, 15 December). */
 	private static function do_cancel_booking() {
-		$res = OYS_Bookings::cancel( (int) $_POST['booking'], array( 'by_studio' => true ) );
-		self::back( 'oys-schedule', array( 'session' => (int) $_POST['session'] ), is_wp_error( $res ) ? $res->get_error_message() : __( 'Booking cancelled; the customer was emailed.', 'olivia-studio' ) );
+		$s   = OYS_Schedule::get( (int) $_POST['session'] );
+		$res = $s ? OYS_Hub_Classes::cancel( $s, (int) $_POST['booking'], ! empty( $_POST['forgive'] ) ) : new WP_Error( 'oys_missing', __( 'This class could not be found.', 'olivia-studio' ) );
+		self::back( 'oys-schedule', array( 'session' => (int) $_POST['session'] ), is_wp_error( $res ) ? $res->get_error_message() : $res );
 	}
 
 	/* ======================================================================

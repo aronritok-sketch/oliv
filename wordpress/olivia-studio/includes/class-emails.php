@@ -354,7 +354,7 @@ class OYS_Emails {
 	/**
 	 * $ids = every row cancelled together (the customer's own and their guests').
 	 */
-	protected static function booking_cancelled( $booking_id, $outcome, $by_studio = false, $reason = '', array $ids = array(), $key = '', $extra = '' ) {
+	protected static function booking_cancelled( $booking_id, $outcome, $by_studio = false, $reason = '', array $ids = array(), $key = '', $extra = '', $staff = false ) {
 		$b = OYS_Bookings::get( $booking_id );
 		$s = OYS_Schedule::get( $b->session_id );
 		$rows   = array_filter( array_map( array( 'OYS_Bookings', 'get' ), $ids ?: array( $booking_id ) ) );
@@ -385,7 +385,7 @@ class OYS_Emails {
 				self::compose( 'guest_cancelled', $r->guest_email, array_merge( $vars, array( 'guest_name' => $r->guest_name, 'first_name' => $r->guest_name ) ), self::session_block( $s ) . $extra );
 			}
 		}
-		if ( ! $by_studio ) {
+		if ( ! $by_studio && ! $staff ) { // the studio cancelled it itself: no „X cancelled” to the studio
 			self::teacher_notice( $s, sprintf( __( 'Cancellation: %s', 'olivia-studio' ), oys_session_title( $s ) . ', ' . oys_date( $s->starts_at, 'D M j, g:i a' ) ), sprintf( _n( '%1$s cancelled (%2$d person).', '%1$s cancelled (%2$d people).', count( $rows ), 'olivia-studio' ), self::first_name( $b->user_id ), count( $rows ) ) );
 			self::admin_notice( sprintf( __( 'Cancellation: %s', 'olivia-studio' ), oys_session_title( $s ) ), sprintf( '%s cancelled %s (%d %s, %s).', self::first_name( $b->user_id ), oys_session_title( $s ) . ' ' . oys_date( $s->starts_at ), count( $rows ), _n( 'person', 'people', count( $rows ), 'olivia-studio' ), $outcome ), 'studio_cancellation' );
 		}
