@@ -7415,6 +7415,21 @@ test( 'Áron, 15 December (iPhone screenshot): the bottom bar does not ride up o
 	ok( str_contains( $css, '.is-typing body:not(.nav-open) .tabbar { display: none; }' ), 'while typing the bar steps aside (not while the menu is open)' );
 } );
 
+test( 'Áron, 15 December: „Oda menjen egy szemecske, hogy megnézze a jelszót” – an eye in every password field', function () {
+	$js  = (string) file_get_contents( OYS_DIR . 'assets/oys.js' );
+	$css = (string) file_get_contents( OYS_DIR . 'assets/oys.css' );
+	ok( str_contains( $js, "document.querySelectorAll('input[type=\"password\"]').forEach(eye)" ) && str_contains( $js, "p.type = show ? 'text' : 'password'" ), 'every password field gets the eye; a tap shows the password, another hides it' );
+	ok( str_contains( $js, "addEventListener('mousedown', function (e) { e.preventDefault(); })" ), '… the phone keyboard stays open' );
+	ok( str_contains( $js, "p.form.addEventListener('submit', function () { set(false); })" ), '… hidden again on sending, so the browser still offers to save it' );
+	ok( str_contains( $css, '.oys-pw__eye {' ) && str_contains( $css, 'width: 44px; height: 44px;' ), 'a 44 px target inside the field' );
+	eq( 'Jelszó megjelenítése', OYS_I18n::with( 'hu', fn() => __( 'Show password', 'olivia-studio' ) ), '„Jelszó megjelenítése”' );
+	eq( 'Jelszó elrejtése', OYS_I18n::with( 'hu', fn() => __( 'Hide password', 'olivia-studio' ) ), '„Jelszó elrejtése”' );
+	OYS_Frontend::assets();
+	$inline = implode( '', (array) wp_scripts()->get_data( 'olivia-studio', 'before' ) );
+	ok( str_contains( $inline, 'window.oysPw=' ), 'the words come with the page, in its language' );
+	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-welcome.php' ), 'id="oys-setpass-password" data-oys-eye="0"' ), 'the welcome page keeps its own „show while I type” switch' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

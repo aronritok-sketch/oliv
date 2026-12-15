@@ -2862,6 +2862,13 @@
   osztályt tesz a `<html>`-re, és az `online.css` elrejti a `.tabbar`-t (nyitott menünél nem); mezőről mezőre lépve
   rejtve marad, a mezőből kilépve visszajön. Jelölőnégyzet, gomb nem számít. Próba: WebKit iPhone 13 emuláció 7/7,
   PHP 2255 sikeres, 0 hibás.
+- **2026-12-15 – Szem a jelszómezőkben (olivia-studio 1.34.25, oliviajoga.online 3.12.84).** Áron: „Oda menjen egy
+  szemecske, hogy megnézze a jelszót.” Minden jelszómező (belépés, regisztráció, a fiók új jelszava) jobb szélén egy
+  szem: koppintásra látszik a beírt jelszó, újra koppintva elrejti („Jelszó megjelenítése” / „Jelszó elrejtése”).
+  A fókusz és a telefon billentyűzete közben a mezőben marad; beküldéskor újra rejtett lesz, így a böngésző továbbra
+  is felajánlja a mentést. Az üdvözlő „Válassz jelszót” oldal a saját „mutasd gépelés közben” kapcsolóját tartja
+  (`data-oys-eye="0"`). `oys.js` + `oys.css` (`.oys-pw`, `.oys-pw__eye`, 44 px). Próba: WebKit iPhone 13 10/10,
+  PHP 2263 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

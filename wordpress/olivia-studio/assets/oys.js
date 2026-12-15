@@ -289,3 +289,43 @@
 		});
 	});
 })();
+
+/* An eye in every password field: tap it to see what was typed, tap again to hide it (Áron, 15 December: „Oda menjen
+ * egy szemecske, hogy megnézze a jelszót”). The field keeps the keyboard; on sending it is hidden again, so the
+ * browser still offers to save the password. data-oys-eye="0" leaves a field alone (it has its own switch). */
+(function () {
+	'use strict';
+	var L = window.oysPw || { show: 'Show password', hide: 'Hide password' };
+	var SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
+	var EYE = SVG + '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+	var OFF = SVG + '<path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c6.4 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.6 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/></svg>';
+	function eye(p) {
+		if (p.getAttribute('data-oys-eye') === '0' || p.closest('.oys-pw')) return;
+		var wrap = document.createElement('span');
+		wrap.className = 'oys-pw';
+		p.parentNode.insertBefore(wrap, p);
+		wrap.appendChild(p);
+		var b = document.createElement('button');
+		b.type = 'button';
+		b.className = 'oys-pw__eye';
+		function set(show) {
+			p.type = show ? 'text' : 'password';
+			b.innerHTML = show ? OFF : EYE;
+			b.setAttribute('aria-label', show ? L.hide : L.show);
+			b.setAttribute('title', show ? L.hide : L.show);
+			b.setAttribute('aria-pressed', show ? 'true' : 'false');
+		}
+		// keep the focus (and the phone's keyboard) in the field
+		b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+		b.addEventListener('click', function () {
+			set(p.type === 'password');
+			if (document.activeElement === p) {
+				try { var n = p.value.length; p.setSelectionRange(n, n); } catch (e) { /* not every type allows it */ }
+			}
+		});
+		wrap.appendChild(b);
+		set(false);
+		if (p.form) p.form.addEventListener('submit', function () { set(false); });
+	}
+	document.querySelectorAll('input[type="password"]').forEach(eye);
+})();

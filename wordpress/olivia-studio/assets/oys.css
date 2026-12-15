@@ -1018,3 +1018,12 @@ html.oys-live-open, html.oys-live-open body { overflow: hidden; }
 .oys-todo .oys-choice legend { float: left; width: 100%; padding: 0; margin: 0 0 .5rem; }
 .oys-todo .oys-choice legend + * { clear: both; }
 .oys-setpass { scroll-margin-top: 96px; }
+
+/* The eye in the password fields (Áron, 15 December): inside the field on the right, a 44 px target */
+.oys-pw { position: relative; display: block; width: 100%; }
+.oys-pw > input { width: 100%; padding-right: 52px !important; }
+.oys-pw > input::-ms-reveal, .oys-pw > input::-ms-clear { display: none; }
+.oys-pw__eye { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; opacity: .62; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.oys-pw__eye:hover, .oys-pw__eye:focus-visible, .oys-pw__eye[aria-pressed="true"] { opacity: 1; }
+.oys-pw__eye:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.oys-pw__eye svg { width: 22px; height: 22px; }

@@ -38,6 +38,8 @@ class OYS_Frontend {
 		wp_enqueue_style( 'olivia-studio', OYS_URL . 'assets/oys.css', array(), OYS_VERSION );
 		// the price list's switches (length, „with a friend”) and the private request form
 		wp_enqueue_script( 'olivia-studio', OYS_URL . 'assets/oys.js', array(), OYS_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		// the eye in the password fields (Áron, 15 December: „Oda menjen egy szemecske, hogy megnézze a jelszót”)
+		wp_add_inline_script( 'olivia-studio', 'window.oysPw=' . wp_json_encode( array( 'show' => __( 'Show password', 'olivia-studio' ), 'hide' => __( 'Hide password', 'olivia-studio' ) ) ) . ';', 'before' );
 	}
 
 	private static function form_open( $action, $extra = '' ) {

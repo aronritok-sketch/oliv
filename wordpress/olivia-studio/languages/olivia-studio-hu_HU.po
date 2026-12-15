@@ -10260,3 +10260,9 @@ msgstr "Itt most nem megy a videó. Koppints a gombra: ott folytatjuk az órát.
 
 msgid "Join there"
 msgstr "Belépek oda"
+
+msgid "Show password"
+msgstr "Jelszó megjelenítése"
+
+msgid "Hide password"
+msgstr "Jelszó elrejtése"

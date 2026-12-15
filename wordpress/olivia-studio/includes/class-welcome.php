@@ -182,7 +182,7 @@ class OYS_Welcome {
 				. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="oys-form" id="oys-setpass">'
 				. '<input type="hidden" name="action" value="oys_setpass">' . wp_nonce_field( 'oys_setpass', '_wpnonce', true, false )
 				. '<label class="field"><span>' . esc_html__( 'Your email address – you log in with this', 'olivia-studio' ) . '</span><input type="email" name="username" value="' . esc_attr( $u->user_email ) . '" readonly autocomplete="username"></label>'
-				. '<label class="field"><span>' . esc_html__( 'Your new password (at least 8 characters)', 'olivia-studio' ) . '</span><input type="password" name="password" id="oys-setpass-password" required minlength="8" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>'
+				. '<label class="field"><span>' . esc_html__( 'Your new password (at least 8 characters)', 'olivia-studio' ) . '</span><input type="password" name="password" id="oys-setpass-password" data-oys-eye="0" required minlength="8" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>'
 				. '<label class="oys-check"><input type="checkbox" id="oys-setpass-show" checked> <span>' . esc_html__( 'Show the password while I type', 'olivia-studio' ) . '</span></label>'
 				. '<button class="btn btn--primary" type="submit">' . esc_html__( 'Save and log in', 'olivia-studio' ) . '</button></form>'
 				// shown while typing (no typo to find out about later); hidden again on saving, so the browser offers to keep it
