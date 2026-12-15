@@ -2800,6 +2800,11 @@
   óra elmaradhat. A minimumot említő szövegek változatlanok. Az online oldalon a frissítés egyszer kikapcsolja
   (`oy_migrate_min_1215`), egy új online oldal kikapcsolva indul. A már lemondott órák nem jönnek vissza. PHP-tesztek:
   2216 sikeres, 0 hibás.
+  - **3.12.79 (olivia-studio 1.34.20):** az első futás a bővítményfrissítéssel együtt ment, amikor még a régi bővítmény
+    volt betöltve, és az nem ismerte a beállítást (a hiányzót „ki”-nek vette, és kihagyta). Most a mentett értéket nézi,
+    a még nem mentett beállítás „be”-nek számít, és új azonosítóval (`2026-12-15b`) még egyszer lefut. **Csapda:** egy
+    `oy_migrate_*` ne `OYS_Settings::get()`-re döntsön egy aznap bevezetett kulcsnál, mert a frissítő kérésben még a régi
+    osztály fut. PHP-tesztek: 2217 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

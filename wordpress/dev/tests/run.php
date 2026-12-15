@@ -2131,6 +2131,14 @@ test( 'Áron, 15 December: automatic cancelling off – every class goes ahead, 
 		$m = oy_migrate_min_1215();
 		eq( 0, (int) OYS_Settings::get( 'min_auto_cancel' ), 'oliviajoga.online: off with the update' );
 		ok( $m && ! oy_migrate_min_1215(), '… once (switched back on in the studio, it stays on)' );
+		// the update runs while the older plugin is still loaded: the setting is not saved yet → it counts as on, goes off
+		$opt = get_option( OYS_Settings::OPTION );
+		unset( $opt['min_auto_cancel'] );
+		update_option( OYS_Settings::OPTION, $opt );
+		update_option( 'oy_min_1215_rev', '2026-12-15' ); // the first run, which took the missing setting for „off”
+		$m2  = oy_migrate_min_1215();
+		$opt = get_option( OYS_Settings::OPTION );
+		ok( $m2 && isset( $opt['min_auto_cancel'] ) && 0 === (int) $opt['min_auto_cancel'], '… also when the setting was not saved yet (the older plugin still loaded during the update)' );
 		update_option( 'oy_edition', 'fort-myers' );
 		$data = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
 		eq( 0, $data['setup']['studio']['min_auto_cancel'] ?? null, 'a new online site starts without it' );

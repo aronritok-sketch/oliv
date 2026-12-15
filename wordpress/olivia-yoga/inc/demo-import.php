@@ -1134,12 +1134,15 @@ function oy_migrate_1126() {
  * le.” – automatic cancelling off on the online site (Studio → Locations); the minimum stays in every text. Once.
  */
 function oy_migrate_min_1215() {
-	$rev = '2026-12-15';
+	// „b”: the first run came with the plugin update, while the older plugin (which did not know the setting yet) was still
+	// loaded, and took the missing setting for „off” – so it reads what is saved, and a setting not saved yet is „on”
+	$rev = '2026-12-15b';
 	if ( 'hu-online' !== oy_edition() || get_option( 'oy_min_1215_rev' ) === $rev || ! class_exists( 'OYS_Settings' ) ) {
 		return array();
 	}
 	update_option( 'oy_min_1215_rev', $rev );
-	if ( ! (int) OYS_Settings::get( 'min_auto_cancel' ) ) {
+	$saved = get_option( OYS_Settings::OPTION, array() );
+	if ( is_array( $saved ) && isset( $saved['min_auto_cancel'] ) && ! (int) $saved['min_auto_cancel'] ) {
 		return array();
 	}
 	OYS_Settings::update( array( 'min_auto_cancel' => 0 ) );
