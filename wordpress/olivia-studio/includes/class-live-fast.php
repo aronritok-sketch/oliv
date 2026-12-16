@@ -33,7 +33,12 @@ class OYS_Live_Fast {
 		global $wpdb;
 		$rows = $wpdb->get_results( 'SELECT session_id, recordings FROM ' . OYS_Live::table() . " WHERE recordings LIKE '%finished%' ORDER BY session_id DESC LIMIT 200" );
 		foreach ( (array) $rows as $row ) {
+			$session = OYS_Schedule::get( (int) $row->session_id );
 			foreach ( OYS_Live::recordings( $row ) as $r ) {
+				// rewritten already (before the fast addresses): its fast address, while the replay days last
+				if ( 1 === (int) ( $r['fast'] ?? 0 ) && ! isset( $r['pub'] ) && $session && OYS_Live::replay_open( $session ) ) {
+					OYS_Live::publish_rec( (int) $row->session_id, $r );
+				}
 				if ( 'finished' !== ( $r['status'] ?? '' ) || isset( $r['fast'] ) || 0 !== strpos( (string) ( $r['mime'] ?? '' ), 'video/mp4' ) || time() - (int) ( $r['last'] ?? 0 ) < 120 ) {
 					continue;
 				}
@@ -66,6 +71,9 @@ class OYS_Live_Fast {
 		$fields = true === $res ? array( 'fast' => 1, 'bytes' => (int) @filesize( $path ) ) : array( 'fast' => -1 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 		$fields['codecs'] = is_file( $path ) ? implode( ',', self::codecs( $path ) ) : '';
 		OYS_Live::set_rec_fields( $session_id, $r['id'], $fields );
+		if ( true === $res ) {
+			OYS_Live::publish_rec( $session_id, array_merge( $r, $fields ) );
+		}
 		if ( true !== $res ) {
 			oys_log( 'Recording could not be made quick to start', array( 'session' => (int) $session_id, 'rec' => $r['id'], 'error' => $res->get_error_message() ) );
 		}

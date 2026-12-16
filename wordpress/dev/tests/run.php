@@ -7687,6 +7687,33 @@ test( 'Áron, 16 December („nem tölt be iPhone-ról”): H.264 first; the cod
 	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "data-codecs=\"' . esc_attr( (string) ( \$r['codecs'] ?? '' ) )" ), 'the replay button carries them' );
 } );
 
+test( 'Áron, 16 December („még most is sok idő volt, mire betöltött”): a ready recording is sent by the web server itself', function () {
+	global $wpdb;
+	$s   = make_session( array( 'format' => 'online', 'in_hours' => -3 ) );
+	OYS_Live::ensure_row( $s );
+	$fix = dirname( realpath( OYS_DIR ) ) . '/dev/tests/fixtures/chrome-recording-fragmented.mp4';
+	$id  = 'pubtest' . strtolower( wp_generate_password( 5, false, false ) );
+	$file = $id . '-x.mp4';
+	copy( $fix, OYS_Live::rec_dir() . '/' . $file );
+	$r = array( 'id' => $id, 'file' => $file, 'mime' => 'video/mp4', 'status' => 'finished', 'seq' => 3, 'bytes' => filesize( $fix ), 'started' => time() - 900, 'last' => time() - 800, 'minutes' => 1 );
+	( new ReflectionMethod( 'OYS_Live', 'save_recordings' ) )->invoke( null, $s->id, array( $r ) );
+	ok( true === OYS_Live_Fast::one( (int) $s->id, $r ), 'rewritten with its table in front' );
+	$r   = OYS_Live::recordings( OYS_Live::row( $s->id ) )[0];
+	$url = OYS_Live::pub_url( $r );
+	ok( 1 === (int) $r['fast'] && preg_match( '/^[a-f0-9]{32}$/', (string) $r['pub'] ) && str_ends_with( $url, '/' . $r['pub'] . '.mp4' ), 'a fast address with 32 random hex characters' );
+	$pub = OYS_Live::pub_dir() . '/' . $r['pub'] . '.mp4';
+	ok( is_file( $pub ) && fileinode( $pub ) === fileinode( OYS_Live::rec_dir() . '/' . $r['file'] ), '… a second name of the same file (a hard link: no copy, no extra space)' );
+	ok( str_contains( (string) file_get_contents( OYS_Live::pub_dir() . '/.htaccess' ), 'Options -Indexes' ) && is_file( OYS_Live::pub_dir() . '/index.php' ), '… in a folder that does not list its files' );
+	$src = (string) file_get_contents( OYS_DIR . 'includes/class-live.php' );
+	ok( str_contains( $src, "esc_url( self::pub_url( \$r ) ?: self::replay_url( \$session->id, \$r['id'], \$who ) )" ), 'the play button uses it (the PHP address only when there is none)' );
+	// the replay days are over: the fast address goes, the file stays for the teacher
+	$wpdb->update( OYS_Install::table( 'sessions' ), array( 'ends_at' => oys_utc_plus( -( (int) OYS_Settings::get( 'live_replay_days' ) + 1 ) * DAY_IN_SECONDS ) ), array( 'id' => $s->id ) );
+	OYS_Live::clean_up();
+	$r = OYS_Live::recordings( OYS_Live::row( $s->id ) )[0] ?? array();
+	ok( ! is_file( $pub ) && '' === OYS_Live::pub_url( $r ) && is_file( OYS_Live::rec_dir() . '/' . $file ), 'after the replay days the fast address is gone, the recording is still there' );
+	wp_delete_file( OYS_Live::rec_dir() . '/' . $file );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

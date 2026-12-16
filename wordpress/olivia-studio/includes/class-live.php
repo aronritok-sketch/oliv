@@ -805,6 +805,57 @@ class OYS_Live {
 		fclose( $fh );
 	}
 
+	/**
+	 * Áron, 16 December („még most is sok idő volt, mire betöltött”): through PHP every range the player asks for loads
+	 * WordPress, and a phone asks for many. A recording that is ready (rewritten with its table in front) also gets a
+	 * second name in a public folder – a hard link, not a copy – with 32 random hex characters in it: the web server
+	 * sends it itself, like a picture, at full speed, with seeking. Only the people who may watch see that address (on
+	 * the class page); when their replay days are over it is taken away (the teacher still has the PHP one).
+	 */
+	public static function pub_dir() {
+		$dir = wp_upload_dir( null, false )['basedir'] . '/oys-replay-' . substr( hash_hmac( 'sha256', 'oys-live-replay', wp_salt( 'auth' ) ), 0, 12 );
+		if ( ! is_dir( $dir ) ) {
+			wp_mkdir_p( $dir );
+			file_put_contents( $dir . '/index.php', "<?php\n// Silence." );
+			file_put_contents( $dir . '/.htaccess', "Options -Indexes\n<IfModule mod_headers.c>\nHeader set X-Robots-Tag \"noindex, nofollow\"\nHeader set Cache-Control \"private, max-age=86400\"\n</IfModule>\n" );
+		}
+		return $dir;
+	}
+
+	public static function pub_url( array $r ) {
+		$name = (string) ( $r['pub'] ?? '' );
+		if ( ! preg_match( '/^[a-f0-9]{32}$/', $name ) || ! is_file( self::pub_dir() . '/' . $name . '.mp4' ) ) {
+			return '';
+		}
+		$up = wp_upload_dir( null, false );
+		return trailingslashit( $up['baseurl'] ) . basename( self::pub_dir() ) . '/' . $name . '.mp4';
+	}
+
+	/** The fast address for a ready MP4 recording (a hard link). @return bool */
+	public static function publish_rec( $session_id, array $r ) {
+		$src = self::rec_dir() . '/' . $r['file'];
+		if ( '' !== self::pub_url( $r ) || ! is_file( $src ) || 0 !== strpos( (string) $r['mime'], 'video/mp4' ) ) {
+			return '' !== self::pub_url( $r );
+		}
+		$name = bin2hex( random_bytes( 16 ) );
+		if ( ! function_exists( 'link' ) || ! @link( $src, self::pub_dir() . '/' . $name . '.mp4' ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			return false; // no hard links here: the PHP address stays
+		}
+		self::set_rec_fields( $session_id, $r['id'], array( 'pub' => $name ) );
+		return true;
+	}
+
+	/** The fast address goes away (the replay days are over, or the recording is deleted). */
+	public static function unpublish_rec( $session_id, array $r ) {
+		$name = (string) ( $r['pub'] ?? '' );
+		if ( preg_match( '/^[a-f0-9]{32}$/', $name ) && is_file( self::pub_dir() . '/' . $name . '.mp4' ) ) {
+			wp_delete_file( self::pub_dir() . '/' . $name . '.mp4' );
+		}
+		if ( $session_id && '' !== $name ) {
+			self::set_rec_fields( $session_id, $r['id'], array( 'pub' => '' ) );
+		}
+	}
+
 	/** The address a recording is watched from. */
 	public static function replay_url( $session_id, $rec_id, array $who, $download = false ) {
 		$args = array( 'oys_replay' => (int) $session_id, 'rec' => $rec_id );
@@ -948,11 +999,24 @@ class OYS_Live {
 		) );
 		foreach ( $rows as $row ) {
 			foreach ( self::recordings( $row ) as $r ) {
+				self::unpublish_rec( 0, $r );
 				if ( ! empty( $r['file'] ) && is_file( self::rec_dir() . '/' . $r['file'] ) ) {
 					wp_delete_file( self::rec_dir() . '/' . $r['file'] );
 				}
 			}
 			self::save_recordings( $row->session_id, array() );
+		}
+		// the participants' replay days are over: the fast address goes (the teacher keeps the PHP one)
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			'SELECT l.* FROM ' . self::table() . ' l JOIN ' . OYS_Install::table( 'sessions' ) . " s ON s.id = l.session_id WHERE l.recordings LIKE %s AND s.ends_at < %s LIMIT 50",
+			'%"pub":"' . str_repeat( '_', 32 ) . '"%', oys_utc_plus( -max( 0, (int) OYS_Settings::get( 'live_replay_days' ) ) * DAY_IN_SECONDS )
+		) );
+		foreach ( $rows as $row ) {
+			foreach ( self::recordings( $row ) as $r ) {
+				if ( '' !== (string) ( $r['pub'] ?? '' ) ) {
+					self::unpublish_rec( (int) $row->session_id, $r );
+				}
+			}
 		}
 	}
 
@@ -1438,7 +1502,7 @@ class OYS_Live {
 		if ( $recs && self::replay_open( $session, $who['owner'] ) ) {
 			$out .= '<div class="oys-live__replay oys-card"><h3>' . esc_html__( 'Watch the class again', 'olivia-studio' ) . '</h3><div data-live-player></div><p>';
 			foreach ( $recs as $i => $r ) {
-				$out .= '<button type="button" class="btn btn--primary btn--sm" data-live-replay="' . esc_url( self::replay_url( $session->id, $r['id'], $who ) ) . '" data-mime="' . esc_attr( $r['mime'] ) . '" data-codecs="' . esc_attr( (string) ( $r['codecs'] ?? '' ) ) . '">' . esc_html( count( $recs ) > 1 ? sprintf( __( 'Part %1$d (%2$d min)', 'olivia-studio' ), $i + 1, $r['minutes'] ) : sprintf( __( 'Play the recording (%d min)', 'olivia-studio' ), $r['minutes'] ) ) . '</button> ';
+				$out .= '<button type="button" class="btn btn--primary btn--sm" data-live-replay="' . esc_url( self::pub_url( $r ) ?: self::replay_url( $session->id, $r['id'], $who ) ) . '" data-mime="' . esc_attr( $r['mime'] ) . '" data-codecs="' . esc_attr( (string) ( $r['codecs'] ?? '' ) ) . '">' . esc_html( count( $recs ) > 1 ? sprintf( __( 'Part %1$d (%2$d min)', 'olivia-studio' ), $i + 1, $r['minutes'] ) : sprintf( __( 'Play the recording (%d min)', 'olivia-studio' ), $r['minutes'] ) ) . '</button> ';
 				if ( $who['owner'] ) {
 					$out .= '<a class="btn btn--ghost btn--sm" href="' . esc_url( self::replay_url( $session->id, $r['id'], $who, true ) ) . '">' . esc_html__( 'Save to my computer', 'olivia-studio' ) . '</a> ';
 					$out .= self::drive_html( $r );
