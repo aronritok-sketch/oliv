@@ -6058,3 +6058,12 @@ msgstr "Cancelada. Según las reglas, la clase se consume."
 
 msgid "Cancel this booking? They get an email about it."
 msgstr "¿Cancelar esta reserva? Recibirá un correo."
+
+msgid "Where the music is – drag to jump"
+msgstr "Dónde va la música: arrastra para saltar"
+
+msgid "Previous song (or from the start)"
+msgstr "Canción anterior (o desde el principio)"
+
+msgid "Stop the music"
+msgstr "Detener la música"

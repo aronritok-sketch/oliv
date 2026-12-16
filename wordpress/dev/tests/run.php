@@ -7555,6 +7555,18 @@ test( 'Áron, 16 December: „kikapcsolom, utána nem kapcsol vissza” – the 
 	ok( str_contains( $fake, 'RoomEvent.TrackUnmuted : RoomEvent.TrackMuted' ), 'the device tests\' LiveKit mutes like the real one (dev/tests/live-devices/toggle.js)' );
 } );
 
+test( 'Áron, 16 December: the teacher\'s music – start / stop, a timeline to see and drag', function () {
+	$js   = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	$html = (string) file_get_contents( OYS_DIR . 'includes/class-live.php' );
+	ok( str_contains( $html, 'data-live-music-seek ' ) && str_contains( $html, 'data-live-music-at' ) && str_contains( $html, 'data-live-music-len' ), 'a timeline: where the song is and how long it is' );
+	ok( str_contains( $html, 'data-live-music-prev' ) && str_contains( $html, 'data-live-music-play' ) && str_contains( $html, 'data-live-music-stop' ) && str_contains( $html, 'data-live-music-next' ), '⏮ ▶/⏸ ⏹ ⏭' );
+	ok( str_contains( $js, "music.el.currentTime = +seekIn.value" ) && str_contains( $js, "['timeupdate', 'loadedmetadata', 'durationchange', 'seeked', 'emptied']" ), 'dragging the timeline jumps there; it follows the song' );
+	ok( str_contains( $js, 'if (music.el.currentTime > 3 || music.files.length < 2)' ), '⏮: past the first seconds the song from the start, else the previous one' );
+	eq( 'Zene leállítása', OYS_I18n::with( 'hu', fn() => __( 'Stop the music', 'olivia-studio' ) ), '„Zene leállítása”' );
+	eq( 'Hol tart a zene – húzd, hogy beleugorj', OYS_I18n::with( 'hu', fn() => __( 'Where the music is – drag to jump', 'olivia-studio' ) ), '„Hol tart a zene – húzd, hogy beleugorj”' );
+	ok( is_file( dirname( realpath( OYS_DIR ) ) . '/dev/tests/live-devices/music.js' ), 'the browser test: dev/tests/live-devices/music.js' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

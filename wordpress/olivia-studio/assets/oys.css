@@ -1027,3 +1027,22 @@ html.oys-live-open, html.oys-live-open body { overflow: hidden; }
 .oys-pw__eye:hover, .oys-pw__eye:focus-visible, .oys-pw__eye[aria-pressed="true"] { opacity: 1; }
 .oys-pw__eye:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .oys-pw__eye svg { width: 22px; height: 22px; }
+
+/* The teacher's music player (Áron, 16 December): the song, a timeline to see and drag, ⏮ ▶/⏸ ⏹ ⏭ */
+.oys-live__music-seek { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .55rem; align-items: center; width: 100%; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.oys-live__music-seek input { width: 100%; min-height: 28px; margin: 0; accent-color: #DB2E5C; cursor: pointer; }
+.oys-live__music-ctl { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; }
+.oys-live__mbtn { display: grid; place-items: center; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.oys-live__mbtn svg { width: 22px; height: 22px; }
+.oys-live__mbtn.is-main { width: 58px; height: 58px; background: #DB2E5C; color: #fff; }
+.oys-live__mbtn.is-main svg { width: 26px; height: 26px; }
+.oys-live__mbtn:disabled { opacity: .35; cursor: default; }
+.oys-live__mbtn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.oys-live__pop .oys-live__music-seek, .oys-live__pop .oys-live__music-ctl { grid-column: 1 / -1; color: var(--rm-soft); }
+.oys-live__pop .oys-live__music-ctl { color: var(--rm-ink); padding: .2rem 0 .3rem; }
+.oys-live__pop .oys-live__mbtn { background: var(--rm-btn); }
+.oys-live__pop .oys-live__mbtn:not(:disabled):hover { background: var(--rm-btn-h); }
+.oys-live__pop .oys-live__mbtn.is-main { background: var(--rm-orchid); color: #fff; }
+.oys-live__pop .oys-live__music-seek input { accent-color: var(--rm-orchid); }
+.oys-live__pop .oys-live__music-now { font-weight: 700; color: var(--rm-ink); }
+

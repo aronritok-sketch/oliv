@@ -2905,6 +2905,17 @@
     mikrofon kétszer ki-be, felvétel közben; résztvevő: először be, aztán kétszer ki-be): Chromium 21/21, iPhone
     WebKit 19/19 (a teszt-WebKitben nincs MediaRecorder, ott a felvétel kimarad). Eszközös próba: Chromium 136/136,
     WebKit 159/159, tartalék 12/12. PHP 2306 sikeres, 0 hibás.
+- **2026-12-16 – Zenelejátszó a tanárnak: start-stop, idővonal, beletekerés (olivia-studio 1.34.28, oliviajoga.online
+  3.12.89).** Áron: „a zenével kapcsolatban … ott legyen start-stop gomb, meg ilyenek, hogy lásson egy timeline-t is, hogy
+  hol tart a zene, meg bele tudjon pörgetni”. Az élő terem Zene panelje (csak a tanárnál):
+  - a szám neve és sorszáma („1/2 · …”), alatta **idővonal**: eltelt idő, hossz, a csúszkát húzva **beleugrik** (a
+    résztvevők is onnan hallják);
+  - kerek gombok: **⏮ Előző** (a szám közepén: ugyanez elölről; az elején: az előző szám), **▶/⏸ Lejátszás / Szünet**
+    (nagy, rózsaszín), **⏹ Leállítás** (megáll, vissza az elejére), **⏭ Következő** (egy számnál halvány);
+  - a két hangerő (résztvevőknél / itt nálad) maradt.
+  - Próba: `dev/tests/live-devices/music.js` (két generált hangfájllal): Chromium 14/14 (lejátszás, haladás, beleugrás
+    a 20. mp-be, szünet, leállítás, következő, előző), iPhone WebKit 5/5 (elrendezés, kifér; a teszt-WebKit nem játszik
+    le hangot).
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

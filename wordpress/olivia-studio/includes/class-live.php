@@ -1379,9 +1379,15 @@ class OYS_Live {
 				. ( $who['owner'] ? '<div class="oys-live__owner" data-live-owner hidden><span data-live-rec-state hidden></span><span class="oys-small" data-live-intro></span>'
 					// Áron, 14 December: music for the class – files from her computer, a clean stereo track to the participants (live.js)
 					. '<div class="oys-live__music" data-live-music><label class="btn btn--ghost btn--sm oys-live__music-pick">♫ ' . esc_html__( 'Choose music', 'olivia-studio' ) . '<input type="file" accept="audio/*" multiple data-live-music-files></label>'
-					. '<button type="button" class="btn btn--ghost btn--sm" data-live-music-play hidden></button>'
-					. '<button type="button" class="btn btn--ghost btn--sm" data-live-music-next hidden>' . esc_html__( 'Next song', 'olivia-studio' ) . '</button>'
 					. '<span class="oys-small oys-live__music-now" data-live-music-now></span>'
+					// Áron, 16 December: „start-stop gomb … lásson egy timeline-t is, hogy hol tart a zene, meg bele tudjon pörgetni”
+					. '<div class="oys-live__music-seek" data-live-music-seekrow hidden><span data-live-music-at>0:00</span><input type="range" min="0" max="0" step="0.1" value="0" data-live-music-seek aria-label="' . esc_attr__( 'Where the music is – drag to jump', 'olivia-studio' ) . '"><span data-live-music-len>0:00</span></div>'
+					. '<div class="oys-live__music-ctl" data-live-music-ctl hidden>'
+					. '<button type="button" class="oys-live__mbtn" data-live-music-prev aria-label="' . esc_attr__( 'Previous song (or from the start)', 'olivia-studio' ) . '" title="' . esc_attr__( 'Previous song (or from the start)', 'olivia-studio' ) . '"></button>'
+					. '<button type="button" class="oys-live__mbtn is-main" data-live-music-play></button>'
+					. '<button type="button" class="oys-live__mbtn" data-live-music-stop aria-label="' . esc_attr__( 'Stop the music', 'olivia-studio' ) . '" title="' . esc_attr__( 'Stop the music', 'olivia-studio' ) . '"></button>'
+					. '<button type="button" class="oys-live__mbtn" data-live-music-next aria-label="' . esc_attr__( 'Next song', 'olivia-studio' ) . '" title="' . esc_attr__( 'Next song', 'olivia-studio' ) . '"></button>'
+					. '</div>'
 					. '<label class="oys-live__music-vol" data-live-music-vols hidden>' . esc_html__( 'For the participants', 'olivia-studio' ) . ' <input type="range" min="0" max="100" value="70" data-live-music-vol></label>'
 					. '<label class="oys-live__music-vol" data-live-music-vols hidden>' . esc_html__( 'Here in the room', 'olivia-studio' ) . ' <input type="range" min="0" max="100" value="60" data-live-music-room></label></div>'
 					. '</div>' : '' );

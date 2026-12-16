@@ -10311,3 +10311,12 @@ msgstr "Lemondva. A szabály szerint az alkalom levonódott."
 
 msgid "Cancel this booking? They get an email about it."
 msgstr "Lemondod ezt a foglalást? Erről e-mailt kap."
+
+msgid "Where the music is – drag to jump"
+msgstr "Hol tart a zene – húzd, hogy beleugorj"
+
+msgid "Previous song (or from the start)"
+msgstr "Előző szám (vagy az elejéről)"
+
+msgid "Stop the music"
+msgstr "Zene leállítása"

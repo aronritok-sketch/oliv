@@ -404,6 +404,10 @@
 		close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
 		rec: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
 		stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>',
+		play: '<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z" fill="currentColor" stroke="none"/>',
+		pause: '<rect x="6" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/>',
+		prev: '<path d="M18 5.5v13a1 1 0 0 1-1.55.83L7 13a1.2 1.2 0 0 1 0-2l9.45-6.33A1 1 0 0 1 18 5.5Z" fill="currentColor" stroke="none"/><path d="M5 5v14"/>',
+		next: '<path d="M6 5.5v13a1 1 0 0 0 1.55.83L17 13a1.2 1.2 0 0 0 0-2L7.55 4.67A1 1 0 0 0 6 5.5Z" fill="currentColor" stroke="none"/><path d="M19 5v14"/>',
 		muteAll: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
 		end: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>',
 		refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
@@ -1060,10 +1064,14 @@
 		var has = music.files.length > 0;
 		var playing = music.el && !music.el.paused;
 		var play = musicBox.querySelector('[data-live-music-play]');
-		play.hidden = !has;
-		play.textContent = playing ? t.musicPause : t.musicPlay;
+		musicBox.querySelector('[data-live-music-ctl]').hidden = !has;
+		musicBox.querySelector('[data-live-music-seekrow]').hidden = !has;
+		play.innerHTML = svg(playing ? 'pause' : 'play');
+		play.setAttribute('aria-label', playing ? t.musicPause : t.musicPlay);
+		play.title = playing ? t.musicPause : t.musicPlay;
 		play.classList.toggle('is-on', playing);
-		musicBox.querySelector('[data-live-music-next]').hidden = music.files.length < 2;
+		musicBox.querySelector('[data-live-music-next]').disabled = music.files.length < 2;
+		musicTime();
 		musicBox.querySelectorAll('[data-live-music-vols]').forEach(function (el) { el.hidden = !has; });
 		var now = musicBox.querySelector('[data-live-music-now]');
 		now.textContent = has ? (music.i + 1) + '/' + music.files.length + ' · ' + music.files[music.i].name.replace(/\.[a-z0-9]+$/i, '') : '';
@@ -1071,9 +1079,71 @@
 			musicBtn.classList.toggle('is-on', !!playing);
 		}
 	}
+	// the timeline: where the song is, how long it is; dragging it jumps there (the participants hear it from there too)
+	function mmss(s) {
+		s = Math.max(0, Math.floor(+s || 0));
+		return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+	}
+	function musicTime() {
+		if (!musicBox || !music.el) {
+			return;
+		}
+		var seek = musicBox.querySelector('[data-live-music-seek]');
+		var d = isFinite(music.el.duration) ? music.el.duration : 0;
+		if (!music.dragging) {
+			seek.max = d ? d.toFixed(1) : '0';
+			seek.value = String(music.el.currentTime || 0);
+		}
+		var at = music.dragging ? +seek.value : music.el.currentTime;
+		musicBox.querySelector('[data-live-music-at]').textContent = mmss(at);
+		musicBox.querySelector('[data-live-music-len]').textContent = mmss(d);
+		seek.style.setProperty('--p', d ? Math.min(100, 100 * at / d).toFixed(2) + '%' : '0%');
+		seek.setAttribute('aria-valuetext', mmss(at) + ' / ' + mmss(d));
+	}
 	if (cfg.owner && musicBox) {
 		music.el = new Audio();
 		music.el.preload = 'auto';
+		['timeupdate', 'loadedmetadata', 'durationchange', 'seeked', 'emptied'].forEach(function (ev) {
+			music.el.addEventListener(ev, musicTime);
+		});
+		var seekIn = musicBox.querySelector('[data-live-music-seek]');
+		seekIn.addEventListener('input', function () {
+			music.dragging = true;
+			if (isFinite(music.el.duration)) {
+				music.el.currentTime = +seekIn.value;
+			}
+			musicTime();
+		});
+		seekIn.addEventListener('change', function () {
+			music.dragging = false;
+			if (isFinite(music.el.duration)) {
+				music.el.currentTime = +seekIn.value;
+			}
+			musicTime();
+		});
+		['prev', 'stop', 'next'].forEach(function (k) {
+			musicBox.querySelector('[data-live-music-' + k + ']').innerHTML = svg(k);
+		});
+		musicBox.querySelector('[data-live-music-prev]').addEventListener('click', function () {
+			// past the first seconds: this song from the start; else the previous one
+			if (music.el.currentTime > 3 || music.files.length < 2) {
+				music.el.currentTime = 0;
+			} else {
+				var was = !music.el.paused;
+				musicLoad(music.i - 1);
+				if (was) {
+					musicPlay();
+				}
+			}
+			musicSync();
+		});
+		musicBox.querySelector('[data-live-music-stop]').addEventListener('click', function () {
+			music.el.pause();
+			try {
+				music.el.currentTime = 0;
+			} catch (e) { /* nothing loaded */ }
+			musicSync();
+		});
 		music.el.addEventListener('ended', function () {
 			musicLoad(music.i + 1);
 			musicPlay();
