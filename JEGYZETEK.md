@@ -2916,6 +2916,12 @@
   - Próba: `dev/tests/live-devices/music.js` (két generált hangfájllal): Chromium 14/14 (lejátszás, haladás, beleugrás
     a 20. mp-be, szünet, leállítás, következő, előző), iPhone WebKit 5/5 (elrendezés, kifér; a teszt-WebKit nem játszik
     le hangot). Eszközös próba: Chromium 136/136, WebKit 159/159, kamera ki-be 21/21. PHP 2313 sikeres, 0 hibás.
+- **2026-12-16 – Az óra utáni chat üzenetkártya (olivia-studio 1.34.29, oliviajoga.online 3.12.90).** Áron (képpel): „Itt
+  a chat nagyon csúnya”. A „Küldés” felirat (a téma nagybetűivel) pár betűre nyomta össze a szövegmezőt, görgetősávval.
+  Most az óra előtti / utáni chat egy kártya: fejléc, az üzenetek halvány háttéren (legalább 260 px), lent az írósor:
+  fotó · szövegmező (a sor nagy része, egy sor magas, öt sorig nő, görgetősáv csak utána) · kerek, ikonos küldés gomb
+  (mint bent a teremben). Próba: gépen és iPhone-on 6/6, eszközös Chromium 136/136, WebKit 159/159, PHP 2316 sikeres,
+  0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
