@@ -2915,7 +2915,7 @@
   - a két hangerő (résztvevőknél / itt nálad) maradt.
   - Próba: `dev/tests/live-devices/music.js` (két generált hangfájllal): Chromium 14/14 (lejátszás, haladás, beleugrás
     a 20. mp-be, szünet, leállítás, következő, előző), iPhone WebKit 5/5 (elrendezés, kifér; a teszt-WebKit nem játszik
-    le hangot).
+    le hangot). Eszközös próba: Chromium 136/136, WebKit 159/159, kamera ki-be 21/21. PHP 2313 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
