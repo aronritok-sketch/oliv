@@ -7622,6 +7622,54 @@ test( 'Áron, 16 December (the first class): the names in the small tiles stay i
 	ok( str_contains( $js, 'if (music.i < music.files.length - 1) {' ) && str_contains( $js, "musicLoad(0);\n\t\t\tmusicSync();" ), 'after the last (or the only) song the music stops; no starting again (dev/tests/live-devices/music.js)' );
 } );
 
+test( 'Áron, 16 December: „a visszajátszó nagyon-nagyon-nagyon nehezen töltődik be” – the recording is rewritten with its table in front', function () {
+	$fix = dirname( realpath( OYS_DIR ) ) . '/dev/tests/fixtures/chrome-recording-fragmented.mp4';
+	$out = get_temp_dir() . 'oys-fast-' . wp_generate_password( 6, false ) . '.mp4';
+	$box = function ( $file ) {
+		$d   = (string) file_get_contents( $file );
+		$out = array();
+		$p   = 0;
+		while ( $p + 8 <= strlen( $d ) ) {
+			$n = unpack( 'N', substr( $d, $p, 4 ) )[1];
+			if ( $n < 8 ) {
+				break;
+			}
+			$out[] = array( substr( $d, $p + 4, 4 ), $p, $n );
+			$p    += $n;
+		}
+		return array( $d, $out );
+	};
+	list( $orig, $ob ) = $box( $fix );
+	ok( in_array( 'moof', array_column( $ob, 0 ), true ), 'the test file is a real Chrome recording: fragments (moof + mdat), the table without the samples' );
+	ok( true === OYS_Live_Fast::remux( $fix, $out ), 'rewritten' );
+	list( $d, $nb ) = $box( $out );
+	eq( array( 'ftyp', 'moov', 'mdat' ), array_column( $nb, 0 ), 'one table in front, then the data: the player knows everything from the first bytes' );
+	// the movie header (Chrome writes version 1): its length set, its playback rate untouched (a 4-byte slip broke both once)
+	$mv = strpos( $d, 'mvhd' );
+	$v  = ord( $d[ $mv + 4 ] );
+	eq( 1, $v, 'mvhd version 1, as Chrome writes it' );
+	$ts   = unpack( 'N', substr( $d, $mv + 4 + 20, 4 ) )[1];
+	$dur  = unpack( 'J', substr( $d, $mv + 4 + 24, 8 ) )[1];
+	$rate = unpack( 'N', substr( $d, $mv + 4 + 32, 4 ) )[1];
+	ok( $dur > 0 && abs( $dur / $ts - 10.9 ) < 0.3, 'its length: about 10.9 seconds (' . round( $dur / max( 1, $ts ), 2 ) . ')' );
+	eq( 0x00010000, $rate, '… and its playback rate is still 1.0' );
+	// every sample: the stsz tables count as many as the fragments had (55 pictures + 182 sounds)
+	$n = 0;
+	$p = 0;
+	while ( false !== ( $p = strpos( $d, 'stsz', $p ) ) ) {
+		$n += unpack( 'N', substr( $d, $p + 12, 4 ) )[1];
+		$p += 4;
+	}
+	eq( 237, $n, 'all 237 samples are in the table' );
+	eq( strlen( $orig ) - array_sum( array_map( fn( $b ) => 'mdat' === $b[0] ? 0 : $b[2], $ob ) ) - 8 * count( array_filter( $ob, fn( $b ) => 'mdat' === $b[0] ) ), end( $nb )[2] - 8, 'the data is the same amount, byte for byte (nothing encoded again)' );
+	eq( 'skip', OYS_Live_Fast::remux( $out, $out . '.again' ), 'a plain MP4 is left as it is' );
+	@unlink( $out );
+	@unlink( $out . '.again' );
+	ok( is_wp_error( OYS_Live_Fast::remux( __FILE__, $out ) ) && ! file_exists( $out ), 'a file it can\'t read: an error, nothing written' );
+	ok( has_action( 'oys_frequent', array( 'OYS_Live_Fast', 'run' ) ), 'it runs with the five-minute jobs, one recording at a time' );
+	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "@set_time_limit( 0 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- a long range" ), 'a long replay range is not cut off by PHP\'s time limit' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

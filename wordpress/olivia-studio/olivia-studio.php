@@ -55,6 +55,7 @@ require_once OYS_DIR . 'includes/class-zoom.php';
 require_once OYS_DIR . 'includes/class-live.php';
 require_once OYS_DIR . 'includes/class-drive.php';
 require_once OYS_DIR . 'includes/class-live-lab.php';
+require_once OYS_DIR . 'includes/class-live-fast.php'; // the recordings made quick to start (Áron, 16 December)
 require_once OYS_DIR . 'includes/class-hub.php';
 require_once OYS_DIR . 'includes/class-studio-app.php';
 require_once OYS_DIR . 'includes/class-hub-classes.php';
@@ -122,6 +123,7 @@ add_action( 'plugins_loaded', function () {
 	OYS_Calendar::init();
 	OYS_Zoom::init();
 	OYS_Live::init();
+	OYS_Live_Fast::init();
 	OYS_Drive::init();
 	OYS_App_API::init();
 	OYS_Coupons::init();

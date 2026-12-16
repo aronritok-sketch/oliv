@@ -765,6 +765,9 @@ class OYS_Live {
 	}
 
 	private static function send_file( $path, $mime, $download = '' ) {
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 0 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- a long range on a slow phone line
+		}
 		$size  = filesize( $path );
 		$start = 0;
 		$end   = $size - 1;
