@@ -1423,14 +1423,15 @@ class OYS_Live {
 		$sum  = $row ? (string) $row->summary : '';
 		$stat = $row ? (string) $row->summary_status : '';
 		if ( $who['owner'] && self::summarises( $session ) ) {
-			$out .= '<div class="oys-live__summary oys-card"><h3>' . esc_html__( 'Your opening words', 'olivia-studio' ) . '</h3>'
-				. ( '' === $sum ? '<p class="oys-small">' . esc_html( $row && 'done' === $row->state ? __( 'No summary: the opening words were not transcribed, or there was nothing to keep.', 'olivia-studio' ) : __( 'The summary is written a few minutes after the class.', 'olivia-studio' ) ) . '</p>' : '' )
+			// Áron, 16 December: „Olivia minden órára ír magától egy ilyen összefoglalót vagy memót … ez egy fontos memó, hogy
+			// miről szólt az óra” – her own memo, not a summary of her opening words
+			$out .= '<div class="oys-live__summary oys-card"><h3>' . esc_html__( 'The class memo', 'olivia-studio' ) . '</h3>'
+				. '<p class="oys-small">' . esc_html__( 'Write here what the class was about. Tick the box and the participants see it on the class page.', 'olivia-studio' ) . '</p>'
 				. '<form data-live-summary><textarea name="summary" rows="5" class="oys-live__summary-text">' . esc_textarea( $sum ) . '</textarea>'
 				. '<p><label><input type="checkbox" name="published" value="1"' . checked( 'published', $stat, false ) . '> ' . esc_html__( 'Show it to the participants', 'olivia-studio' ) . '</label></p>'
 				. '<button class="btn btn--primary btn--sm" type="submit">' . esc_html__( 'Save', 'olivia-studio' ) . '</button> <span class="oys-small" data-live-summary-note></span></form></div>';
 		} elseif ( '' !== $sum && 'published' === $stat ) {
-			$out .= '<div class="oys-live__summary oys-card"><h3>' . esc_html__( 'From the opening words', 'olivia-studio' ) . '</h3><p>' . nl2br( esc_html( $sum ) ) . '</p>'
-				. '<p class="oys-small">' . esc_html__( 'A short summary written with the help of AI, not word for word.', 'olivia-studio' ) . '</p></div>';
+			$out .= '<div class="oys-live__summary oys-card"><h3>' . esc_html__( 'What the class was about', 'olivia-studio' ) . '</h3><p>' . nl2br( esc_html( $sum ) ) . '</p></div>';
 		}
 		$recs = self::watchable( $row );
 		if ( $recs && self::replay_open( $session, $who['owner'] ) ) {

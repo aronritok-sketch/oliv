@@ -10335,3 +10335,12 @@ msgstr "Az eszközöd másik időzónában van (%s): ez ugyanaz az időpont a te
 
 msgid "Happening now"
 msgstr "Most zajlik"
+
+msgid "The class memo"
+msgstr "Az óra memója"
+
+msgid "Write here what the class was about. Tick the box and the participants see it on the class page."
+msgstr "Írd ide, miről szólt az óra. Ha bepipálod, a résztvevők az óra oldalán látják."
+
+msgid "What the class was about"
+msgstr "Miről szólt az óra"

@@ -473,7 +473,7 @@ $groups = array(
 			<li>A terem a vendégeknek <b>10 perccel</b> a kezdés előtt nyílik, neked egy órával korábban. A Hub Ma fülén a kártyán <b>„Belépés a terembe”</b>, ott pedig <b>„Élő adás indítása”</b>.</li>
 			<li>A vendégek addig a <b>váróban</b> vannak: visszaszámlálást látnak, és egy rövid listát arról, mire figyeljenek.</li>
 			<li><b>Felvétel:</b> a csoportos óráról felvétel készül, de azon csak te látszol és hallatszol. A vendégek egy hétig nézhetik vissza a fiókjukban.</li>
-			<li><b>Az óra eleji gondolataid:</b> a rendszer leírja és röviden összefoglalja őket az óra chatjébe. Az óra után átírhatod vagy elrejtheted.</li>
+			<li><b>Az óra memója:</b> az óra után az óra oldalán, az <b>„Az óra memója”</b> mezőbe írod, miről szólt az óra (pl. a csúcs ászana, mire figyeljenek). Ha bepipálod a „Mutasd meg a résztvevőknek” mezőt, ők „Miről szólt az óra” címmel látják.</li>
 		</ul>
 	</section>
 

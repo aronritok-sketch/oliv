@@ -7670,6 +7670,14 @@ test( 'Áron, 16 December: „a visszajátszó nagyon-nagyon-nagyon nehezen töl
 	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "@set_time_limit( 0 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- a long range" ), 'a long replay range is not cut off by PHP\'s time limit' );
 } );
 
+test( 'Áron, 16 December: the class memo is Olivia\'s own – no „written with AI” line, „Miről szólt az óra”', function () {
+	$src = (string) file_get_contents( OYS_DIR . 'includes/class-live.php' );
+	ok( ! str_contains( $src, "'A short summary written with the help of AI, not word for word.'" ), 'no AI line under the memo' );
+	ok( str_contains( $src, "esc_html__( 'What the class was about', 'olivia-studio' )" ) && ! str_contains( $src, "esc_html__( 'From the opening words', 'olivia-studio' )" ), 'the participants see „Miről szólt az óra”' );
+	eq( 'Miről szólt az óra', OYS_I18n::with( 'hu', fn() => __( 'What the class was about', 'olivia-studio' ) ), '„Miről szólt az óra”' );
+	eq( 'Az óra memója', OYS_I18n::with( 'hu', fn() => __( 'The class memo', 'olivia-studio' ) ), 'Olivia\'s box: „Az óra memója”' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

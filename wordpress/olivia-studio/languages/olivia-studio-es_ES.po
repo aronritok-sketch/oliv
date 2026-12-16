@@ -6082,3 +6082,12 @@ msgstr "Tu dispositivo está en otra zona horaria (%s): es la misma hora en tu r
 
 msgid "Happening now"
 msgstr "Ahora mismo"
+
+msgid "The class memo"
+msgstr "La nota de la clase"
+
+msgid "Write here what the class was about. Tick the box and the participants see it on the class page."
+msgstr "Escribe aquí de qué trató la clase. Si marcas la casilla, los participantes lo ven en la página de la clase."
+
+msgid "What the class was about"
+msgstr "De qué trató la clase"
