@@ -2979,6 +2979,17 @@
     PHP 2348 sikeres, 0 hibás.
   - **Nyitva:** hogy a ma esti felvétel milyen kódolású, az éles oldalon a felvétel adatai között látszik majd (`codecs`),
     az átrendezés után. Ha VP9: iPhone-on csak újrakódolással lenne biztos (ehhez ffmpeg kellene a szerveren).
+- **2026-12-16 – Visszanézés: a webszerver adja ki a kész felvételt (olivia-studio 1.34.34, oliviajoga.online 3.12.95).**
+  Áron: „Még most is sok idő volt, mire betöltött … legyen gyorsabban elérhető egy videó”. Az átrendezés után is lassú
+  volt, mert PHP-n át a lejátszó minden darabkérése (indulás, tekerés) egy WordPress-betöltés. Most az átrendezett MP4
+  egy nyilvános mappában (`uploads/oys-replay-…`, `Options -Indexes`, `noindex`) második nevet kap: hard link (nem
+  másolat), 32 véletlen hexa karakter. A lejátszó gombja ezt kapja (`OYS_Live::pub_url`); a webszerver maga adja ki,
+  tekeréssel, gyorsítótárral. Csak a jogosult nézők látják (az óra oldalán); a résztvevők visszanézési ideje után a
+  cím megszűnik (`clean_up`), a tanárnak a PHP-s cím marad; a felvétel törlésekor a link is megy. Ha a tárhely nem
+  enged hard linket, marad a PHP-s cím. A már átrendezett felvételek (ma esti) is megkapják (5 percen belül).
+  - Teljes sor: eszközös Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera ki-be 21/21 + 19/19, zene 17/17 + 5/5,
+    nevek 9/9, chat 12/12, időzóna 22/22 + 22/22, PHP 2354 sikeres, 0 hibás. (Két WebKit-futás a helyi, egyszálú
+    próba-szerver beragadása miatt állt meg a belépésnél; friss szerverrel rendben.)
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
