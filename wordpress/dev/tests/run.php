@@ -7606,6 +7606,13 @@ test( 'Áron, 16 December: the visitor\'s own time beside the class times; a cla
 	ok( str_contains( $html, '<h3>Most zajlik</h3>' ) && strpos( $html, '<h3>Most zajlik</h3>' ) < strpos( $html, 'Közelgő foglalások' ), '„Most zajlik” first, then „Közelgő foglalások”' );
 	$now_part = substr( $html, strpos( $html, 'oys-list--now' ), strpos( $html, 'Közelgő foglalások' ) - strpos( $html, 'oys-list--now' ) );
 	ok( ! str_contains( $now_part, 'oys_cancel' ), '… the class going on can\'t be cancelled from there' );
+	// the teacher pressed „Óra befejezése” before the planned end: it is over, neither „now” nor „upcoming”
+	update_option( 'oys_live_ended_' . (int) $on->id, time(), false );
+	wp_set_current_user( $u );
+	$html = OYS_I18n::with( 'hu', fn() => OYS_Frontend::sc_account( array() ) );
+	wp_set_current_user( $prev );
+	delete_option( 'oys_live_ended_' . (int) $on->id );
+	ok( ! str_contains( $html, '<dt>Most zajlik</dt>' ) && ! str_contains( $html, '<h3>Most zajlik</h3>' ) && str_contains( $html, '<dt>Közelgő</dt><dd>1</dd>' ), 'a class its teacher has ended is over: no „Most zajlik”, no „Belépés”, no „Lemondás”' );
 } );
 
 $t = $GLOBALS['oys_t'];

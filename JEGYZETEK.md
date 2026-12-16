@@ -2922,6 +2922,22 @@
   fotó · szövegmező (a sor nagy része, egy sor magas, öt sorig nő, görgetősáv csak utána) · kerek, ikonos küldés gomb
   (mint bent a teremben). Próba: gépen és iPhone-on 6/6, eszközös Chromium 136/136, WebKit 159/159, PHP 2316 sikeres,
   0 hibás.
+- **2026-12-16 – Időzóna, „Most zajlik”, a befejezett óra (olivia-studio 1.34.30, oliviajoga.online 3.12.91).** Áron
+  (Fort Myersből, a délelőtti próbaóra után): „legyen valami időzóna feltüntetés … adaptálódjon, ahol én vagyok … De
+  azt mutassa, hogy hánytól van”; „a közelgő az 1-et ír, de hát hogy nincs közelgő, mert az éppen zajlik”.
+  - **Időzóna:** az időpontok maradnak magyar idő szerint; ha a látogató eszköze más órát mutat, mellettük egy halk sor:
+    „magyar idő · nálad: 12:30–14:00” (ha a nap is más, a nap is). Órarend (a kezdés alatt), az óra oldala, a fiók
+    (most zajló és közelgő), az élő terem fejléce. `oys_local_hint()` + `oys.js` (`window.oysLocal`: a stúdió
+    időzónája, a nyelv, a feliratok). Budapest / Bécs (ugyanaz az óra): nem látszik.
+  - **Fiók:** a már elkezdett óra külön „Most zajlik” (szám és lista elöl, belépés gombbal, lemondás nélkül); a
+    „Közelgő” csak a még el nem kezdett. A tanár által befejezett („Óra befejezése”) óra se „most”, se „közelgő” – Áron
+    képén a befejezett próbaóra még „Belépés élőben online” és „Lemondás” gombbal állt.
+  - Próba: időzóna/fiók (New York, Budapest, Bécs) Chromium 22/22, iPhone WebKit 22/22. Az óra előtti teljes sor:
+    eszközös Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera ki-be 21/21 + 19/19, zene 14/14 + 5/5, óra utáni
+    chat 12/12, PHP 2326 sikeres, 0 hibás.
+  - **Nyitva (az óra után):** a visszanézés lassú betöltése iPhone-on. Ok: a böngésző darabolt MP4-et ír tartalomjegyzék
+    nélkül, a Safari lejátszás előtt végigkéri a darabokat (mindegyik egy WordPress-kérés). Terv: az óra után a szerver
+    egyszer átrendezi a fájlt (moov elöl, „faststart”), a meglévő felvételekre is.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

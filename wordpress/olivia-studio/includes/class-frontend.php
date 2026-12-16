@@ -1457,7 +1457,7 @@ class OYS_Frontend {
 		}
 		$online  = OYS_Passes::balance( $user_id, 'online' );
 		$member  = OYS_Memberships::current_for( $user_id );
-		$next    = OYS_Bookings::for_user( $user_id, 'upcoming', array( 'confirmed' ) );
+		$next    = self::still_ahead( OYS_Bookings::for_user( $user_id, 'upcoming', array( 'confirmed' ) ) );
 		// a class going on right now is not „upcoming” (Áron, 16 December: „nincs közelgő, mert az éppen zajlik”)
 		$on_now  = array_filter( $next, fn( $b ) => oys_ts( $b->starts_at ) <= time() );
 		$next    = array_filter( $next, fn( $b ) => oys_ts( $b->starts_at ) > time() );
@@ -1514,8 +1514,20 @@ class OYS_Frontend {
 		return $out . '</ul></section>';
 	}
 
+	/**
+	 * Áron, 16 December (screenshot): the teacher had pressed „Óra befejezése”, the replay was already there, and the class
+	 * still showed with „Belépés élőben online” and „Lemondás” until its planned end. A live class its teacher has ended is
+	 * over: not „happening now”, not „upcoming”.
+	 */
+	private static function still_ahead( array $bookings ) {
+		if ( ! class_exists( 'OYS_Live' ) ) {
+			return $bookings;
+		}
+		return array_values( array_filter( $bookings, fn( $b ) => oys_ts( $b->starts_at ) > time() || ! OYS_Live::ended( (int) $b->session_id ) ) );
+	}
+
 	private static function tab_bookings( $user_id ) {
-		$all   = OYS_Bookings::for_user( $user_id, 'upcoming', array( 'confirmed' ) );
+		$all   = self::still_ahead( OYS_Bookings::for_user( $user_id, 'upcoming', array( 'confirmed' ) ) );
 		$paid  = OYS_Bookings::paid_with_labels();
 		// Áron, 16 December: the class going on now first, as „Happening now” (no cancelling, the button in); then the rest
 		$now   = array_values( array_filter( $all, fn( $b ) => oys_ts( $b->starts_at ) <= time() ) );
