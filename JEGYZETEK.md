@@ -2949,6 +2949,23 @@
   - Óra közben nem adtunk ki semmit (a frissítés pár másodpercre megakaszthatja az oldalt); kiadva 20:16 után.
   - Teljes sor előtte: eszközös Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera ki-be 21/21 + 19/19, zene
     17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22, PHP 2328 sikeres, 0 hibás.
+- **2026-12-16 – Visszanézés iPhone-on: a felvétel átrendezve; az óra memója Olívia saját szövege (olivia-studio 1.34.32,
+  oliviajoga.online 3.12.93).** Áron: „a visszajátszó nagyon-nagyon-nagyon nehezen töltődik be”, „Ez az élő óra még
+  mindig nem tölt be iPhone-ról”; és „Azt a mesterséges intelligenciás sort szedd ki, mert Olivia minden órára ír
+  magától egy ilyen összefoglalót vagy memót”.
+  - **Felvétel:** a böngésző darabolt MP4-et ír (moof + mdat darabok, a táblázat mintavételek nélkül); a Safari
+    lejátszás előtt végigkéri a darabokat (mindegyik egy WordPress-kérés), a hossz „--:--”. `OYS_Live_Fast` (új,
+    tiszta PHP, ffmpeg nélkül): a lezárt felvételt egyszer átírja ftyp + moov (stts, ctts, stss, stsc, stsz,
+    stco/co64) + egy mdat formára – újrakódolás nélkül, a tartalom bitre azonos. 5 percenként egy felvétel (a
+    régiekre is), a rec `fast` = 1 / −1 (amit nem tud olvasni, azt békén hagyja). A lejátszás PHP-időkorlát nélkül.
+  - Próba: Chrome-felvétel (VP9/Opus, mvhd v1) és ffmpeg H.264/AAC darabolt fájlok: a képkockák és hangkockák
+    tartalma azonos; WebKit a hosszt átrendezés előtt 2,9 mp-nek, után helyesen 16,4 mp-nek látta. Egy 4 bájtos
+    elcsúszást (mvhd v1 hossz) a próba fogott meg; tesztfájl: `dev/tests/fixtures/chrome-recording-fragmented.mp4`.
+  - **Memó:** a résztvevőknél „Miről szólt az óra” (eddig „Az óra elejéből” + „Rövid összefoglaló, mesterséges
+    intelligencia segítségével – nem szó szerinti”), az MI-s sor kikerült; Olíviánál „Az óra memója” + „Írd ide, miről
+    szólt az óra…”. Súgó frissítve.
+  - Teljes sor: eszközös Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera ki-be 21/21 + 19/19, zene 17/17 + 5/5,
+    nevek 9/9, chat 12/12, időzóna 22/22 + 22/22, PHP 2344 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
