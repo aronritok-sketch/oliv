@@ -2966,6 +2966,19 @@
     szólt az óra…”. Súgó frissítve.
   - Teljes sor: eszközös Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera ki-be 21/21 + 19/19, zene 17/17 + 5/5,
     nevek 9/9, chat 12/12, időzóna 22/22 + 22/22, PHP 2344 sikeres, 0 hibás.
+- **2026-12-16 – Felvétel: H.264 elsőként, a kódolás feljegyezve, érthető üzenet (olivia-studio 1.34.33,
+  oliviajoga.online 3.12.94).** Áron: „Ez az élő óra még mindig nem tölt be iPhone-ról”. A felvevő eddig a rövid
+  `video/mp4;codecs=avc1,mp4a.40.2`-t kérte, utána a sima `video/mp4`-et – ha a Chrome a rövidet nem fogadja el, a
+  simára VP9 + Opus jön, amit egy iPhone lehet, hogy nem játszik le. Most a H.264 + AAC a teljes neveivel is
+  (`avc1.64001F`, `avc1.4D401F`, `avc1.42E01F`), aztán H.264 + Opus, és csak utána a sima MP4 / WebM. Az átrendezés
+  feljegyzi a kódolást (rec `codecs`, pl. `avc1,mp4a` vagy `vp09,Opus`); a lejátszó gombja viszi (`data-codecs`), és ha
+  az eszköz nem tudja lejátszani (hiba, vagy VP9/AV1, amit nem ismer), a pörgés helyett: „Ezen az eszközön ez a
+  felvétel nem játszható le. Nézd meg számítógépen (Chrome), vagy mentsd el a gépedre, és onnan nyisd meg.”
+  - Teljes sor: eszközös Chromium 136/136, WebKit 159/159 (egy WebKit-belső hiba az első oldalbetöltésnél; újra: rendben),
+    tartalék 12/12, kamera ki-be 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22,
+    PHP 2348 sikeres, 0 hibás.
+  - **Nyitva:** hogy a ma esti felvétel milyen kódolású, az éles oldalon a felvétel adatai között látszik majd (`codecs`),
+    az átrendezés után. Ha VP9: iPhone-on csak újrakódolással lenne biztos (ehhez ffmpeg kellene a szerveren).
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
