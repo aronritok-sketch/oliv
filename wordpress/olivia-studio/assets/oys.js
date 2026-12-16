@@ -329,3 +329,55 @@
 	}
 	document.querySelectorAll('input[type="password"]').forEach(eye);
 })();
+
+/* The visitor's own time beside the class times (Áron, 16 December, from Fort Myers: „legyen valami időzóna feltüntetés …
+ * adaptálódjon, ahol én vagyok … De azt mutassa, hogy hánytól van”). The times on the page stay in the studio's time;
+ * when this device keeps another clock, each mark says „magyar idő · nálad: 12:30–14:00” (the day too, if it differs). */
+(function () {
+	'use strict';
+	var L = window.oysLocal;
+	if (!L || !window.Intl || !Intl.DateTimeFormat) {
+		return;
+	}
+	var here = '';
+	try {
+		here = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+	} catch (e) {
+		return;
+	}
+	var marks = document.querySelectorAll('[data-oys-local]');
+	if (!here || here === L.tz || !marks.length) {
+		return;
+	}
+	var lang = L.lang || document.documentElement.lang || 'hu';
+	var hm = function (tz, d) {
+		try {
+			return new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(d);
+		} catch (e) {
+			return '';
+		}
+	};
+	var ymd = function (tz, d) {
+		try {
+			return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: tz }).format(d);
+		} catch (e) {
+			return '';
+		}
+	};
+	var place = here.split('/').pop().replace(/_/g, ' ');
+	Array.prototype.forEach.call(marks, function (m) {
+		var a = new Date(+m.getAttribute('data-oys-local') * 1000);
+		if (!hm(here, a) || (hm(L.tz, a) === hm(here, a) && ymd(L.tz, a) === ymd(here, a))) {
+			return; // the same clock there and here (e.g. Vienna): nothing to say
+		}
+		var end = m.getAttribute('data-oys-local-end');
+		var txt = hm(here, a) + (end ? '–' + hm(here, new Date(+end * 1000)) : '');
+		if (ymd(L.tz, a) !== ymd(here, a)) {
+			txt = new Intl.DateTimeFormat(lang, { weekday: 'short', month: 'short', day: 'numeric', timeZone: here }).format(a) + ' ' + txt;
+		}
+		m.textContent = L.label.replace('%1$s', L.site).replace('%2$s', txt);
+		m.title = L.title.replace('%s', place);
+		m.hidden = false;
+	});
+})();
+

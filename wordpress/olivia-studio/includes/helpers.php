@@ -79,6 +79,15 @@ function oys_time( $utc ) {
 	return oys_date( $utc, 'g:i a' );
 }
 
+/**
+ * Áron, 16 December (in Fort Myers): „legyen valami időzóna feltüntetés … adaptálódjon, ahol én vagyok … De azt mutassa,
+ * hogy hánytól van” – a class time stays in the studio's time (Budapest); beside it an empty mark that oys.js fills with
+ * the visitor's own time („magyar idő · nálad: 12:30–14:00”) only when their device keeps another clock.
+ */
+function oys_local_hint( $starts_utc, $ends_utc = '' ) {
+	return '<span class="oys-local" data-oys-local="' . (int) oys_ts( $starts_utc ) . '"' . ( $ends_utc ? ' data-oys-local-end="' . (int) oys_ts( $ends_utc ) . '"' : '' ) . ' hidden></span>';
+}
+
 /** Local date + time (site time zone) to UTC string. */
 function oys_local_to_utc( $local ) {
 	$dt = date_create( $local, wp_timezone() );

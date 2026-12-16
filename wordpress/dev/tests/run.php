@@ -7575,6 +7575,39 @@ test( 'Áron, 16 December: „itt a chat nagyon csúnya” – the chat beside t
 	ok( str_contains( $js, "area.style.overflowY = area.scrollHeight + 2 > 132 ? 'auto' : 'hidden';" ) && str_contains( $css, '.oys-live__form textarea { overflow-y: hidden; }' ), 'no scroll bar in the text field until it is five lines long' );
 } );
 
+test( 'Áron, 16 December: the visitor\'s own time beside the class times; a class going on now is not „upcoming”', function () {
+	$s = make_session( array( 'in_hours' => 30 ) );
+	$h = oys_local_hint( $s->starts_at, $s->ends_at );
+	ok( str_contains( $h, 'data-oys-local="' . oys_ts( $s->starts_at ) . '"' ) && str_contains( $h, 'data-oys-local-end="' . oys_ts( $s->ends_at ) . '"' ) && str_contains( $h, ' hidden' ), 'a hidden mark with the class\'s start and end (oys.js fills it only in another time zone)' );
+	$js = (string) file_get_contents( OYS_DIR . 'assets/oys.js' );
+	ok( str_contains( $js, "if (!here || here === L.tz || !marks.length)" ) && str_contains( $js, "hm(L.tz, a) === hm(here, a) && ymd(L.tz, a) === ymd(here, a)" ), '… nothing when the device keeps the studio\'s clock (Budapest, Vienna)' );
+	eq( '%1$s · nálad: %2$s', OYS_I18n::with( 'hu', fn() => __( '%1$s · your time: %2$s', 'olivia-studio' ) ), '„magyar idő · nálad: 12:30–14:00”' );
+	eq( 'magyar idő', OYS_I18n::with( 'hu', fn() => __( 'Hungarian time', 'olivia-studio' ) ), '„magyar idő”' );
+	OYS_Frontend::assets();
+	ok( str_contains( implode( '', (array) wp_scripts()->get_data( 'olivia-studio', 'before' ) ), 'window.oysLocal=' ), 'the page tells oys.js the studio\'s time zone' );
+	$src = (string) file_get_contents( OYS_DIR . 'includes/class-frontend.php' ) . file_get_contents( OYS_DIR . 'includes/class-live.php' );
+	ok( substr_count( $src, 'oys_local_hint(' ) >= 5, 'in the timetable, on the class page, in the account (now and upcoming) and in the live room\'s head' );
+
+	// the account: „Most zajlik” apart from „Közelgő”
+	$u    = make_user( 'Zajlik' );
+	foreach ( array( 'oys_phone' => '+36301234567', 'oys_area' => 'Budapest' ) as $k => $v ) {
+		update_user_meta( $u, $k, $v );
+	}
+	update_user_meta( $u, 'last_name', 'Teszt' );
+	$on   = make_session( array( 'format' => 'online', 'in_hours' => -0.3 ) );
+	$next = make_session( array( 'format' => 'online', 'in_hours' => 48 ) );
+	OYS_Bookings::book_manual( $u, $on, 'comp', false, true, 'online' );
+	OYS_Bookings::book_manual( $u, $next, 'comp', false, true, 'online' );
+	$prev = get_current_user_id();
+	wp_set_current_user( $u );
+	$html = OYS_I18n::with( 'hu', fn() => OYS_Frontend::sc_account( array() ) );
+	wp_set_current_user( $prev );
+	ok( str_contains( $html, '<dt>Most zajlik</dt><dd>1</dd>' ) && str_contains( $html, '<dt>Közelgő</dt><dd>1</dd>' ), 'the numbers: 1 happening now, 1 upcoming (not 2)' );
+	ok( str_contains( $html, '<h3>Most zajlik</h3>' ) && strpos( $html, '<h3>Most zajlik</h3>' ) < strpos( $html, 'Közelgő foglalások' ), '„Most zajlik” first, then „Közelgő foglalások”' );
+	$now_part = substr( $html, strpos( $html, 'oys-list--now' ), strpos( $html, 'Közelgő foglalások' ) - strpos( $html, 'oys-list--now' ) );
+	ok( ! str_contains( $now_part, 'oys_cancel' ), '… the class going on can\'t be cancelled from there' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

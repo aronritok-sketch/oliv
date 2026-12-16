@@ -10320,3 +10320,18 @@ msgstr "Előző szám (vagy az elejéről)"
 
 msgid "Stop the music"
 msgstr "Zene leállítása"
+
+msgid "Hungarian time"
+msgstr "magyar idő"
+
+msgid "%s time"
+msgstr "%s idő"
+
+msgid "%1$s · your time: %2$s"
+msgstr "%1$s · nálad: %2$s"
+
+msgid "Your device is in another time zone (%s): this is the same time on your clock."
+msgstr "Az eszközöd másik időzónában van (%s): ez ugyanaz az időpont a te órád szerint."
+
+msgid "Happening now"
+msgstr "Most zajlik"

@@ -6067,3 +6067,18 @@ msgstr "Canción anterior (o desde el principio)"
 
 msgid "Stop the music"
 msgstr "Detener la música"
+
+msgid "Hungarian time"
+msgstr "hora de Hungría"
+
+msgid "%s time"
+msgstr "hora de %s"
+
+msgid "%1$s · your time: %2$s"
+msgstr "%1$s · tu hora: %2$s"
+
+msgid "Your device is in another time zone (%s): this is the same time on your clock."
+msgstr "Tu dispositivo está en otra zona horaria (%s): es la misma hora en tu reloj."
+
+msgid "Happening now"
+msgstr "Ahora mismo"

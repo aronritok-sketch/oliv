@@ -40,6 +40,17 @@ class OYS_Frontend {
 		wp_enqueue_script( 'olivia-studio', OYS_URL . 'assets/oys.js', array(), OYS_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		// the eye in the password fields (Áron, 15 December: „Oda menjen egy szemecske, hogy megnézze a jelszót”)
 		wp_add_inline_script( 'olivia-studio', 'window.oysPw=' . wp_json_encode( array( 'show' => __( 'Show password', 'olivia-studio' ), 'hide' => __( 'Hide password', 'olivia-studio' ) ) ) . ';', 'before' );
+		// the visitor's own time beside the class times, when they are in another time zone (Áron, 16 December)
+		$tz = wp_timezone_string();
+		wp_add_inline_script( 'olivia-studio', 'window.oysLocal=' . wp_json_encode( array(
+			'tz'    => $tz,
+			'lang'  => str_replace( '_', '-', determine_locale() ),
+			'site'  => 'Europe/Budapest' === $tz ? __( 'Hungarian time', 'olivia-studio' ) : sprintf( __( '%s time', 'olivia-studio' ), str_replace( '_', ' ', substr( strrchr( '/' . $tz, '/' ), 1 ) ) ),
+			/* translators: 1: „Hungarian time”, 2: the time on the visitor's own clock */
+			'label' => __( '%1$s · your time: %2$s', 'olivia-studio' ),
+			/* translators: %s: the visitor's time zone, e.g. New York */
+			'title' => __( 'Your device is in another time zone (%s): this is the same time on your clock.', 'olivia-studio' ),
+		) ) . ';', 'before' );
 	}
 
 	private static function form_open( $action, $extra = '' ) {
@@ -300,7 +311,7 @@ class OYS_Frontend {
 					. ( $s->note ? '<span class="session__note">' . esc_html( oys_t( $s->note ) ) . '</span>' : '' );
 				$minutes = (int) round( ( oys_ts( $s->ends_at ) - oys_ts( $s->starts_at ) ) / 60 );
 				$out[]   = '<li class="session session--' . esc_attr( $tone ) . ( $online ? ' session--online' : '' ) . '">'
-					. '<span class="session__time"><b>' . esc_html( oys_time( $s->starts_at ) ) . '</b><small>' . esc_html( sprintf( __( '%d min', 'olivia-studio' ), $minutes ) ) . '</small></span>'
+					. '<span class="session__time"><b>' . esc_html( oys_time( $s->starts_at ) ) . '</b><small>' . esc_html( sprintf( __( '%d min', 'olivia-studio' ), $minutes ) ) . '</small>' . oys_local_hint( $s->starts_at ) . '</span>'
 					. '<span class="session__body"><span class="session__class">' . $title . OYS_Teachers::card_line( $s ) . '</span>'
 					. '<span class="session__place">' . esc_html( $online ? ( $s->price_cents || oys_is_donation( $s ) ? oys_price_label( $s ) : '' ) : oys_t( $s->location ) ) . ' <span class="sr-only">' . esc_html( oys_time( $s->starts_at ) . ' – ' . oys_time( $s->ends_at ) ) . '</span></span>'
 					. '<span class="session__tags">' . $tags . '</span></span>'
@@ -617,7 +628,7 @@ class OYS_Frontend {
 	private static function session_card( $s ) {
 		$rows = array(
 			array( 'calendar', oys_date( $s->starts_at, 'l, F j' ) ),
-			array( 'clock', oys_time( $s->starts_at ) . ' – ' . oys_time( $s->ends_at ) ),
+			array( 'clock', oys_time( $s->starts_at ) . ' – ' . oys_time( $s->ends_at ), oys_local_hint( $s->starts_at, $s->ends_at ) ),
 		);
 		if ( oys_is_online( $s ) ) {
 			$rows[] = array( 'pin', __( 'Online, live. The link is in your confirmation email and your account.', 'olivia-studio' ) );
@@ -633,7 +644,7 @@ class OYS_Frontend {
 		}
 		$html = '<div class="oys-card oys-summary"><p class="kicker">' . esc_html( ( OYS_Schedule::kinds()[ $s->kind ] ?? '' ) . ( oys_is_online( $s ) ? ' · ' . __( 'Online', 'olivia-studio' ) : ( oys_is_hybrid( $s ) ? ' · ' . __( 'Studio + live online', 'olivia-studio' ) : '' ) ) ) . '</p><h2>' . esc_html( oys_session_title( $s ) ) . '</h2><ul class="oys-facts">';
 		foreach ( $rows as $r ) {
-			$html .= '<li>' . oys_icon( $r[0] ) . '<span>' . esc_html( $r[1] ) . '</span></li>';
+			$html .= '<li>' . oys_icon( $r[0] ) . '<span>' . esc_html( $r[1] ) . ( $r[2] ?? '' ) . '</span></li>';
 		}
 		$html .= '</ul>';
 		$teacher = OYS_Teachers::for_session( $s );
@@ -1447,6 +1458,9 @@ class OYS_Frontend {
 		$online  = OYS_Passes::balance( $user_id, 'online' );
 		$member  = OYS_Memberships::current_for( $user_id );
 		$next    = OYS_Bookings::for_user( $user_id, 'upcoming', array( 'confirmed' ) );
+		// a class going on right now is not „upcoming” (Áron, 16 December: „nincs közelgő, mert az éppen zajlik”)
+		$on_now  = array_filter( $next, fn( $b ) => oys_ts( $b->starts_at ) <= time() );
+		$next    = array_filter( $next, fn( $b ) => oys_ts( $b->starts_at ) > time() );
 		// the greeting with „Log out” beside it (not as the last of the tabs: Áron, 16 November – „Ez így csúnya nagyon”)
 		$out     = $flash . '<div class="oys-account"><header class="oys-account__head"><div class="oys-account__hello"><div class="oys-account__me"><a class="oys-avatar" href="' . esc_url( oys_account_url( 'profile' ) ) . '#oys-avatar" title="' . esc_attr__( 'Profile photo', 'olivia-studio' ) . '">' . self::avatar_html( $user_id ) . '</a><h2>' . sprintf( esc_html__( 'Hi, %s', 'olivia-studio' ), esc_html( $user->first_name ?: $user->display_name ) ) . '</h2></div><a href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '" class="oys-logout">' . esc_html__( 'Log out', 'olivia-studio' ) . '</a></div><dl class="oys-stats">';
 		if ( $member ) {
@@ -1457,6 +1471,7 @@ class OYS_Frontend {
 			. ( $online ? '<div class="oys-stat oys-stat--lilac"><dt>' . esc_html__( 'Online classes', 'olivia-studio' ) . '</dt><dd>' . (int) $online . '</dd></div>' : '' )
 			. ( $private ? '<div class="oys-stat oys-stat--sun"><dt>' . esc_html__( 'Private sessions', 'olivia-studio' ) . '</dt><dd>' . (int) $private . '</dd></div>' : '' )
 			. $services
+			. ( $on_now ? '<div class="oys-stat oys-stat--pink oys-stat--now"><dt>' . esc_html__( 'Happening now', 'olivia-studio' ) . '</dt><dd>' . count( $on_now ) . '</dd></div>' : '' )
 			. '<div class="oys-stat oys-stat--pink"><dt>' . esc_html__( 'Upcoming', 'olivia-studio' ) . '</dt><dd>' . count( $next ) . '</dd></div></dl></header>';
 		$out .= '<nav class="oys-account__nav" data-tabs="' . count( $tabs ) . '" aria-label="' . esc_attr__( 'Account', 'olivia-studio' ) . '">';
 		$unread = 'messages' !== $tab ? OYS_Hub::customer_unread( $user_id ) : 0;
@@ -1500,9 +1515,22 @@ class OYS_Frontend {
 	}
 
 	private static function tab_bookings( $user_id ) {
-		$items = OYS_Bookings::for_user( $user_id, 'upcoming', array( 'confirmed' ) );
+		$all   = OYS_Bookings::for_user( $user_id, 'upcoming', array( 'confirmed' ) );
 		$paid  = OYS_Bookings::paid_with_labels();
-		$out   = self::replays_html( $user_id ) . '<h3>' . esc_html__( 'Upcoming bookings', 'olivia-studio' ) . '</h3>';
+		// Áron, 16 December: the class going on now first, as „Happening now” (no cancelling, the button in); then the rest
+		$now   = array_values( array_filter( $all, fn( $b ) => oys_ts( $b->starts_at ) <= time() ) );
+		$items = array_values( array_filter( $all, fn( $b ) => oys_ts( $b->starts_at ) > time() ) );
+		$out   = self::replays_html( $user_id );
+		foreach ( $now as $b ) {
+			$s    = OYS_Schedule::get( $b->session_id );
+			$join = OYS_Bookings::join_link( $b, $s );
+			$out .= ( $b === $now[0] ? '<h3>' . esc_html__( 'Happening now', 'olivia-studio' ) . '</h3><ul class="oys-list oys-list--now">' : '' )
+				. '<li class="oys-item oys-item--now"><div class="oys-item__when"><b>' . esc_html( wp_date( 'j', oys_ts( $b->starts_at ) ) ) . '</b><span>' . esc_html( wp_date( 'M', oys_ts( $b->starts_at ) ) ) . '</span></div>'
+				. '<div class="oys-item__main"><h4>' . esc_html( oys_session_title( $s ) ) . ' <span class="badge badge--now">' . esc_html__( 'Happening now', 'olivia-studio' ) . '</span></h4><p>' . esc_html( oys_time( $b->starts_at ) . ' – ' . oys_time( $b->ends_at ) ) . oys_local_hint( $b->starts_at, $b->ends_at ) . '</p>'
+				. ( $join ? '<p><a class="btn btn--orchid btn--sm oys-join" href="' . esc_url( $join ) . '" target="_blank" rel="noopener">' . esc_html__( 'Join live online', 'olivia-studio' ) . '</a></p>' : '' ) . '</div></li>'
+				. ( $b === end( $now ) ? '</ul>' : '' );
+		}
+		$out .= '<h3>' . esc_html__( 'Upcoming bookings', 'olivia-studio' ) . '</h3>';
 		if ( ! $items ) {
 			// Áron, 7 December: „órarend gomb is legyen látványosabb” – a real button, not a small link
 			$out .= '<div class="oys-empty oys-empty--go"><p>' . esc_html__( 'No upcoming classes yet.', 'olivia-studio' ) . '</p><a class="btn btn--orchid oys-empty__go" href="' . esc_url( oys_page_url( 'book' ) ) . '">' . oys_icon( 'calendar' ) . esc_html__( 'See the timetable', 'olivia-studio' ) . oys_icon( 'arrow' ) . '</a></div>';
@@ -1530,7 +1558,7 @@ class OYS_Frontend {
 				$add = 'private' !== $b->kind && ! OYS_Schedule::closed_reason( $s ) && count( $b->guests ) < (int) OYS_Settings::get( 'max_guests' ) && OYS_Schedule::spots_left( $s ) > 0
 					? '<a class="btn btn--ghost btn--sm" href="' . esc_url( oys_book_url( $b->session_id ) ) . '">' . esc_html__( '+ Guests', 'olivia-studio' ) . '</a>' : '';
 				$out .= '<li class="oys-item"><div class="oys-item__when"><b>' . esc_html( wp_date( 'j', oys_ts( $b->starts_at ) ) ) . '</b><span>' . esc_html( wp_date( 'M', oys_ts( $b->starts_at ) ) ) . '</span></div>'
-					. '<div class="oys-item__main"><h4>' . esc_html( oys_session_title( $s ) ) . ' <span class="badge">' . esc_html( $paid[ $b->paid_with ] ?? $b->paid_with ) . '</span>' . ( oys_is_hybrid( $s ) && 'online' === $b->mode ? ' <span class="badge badge--online">' . esc_html__( 'Online', 'olivia-studio' ) . '</span>' : '' ) . '</h4><p>' . esc_html( oys_date( $b->starts_at, 'l, g:i a' ) . ' – ' . oys_time( $b->ends_at ) . ( $b->location ? ' · ' . $b->location : '' ) ) . '</p>'
+					. '<div class="oys-item__main"><h4>' . esc_html( oys_session_title( $s ) ) . ' <span class="badge">' . esc_html( $paid[ $b->paid_with ] ?? $b->paid_with ) . '</span>' . ( oys_is_hybrid( $s ) && 'online' === $b->mode ? ' <span class="badge badge--online">' . esc_html__( 'Online', 'olivia-studio' ) . '</span>' : '' ) . '</h4><p>' . esc_html( oys_date( $b->starts_at, 'l, g:i a' ) . ' – ' . oys_time( $b->ends_at ) . ( $b->location ? ' · ' . $b->location : '' ) ) . oys_local_hint( $b->starts_at, $b->ends_at ) . '</p>'
 					. ( ( $join = OYS_Bookings::join_link( $b, $s ) ) ? '<p><a class="btn btn--orchid btn--sm oys-join" href="' . esc_url( $join ) . '" target="_blank" rel="noopener">' . esc_html__( 'Join live online', 'olivia-studio' ) . '</a></p>' : ( 'online' === $b->mode ? '<p class="oys-small">' . esc_html__( 'Joining online: the link arrives before the class.', 'olivia-studio' ) . '</p>' : '' ) )
 					. $guests
 					. ( ( $due = self::due_for( $b ) ) ? '<p class="oys-due">' . sprintf( esc_html__( 'To pay at the studio: %s', 'olivia-studio' ), '<b>' . esc_html( oys_money( $due ) ) . '</b>' ) . '</p>' : '' )

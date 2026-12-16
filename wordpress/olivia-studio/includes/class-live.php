@@ -1351,7 +1351,7 @@ class OYS_Live {
 		$when = oys_date( $session->starts_at, 'l, F j · g:i a' ) . '–' . oys_time( $session->ends_at );
 		$out  = '<div class="oys-live' . ( 'over' === $phase ? ' is-over' : '' ) . '" data-oys-live="' . esc_attr( wp_json_encode( $cfg ) ) . '">'
 			. '<header class="oys-live__head"><p class="oys-live__kicker">' . esc_html__( 'Live online', 'olivia-studio' ) . '</p><h2>' . esc_html( oys_session_title( $session ) ) . '</h2>'
-			. '<p class="oys-live__when">' . esc_html( $when ) . ' · ' . esc_html( $teacher ) . '</p></header>'
+			. '<p class="oys-live__when">' . esc_html( $when ) . ' · ' . esc_html( $teacher ) . oys_local_hint( $session->starts_at, $session->ends_at ) . '</p></header>'
 			. '<div class="oys-live__grid"><section class="oys-live__stage">';
 
 		if ( 'over' === $phase ) {
