@@ -31,6 +31,8 @@ php <ez a mappa>/setup.php "$PWD" > <ez a mappa>/urls.json   # helyi teszt-WP: �
 php -S 127.0.0.1:8080 router.php &
 node <ez a mappa>/matrix.js webkit      # PLAYWRIGHT_BROWSERS_PATH a WebKithez
 node <ez a mappa>/matrix.js chromium
+node <ez a mappa>/toggle.js chromium   # kamera és mikrofon ki-be (Áron, december 16.)
+node <ez a mappa>/toggle.js webkit     # PLAYWRIGHT_BROWSERS_PATH a WebKithez
 ```
 
 A helyi oldal a hu-online kiadás legyen, és legyen `fiokteszt` (fiok-teszt-123) nevű vendég. Utána a PHP-tesztek előtt

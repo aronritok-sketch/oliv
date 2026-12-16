@@ -2896,6 +2896,15 @@
   Stripe-oldal, a foglalás azonnal kész. Tesztek: PHP 2299 sikeres, 0 hibás.
   - **3.12.87:** Áron: „csak alkalmi órákra legyen a kupon” – `oy_migrate_coupons_1215b` a már létrehozott 3 kódot
     „Csak alkalmi órákra” állítja (a kódok ugyanazok maradnak), és az új létrehozás is így megy. PHP 2303 sikeres, 0 hibás.
+- **2026-12-16 – A kikapcsolt kamera visszakapcsolva újra látszik (olivia-studio 1.34.27, oliviajoga.online 3.12.88).**
+  Áron: „hogyha először rákattintottam a kamera engedélyezésére, meg a mikrofonra, utána kikapcsolom, utána nem kapcsol
+  vissza”. Ok: a LiveKit kikapcsoláskor csak elnémítja a kamerát (ugyanaz a közzététel marad), visszakapcsoláskor
+  újraindítja, de új „LocalTrackPublished” nem jön – a saját képet pedig kikapcsoláskor levettük, és senki nem tette
+  vissza. Most `selfVideo()` visszateszi (a kamera gombjáról és a LiveKit „TrackUnmuted” eseményéről is).
+  - A teszt-LiveKit (`fake-lk.js`) úgy némít / indít újra, mint az igazi; új próba: `toggle.js` (tanár: kamera és
+    mikrofon kétszer ki-be, felvétel közben; résztvevő: először be, aztán kétszer ki-be): Chromium 21/21, iPhone
+    WebKit 19/19 (a teszt-WebKitben nincs MediaRecorder, ott a felvétel kimarad). Eszközös próba: Chromium 136/136,
+    WebKit 159/159, tartalék 12/12. PHP 2306 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

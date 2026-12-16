@@ -7547,6 +7547,14 @@ test( 'Áron, 15 December: „Csinálj 3 kupont, ami 100% kedvezményt ad.”', 
 	ok( str_contains( (string) file_get_contents( dirname( realpath( OYS_DIR ) ) . '/hpv/hpv.php' ), 'oy_migrate_coupons_1215()' ), 'it runs with the theme update' );
 } );
 
+test( 'Áron, 16 December: „kikapcsolom, utána nem kapcsol vissza” – the camera turned on again shows one\'s own picture', function () {
+	$js = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	ok( str_contains( $js, 'function selfVideo()' ) && str_contains( $js, 'attachVideo(pub.track, lp, true)' ), 'one\'s own picture is put back when the camera is on again (LiveKit only unmutes it, no new publication)' );
+	ok( str_contains( $js, "} else {\n\t\t\t\t\tselfVideo();" ) && str_contains( $js, "selfVideo(); // the camera is on again" ), '… from the camera button and from LiveKit\'s „unmuted” too' );
+	$fake = (string) file_get_contents( dirname( realpath( OYS_DIR ) ) . '/dev/tests/live-devices/fake-lk.js' );
+	ok( str_contains( $fake, 'RoomEvent.TrackUnmuted : RoomEvent.TrackMuted' ), 'the device tests\' LiveKit mutes like the real one (dev/tests/live-devices/toggle.js)' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );
