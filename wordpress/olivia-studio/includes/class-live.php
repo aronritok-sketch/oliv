@@ -1348,6 +1348,7 @@ class OYS_Live {
 				'sosTitle'   => __( 'The class goes on at another place', 'olivia-studio' ),
 				'sosText'    => __( 'The video here is not working right now. Tap the button: the class goes on there.', 'olivia-studio' ),
 				'sosGo'      => __( 'Join there', 'olivia-studio' ),
+				'replayErr'  => __( 'This device can\'t play this recording. Watch it on a computer (Chrome), or save it with „Save to my computer” and open it from there.', 'olivia-studio' ),
 			),
 		);
 
@@ -1437,7 +1438,7 @@ class OYS_Live {
 		if ( $recs && self::replay_open( $session, $who['owner'] ) ) {
 			$out .= '<div class="oys-live__replay oys-card"><h3>' . esc_html__( 'Watch the class again', 'olivia-studio' ) . '</h3><div data-live-player></div><p>';
 			foreach ( $recs as $i => $r ) {
-				$out .= '<button type="button" class="btn btn--primary btn--sm" data-live-replay="' . esc_url( self::replay_url( $session->id, $r['id'], $who ) ) . '" data-mime="' . esc_attr( $r['mime'] ) . '">' . esc_html( count( $recs ) > 1 ? sprintf( __( 'Part %1$d (%2$d min)', 'olivia-studio' ), $i + 1, $r['minutes'] ) : sprintf( __( 'Play the recording (%d min)', 'olivia-studio' ), $r['minutes'] ) ) . '</button> ';
+				$out .= '<button type="button" class="btn btn--primary btn--sm" data-live-replay="' . esc_url( self::replay_url( $session->id, $r['id'], $who ) ) . '" data-mime="' . esc_attr( $r['mime'] ) . '" data-codecs="' . esc_attr( (string) ( $r['codecs'] ?? '' ) ) . '">' . esc_html( count( $recs ) > 1 ? sprintf( __( 'Part %1$d (%2$d min)', 'olivia-studio' ), $i + 1, $r['minutes'] ) : sprintf( __( 'Play the recording (%d min)', 'olivia-studio' ), $r['minutes'] ) ) . '</button> ';
 				if ( $who['owner'] ) {
 					$out .= '<a class="btn btn--ghost btn--sm" href="' . esc_url( self::replay_url( $session->id, $r['id'], $who, true ) ) . '">' . esc_html__( 'Save to my computer', 'olivia-studio' ) . '</a> ';
 					$out .= self::drive_html( $r );

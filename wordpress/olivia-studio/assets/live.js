@@ -350,6 +350,21 @@
 			v.setAttribute('x-webkit-airplay', 'allow'); // the AirPlay button in Safari's own controls
 			v.src = btn.getAttribute('data-live-replay'); // a plain address: the TV (AirPlay, Chromecast) fetches it itself
 			box.appendChild(v);
+			// this device can't play this recording's format: say so, and what to do (Áron, 16 December)
+			var bad = function () {
+				if (box.querySelector('.oys-live__replay-err')) {
+					return;
+				}
+				var p = document.createElement('p');
+				p.className = 'oys-notice oys-live__replay-err';
+				p.textContent = t.replayErr || '';
+				box.appendChild(p);
+			};
+			v.addEventListener('error', bad);
+			var codecs = btn.getAttribute('data-codecs') || '';
+			if (/vp09|av01/.test(codecs) && v.canPlayType && !v.canPlayType('video/mp4; codecs="' + (/av01/.test(codecs) ? 'av01.0.05M.08' : 'vp09.00.10.08') + '"')) {
+				bad();
+			}
 			var tv = document.createElement('button');
 			tv.type = 'button';
 			tv.className = 'btn btn--ghost btn--sm oys-live__tv';
@@ -808,7 +823,9 @@
 	var rec = { on: false, recorder: null, id: '', seq: 0, queue: [], busy: false, started: 0, wanted: false };
 
 	function recMime() {
-		var list = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+		// Áron, 16 December („nem tölt be iPhone-ról”): H.264 + AAC first, by its full names too (every iPhone plays it); a
+		// plain „video/mp4” lets Chrome pick VP9 + Opus, which an iPhone may not play
+		var list = ['video/mp4;codecs=avc1.64001F,mp4a.40.2', 'video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,opus', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
 		for (var i = 0; i < list.length; i++) {
 			if (window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) {
 				return list[i];

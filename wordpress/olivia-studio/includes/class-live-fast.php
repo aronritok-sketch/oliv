@@ -63,11 +63,35 @@ class OYS_Live_Fast {
 			@unlink( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 		}
 		clearstatcache();
-		OYS_Live::set_rec_fields( $session_id, $r['id'], true === $res ? array( 'fast' => 1, 'bytes' => (int) @filesize( $path ) ) : array( 'fast' => -1 ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		$fields = true === $res ? array( 'fast' => 1, 'bytes' => (int) @filesize( $path ) ) : array( 'fast' => -1 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		$fields['codecs'] = is_file( $path ) ? implode( ',', self::codecs( $path ) ) : '';
+		OYS_Live::set_rec_fields( $session_id, $r['id'], $fields );
 		if ( true !== $res ) {
 			oys_log( 'Recording could not be made quick to start', array( 'session' => (int) $session_id, 'rec' => $r['id'], 'error' => $res->get_error_message() ) );
 		}
 		return $res;
+	}
+
+	/** The sample entries of the tracks (e.g. avc1, mp4a – or vp09, Opus): what a player has to decode. */
+	public static function codecs( $file ) {
+		$size = (int) @filesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		$f    = $size ? fopen( $file, 'rb' ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( ! $f ) {
+			return array();
+		}
+		$moov = self::find( self::top( $f, $size ), 'moov' );
+		$out  = array();
+		if ( $moov && $moov[2] < 64 * 1048576 ) {
+			fseek( $f, $moov[1] );
+			$m = fread( $f, $moov[2] );
+			$p = 0;
+			while ( false !== ( $p = strpos( $m, 'stsd', $p ) ) ) {
+				$out[] = trim( substr( $m, $p + 16, 4 ) );
+				$p    += 4;
+			}
+		}
+		fclose( $f );
+		return array_values( array_unique( array_filter( $out ) ) );
 	}
 
 	/* ---------- reading boxes ---------- */

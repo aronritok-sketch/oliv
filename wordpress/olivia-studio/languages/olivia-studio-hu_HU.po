@@ -10344,3 +10344,6 @@ msgstr "Írd ide, miről szólt az óra. Ha bepipálod, a résztvevők az óra o
 
 msgid "What the class was about"
 msgstr "Miről szólt az óra"
+
+msgid "This device can't play this recording. Watch it on a computer (Chrome), or save it with „Save to my computer” and open it from there."
+msgstr "Ezen az eszközön ez a felvétel nem játszható le. Nézd meg számítógépen (Chrome), vagy mentsd el a gépedre, és onnan nyisd meg."

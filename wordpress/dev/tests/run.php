@@ -7678,6 +7678,15 @@ test( 'Áron, 16 December: the class memo is Olivia\'s own – no „written wit
 	eq( 'Az óra memója', OYS_I18n::with( 'hu', fn() => __( 'The class memo', 'olivia-studio' ) ), 'Olivia\'s box: „Az óra memója”' );
 } );
 
+test( 'Áron, 16 December („nem tölt be iPhone-ról”): H.264 first; the codecs noted; a replay this device can\'t play says so', function () {
+	$js = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	ok( strpos( $js, "'video/mp4;codecs=avc1.64001F,mp4a.40.2'" ) < strpos( $js, "'video/mp4', 'video/webm;codecs=vp9,opus'" ), 'the recorder asks for H.264 + AAC by its full names before a plain „video/mp4” (Chrome would pick VP9)' );
+	ok( str_contains( $js, "v.addEventListener('error', bad);" ) && str_contains( $js, 't.replayErr' ), 'a replay this device can\'t play: a note instead of turning for ever' );
+	$fix = dirname( realpath( OYS_DIR ) ) . '/dev/tests/fixtures/chrome-recording-fragmented.mp4';
+	eq( array( 'vp09', 'Opus' ), OYS_Live_Fast::codecs( $fix ), 'the codecs read from the file (this test recording: VP9 + Opus, as headless Chrome made it)' );
+	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "data-codecs=\"' . esc_attr( (string) ( \$r['codecs'] ?? '' ) )" ), 'the replay button carries them' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

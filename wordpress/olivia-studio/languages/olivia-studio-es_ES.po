@@ -6091,3 +6091,6 @@ msgstr "Escribe aquí de qué trató la clase. Si marcas la casilla, los partici
 
 msgid "What the class was about"
 msgstr "De qué trató la clase"
+
+msgid "This device can't play this recording. Watch it on a computer (Chrome), or save it with „Save to my computer” and open it from there."
+msgstr "Este dispositivo no puede reproducir esta grabación. Mírala en un ordenador (Chrome), o guárdala en tu equipo y ábrela desde allí."
