@@ -14,7 +14,14 @@ const OUT = process.env.OUT || path.join(__dirname, 'shots');
 const mode = process.argv[2] || 'desk';
 const only = process.argv.slice(3);
 const FAKE = fs.readFileSync(__dirname + '/fake-lk-demo.js', 'utf8');
-const TEACHER_IMG = BASE + '/wp-content/themes/olivia-yoga/assets/img/online-yoga-living-room-1200.jpg';
+// the teacher's camera: a still from a real class recording when there is one (TEACHER_VIDEO=<video file>#<seconds>:
+// ffmpeg cuts that frame into the local site's uploads), otherwise Olivia's own photo
+let TEACHER_IMG = BASE + '/wp-content/themes/olivia-yoga/assets/img/online-yoga-living-room-1200.jpg';
+if (process.env.TEACHER_VIDEO) {
+  const [file, sec] = process.env.TEACHER_VIDEO.split('#');
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-ss', sec || '0', '-i', file, '-frames:v', '1', '-q:v', '2', path.join(WP, 'wp-content/uploads/teacher-frame.jpg')]);
+  TEACHER_IMG = BASE + '/wp-content/uploads/teacher-frame.jpg?' + Date.now();
+}
 const HIDE = '#wpadminbar{display:none!important} html{margin-top:0!important} .oys-testbar,.oy-demo-bar,.oye-editbtn,#wpbody .notice,#wpbody .update-nag,#wpfooter{display:none!important}';
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -57,6 +64,21 @@ const want = n => !only.length || only.includes(n);
     if (!want(name.replace(pre, ''))) return;
     await p.screenshot({ path: path.join(OUT, pre + name + '.png'), ...opts });
     console.log('kép:', pre + name);
+  }
+  async function videosReady(p) { // WebKit can be slow to show the first frames of the drawn cameras
+    for (let i = 0; i < 40; i++) {
+      if (await p.evaluate(() => { const v = [...document.querySelectorAll('.oys-live video')]; return v.length > 0 && v.every(x => x.readyState >= 2 && x.videoWidth > 0); })) { await sleep(700); return true; }
+      await sleep(250);
+    }
+    return false;
+  }
+  async function joinRoom(p, url) { // headless WebKit sometimes never starts the drawn cameras: open the room again
+    for (let i = 0; i < 8; i++) {
+      if (i) await go(p, url, 1200);
+      await p.click('[data-live-join]'); await sleep(1500);
+      if (await videosReady(p)) return;
+      console.log('  a kamerák nem indultak, újra…');
+    }
   }
   async function scrollTo(p, sel, offset = 90) {
     await p.evaluate(([s, o]) => { const e = document.querySelector(s); if (e) window.scrollTo(0, e.getBoundingClientRect().top + scrollY - o); }, [sel, offset]);
@@ -109,7 +131,7 @@ const want = n => !only.length || only.includes(n);
       const { ctx, p } = await open('olivia', {}, { 'Te': TEACHER_IMG, ...figs });
       await p.addInitScript(x => { window.__lkPeople = x.slice(1); window.__lkMe = 'teacher-1'; }, people);
       await go(p, L.teacher, 1200); await shot(p, 'teacher-lobby');
-      await p.click('[data-live-join]'); await sleep(2500);
+      await joinRoom(p, L.teacher);
       await p.addStyleTag({ content: HIDE });
       await shot(p, 'teacher-room');
       const dir = path.join(OUT, '..', 'music'); fs.mkdirSync(dir, { recursive: true });
@@ -131,10 +153,11 @@ const want = n => !only.length || only.includes(n);
       await p.addInitScript(x => { window.__lkPeople = x; }, people);
       await go(p, '/fiokom/'); await shot(p, 'account-now');
       await go(p, L.guest, 1200); await shot(p, 'lobby');
-      await p.click('[data-live-join]'); await sleep(2500);
+      await joinRoom(p, L.guest);
       await p.evaluate(() => { const c = document.querySelector('.oys-live__btn.is-cam'); if (c && !c.classList.contains('is-off')) c.click(); });
       await sleep(800);
       await p.addStyleTag({ content: HIDE });
+      if (process.env.DEBUG_LIVE) console.log('  videók:', JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('.oys-live video')].map(v => [v.closest('figure') && v.closest('figure').id, v.readyState, v.videoWidth]))));
       await shot(p, 'room');
       await p.evaluate(() => { const c = document.querySelector('.oys-live__btn.is-chat'); if (c && !document.querySelector('[data-oys-live]').classList.contains('chat-open')) c.click(); });
       await sleep(400);

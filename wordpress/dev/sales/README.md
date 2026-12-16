@@ -19,6 +19,8 @@ node pdf.js <build> egyoldalas.html kesz/HathaFlow-roviden.pdf
 - `seed.php`: vendégek, bérletek, befizetések, három korábbi óra jelenléttel, a mai felvett óra memóval és chattel,
   üzenetek, egyéni kérés. Újrafuttatható.
 - `state.php live|restore <óra>`: egy órát „most zajlik” állapotba tesz az élő terem képeihez, majd visszaállítja.
+- Valódi órából: `TEACHER_VIDEO=<mp4>#<másodperc>` – az ffmpeg kivágja azt a kockát, és az lesz a tanár kamerája (a
+  résztvevők maradnak rajzoltak: valódi vendég arca, neve nem mehet eladási anyagba).
 - `fake-lk-demo.js`: a `tests/live-devices/fake-lk.js` másolata; a tanár kamerája Olívia saját fotója
   (`online-yoga-living-room`), a résztvevőké rajzolt sziluett – valódi ember fotója nem kerül a képekre.
 - `pdf.js` szól, ha valami túllóg az oldal láblécén. PDF-ben nincs árnyék, szűrő, áttetszés (az iPhone fekete

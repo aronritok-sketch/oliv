@@ -10,7 +10,13 @@ window.LivekitClient = (function () {
   function stream(label, hue) {
     var W = 1280, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d'), src = (window.__lkImgs || {})[label], img = null;
-    if (src && src.indexOf('figure:') !== 0) { img = new Image(); img.src = src; }
+    // 'video:<url>#<seconds>' – a still from a real recording (the teacher's camera in the brochure)
+    var vid = /^video:(.+?)(?:#([\d.]+))?$/.exec(src || '');
+    if (vid) {
+      img = document.createElement('video'); img.muted = true; img.playsInline = true; img.preload = 'auto';
+      img.addEventListener('loadedmetadata', function () { img.currentTime = +(vid[2] || 0); });
+      img.src = vid[1]; img.load();
+    } else if (src && src.indexOf('figure:') !== 0) { img = new Image(); img.src = src; }
     var fig = /^figure:(\d)/.exec(src || '');
     function figure(v) { // a calm drawn silhouette on a mat at home (no real person's picture)
       var wall = ['#d9c8b4', '#c9d3c8', '#d8c4c9'][v], floor = ['#a98d72', '#8f9a8a', '#a8888f'][v], body = '#3a3330';
@@ -28,8 +34,9 @@ window.LivekitClient = (function () {
     }
     function draw() {
       if (fig) { figure(+fig[1] % 3); return; }
-      if (img && img.complete && img.naturalWidth) {
-        var s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+      var iw = img && (img.videoWidth || img.naturalWidth), ih = img && (img.videoHeight || img.naturalHeight);
+      if (img && iw && (img.complete || img.readyState >= 2)) {
+        var s = Math.max(W / iw, H / ih), w = iw * s, h = ih * s;
         x.drawImage(img, (W - w) / 2, (H - h) * 0.55, w, h);
       } else { x.fillStyle = 'hsl(' + hue + ',30%,42%)'; x.fillRect(0, 0, W, H); }
     }
