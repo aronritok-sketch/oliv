@@ -50,8 +50,23 @@ window.LivekitClient = (function () {
     setTimeout(function () { r.emit(RoomEvent.LocalTrackPublished, p); r.emit(RoomEvent.LocalTrackPublished, m); }, 30);
     return Promise.resolve();
   };
-  Local.prototype.setMicrophoneEnabled = function (v) { this.isMicrophoneEnabled = v; return Promise.resolve(); };
-  Local.prototype.setCameraEnabled = function (v) { this.isCameraEnabled = v; return Promise.resolve(); };
+  // like LiveKit: the first time on publishes a track; off mutes it (the same publication), on again unmutes it, and a
+  // camera gets a new picture (LiveKit stops the camera while it is off and starts it again)
+  Local.prototype._set = function (src, v) {
+    var kind = src === 'camera' ? 'video' : 'audio', pub = this._pubs[src], r = this.room, self = this;
+    if (src === 'camera') { this.isCameraEnabled = v; } else { this.isMicrophoneEnabled = v; }
+    if (v && !pub) {
+      pub = this._pubs[src] = { track: new Track(kind, kind === 'video' ? 'Te' : 'mic', 150), kind: kind, source: src, isMuted: false };
+      setTimeout(function () { r.emit(RoomEvent.LocalTrackPublished, pub, self); }, 30);
+    } else if (pub && pub.isMuted === v) {
+      pub.isMuted = !v;
+      if (v && kind === 'video') { var n = new Track('video', 'Te', 150); pub.track._s = n._s; pub.track.mediaStreamTrack = n.mediaStreamTrack; }
+      setTimeout(function () { r.emit(v ? RoomEvent.TrackUnmuted : RoomEvent.TrackMuted, pub, self); }, 20);
+    }
+    return Promise.resolve();
+  };
+  Local.prototype.setMicrophoneEnabled = function (v) { return this._set('microphone', v); };
+  Local.prototype.setCameraEnabled = function (v) { return this._set('camera', v); };
   Local.prototype.getTrackPublication = function (src) { return this._pubs[src] || null; };
   Local.prototype.publishTrack = function () { return Promise.resolve({}); };
   function Room() { Emitter.call(this); this.localParticipant = new Local(this); this.remoteParticipants = new Map(); }

@@ -677,6 +677,24 @@
 		el.classList.add('has-video');
 	}
 
+	/* Áron, 16 December: „ha … kikapcsolom, utána nem kapcsol vissza” – turning the camera off only mutes it in LiveKit (the
+	   same track; it is not published again), so turning it on brings no LocalTrackPublished: one's own picture, taken
+	   away when it went off, is put back here when the camera is on again (and LiveKit has started it anew). */
+	function selfVideo() {
+		if (!room || !LK) {
+			return;
+		}
+		var lp = room.localParticipant;
+		var pub = lp.getTrackPublication ? lp.getTrackPublication(LK.Track.Source.Camera) : null;
+		if (!lp.isCameraEnabled || !pub || !pub.track || pub.isMuted) {
+			return;
+		}
+		var el = document.getElementById('oys-tile-' + lp.identity.replace(/[^a-z0-9_-]/gi, ''));
+		if (!el || !el.querySelector('video')) {
+			attachVideo(pub.track, lp, true);
+		}
+	}
+
 	function detachVideo(p) {
 		var el = document.getElementById('oys-tile-' + p.identity.replace(/[^a-z0-9_-]/gi, ''));
 		if (el) {
@@ -1631,6 +1649,8 @@
 				cam.classList.toggle('is-off', !c);
 				if (!c) {
 					detachVideo(lp);
+				} else {
+					selfVideo();
 				}
 			};
 			sync();
@@ -1899,6 +1919,9 @@
 			.on(LK.RoomEvent.TrackUnmuted, mine(function (pub, p) {
 				if (p && room && p === room.localParticipant) {
 					recMute(pub, false);
+					if (pub && pub.kind === 'video') {
+						selfVideo(); // the camera is on again: one's own picture back
+					}
 				}
 				orderTiles();
 			}))
