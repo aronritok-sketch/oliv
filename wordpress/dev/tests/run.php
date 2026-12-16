@@ -7567,6 +7567,14 @@ test( 'Áron, 16 December: the teacher\'s music – start / stop, a timeline to 
 	ok( is_file( dirname( realpath( OYS_DIR ) ) . '/dev/tests/live-devices/music.js' ), 'the browser test: dev/tests/live-devices/music.js' );
 } );
 
+test( 'Áron, 16 December: „itt a chat nagyon csúnya” – the chat beside the class afterwards as a messenger card', function () {
+	$css = (string) file_get_contents( OYS_DIR . 'assets/oys.css' );
+	$js  = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	ok( str_contains( $css, '.oys-live__send { width: 44px; height: 44px;' ) && str_contains( $css, '.oys-live__send span { position: absolute; width: 1px;' ), 'the send button: round, the icon only (the word squeezed the text field)' );
+	ok( str_contains( $css, '.oys-live:not(.is-live) .oys-live__messages { min-height: 260px;' ) && str_contains( $css, '.oys-live:not(.is-live) .oys-live__form { gap: .45rem; padding:' ), 'a card: the head, the messages on a soft background, the writing row at the bottom' );
+	ok( str_contains( $js, "area.style.overflowY = area.scrollHeight + 2 > 132 ? 'auto' : 'hidden';" ) && str_contains( $css, '.oys-live__form textarea { overflow-y: hidden; }' ), 'no scroll bar in the text field until it is five lines long' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

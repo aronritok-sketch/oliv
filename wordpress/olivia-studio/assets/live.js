@@ -178,9 +178,10 @@
 
 	if (form) {
 		var area = form.querySelector('textarea');
-		var grow = function () { // one line to start with, up to five as the text grows
+		var grow = function () { // one line to start with, up to five as the text grows (a scroll bar only then)
 			area.style.height = 'auto';
 			area.style.height = Math.min(area.scrollHeight + 2, 132) + 'px';
+			area.style.overflowY = area.scrollHeight + 2 > 132 ? 'auto' : 'hidden';
 		};
 		area.addEventListener('input', grow);
 		var photo = form.querySelector('[data-live-photo]');

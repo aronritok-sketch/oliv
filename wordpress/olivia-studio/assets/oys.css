@@ -1046,3 +1046,26 @@ html.oys-live-open, html.oys-live-open body { overflow: hidden; }
 .oys-live__pop .oys-live__music-seek input { accent-color: var(--rm-orchid); }
 .oys-live__pop .oys-live__music-now { font-weight: 700; color: var(--rm-ink); }
 
+/* Áron, 16 December („itt a chat nagyon csúnya”): the chat beside the class afterwards (and before it) as a messenger card –
+   a head, the messages on a soft background, the writing row at the bottom: photo · text · a round send button. The
+   word „Küldés” (in the theme's capitals) squeezed the text field to a few letters: the button is the icon only now. */
+.oys-live__form textarea { overflow-y: hidden; }
+.oys-live__send { width: 44px; height: 44px; min-height: 44px; padding: 0 !important; justify-content: center; border-radius: 50% !important; background: #DB2E5C !important; border-color: #DB2E5C !important; color: #fff !important; letter-spacing: 0 !important; box-shadow: 0 8px 18px -10px rgba(219, 46, 92, .9); }
+.oys-live__send:hover, .oys-live__send:focus-visible { filter: brightness(.94); }
+.oys-live__send svg { width: 20px; height: 20px; }
+.oys-live__send span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.oys-live:not(.is-live) .oys-live__chat { gap: 0; padding: 0; overflow: hidden; background: #fff !important; grid-template-rows: auto auto minmax(0, 1fr) auto; max-height: min(80vh, 680px); }
+.oys-live:not(.is-live) .oys-live__chat-head { padding: 1rem 1.1rem .15rem; }
+.oys-live:not(.is-live) .oys-live__chat-head .oys-live__x { display: none; }
+.oys-live:not(.is-live) .oys-live__chat h3 { font-size: 1.1rem; }
+.oys-live:not(.is-live) .oys-live__chat-head + .oys-small { padding: 0 1.1rem .85rem; border-bottom: 1px solid rgba(0, 46, 44, .08); color: rgba(0, 46, 44, .62); font-size: .82rem; line-height: 1.4; }
+.oys-live:not(.is-live) .oys-live__messages { min-height: 260px; padding: 1rem 1.1rem; background: #FBF9F6; }
+.oys-live:not(.is-live) .oys-live__empty { margin: auto 0; padding: 2.2rem .5rem; text-align: center; color: rgba(0, 46, 44, .55); }
+.oys-live:not(.is-live) .oys-live__msg { background: #fff !important; box-shadow: 0 1px 0 rgba(0, 46, 44, .06); }
+.oys-live:not(.is-live) .oys-live__msg.is-teacher { background: #FFF4C2 !important; }
+.oys-live:not(.is-live) .oys-live__form { gap: .45rem; padding: .7rem .75rem .8rem; border-top: 1px solid rgba(0, 46, 44, .08); background: #fff; }
+.oys-live:not(.is-live) .oys-live__form-row { align-items: flex-end; justify-content: flex-start; }
+.oys-live:not(.is-live) .oys-live__form textarea { min-height: 44px; padding: .62rem 1rem; border-radius: 22px !important; font-size: 1rem; }
+.oys-live:not(.is-live) .oys-live__photo { width: 44px; height: 44px; background: #F3EFE9; }
+.oys-live:not(.is-live) .oys-live__chat > .oys-small:last-child { padding: .9rem 1.1rem; border-top: 1px solid rgba(0, 46, 44, .08); }
+
