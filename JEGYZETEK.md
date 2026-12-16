@@ -2946,7 +2946,9 @@
     hosszú névnél „…”-tal. Próba: `names.js` (három iPhone-méret, hosszú nevek) 9/9.
   - **Zene:** a szám végén a következő jön, ha van; az utolsó (vagy egyetlen) szám után **megáll** (a lista elejére
     áll, ▶-ra indul) – eddig elölről kezdte. Próba: `music.js` 17/17.
-  - Óra közben nem adtunk ki semmit (a frissítés pár másodpercre megakaszthatja az oldalt).
+  - Óra közben nem adtunk ki semmit (a frissítés pár másodpercre megakaszthatja az oldalt); kiadva 20:16 után.
+  - Teljes sor előtte: eszközös Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera ki-be 21/21 + 19/19, zene
+    17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22, PHP 2328 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
