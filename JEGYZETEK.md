@@ -2990,6 +2990,15 @@
   - Teljes sor: eszközös Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera ki-be 21/21 + 19/19, zene 17/17 + 5/5,
     nevek 9/9, chat 12/12, időzóna 22/22 + 22/22, PHP 2354 sikeres, 0 hibás. (Két WebKit-futás a helyi, egyszálú
     próba-szerver beragadása miatt állt meg a belépésnél; friss szerverrel rendben.)
+- **2026-12-16 – Eladási anyag: HathaFlow-bemutató PDF-ek Olíviának (`wordpress/dev/sales/`).** Áron: „Olivia elkezd
+  értékesíteni, ezt ráír jogastúdiókra … kellene egy olyan dokumentáció, PDF … képekkel mindennel, hogy mit tud ez a
+  rendszer, hogyan néz ki, magyarázat, miért jó … írjad Oliviának, hogy mizu.” Az értékesítés menetét Olívia dolgozza ki.
+  - `kesz/HathaFlow-bemutato.pdf` (12 oldal) és `kesz/HathaFlow-roviden.pdf` (1 oldal), magyar, tegező; ár, elérhetőség
+    és kitalált szám nincs benne. Név: HathaFlow (a döntések szerint ez az eladható változat), élő példa: oliviajoga.online.
+  - A képek egy eldobható helyi hu-online WordPressről (`seed.php`, kitalált vendégek), Chromium laptop + WebKit iPhone
+    teljes kijelzővel (`shots.js`); az élő óránál a tanár kamerája Olívia saját fotója, a résztvevőké rajzolt sziluett.
+    PDF: Anton + Cabin (mint az oldal), árnyék és áttetszés nélkül (iPhone-os PDF-nézők); Poppler is jól rajzolja.
+  - Elküldve a portálon Áron nevében (chat 9149381 + 9149382). Újragyártás: `wordpress/dev/sales/README.md`.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

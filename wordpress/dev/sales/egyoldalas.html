@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>HathaFlow – röviden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cabin:ital,wght@0,400..700;1,400..700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="brochure.css">
+<style>
+  .one { padding: 0; background: var(--paper); }
+  .one .top { background: var(--ink); color: var(--cream); padding: 13mm 15mm 0; height: 152mm; position: relative; overflow: hidden; }
+  .one .sun { position: absolute; right: -24mm; top: -24mm; width: 66mm; height: 66mm; border-radius: 50%; background: var(--yellow); }
+  .one .moon { position: absolute; right: 40mm; top: 36mm; width: 10mm; height: 10mm; border-radius: 50%; background: var(--pink); }
+  .one .brand { font-size: 12pt; letter-spacing: .14em; color: var(--yellow); margin-bottom: 4mm; }
+  .one h1 { font-size: 34pt; line-height: 1.06; color: #fff; margin-bottom: 4mm; }
+  .one h1 .hl { color: var(--yellow); }
+  .one .sub { font-size: 10.6pt; line-height: 1.45; max-width: 118mm; }
+  .one .shots { position: absolute; left: 15mm; right: 15mm; bottom: 0; height: 82mm; }
+  .one .shots .laptop { position: absolute; left: 0; bottom: 0; width: 116mm; }
+  .one .shots .laptop .screen { border-radius: 3mm 3mm 0 0; padding: 2mm 2mm 2.6mm; }
+  .one .shots .laptop .base { display: none; }
+  .one .shots .phone { position: absolute; bottom: 5mm; width: 35mm; border-radius: 5.5mm; padding: 1.3mm; }
+  .one .shots .phone img { border-radius: 4.3mm; }
+  .one .shots .p1 { right: 37mm; }
+  .one .shots .p2 { right: 0; }
+  .one .body { padding: 11mm 15mm 0; }
+  .one .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; margin-right: 0; }
+  .one h3 { font-size: 14pt; color: var(--pink); margin-bottom: 3.4mm; }
+  .one ul.ck li { font-size: 10pt; margin-bottom: 2.8mm; padding-left: 6mm; }
+  .one ul.ck li::before { width: 3.5mm; height: 3.5mm; top: .7mm; }
+  .one .cta { position: absolute; left: 15mm; right: 15mm; bottom: 12mm; background: #fff; border: .35mm solid var(--line); border-radius: 5mm; padding: 5mm 6mm; display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: center; }
+  .one .cta p { font-size: 9.8pt; color: var(--muted); }
+  .one .cta .url { font-size: 17pt; color: var(--ink); }
+</style>
+</head>
+<body>
+<section class="page one">
+  <div class="top">
+    <div class="sun"></div><div class="moon"></div>
+    <p class="brand">HathaFlow</p>
+    <h1>Foglalás, bérlet, élő óra.<br><span class="hl">Egy helyen.</span></h1>
+    <p class="sub">Rendszer jógastúdióknak és jógaoktatóknak: órarend, foglalás, bérletek, bankkártyás fizetés és élő online óra a saját weboldaladon – és egy Stúdió app a telefonodra, amiben mindent látsz.</p>
+    <div class="shots">
+      <figure class="laptop"><div class="screen"><img src="img/d-room.jpg" alt=""></div></figure>
+      <figure class="phone ring p1"><img src="img/p-hub-cancel.jpg" alt=""></figure>
+      <figure class="phone ring p2"><img src="img/p-account.jpg" alt=""></figure>
+    </div>
+  </div>
+  <div class="body">
+    <div class="cols">
+      <div><h3>A vendégeidnek</h3><ul class="ck">
+        <li>Órarend hetekre előre, szabad helyekkel</li>
+        <li>Foglalás bérletből vagy kártyával, kuponnal, ajándékutalvánnyal</li>
+        <li>Várólista, lemondás egy gombbal a szabályaid szerint</li>
+        <li>Saját fiók: bérlet, foglalások, visszanézés</li>
+        <li>Külföldről is: a saját idejét is látja</li></ul></div>
+      <div><h3>Az élő órán</h3><ul class="ck">
+        <li>A weboldaladon fut, Zoom-link és letöltés nélkül</li>
+        <li>Csak a foglalók lépnek be, saját linkkel</li>
+        <li>Chat fotóval, kézfeltartás, zene a résztvevőknek</li>
+        <li>Felvétel csak a tanárról, utána visszanézés és memó</li>
+        <li>Ha akadozik a net, magától visszalép</li></ul></div>
+      <div><h3>Neked</h3><ul class="ck">
+        <li>Stúdió app a telefonodra, áruház nélkül</li>
+        <li>Névsor, lemondás valaki helyett, értesítések</li>
+        <li>Minden üzenet egy helyen</li>
+        <li>Kimutatások, szerkeszthető e-mailek, hírlevél</li>
+        <li>Átállás Motibróból: vendégek, bérletek, előzmények</li></ul></div>
+    </div>
+  </div>
+  <div class="cta">
+    <p><b>Nézd meg működés közben:</b> ezen a rendszeren fut Kovács Olívia online jógastúdiója – az órarend, a foglalás, a bérletek és az élő órák is. Kérj egy rövid bemutatót, és élőben végigmegyünk rajta.</p>
+    <p class="url">oliviajoga.online</p>
+  </div>
+</section>
+</body>
+</html>
