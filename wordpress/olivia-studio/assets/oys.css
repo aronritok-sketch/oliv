@@ -1078,3 +1078,10 @@ html.oys-live-open, html.oys-live-open body { overflow: hidden; }
 .oys-list--now .oys-item { border-left: 4px solid #DB2E5C; }
 .badge--now { background: #DB2E5C !important; color: #fff !important; }
 
+/* Áron, 16 December (photo from the first class): in the small tiles of people without a camera the name was pushed out
+   on the left (centred with a shift, in a 96 px tile). Now it stays inside the tile: centred, at most two lines. With a
+   camera the name stays at the bottom, cut with „…” when long. */
+.oys-live.is-live .oys-live__tiles .oys-live__tile { overflow: hidden; }
+.oys-live.is-live .oys-live__tiles .oys-live__tile:not(.has-video) figcaption { left: .3rem; right: .3rem; bottom: 50%; transform: translateY(50%); max-width: none; padding: 0 .15rem; text-align: center; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; font-size: .74rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.oys-live.is-live .oys-live__tiles .oys-live__tile.has-video figcaption { max-width: calc(100% - 1rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+

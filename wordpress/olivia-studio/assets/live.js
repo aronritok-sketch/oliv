@@ -1145,9 +1145,16 @@
 			} catch (e) { /* nothing loaded */ }
 			musicSync();
 		});
+		// Áron, 16 December (the first class: the relaxation music started again when it ended): the next song if there is
+		// one; after the last (or the only) song the music stops, at the start of the list, ready for ▶
 		music.el.addEventListener('ended', function () {
-			musicLoad(music.i + 1);
-			musicPlay();
+			if (music.i < music.files.length - 1) {
+				musicLoad(music.i + 1);
+				musicPlay();
+				return;
+			}
+			musicLoad(0);
+			musicSync();
 		});
 		music.el.addEventListener('pause', musicSync);
 		music.el.addEventListener('play', musicSync);

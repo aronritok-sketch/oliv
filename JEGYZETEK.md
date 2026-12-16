@@ -2938,6 +2938,15 @@
   - **Nyitva (az óra után):** a visszanézés lassú betöltése iPhone-on. Ok: a böngésző darabolt MP4-et ír tartalomjegyzék
     nélkül, a Safari lejátszás előtt végigkéri a darabokat (mindegyik egy WordPress-kérés). Terv: az óra után a szerver
     egyszer átrendezi a fájlt (moov elöl, „faststart”), a meglévő felvételekre is.
+- **2026-12-16 – Az első óra közben: a nevek a kis csempékben, a zene a végén (olivia-studio 1.34.31, oliviajoga.online
+  3.12.92, az óra után kiadva).** Áron (fotó az óráról, résztvevőként, iPhone): „Ott elcsúsznak alul a nevek, ez így
+  nem szép, illetve a zene újraindult, a relaxáció zene, amikor vége lett … ha vége van, akkor ne jöjjön zene”.
+  - **Nevek:** a kamera nélküli kis csempékben (96 px) a név középre volt tolva eltolással, a hosszabb név két sorba
+    tört, és balra kilógott (−28 px). Most a csempén belül marad: középen, legfeljebb két sorban; kamerával alul,
+    hosszú névnél „…”-tal. Próba: `names.js` (három iPhone-méret, hosszú nevek) 9/9.
+  - **Zene:** a szám végén a következő jön, ha van; az utolsó (vagy egyetlen) szám után **megáll** (a lista elejére
+    áll, ▶-ra indul) – eddig elölről kezdte. Próba: `music.js` 17/17.
+  - Óra közben nem adtunk ki semmit (a frissítés pár másodpercre megakaszthatja az oldalt).
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

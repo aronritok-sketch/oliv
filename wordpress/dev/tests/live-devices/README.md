@@ -35,6 +35,7 @@ node <ez a mappa>/toggle.js chromium   # kamera és mikrofon ki-be (Áron, decem
 node <ez a mappa>/toggle.js webkit     # PLAYWRIGHT_BROWSERS_PATH a WebKithez
 node <ez a mappa>/music.js chromium    # a tanár zenelejátszója: ▶/⏸ ⏹ ⏮ ⏭, idővonal (december 16.)
 node <ez a mappa>/music.js webkit
+node <ez a mappa>/names.js            # hosszú nevek a kis csempékben, három iPhone-méret (december 16.)
 ```
 
 A helyi oldal a hu-online kiadás legyen, és legyen `fiokteszt` (fiok-teszt-123) nevű vendég. Utána a PHP-tesztek előtt

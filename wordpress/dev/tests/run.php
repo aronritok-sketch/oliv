@@ -7615,6 +7615,13 @@ test( 'Áron, 16 December: the visitor\'s own time beside the class times; a cla
 	ok( ! str_contains( $html, '<dt>Most zajlik</dt>' ) && ! str_contains( $html, '<h3>Most zajlik</h3>' ) && str_contains( $html, '<dt>Közelgő</dt><dd>1</dd>' ), 'a class its teacher has ended is over: no „Most zajlik”, no „Belépés”, no „Lemondás”' );
 } );
 
+test( 'Áron, 16 December (the first class): the names in the small tiles stay inside; the music does not start again at the end', function () {
+	$css = (string) file_get_contents( OYS_DIR . 'assets/oys.css' );
+	$js  = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	ok( str_contains( $css, '.oys-live.is-live .oys-live__tiles .oys-live__tile:not(.has-video) figcaption { left: .3rem; right: .3rem;' ) && str_contains( $css, '-webkit-line-clamp: 2;' ), 'without a camera the name stays inside the tile, centred, at most two lines (dev/tests/live-devices/names.js)' );
+	ok( str_contains( $js, 'if (music.i < music.files.length - 1) {' ) && str_contains( $js, "musicLoad(0);\n\t\t\tmusicSync();" ), 'after the last (or the only) song the music stops; no starting again (dev/tests/live-devices/music.js)' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

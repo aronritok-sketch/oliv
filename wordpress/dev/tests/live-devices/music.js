@@ -76,6 +76,25 @@ function wav(file, seconds, hz) { // 16-bit mono 22.05 kHz tone
     await p.click(pop + ' [data-live-music-prev]');
     check(tag + 'Előző (a szám közepén) → ugyanez a szám elölről, tovább szól', await until(p, () => /^1\/2/.test(document.querySelector('.oys-live__musicpop [data-live-music-now]').textContent) && /^0:0[0-3]$/.test(document.querySelector('.oys-live__musicpop [data-live-music-at]').textContent) && document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on'), 3000));
     check(tag + 'a dokk zene gombja jelzi, hogy szól', await p.evaluate(() => document.querySelector('.oys-live__btn.is-music').classList.contains('is-on')));
+    // Áron, 16 December (the first class): the relaxation music started again when it ended – after the last song: silence
+    await p.click(pop + ' [data-live-music-next]');
+    await until(p, () => /^2\/2/.test(document.querySelector('.oys-live__musicpop [data-live-music-now]').textContent) && document.querySelector('.oys-live__musicpop [data-live-music-len]').textContent === '0:20', 4000);
+    await p.evaluate((s) => { const r = document.querySelector(s + ' [data-live-music-seek]'); r.value = '18.5'; r.dispatchEvent(new Event('change', { bubbles: true })); }, pop);
+    const stopped = await until(p, () => !document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on'), 6000);
+    await sleep(1500);
+    const silent = await p.evaluate(() => !document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on') && !document.querySelector('.oys-live__btn.is-music').classList.contains('is-on'));
+    check(tag + 'az utolsó szám végén megáll, és nem indul újra', stopped && silent, await p.textContent(pop + ' [data-live-music-now]'));
+    // one song only: at its end it stops too
+    await p.setInputFiles(pop + ' [data-live-music-files]', [songs[1]]);
+    await until(p, () => document.querySelector('.oys-live__musicpop [data-live-music-len]').textContent === '0:20', 3000);
+    await p.click(pop + ' [data-live-music-play]');
+    await until(p, () => document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on'), 2000);
+    await p.evaluate((s) => { const r = document.querySelector(s + ' [data-live-music-seek]'); r.value = '18.5'; r.dispatchEvent(new Event('change', { bubbles: true })); }, pop);
+    const stopped1 = await until(p, () => !document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on'), 6000);
+    await sleep(1500);
+    check(tag + 'egy szám: a végén megáll, nem kezdi újra', stopped1 && await p.evaluate(() => !document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on')));
+    await p.click(pop + ' [data-live-music-play]');
+    check(tag + '… ▶ újra elindítja, ha kell', await until(p, () => document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on'), 2000));
     await p.click(pop + ' [data-live-music-stop]');
   }
   const fits = await p.evaluate((s) => { const m = document.querySelector(s).getBoundingClientRect(); return m.left >= 0 && m.right <= window.innerWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth; }, pop);
