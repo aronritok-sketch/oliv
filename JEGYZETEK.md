@@ -3021,6 +3021,13 @@
     kimaradnak, ahol Olívia beírta a láthatót („jóga, , kismamatorna, ,” helyett „jóga, kismamatorna,”).
   - Két új GYIK (`oy_migrate_faq_1217`): „Tartasz magán jógaórát?”, „Mi a különbség a kismamatorna és a kismama jóga
     között?” – a végük az órák oldalára linkel („magán jóga”, „egyéni kismamatorna”, `oy_faq_private_link`).
+    Áron utána: „A »Tartasz magán jógaórát?« nem kell gyikbe, szedd ki” – kukába (onnan visszahozható), a tartalomfájlból
+    is; a GYIK-oldal leírása „… jöhetnek-e férfiak? …” lett (`oy_migrate_faq_1217b`, oliviajoga.online 3.12.97).
+  - „a terméknevet átírhatod online magán jógára” – a magánjóga nyolc terméke: „Online magán jóga, 60/90 perc”, „5 alkalmas
+    online magán jóga bérlet, 60/90 perc”, „Páros online magán jóga, …”, „5 alkalmas páros online magán jóga bérlet, …”, a
+    leírásokban „online magán jógaóra” (`oy_migrate_products_1217`, csak a régi név helyén; a meglévő foglalások neve marad).
+    3.12.97 teljes sor: Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera 21/21 + 19/19, zene 17/17 + 5/5, nevek
+    9/9, chat 12/12, időzóna 22/22 + 22/22, PHP 2380 sikeres, 0 hibás.
   - Nevek (`oy_migrate_names_1217`, csak a régi név helyén): a foglalómodul szolgáltatásai „Magán jóga”, „Egyéni
     kismamatorna” (Egyéni órák doboz, árlisták, ajándékutalvány, e-mailek); a „Melyik órát válasszam?” dobozai; a Rólam
     „Egyéni online jóga” kártyája „Magán jógaóra”; a vizuális szerkesztő mentett szövegében is.

@@ -66,7 +66,7 @@
 				"sort": 10
 			},
 			"egyeni-1": {
-				"name": "Egyéni online jóga, 60 perc",
+				"name": "Online magán jóga, 60 perc",
 				"kind": "private_single",
 				"credits": 1,
 				"validity_days": 365,
@@ -82,12 +82,12 @@
 				"people": 1
 			},
 			"egyeni-5": {
-				"name": "5 alkalmas egyéni online jóga bérlet, 60 perc",
+				"name": "5 alkalmas online magán jóga bérlet, 60 perc",
 				"kind": "private_pack",
 				"credits": 5,
 				"validity_days": 42,
 				"price_cents": 3500000,
-				"description": "Öt 60 perces egyéni online jógaóra, 6 hétig érvényes; ha én mondok le egy órát, egy héttel tovább érvényes.",
+				"description": "Öt 60 perces online magán jógaóra, 6 hétig érvényes; ha én mondok le egy órát, egy héttel tovább érvényes.",
 				"features": "Négyszemközt\nA testedre és a céljaidra szabva\n6 hétig érvényes\nOktatói lemondás esetén 1 héttel hosszabb érvényesség\nAlkalomról alkalomra épülő terv",
 				"featured": 0,
 				"giftable": 1,
@@ -98,7 +98,7 @@
 				"people": 1
 			},
 			"egyeni90-1": {
-				"name": "Egyéni online jóga, 90 perc",
+				"name": "Online magán jóga, 90 perc",
 				"kind": "private_single",
 				"credits": 1,
 				"validity_days": 365,
@@ -114,12 +114,12 @@
 				"people": 1
 			},
 			"egyeni90-5": {
-				"name": "5 alkalmas egyéni online jóga bérlet, 90 perc",
+				"name": "5 alkalmas online magán jóga bérlet, 90 perc",
 				"kind": "private_pack",
 				"credits": 5,
 				"validity_days": 42,
 				"price_cents": 4300000,
-				"description": "Öt 90 perces egyéni online jógaóra, 6 hétig érvényes; ha én mondok le egy órát, egy héttel tovább érvényes.",
+				"description": "Öt 90 perces online magán jógaóra, 6 hétig érvényes; ha én mondok le egy órát, egy héttel tovább érvényes.",
 				"features": "Négyszemközt\nA testedre és a céljaidra szabva\n6 hétig érvényes\nOktatói lemondás esetén 1 héttel hosszabb érvényesség\nAlkalomról alkalomra épülő terv",
 				"featured": 0,
 				"giftable": 1,
@@ -130,7 +130,7 @@
 				"people": 1
 			},
 			"egyeni-duo-1": {
-				"name": "Páros online jóga, 60 perc",
+				"name": "Páros online magán jóga, 60 perc",
 				"kind": "private_single",
 				"credits": 1,
 				"validity_days": 365,
@@ -146,12 +146,12 @@
 				"people": 2
 			},
 			"egyeni-duo-5": {
-				"name": "5 alkalmas páros online jóga bérlet, 60 perc",
+				"name": "5 alkalmas páros online magán jóga bérlet, 60 perc",
 				"kind": "private_pack",
 				"credits": 5,
 				"validity_days": 42,
 				"price_cents": 5200000,
-				"description": "Öt 60 perces páros online jógaóra, 6 hétig érvényes; ha én mondok le egy órát, egy héttel tovább érvényes.",
+				"description": "Öt 60 perces páros online magán jógaóra, 6 hétig érvényes; ha én mondok le egy órát, egy héttel tovább érvényes.",
 				"features": "Kettőtöknek: a barátnőddel, a testvéreddel, a pároddal\nMindkettőtökhöz igazítva\n6 hétig érvényes\nOktatói lemondás esetén 1 héttel hosszabb érvényesség\nAlkalomról alkalomra épülő terv",
 				"featured": 0,
 				"giftable": 1,
@@ -162,7 +162,7 @@
 				"people": 2
 			},
 			"egyeni90-duo-1": {
-				"name": "Páros online jóga, 90 perc",
+				"name": "Páros online magán jóga, 90 perc",
 				"kind": "private_single",
 				"credits": 1,
 				"validity_days": 365,
@@ -178,12 +178,12 @@
 				"people": 2
 			},
 			"egyeni90-duo-5": {
-				"name": "5 alkalmas páros online jóga bérlet, 90 perc",
+				"name": "5 alkalmas páros online magán jóga bérlet, 90 perc",
 				"kind": "private_pack",
 				"credits": 5,
 				"validity_days": 42,
 				"price_cents": 6500000,
-				"description": "Öt 90 perces páros online jógaóra, 6 hétig érvényes; ha én mondok le egy órát, egy héttel tovább érvényes.",
+				"description": "Öt 90 perces páros online magán jógaóra, 6 hétig érvényes; ha én mondok le egy órát, egy héttel tovább érvényes.",
 				"features": "Kettőtöknek: a barátnőddel, a testvéreddel, a pároddal\nMindkettőtökhöz igazítva\n6 hétig érvényes\nOktatói lemondás esetén 1 héttel hosszabb érvényesség\nAlkalomról alkalomra épülő terv",
 				"featured": 0,
 				"giftable": 1,
@@ -885,11 +885,6 @@
 			"home": "",
 			"q": "Férfiak is jöhetnek az óráidra?",
 			"a": "Igen, sőt! A kismamatornán kívül bármelyik órámra szeretettel várlak: a csoportos flow jógára, az egyéni online jógára, a stretchingre és mobilizációra, a relaxációra és légzésre is. Személyesen is sok férfi járt hozzám jógázni.\n\nA jóga a férfiaknak is nagyon sokat ad. Visszahozza a mozgékonyságot a feszes csípőbe, combhajlítókba, vállakba és hátba, ami sok ülés vagy edzés után különösen jól jön. Erősíti a törzset és javítja az egyensúlyt, így a futásban, a súlyzós edzésben és más sportokban is segít, és a sérülések megelőzésében is. A légzőgyakorlatok és a relaxáció segítenek levezetni a stresszt és jobban aludni, és megtanítanak figyelni a testedre, így hamarabb észreveszed, ha valami túl sok.\n\nÉs egy érdekesség a végére: a jóga eredete is férfiakhoz kötődik. A hagyomány szerint az első jógi, az Ádijógi maga Síva volt; a jóga alapművét, a Jóga-szútrákat Patandzsali foglalta össze, a hatha jóga klasszikus kézikönyvét, a Hatha-jóga-pradípikát pedig Szvátmárama jógi írta a 15. században."
-		},
-		{
-			"home": "",
-			"q": "Tartasz magán jógaórát?",
-			"a": "Igen, ez az egyéni online jóga: négyszemközt, élőben, videón, 60 vagy 90 percben, abban az időpontban, amikor neked jó. Az egész óra rólad szól: a testedről, a tempódról és arról, amiért jöttél, legyen az fájó hát vagy derék, a jóga alapjai, a fejlődés vagy a stressz oldása.\n\nPárban is jöhettek, a barátnőddel, a testvéreddel vagy a pároddal, úgy fejenként olcsóbb. A részleteket és az árakat a magán jóga oldalán találod."
 		},
 		{
 			"home": "1",
@@ -1666,7 +1661,7 @@
 				"prev_desc": "Bejelentkezés az élő online jógaórákra: alkalmi jegy vagy 5 alkalmas bérlet a szerdai flow jógára, egyéni órák és kismamatorna. Fizetés online."
 			},
 			"gyakori-kerdesek": {
-				"desc": "Működik a jóga online? Mire lesz szükséged, ki látja a felvételt, van-e magán jógaóra? Válaszok az online jógáról és a kismamatornáról.",
+				"desc": "Működik a jóga online? Mire lesz szükséged, ki látja a felvételt, jöhetnek-e férfiak? Válaszok az online jógáról és a kismamatornáról.",
 				"prev_desc": "Működik a jóga online? Mire lesz szükséged, hogyan lépsz be, ki látja a felvételt, jöhetnek-e férfiak? Válaszok az élő online jógaórákról."
 			}
 		},

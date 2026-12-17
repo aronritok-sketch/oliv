@@ -77,7 +77,9 @@ add_action( 'hpv_child_setup', function ( $from, $to, $slug ) {
 	$log = array_merge( $log, oy_migrate_coupons_1215() ); // three single-use 100% coupons, random codes made on the site (once)
 	$log = array_merge( $log, oy_migrate_coupons_1215b() ); // … drop-in classes only (once; the codes stay)
 	$log = array_merge( $log, oy_migrate_seo_1217() ); // search titles and descriptions for what people search: csoportos online jóga, magán jógaóra, kismama jóga, árak (once; hers stay)
-	$log = array_merge( $log, oy_migrate_faq_1217() ); // the FAQ: „Tartasz magán jógaórát?”, „Mi a különbség a kismamatorna és a kismama jóga között?” (once)
+	$log = array_merge( $log, oy_migrate_faq_1217() ); // the FAQ: „Mi a különbség a kismamatorna és a kismama jóga között?” (once)
+	$log = array_merge( $log, oy_migrate_faq_1217b() ); // the FAQ: „Tartasz magán jógaórát?” out again, to the trash; the FAQ page's description without it (once)
+	$log = array_merge( $log, oy_migrate_products_1217() ); // the one-to-one yoga's products: „Online magán jóga, 60 perc” … (once; a name she gave stays)
 	$log = array_merge( $log, oy_migrate_names_1217() ); // the one-to-one services and boxes: Magán jóga, Egyéni kismamatorna; the About box: Magán jógaóra (once; only the old names)
 	kses_remove_filters();
 	$log = array_merge( $log, oy_import_all( false ) );

@@ -7776,14 +7776,13 @@ test( 'Áron, 17 December: today\'s prices in the prices page\'s description (�
 	ok( '' === $d3 && mb_strlen( $d1 ) <= 158 && mb_strlen( $d2 ) <= 158 && ! str_contains( $d1, "\u{00A0}" ), '… nothing without prices (the stored one shows), never over 158 characters, plain spaces' );
 } );
 
-test( 'Áron, 17 December: two new FAQ questions in her voice, linked to the class pages', function () {
+test( 'Áron, 17 December: a new FAQ question in her voice, linked to the class page; „Tartasz magán jógaórát?” out again', function () {
 	$all0  = get_posts( array( 'post_type' => 'oy_faq', 'post_status' => 'any', 'numberposts' => -1 ) );
 	foreach ( $all0 as $f ) {
 		wp_delete_post( $f->ID, true );
 	}
-	$ids = array();
 	foreach ( array( 'Elég ügyes vagyok a jógához?', 'Férfiak is jöhetnek az óráidra?', 'Mit kell előkészítenem az órára?', 'Várandós vagyok. Gyakorolhatok veled?', 'Mivel tudom fizetni a jóga órát?' ) as $i => $q ) {
-		$ids[ $q ] = wp_insert_post( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'post_title' => $q, 'post_content' => '<p>x</p>', 'menu_order' => $i ) );
+		wp_insert_post( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'post_title' => $q, 'post_content' => '<p>x</p>', 'menu_order' => $i ) );
 	}
 	$one = wp_insert_post( array( 'post_type' => 'oy_class', 'post_status' => 'publish', 'post_title' => 'Magán jóga', 'post_name' => 'egyeni-online-joga', 'post_content' => '<p>x</p>' ) );
 	$pre = wp_insert_post( array( 'post_type' => 'oy_class', 'post_status' => 'publish', 'post_title' => 'Egyéni kismamatorna', 'post_name' => 'kismamatorna', 'post_content' => '<p>x</p>' ) );
@@ -7791,22 +7790,58 @@ test( 'Áron, 17 December: two new FAQ questions in her voice, linked to the cla
 	delete_option( 'oy_faq_1217_rev' );
 	$l1 = oy_migrate_faq_1217();
 	delete_option( 'oy_faq_1217_rev' );
-	$l2    = oy_migrate_faq_1217(); // they are there already: not again
+	$l2    = oy_migrate_faq_1217(); // it is there already: not again
 	$order = wp_list_pluck( get_posts( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'menu_order', 'order' => 'ASC' ) ), 'post_title' );
-	$mq    = get_posts( array( 'post_type' => 'oy_faq', 'numberposts' => 1, 'title' => 'Tartasz magán jógaórát?' ) );
 	$kq    = get_posts( array( 'post_type' => 'oy_faq', 'numberposts' => 1, 'title' => 'Mi a különbség a kismamatorna és a kismama jóga között?' ) );
-	$ma    = $mq ? oy_faq_tags( $mq[0]->post_content ) : '';
 	$ka    = $kq ? oy_faq_tags( $kq[0]->post_content ) : '';
 	$u1    = esc_url( oy_class_url( 'egyeni-online-joga' ) );
 	$u2    = esc_url( oy_class_url( 'kismamatorna' ) );
+	$ma    = oy_faq_tags( '<p>A részleteket és az árakat a magán jóga oldalán találod.</p>' );
 	$again = oy_faq_tags( $ma );
 	$old   = oy_faq_tags( '<p>Ha biztosra szeretnél menni, próbáld ki velem az egyéni <a href="' . $u1 . '">online jógát</a>.</p>' );
 	update_option( 'oy_edition', 'fort-myers' );
-	ok( 2 === count( $l1 ) && array() === $l2, 'the two questions go in once' );
-	eq( array( 'Elég ügyes vagyok a jógához?', 'Férfiak is jöhetnek az óráidra?', 'Tartasz magán jógaórát?', 'Mit kell előkészítenem az órára?', 'Várandós vagyok. Gyakorolhatok veled?', 'Mi a különbség a kismamatorna és a kismama jóga között?', 'Mivel tudom fizetni a jóga órát?' ), $order, '… after „Férfiak is jöhetnek…” and „Várandós vagyok…”, the ones after them one down' );
-	ok( str_contains( $ma, 'az árakat a <a href="' . $u1 . '">magán jóga</a> oldalán' ) && str_contains( $ka, 'az árakat az <a href="' . $u2 . '">egyéni kismamatorna</a> oldalán' ) && str_contains( $u1, '/magan-jogaora/' ), '… each answer links its class page by the searched name (magán jóga at /online-orak/magan-jogaora/, egyéni kismamatorna)' );
+	$data = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
+	ok( 1 === count( $l1 ) && array() === $l2 && ! in_array( 'Tartasz magán jógaórát?', array_column( $data['faqs'], 'q' ), true ), 'the new question goes in once; „Tartasz magán jógaórát?” is not in the content any more (Áron: „nem kell gyikbe”)' );
+	eq( array( 'Elég ügyes vagyok a jógához?', 'Férfiak is jöhetnek az óráidra?', 'Mit kell előkészítenem az órára?', 'Várandós vagyok. Gyakorolhatok veled?', 'Mi a különbség a kismamatorna és a kismama jóga között?', 'Mivel tudom fizetni a jóga órát?' ), $order, '… after „Várandós vagyok…”, the ones after it one down' );
+	ok( str_contains( $ka, 'az árakat az <a href="' . $u2 . '">egyéni kismamatorna</a> oldalán' ) && str_contains( $ma, 'az árakat a <a href="' . $u1 . '">magán jóga</a> oldalán' ) && str_contains( $u1, '/magan-jogaora/' ), '… its last sentence links the class page by the searched name' );
 	ok( $again === $ma && 1 === substr_count( $old, '<a ' ) && 1 === substr_count( $ma, '<a ' ), '… not twice, and a sentence linked to the new address is not linked again' );
-	ok( $mq && str_contains( $mq[0]->post_content, '60 vagy 90 percben, abban az időpontban, amikor neked jó' ) && $kq && str_contains( $kq[0]->post_content, 'Ha terhestornát vagy várandós tornát keresel, ez az.' ), '… the answers from her pages: 60 or 90 minutes when it suits you; the prenatal one for those who search „terhestorna”' );
+	ok( $kq && str_contains( $kq[0]->post_content, 'Ha terhestornát vagy várandós tornát keresel, ez az.' ), '… the answer from her pages, for those who search „terhestorna”' );
+	// the live site had it for an hour: out again, to the trash; the FAQ page's description without it
+	$gone = wp_insert_post( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'post_title' => 'Tartasz magán jógaórát?', 'post_content' => '<p>Igen.</p>', 'menu_order' => 3 ) );
+	update_option( 'oy_edition', 'hu-online' );
+	$fp = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Gyakori kérdések', 'post_name' => oy_page_slug( 'faq' ), 'post_content' => '[oy_faq]' ) );
+	update_post_meta( $fp, 'oy_seo_desc', OY_1217B_DESC_WAS );
+	delete_option( 'oy_faq_1217b_rev' );
+	$b1 = oy_migrate_faq_1217b();
+	$b2 = oy_migrate_faq_1217b();
+	$st = get_post_status( $gone );
+	$fd = get_post_meta( $fp, 'oy_seo_desc', true );
+	update_option( 'oy_edition', 'fort-myers' );
+	ok( 2 === count( $b1 ) && array() === $b2 && 'trash' === $st && OY_1217B_DESC_NOW === $fd && $data['seo_1217']['pages']['gyakori-kerdesek']['desc'] === OY_1217B_DESC_NOW && mb_strlen( OY_1217B_DESC_NOW ) >= 115 && mb_strlen( OY_1217B_DESC_NOW ) <= 158, '„Tartasz magán jógaórát?” to the trash on the live site (she can bring it back), once; the FAQ page\'s description without it' );
+} );
+
+test( 'Áron, 17 December („a terméknevet átírhatod online magán jógára”): the one-to-one yoga\'s products', function () {
+	$data     = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
+	$products = get_option( OYS_Products::OPTION );
+	$p        = $data['setup']['products'];
+	$p['egyeni-1']['name']        = 'Egyéni online jóga, 60 perc';
+	$p['egyeni-5']['name']        = '5 alkalmas egyéni online jóga bérlet, 60 perc';
+	$p['egyeni-5']['description'] = 'Öt 60 perces egyéni online jógaóra, 6 hétig érvényes.';
+	$p['egyeni-duo-1']['name']    = 'Páros online jóga, 60 perc';
+	$p['egyeni90-1']['name']      = 'Az én 90 percem'; // hers: stays
+	$p['online-1']['name']        = '1 alkalmas online jóga jegy'; // the group ticket: not this
+	update_option( OYS_Products::OPTION, $p );
+	update_option( 'oy_edition', 'hu-online' );
+	delete_option( 'oy_products_1217_rev' );
+	$l1 = oy_migrate_products_1217();
+	$l2 = oy_migrate_products_1217();
+	$q  = get_option( OYS_Products::OPTION );
+	update_option( 'oy_edition', 'fort-myers' );
+	update_option( OYS_Products::OPTION, $products );
+	ok( (bool) $l1 && array() === $l2 && 'Online magán jóga, 60 perc' === $q['egyeni-1']['name'] && '5 alkalmas online magán jóga bérlet, 60 perc' === $q['egyeni-5']['name'] && 'Öt 60 perces online magán jógaóra, 6 hétig érvényes.' === $q['egyeni-5']['description'] && 'Páros online magán jóga, 60 perc' === $q['egyeni-duo-1']['name'], 'the one-to-one yoga\'s products are „Online magán jóga, 60 perc”, the passes and the pair ones the same, once' );
+	ok( 'Az én 90 percem' === $q['egyeni90-1']['name'] && '1 alkalmas online jóga jegy' === $q['online-1']['name'], '… a name she gave stays, the group ticket is not touched' );
+	$left = array_filter( $data['setup']['products'], fn( $x ) => 'egyeni-joga' === ( $x['service'] ?? '' ) && false === mb_stripos( $x['name'], 'online magán jóga' ) );
+	ok( ! $left, '… and so on a new site' );
 } );
 
 test( 'Áron, 17 December („itt írd át magán jógára és egyéni kismamatornára”, „itt írd át magán jógaórára”): the one-to-one names', function () {

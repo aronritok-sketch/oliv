@@ -1216,13 +1216,12 @@ function oy_migrate_seo_1217() {
 }
 
 /**
- * The same day: two new questions in the FAQ, in her voice and from her pages – „Tartasz magán jógaórát?” (after „Férfiak
- * is jöhetnek az óráidra?”) and „Mi a különbség a kismamatorna és a kismama jóga között?” (after „Várandós vagyok.
- * Gyakorolhatok veled?”); the ones after them move one down. Their last sentence links the class page (oy_faq_private_link).
- * Once; a question that is there already (or that she deleted after) is not put in again.
+ * The same day: a new question in the FAQ, in her voice and from her pages – „Mi a különbség a kismamatorna és a kismama
+ * jóga között?” (after „Várandós vagyok. Gyakorolhatok veled?”); the ones after it move one down. Its last sentence links
+ * the class page (oy_faq_private_link). Once; a question that is there already (or that she deleted after) is not put in
+ * again. (A second one, „Tartasz magán jógaórát?”, went in too, and out again: oy_migrate_faq_1217b.)
  */
 const OY_1217_FAQ = array(
-	'Tartasz magán jógaórát?'                                  => 'Férfiak is jöhetnek az óráidra?',
 	'Mi a különbség a kismamatorna és a kismama jóga között?' => 'Várandós vagyok. Gyakorolhatok veled?',
 );
 
@@ -1256,6 +1255,78 @@ function oy_migrate_faq_1217() {
 		}
 	}
 	return $log;
+}
+
+/**
+ * Áron, 17 December, later: „A »Tartasz magán jógaórát?« nem kell gyikbe, szedd ki” – the question goes to the trash (she
+ * can bring it back from there), and the FAQ page's search description no longer asks it (only where it is still the one
+ * set that day). Once.
+ */
+const OY_1217B_FAQ_GONE  = 'Tartasz magán jógaórát?';
+const OY_1217B_DESC_WAS  = 'Működik a jóga online? Mire lesz szükséged, ki látja a felvételt, van-e magán jógaóra? Válaszok az online jógáról és a kismamatornáról.';
+const OY_1217B_DESC_NOW  = 'Működik a jóga online? Mire lesz szükséged, ki látja a felvételt, jöhetnek-e férfiak? Válaszok az online jógáról és a kismamatornáról.';
+
+function oy_migrate_faq_1217b() {
+	$rev = '2026-12-17b';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_faq_1217b_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_faq_1217b_rev', $rev );
+	$log = array();
+	foreach ( get_posts( array( 'post_type' => 'oy_faq', 'post_status' => array( 'publish', 'draft', 'pending', 'private' ), 'numberposts' => -1, 'title' => OY_1217B_FAQ_GONE ) ) as $faq ) {
+		if ( OY_1217B_FAQ_GONE === $faq->post_title && wp_trash_post( $faq->ID ) ) {
+			$log[] = 'FAQ out: ' . OY_1217B_FAQ_GONE;
+		}
+	}
+	$page = get_page_by_path( oy_page_slug( 'faq' ) );
+	if ( $page && OY_1217B_DESC_WAS === trim( (string) get_post_meta( $page->ID, 'oy_seo_desc', true ) ) ) {
+		update_post_meta( $page->ID, 'oy_seo_desc', OY_1217B_DESC_NOW );
+		$log[] = 'FAQ page: the search description without the question';
+	}
+	return $log;
+}
+
+/**
+ * Áron, 17 December: „a terméknevet átírhatod online magán jógára” – the one-to-one yoga's products (the gift cards, the
+ * passes, the checkout, the emails): „Egyéni online jóga, 60 perc” → „Online magán jóga, 60 perc”, the passes and the
+ * pair ones the same; „… egyéni / páros online jógaóra” in their descriptions. Only a name that is still the old one (one
+ * she renamed stays, and so does its description). Bookings already made keep the name they were made with. Once.
+ */
+const OY_1217_PRODUCT_NAMES = array(
+	'Egyéni online jóga, 60 perc' => 'Online magán jóga, 60 perc',
+	'Egyéni online jóga, 90 perc' => 'Online magán jóga, 90 perc',
+	'5 alkalmas egyéni online jóga bérlet, 60 perc' => '5 alkalmas online magán jóga bérlet, 60 perc',
+	'5 alkalmas egyéni online jóga bérlet, 90 perc' => '5 alkalmas online magán jóga bérlet, 90 perc',
+	'Páros online jóga, 60 perc' => 'Páros online magán jóga, 60 perc',
+	'Páros online jóga, 90 perc' => 'Páros online magán jóga, 90 perc',
+	'5 alkalmas páros online jóga bérlet, 60 perc' => '5 alkalmas páros online magán jóga bérlet, 60 perc',
+	'5 alkalmas páros online jóga bérlet, 90 perc' => '5 alkalmas páros online magán jóga bérlet, 90 perc',
+);
+
+function oy_migrate_products_1217() {
+	$rev = '2026-12-17';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_products_1217_rev' ) === $rev || ! class_exists( 'OYS_Products' ) ) {
+		return array();
+	}
+	update_option( 'oy_products_1217_rev', $rev );
+	$all = get_option( OYS_Products::OPTION, array() );
+	if ( ! is_array( $all ) ) {
+		return array();
+	}
+	$n = 0;
+	foreach ( $all as $id => $p ) {
+		$name = (string) ( $p['name'] ?? '' );
+		if ( ! isset( OY_1217_PRODUCT_NAMES[ $name ] ) ) {
+			continue;
+		}
+		$all[ $id ]['name']        = OY_1217_PRODUCT_NAMES[ $name ];
+		$all[ $id ]['description'] = str_replace( array( 'egyéni online jógaóra', 'páros online jógaóra' ), array( 'online magán jógaóra', 'páros online magán jógaóra' ), (string) ( $p['description'] ?? '' ) );
+		++$n;
+	}
+	if ( $n ) {
+		update_option( OYS_Products::OPTION, $all );
+	}
+	return $n ? array( sprintf( '%d products: online magán jóga', $n ) ) : array();
 }
 
 /**
