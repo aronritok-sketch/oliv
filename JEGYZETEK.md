@@ -3034,7 +3034,10 @@
     „itt is írjuk át magán jógaórára” – az oldalak alján a kis doboz gombja „Magán jógaóra” (oliviajoga.hu 1.10.5).
     „ennek a gombnak csoportos online jóga legyen a felirata” – a „Fontos!” sáv gombja „Csoportos online jóga” (két
     egyenletes sorban 320 px-en); a felső sáv: „Óráimat 2026. november 25-ig tartottam személyesen. Online gyakorolhatsz
-    velem tovább.” (oliviajoga.hu 1.10.6; a 1.10.4–1.10.5 nem ment élesre külön).
+    velem tovább.” (oliviajoga.hu 1.10.6; a 1.10.4–1.10.5 nem ment élesre külön). A cikkek és a Rólam alatti doboz:
+    „Gyakorolj velem a saját otthonodból: csoportos online flow jóga szerdánként 18:30-tól 20:00-ig, egyéni időpontban pedig
+    magán jógaóra, egyéni kismamatorna, egyéni mobilizáció & stretching és privát relaxáció & légzés. Időpontok, bérletek és
+    foglalás: oliviajoga.online.” – mind linkelve az .online oldalára (`online_note`, oliviajoga.hu 1.10.7).
   - A „kismama jóga” a keresett alakban (a szabályos egybeírt „kismamajóga”-t senki nem keresi); a „kismamatorna” egyben.
   - Helyi hu-online próba (8095): 13 cím/leírás, 2 GYIK, nevek, 301, oldaltérkép, linkek rendben.
   - Teljes sor: eszközös Chromium 136/136, WebKit 159/159 (friss, többszálú próbaszerverrel; az egyszálún a belépésnél
