@@ -1,5 +1,12 @@
 # LOVE-reel: a videó vége (CTA az egyéni online jógára) – 2026-12-17
 
+**Végleges (Áron, 2026-12-17):** „Szeress bele. / A fordított ászanákba, a gyakorlásba, a jógába. / Egyéni online jóga –
+több figyelem, mint egy csoportban. · oliviajoga.online” – a szöveg a képen, fehér betűkkel, „mintha telóval dobtam
+volna össze” (Instagram-stílusú kiemelősávok). Forrás: `phone.html` (Inter), `kep.py` (Olívia képe álló, teljes
+képernyős fotóvá: a fal felfelé, a padló lefelé kiterjesztve), `prender.js`; ugyanígy fűzve a videóhoz (0–687. kocka +
+207 kocka, a hang bitre azonos). A korábbi három változat (lent) és két letisztult, külön szöveges próba nem kell.
+
+
 Olívia LOVE-videója (1080×1920, 30 fps, 29,8 mp) 22,93 mp-től (688. kocka) fekete, alatta szól a zene. Ide három változat
 készült, Olívia választ (Áron: „Csináld meg mind a 3 ötletet, és Olivia dönt majd”):
 

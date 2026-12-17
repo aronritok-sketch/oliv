@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=block" rel="stylesheet">
+<style>
+  /* LOVE-reel, the end: Olivia's photo full screen, white text as if typed on the phone (Instagram-style highlights) */
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { font-family: 'Inter', -apple-system, sans-serif; color: #fff; }
+  .abs { position: absolute; inset: 0; }
+  .photo { background: url(phone-full.png) center/cover; transform-origin: 50% 45%; }
+  .last { background: url(last.png) center/cover; }
+  .blk { position: absolute; left: 70px; right: 130px; text-align: center; }
+  .blk p { margin: 0; }
+  .hl { display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone; border-radius: 14px; }
+  .h1 .hl { background: #E82078; font-weight: 800; font-size: 104px; line-height: 1.32; padding: 2px 26px 8px; letter-spacing: -1.5px; }
+  .h2 { margin-top: 26px !important; }
+  .h2 .hl { background: rgba(0,0,0,.52); font-weight: 700; font-size: 48px; line-height: 1.56; padding: 6px 18px 9px; }
+  .h3 .hl { background: rgba(0,0,0,.52); font-weight: 700; font-size: 42px; line-height: 1.56; padding: 5px 16px 8px; }
+  .url { margin-top: 18px !important; }
+  .url .hl { background: #fff; color: #E82078; font-weight: 800; font-size: 44px; line-height: 1.5; padding: 4px 20px 8px; }
+
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes zoom { from { transform: scale(1.0); } to { transform: scale(1.055); } }
+  @keyframes appear { 0% { opacity: 0; transform: scale(.92); } 100% { opacity: 1; transform: scale(1); } }
+  .last { animation: fadeOut .55s ease-in-out .05s both; }
+  .photo { animation: zoom 6.9s linear 0s both; }
+  .h1 { animation: appear .28s ease-out .78s both; }
+  .h2 { animation: appear .28s ease-out 1.49s both; }
+  .h3 { animation: appear .28s ease-out 2.2s both; }
+  .url { animation: appear .28s ease-out 2.91s both; }
+</style>
+</head>
+<body>
+  <div class="abs photo"></div>
+  <div class="blk" style="top: 250px">
+    <p class="h1"><span class="hl">Szeress bele.</span></p>
+    <p class="h2"><span class="hl">A fordított ászanákba,<br>a gyakorlásba, a jógába.</span></p>
+  </div>
+  <div class="blk" style="top: 1352px">
+    <p class="h3"><span class="hl">Egyéni online jóga –<br>több figyelem, mint egy csoportban.</span></p>
+    <p class="url"><span class="hl">oliviajoga.online</span></p>
+  </div>
+  <div class="abs last"></div>
+<script>
+  window.at = t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t * 1000; });
+</script>
+</body>
+</html>
