@@ -21,7 +21,10 @@ function oy_figure( $key, $cls = '' ) {
  * (oy_faq_tags) and on the finished page after her edits (oy_main_transform); her later saves keep it either way.
  */
 function oy_faq_private_link( $html ) {
-	if ( str_contains( $html, 'egyeni-online-joga' ) ) {
+	$own = esc_url( oy_class_url( 'egyeni-online-joga' ) );
+	// her sentence linked already: to the class's inner name, or to the address the class has now (/online-orak/magan-jogaora/)
+	$linked = str_contains( $html, 'egyeni-online-joga' ) || str_contains( $html, 'href="' . $own . '"' );
+	if ( $linked && ! preg_match( '/oldal(?:á|&aacute;)n/u', $html ) ) {
 		return $html;
 	}
 	// her admin editor may save the accented letters as entities (pr&oacute;b&aacute;ld): letters and spaces back to
@@ -35,7 +38,15 @@ function oy_faq_private_link( $html ) {
 		$html
 	);
 	$sp = '(?:\s|\x{00A0})+'; // the typography puts a no-break space after „az” (inc/typography.php)
-	return (string) preg_replace( '/(próbáld' . $sp . 'ki' . $sp . 'velem' . $sp . 'az' . $sp . 'egyéni)(' . $sp . ')(?:online' . $sp . ')?jógát/u', '$1$2<a href="' . esc_url( oy_class_url( 'egyeni-online-joga' ) ) . '">online jógát</a>', $html );
+	if ( ! $linked ) {
+		$html = (string) preg_replace( '/(próbáld' . $sp . 'ki' . $sp . 'velem' . $sp . 'az' . $sp . 'egyéni)(' . $sp . ')(?:online' . $sp . ')?jógát/u', '$1$2<a href="' . $own . '">online jógát</a>', $html );
+	}
+	// Áron, 17 December: the two new answers end with „… az árakat a magán jóga oldalán / az egyéni kismamatorna oldalán
+	// találod.” – the class's name links its page (not again where it is a link already)
+	foreach ( array( 'a' . $sp . ')(magán' . $sp . 'jóga' => 'egyeni-online-joga', 'az' . $sp . ')(egyéni' . $sp . 'kismamatorna' => oy_prenatal_slug() ) as $words => $class ) {
+		$html = (string) preg_replace( '/(az' . $sp . 'árakat' . $sp . $words . ')(' . $sp . 'oldalán)/u', '$1<a href="' . esc_url( oy_class_url( $class ) ) . '">$2</a>$3', $html );
+	}
+	return $html;
 }
 
 /**

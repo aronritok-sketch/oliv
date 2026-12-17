@@ -58,10 +58,11 @@ const OY_ONLINE_MOVED = array(
  * classes by it), only the address it is shown at changes; the old address leads to the new one.
  */
 const OY_ONLINE_CLASS_PATHS = array(
-	'hatha-flow'       => 'csoportos-online-flow-joga',
-	'kismamatorna'     => 'online-kismamatorna',
-	'stretching'       => 'online-stretching-es-mobilizacio',
-	'relaxacio-legzes' => 'relaxacio-es-legzes',
+	'hatha-flow'         => 'csoportos-online-flow-joga',
+	'egyeni-online-joga' => 'magan-jogaora', // Áron, 17 December: „A magán jógának / egyéni jógának írd át az url-jét erre: …/online-orak/magan-jogaora/”
+	'kismamatorna'       => 'online-kismamatorna',
+	'stretching'         => 'online-stretching-es-mobilizacio',
+	'relaxacio-legzes'   => 'relaxacio-es-legzes',
 );
 
 /**

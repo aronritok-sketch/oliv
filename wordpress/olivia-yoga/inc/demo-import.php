@@ -785,6 +785,23 @@ function oy_migrate_seo_1207() {
 	update_option( 'oy_seo_1207_rev', $rev );
 	$data = json_decode( (string) file_get_contents( oy_content_file() ), true );
 	$seo  = (array) ( $data['seo_1207'] ?? array() );
+	$done = oy_seo_apply( $seo );
+	foreach ( (array) ( $seo['categories'] ?? array() ) as $slug => $s ) {
+		$term = get_term_by( 'slug', (string) $slug, 'category' );
+		if ( $term && '' === trim( (string) $term->description ) && ! empty( $s['desc'] ) ) {
+			wp_update_term( $term->term_id, 'category', array( 'description' => (string) $s['desc'] ) );
+			$done++;
+		}
+	}
+	return $done ? array( sprintf( '%d search titles and descriptions (7 December)', $done ) ) : array();
+}
+
+/**
+ * A set of search titles and descriptions ({pages|classes|posts: {slug: {title, desc, prev_title, prev_desc}}}): each is set
+ * only where the page still has the one the live site showed before (prev_*, as rendered) or none – a title or description
+ * she wrote herself stays. A class is found by its name inside or by its public address. Returns how many were set.
+ */
+function oy_seo_apply( array $seo ) {
 	$done = 0;
 	foreach ( array( 'pages' => 'page', 'classes' => 'oy_class', 'posts' => 'post' ) as $group => $type ) {
 		foreach ( (array) ( $seo[ $group ] ?? array() ) as $slug => $s ) {
@@ -815,14 +832,7 @@ function oy_migrate_seo_1207() {
 			}
 		}
 	}
-	foreach ( (array) ( $seo['categories'] ?? array() ) as $slug => $s ) {
-		$term = get_term_by( 'slug', (string) $slug, 'category' );
-		if ( $term && '' === trim( (string) $term->description ) && ! empty( $s['desc'] ) ) {
-			wp_update_term( $term->term_id, 'category', array( 'description' => (string) $s['desc'] ) );
-			$done++;
-		}
-	}
-	return $done ? array( sprintf( '%d search titles and descriptions (7 December)', $done ) ) : array();
+	return $done;
 }
 
 /**
@@ -1185,6 +1195,141 @@ function oy_migrate_coupons_1215b() {
 	global $wpdb;
 	$n = (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . OYS_Install::table( 'coupons' ) . " SET applies = 'classes' WHERE applies <> 'classes' AND note LIKE %s", $wpdb->esc_like( 'Áron, 2026-12-15 – 100%' ) . '%' ) );
 	return $n ? array( sprintf( '%d coupon(s): drop-in classes only', $n ) ) : array();
+}
+
+/**
+ * Áron, 17 December (Google results of the online site): „nézd át újra az oliviajoga.online seo elveit … miért nincs benne
+ * az oldalcímben, hogy JÓGÁVAL? vannak még fontos kulcsszavak, amikre nem jelenik meg az oldal, pl: csoportos online jóga,
+ * kismamatorna, kismama jóga, … magán jóga, magán jógaóra, magán jógaóra árak, kismamatorna árak” – the search titles and
+ * descriptions of the classes page, the prices page, the FAQ, three classes and two articles say what people search
+ * (content-hu-online.json seo_1217). Only where the page still has the 7 December one (or none): hers stay. Once.
+ */
+function oy_migrate_seo_1217() {
+	$rev = '2026-12-17';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_seo_1217_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_seo_1217_rev', $rev );
+	$data = json_decode( (string) file_get_contents( oy_content_file() ), true );
+	$done = oy_seo_apply( (array) ( $data['seo_1217'] ?? array() ) );
+	return $done ? array( sprintf( '%d search titles and descriptions (17 December)', $done ) ) : array();
+}
+
+/**
+ * The same day: two new questions in the FAQ, in her voice and from her pages – „Tartasz magán jógaórát?” (after „Férfiak
+ * is jöhetnek az óráidra?”) and „Mi a különbség a kismamatorna és a kismama jóga között?” (after „Várandós vagyok.
+ * Gyakorolhatok veled?”); the ones after them move one down. Their last sentence links the class page (oy_faq_private_link).
+ * Once; a question that is there already (or that she deleted after) is not put in again.
+ */
+const OY_1217_FAQ = array(
+	'Tartasz magán jógaórát?'                                  => 'Férfiak is jöhetnek az óráidra?',
+	'Mi a különbség a kismamatorna és a kismama jóga között?' => 'Várandós vagyok. Gyakorolhatok veled?',
+);
+
+function oy_migrate_faq_1217() {
+	$rev = '2026-12-17';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_faq_1217_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_faq_1217_rev', $rev );
+	$data = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
+	$log  = array();
+	foreach ( OY_1217_FAQ as $q => $after_q ) {
+		if ( get_posts( array( 'post_type' => 'oy_faq', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids', 'title' => $q ) ) ) {
+			continue;
+		}
+		$new = current( array_filter( (array) ( $data['faqs'] ?? array() ), fn( $f ) => $q === ( $f['q'] ?? '' ) ) );
+		if ( ! $new ) {
+			continue;
+		}
+		$after = get_posts( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'numberposts' => 1, 'title' => $after_q ) );
+		$all   = get_posts( array( 'post_type' => 'oy_faq', 'post_status' => array( 'publish', 'draft', 'pending', 'private' ), 'numberposts' => -1 ) );
+		$at    = $after ? (int) $after[0]->menu_order + 1 : 1 + max( array_merge( array( -1 ), array_map( fn( $f ) => (int) $f->menu_order, $all ) ) );
+		foreach ( $all as $f ) {
+			if ( (int) $f->menu_order >= $at ) {
+				wp_update_post( array( 'ID' => $f->ID, 'menu_order' => (int) $f->menu_order + 1 ) );
+			}
+		}
+		$id = wp_insert_post( wp_slash( array( 'post_type' => 'oy_faq', 'post_status' => 'publish', 'post_title' => $q, 'post_content' => wpautop( esc_html( $new['a'] ) ), 'menu_order' => $at ) ) );
+		if ( $id && ! is_wp_error( $id ) ) {
+			$log[] = 'FAQ: ' . $q;
+		}
+	}
+	return $log;
+}
+
+/**
+ * Áron, 17 December (the „Egyéni órák” box, the price list, the „Melyik órát válasszam?” boxes): „itt írd át magán jógára és
+ * egyéni kismamatornára” – the one-to-one services' names follow the class names she gave (Magán jóga, Egyéni kismamatorna):
+ * the booking plugin's names (the box of one-to-one sessions, the price lists, the gift cards, the emails) and the boxes of
+ * the classes page; and on the About page („Amiben ma segítek”): „itt írd át magán jógaórára”. Only where the old name
+ * stands (on the page, and in the page editor's saved text, if she saved that box there). Once.
+ */
+const OY_1217_NAMES = array(
+	'Egyéni jóga'         => 'Magán jóga',
+	'Privát kismamatorna' => 'Egyéni kismamatorna',
+);
+const OY_1217_ABOUT = array( '">Egyéni online jóga</a></h3>', '">Magán jógaóra</a></h3>' );
+
+function oy_migrate_names_1217() {
+	$rev = '2026-12-17';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_names_1217_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_names_1217_rev', $rev );
+	$log = array();
+	if ( class_exists( 'OYS_Services' ) ) {
+		$sv = get_option( OYS_Services::OPTION, array() );
+		$sv = is_array( $sv ) ? $sv : array();
+		$n  = 0;
+		foreach ( array( 'egyeni-joga' => 'Egyéni jóga', 'prenatal' => 'Privát kismamatorna' ) as $key => $was ) {
+			if ( isset( $sv[ $key ] ) && $was === ( $sv[ $key ]['label'] ?? '' ) ) {
+				$sv[ $key ]['label'] = OY_1217_NAMES[ $was ];
+				++$n;
+			}
+		}
+		if ( $n ) {
+			update_option( OYS_Services::OPTION, $sv );
+			$log[] = sprintf( '%d one-to-one services renamed: Magán jóga, Egyéni kismamatorna', $n );
+		}
+	}
+	$swaps = array(
+		oy_page_slug( 'yoga-classes' ) => array_combine(
+			array_map( fn( $w ) => '<span class="oj-guide__name">' . $w . '</span>', array_keys( OY_1217_NAMES ) ),
+			array_map( fn( $w ) => '<span class="oj-guide__name">' . $w . '</span>', array_values( OY_1217_NAMES ) )
+		),
+		oy_page_slug( 'about' )        => array( OY_1217_ABOUT[0] => OY_1217_ABOUT[1] ),
+	);
+	foreach ( $swaps as $slug => $swap ) {
+		$page = get_page_by_path( $slug );
+		if ( ! $page ) {
+			continue;
+		}
+		$now = strtr( (string) $page->post_content, $swap );
+		if ( $now !== $page->post_content ) {
+			kses_remove_filters();
+			wp_update_post( wp_slash( array( 'ID' => $page->ID, 'post_content' => $now ) ) );
+			kses_init_filters();
+			$log[] = $slug . ': Magán jóga, Egyéni kismamatorna' . ( oy_page_slug( 'about' ) === $slug ? ' (Magán jógaóra)' : '' );
+		}
+	}
+	if ( function_exists( 'oye_edits' ) ) { // a box she saved in the page editor: her text is the name alone
+		$e     = oye_edits();
+		$names = OY_1217_NAMES + array( 'Egyéni online jóga' => 'Magán jógaóra' );
+		$fixed = 0;
+		foreach ( (array) ( $e['t'] ?? array() ) as $k => $v ) {
+			$plain = trim( str_replace( array( '&nbsp;', '&#160;', "\xC2\xA0" ), ' ', (string) $v ) );
+			if ( isset( $names[ $plain ] ) ) {
+				$e['t'][ $k ] = $names[ $plain ];
+				++$fixed;
+			}
+		}
+		if ( $fixed ) {
+			update_option( 'oye_edits', $e, true );
+			$log[] = 'page editor: the same names in her saved text';
+		}
+	}
+	return $log;
 }
 
 /**

@@ -20,7 +20,7 @@ const DEVICES = [
   { name: 'Desktop Safari 1440', engine: 'webkit', opt: { viewport: { width: 1440, height: 900 } } },
   { name: 'Desktop Firefox 1920', engine: 'firefox', opt: { viewport: { width: 1920, height: 1080 } } },
 ];
-const PAGES = ['/', '/online-orak/', '/online-orak/csoportos-online-flow-joga/', '/online-orak/egyeni-online-joga/',
+const PAGES = ['/', '/online-orak/', '/online-orak/csoportos-online-flow-joga/', '/online-orak/magan-jogaora/',
   '/online-orak/online-kismamatorna/', '/online-orak/online-stretching-es-mobilizacio/', '/online-orak/relaxacio-es-legzes/',
   '/bejelentkezes-es-arak/', '/rolam/', '/gyakori-kerdesek/', '/jogarol/', '/hatha-jogaora-elemei-vinyasza/', '/kapcsolat/',
   '/ajandekutalvany/', '/foglalas/', '/fiokom/', '/aszf/', '/impresszum/', '/adatvedelem/'];

@@ -2999,6 +2999,35 @@
     teljes kijelzővel (`shots.js`); az élő óránál a tanár kamerája Olívia saját fotója, a résztvevőké rajzolt sziluett.
     PDF: Anton + Cabin (mint az oldal), árnyék és áttetszés nélkül (iPhone-os PDF-nézők); Poppler is jól rajzolja.
   - Elküldve a portálon Áron nevében (chat 9149381 + 9149382). Újragyártás: `wordpress/dev/sales/README.md`.
+- **2026-12-17 – SEO-kör: keresett szavak a címekben, árak a leírásban, magánjóga-cím, új nevek (oliviajoga.online
+  3.12.96, oliviajoga.hu 1.10.4).**
+  - Áron: „nézd át újra az oliviajoga.online seo elveit … miért nincs benne az oldalcímben, hogy JÓGÁVAL? … csoportos
+    online jóga, kismamatorna, kismama jóga, … magán jóga, magán jógaóra, magán jógaóra árak, kismamatorna árak” + „Az
+    egyéni jógaóra árak találatnál a meta leírás katyvasz” + „A magán jógának / egyéni jógának írd át az url-jét erre:
+    …/online-orak/magan-jogaora/” + „itt írd át magán jógára és egyéni kismamatornára” + „itt írd át magán jógaórára”.
+  - A cím élesen már `/online-orak/magan-jogaora/` volt (az órák szerkesztőjében átírva), a régi 301-gyel visz oda. A téma
+    alapcíme is ez lett (`OY_ONLINE_CLASS_PATHS`). A tartalmakban maradt régi linkek (`/online-orak/hatha-flow/`,
+    `/egyeni-online-joga/`, `/kismamatorna/` …, a szövegek írásakor ezek voltak a címek) a kész oldalon a mostani címre
+    mutatnak, átirányítás nélkül (`oy_seo_html`, `oy_class_link_map`, utolsó kimeneti puffer, 899).
+  - Új címek/leírások (`content-hu-online.json` `seo_1217`, `oy_migrate_seo_1217`, csak ahol a 12-07-i áll): Online órák,
+    Bejelentkezés és árak („Online jógaóra árak: csoportos óra, magánóra, kismamatorna”), GYIK-leírás, csoportos
+    („Csoportos online jóga élőben…”), magán („Magán jógaóra online: egyéni jóga, amikor neked jó”), kismama („Online
+    kismamatorna és kismama jóga egyéni órán”), „Pajzsmirigy harmonizálás jógával: alul- és túlműködésre”, „Légzéssel bármit
+    elérhetsz: légzőgyakorlatok a jógából”; főoldal-leírás a fordításban.
+  - Az árak oldal leírása a mai árakkal, a foglalómodul árlistájából (`oy_seo_prices_desc`; amíg a leírás a témáé:
+    `OY_SEO_PRICES_DESC`): „csoportos óra 3 000 Ft, 5 alkalmas bérlet 13 000 Ft. Magán jógaóra és kismamatorna 60 percben
+    8 000 Ft, párban fejenként 6 000 Ft-tól.” Árváltozásnál magától követi; ha nem fér 158-ba, a párban rész kimarad.
+  - Kész oldalon: az „Árak” címsor „Magán jóga árai” (az óra címe) / „Online jógaóra árak”; a főoldali H1 rejtett vesszői
+    kimaradnak, ahol Olívia beírta a láthatót („jóga, , kismamatorna, ,” helyett „jóga, kismamatorna,”).
+  - Két új GYIK (`oy_migrate_faq_1217`): „Tartasz magán jógaórát?”, „Mi a különbség a kismamatorna és a kismama jóga
+    között?” – a végük az órák oldalára linkel („magán jóga”, „egyéni kismamatorna”, `oy_faq_private_link`).
+  - Nevek (`oy_migrate_names_1217`, csak a régi név helyén): a foglalómodul szolgáltatásai „Magán jóga”, „Egyéni
+    kismamatorna” (Egyéni órák doboz, árlisták, ajándékutalvány, e-mailek); a „Melyik órát válasszam?” dobozai; a Rólam
+    „Egyéni online jóga” kártyája „Magán jógaóra”; a vizuális szerkesztő mentett szövegében is.
+  - Séma: az órák `alternateName`-je a keresett nevekkel (Magán jógaóra, Kismama jóga, Terhestorna …).
+  - .hu: a magánjóga-link az új címre, az /arak címe-leírása az .online-é, a cikkek a `seo_1217` címét kapják.
+  - A „kismama jóga” a keresett alakban (a szabályos egybeírt „kismamajóga”-t senki nem keresi); a „kismamatorna” egyben.
+  - Helyi hu-online próba (8095): 13 cím/leírás, 2 GYIK, nevek, 301, oldaltérkép, linkek rendben.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

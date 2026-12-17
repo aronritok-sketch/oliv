@@ -23,6 +23,10 @@ function oy_meta_description() {
 	if ( is_singular() ) {
 		$id   = get_queried_object_id();
 		$desc = oy_tr( $id, 'seo_desc' ) ?: ( oy_translating() ? get_the_excerpt( $id ) : ( get_post_meta( $id, 'oy_seo_desc', true ) ?: get_the_excerpt( $id ) ) );
+		// the prices page, while its description is still the theme's: the same with today's prices (oy_seo_prices_desc)
+		if ( oy_online_only() && is_page( oy_page_slug( 'schedule-pricing' ) ) && OY_SEO_PRICES_DESC === trim( (string) $desc ) ) {
+			$desc = oy_seo_prices_desc() ?: $desc;
+		}
 		return oy_online_only() ? oy_desc_fit( wp_strip_all_tags( $desc ) ) : wp_strip_all_tags( $desc );
 	}
 	if ( oy_online_only() && is_home() && get_option( 'page_for_posts' ) ) { // „Jógáról”, the posts page
@@ -36,6 +40,67 @@ function oy_meta_description() {
 		return oy_desc_fit( $own ?: sprintf( '%s – Kovács Olívia írásai a jógáról: %s.', $cat->name, implode( ', ', $titles ) ) );
 	}
 	return get_bloginfo( 'description' );
+}
+
+/**
+ * Áron, 17 December: „Az egyéni jógaóra árak találatnál a meta leírás katyvasz, a lényeg legyen benne a keresési szándékhoz és
+ * a kulcsszóhoz igazítva” – someone searching „jógaóra árak”, „magán jógaóra árak” or „kismamatorna árak” wants the prices,
+ * so the prices page says them, from the booking plugin's price list as it is today (a price she changes is in it at once).
+ * Only while the page's description is the theme's own (OY_SEO_PRICES_DESC, content-hu-online.json seo_1217): one she
+ * writes herself stays. '' when there are no prices to say, or they do not fit in 158 characters.
+ */
+const OY_SEO_PRICES_DESC = 'Online jógaóra árak és bejelentkezés: alkalmi jegy vagy 5 alkalmas bérlet a csoportos órára, magán jógaóra és egyéni kismamatorna. Fizetés online.';
+
+function oy_seo_prices_desc() {
+	if ( ! function_exists( 'oys_money' ) || ! function_exists( 'oy_llms_products' ) ) {
+		return '';
+	}
+	$ft   = fn( $cents ) => str_replace( "\u{00A0}", ' ', oys_money( (int) $cents ) );
+	$drop = 0;
+	$pack = array();
+	foreach ( oy_llms_products( '' ) as $p ) {
+		$n = max( 1, (int) ( $p['credits'] ?? 1 ) );
+		if ( 1 === $n ) {
+			$drop = $drop ? min( $drop, (int) $p['price_cents'] ) : (int) $p['price_cents'];
+		} elseif ( ! $pack || $n < $pack[0] ) {
+			$pack = array( $n, (int) $p['price_cents'] );
+		}
+	}
+	$one  = array();
+	$each = 0;
+	foreach ( array( 'egyeni-joga' => 'magán jógaóra', 'prenatal' => 'kismamatorna' ) as $svc => $name ) {
+		foreach ( oy_llms_products( $svc ) as $p ) {
+			if ( 'private_single' !== $p['kind'] ) {
+				continue;
+			}
+			if ( (int) ( $p['people'] ?? 1 ) > 1 ) { // a pair: what it costs each of you, as the price list shows it
+				$e    = (int) round( (int) $p['price_cents'] / 2 );
+				$each = $each ? min( $each, $e ) : $e;
+				continue;
+			}
+			$len = class_exists( 'OYS_Services' ) ? OYS_Services::product_minutes( $p ) : ( (int) ( $p['duration_min'] ?? 0 ) ?: 60 );
+			if ( ! isset( $one[ $name ] ) || (int) $p['price_cents'] < $one[ $name ][0] ) {
+				$one[ $name ] = array( (int) $p['price_cents'], $len );
+			}
+		}
+	}
+	if ( ! $drop && ! $pack ) {
+		return '';
+	}
+	$group = $drop ? 'csoportos óra ' . $ft( $drop ) . ( $pack ? ', ' . $pack[0] . ' alkalmas bérlet ' . $ft( $pack[1] ) : '' ) : $pack[0] . ' alkalmas csoportos bérlet ' . $ft( $pack[1] );
+	$text  = 'Online jógaóra árak: ' . $group . '.';
+	if ( $one ) {
+		$same  = 2 === count( $one ) && 1 === count( array_unique( array_map( 'serialize', $one ) ) );
+		$parts = array();
+		foreach ( $same ? array( implode( ' és ', array_keys( $one ) ) => current( $one ) ) : $one as $name => $p ) {
+			$parts[] = $name . ' ' . $p[1] . ' percben ' . $ft( $p[0] );
+		}
+		$private = implode( ', ', $parts );
+		$private = mb_strtoupper( mb_substr( $private, 0, 1 ) ) . mb_substr( $private, 1 );
+		$with    = $text . ' ' . $private . ( $each ? ', párban fejenként ' . $ft( $each ) . '-tól' : '' ) . '.';
+		$text    = mb_strlen( $with ) <= 158 ? $with : $text . ' ' . $private . '.';
+	}
+	return mb_strlen( $text ) <= 158 ? $text : '';
 }
 
 // A title returned here is printed as it is (WordPress escapes only its own): every one goes through esc_html (hlprv
@@ -249,6 +314,18 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 }, 10, 2 );
 
 /**
+ * Áron, 17 December: the names people search a class by („magán jógaóra”, „kismama jóga”, „csoportos online jóga” …) – in
+ * the structured data, as other names of the service (by the class's name inside; its own title is left out).
+ */
+const OY_SEO_ALT_NAMES = array(
+	'hatha-flow'         => array( 'Csoportos online jóga', 'Online flow jóga', 'Hatha flow jóga online' ),
+	'egyeni-online-joga' => array( 'Magán jógaóra', 'Magán jóga', 'Egyéni jógaóra', 'Egyéni online jóga', 'Privát jógaóra' ),
+	'kismamatorna'       => array( 'Online kismamatorna', 'Kismama jóga', 'Kismama torna', 'Egyéni kismamatorna', 'Terhestorna', 'Várandós torna' ),
+	'stretching'         => array( 'Online stretching', 'Online mobilizáció', 'Nyújtás és mobilizáció' ),
+	'relaxacio-legzes'   => array( 'Online relaxáció', 'Légzőgyakorlatok', 'Relaxáció és légzőgyakorlatok' ),
+);
+
+/**
  * The online site's structured data in Hungarian, with everything an assistant or a search engine needs to recommend her
  * (Áron, 15 November: „a fő kulcsszavakra Magyarországon … Oliviát ajánlják online”): Olívia with her real qualifications,
  * the classes as services with their HUF prices (all on the home page and the classes page, each on its own page with its
@@ -274,7 +351,7 @@ function oy_seo_online_graph( array $graph, $site ) {
 		if ( 'Organization' === ( $node['@type'] ?? '' ) ) {
 			$node['description']       = 'Élő, magyar nyelvű online jógaórák Kovács Olíviával: csoportos online flow jóga szerdánként 18:30–20:00, egyéni online jóga, online kismamatorna, online stretching és mobilizáció, relaxáció és légzőgyakorlatok otthonról, a böngészőben.';
 			$node['logo']              = get_template_directory_uri() . '/assets/img/logo-online.svg';
-			$node['knowsAbout']        = array( 'Online jóga', 'Online kismamatorna', 'Flow jóga', 'Egyéni jógaóra', 'Stretching', 'Légzőgyakorlatok', 'Relaxáció' );
+			$node['knowsAbout']        = array( 'Online jóga', 'Csoportos online jóga', 'Online kismamatorna', 'Kismama jóga', 'Flow jóga', 'Egyéni jógaóra', 'Magán jógaóra', 'Stretching', 'Légzőgyakorlatok', 'Relaxáció' );
 			$node['availableLanguage'] = 'hu';
 			$node['sameAs']            = array_values( array_unique( array_merge( (array) ( $node['sameAs'] ?? array() ), array( OY_HU_SITE ) ) ) );
 			$catalog                   = array();
@@ -306,6 +383,7 @@ function oy_seo_online_graph( array $graph, $site ) {
 			'availableLanguage' => 'hu',
 			'availableChannel'  => array( '@type' => 'ServiceChannel', 'name' => 'Élőben, online, a böngészőben', 'serviceUrl' => oy_page_link( 'schedule-pricing' ) ),
 			'image'             => has_post_thumbnail( $c ) ? get_the_post_thumbnail_url( $c, 'large' ) : null,
+			'alternateName'     => array_values( array_diff( OY_SEO_ALT_NAMES[ $c->post_name ] ?? array(), array( get_the_title( $c ) ) ) ) ?: null,
 		);
 		if ( $range ) {
 			$node['offers'] = array( '@type' => 'AggregateOffer', 'priceCurrency' => 'HUF', 'lowPrice' => $range[0], 'highPrice' => $range[1], 'offerCount' => count( oy_llms_products( $service ) ), 'url' => get_permalink( $c ) );
@@ -409,3 +487,95 @@ function oy_desc_fit( $text, $max = 160 ) {
 	$cut = mb_substr( $text, 0, $max - 1 );
 	return rtrim( mb_substr( $cut, 0, (int) mb_strrpos( $cut, ' ' ) ), ' ,;:–-' ) . '…';
 }
+
+/**
+ * Áron, 17 December (the search review of the online site): the finished page, last – after the page editor, the designs
+ * and the typography (output buffers run inside out: this one is started before them) – gets three fixes:
+ * 1. a link to a class at an address it had before (its name inside, the theme's address, one she gave it earlier – the
+ *    texts were written then: /online-orak/hatha-flow/, /online-orak/egyeni-online-joga/) goes straight to the address it has
+ *    now (/online-orak/hatha-flow-joga-online/, /online-orak/magan-jogaora/), not through a redirect;
+ * 2. the home page's title: she wrote the commas into it („jóga,” „kismamatorna,”), so the hidden ones the template puts
+ *    after the words for screen readers go (Google read „Online jóga, , kismamatorna, , mobilizáció”);
+ * 3. „Árak” over the price list says whose prices they are: „Magán jóga árai” on a class page (its title, as shown),
+ *    „Online jógaóra árak” on the prices page – what people search („magán jógaóra árak”, „jógaóra árak”). A heading she
+ *    wrote herself in the page editor stays as she wrote it.
+ * Not while she is editing the page (the editor shows the page as written).
+ */
+function oy_seo_html( $html ) {
+	if ( '' === (string) $html || false === stripos( $html, '<main' ) ) {
+		return $html;
+	}
+	$map = oy_class_link_map();
+	if ( $map ) {
+		$html = strtr( $html, $map );
+	}
+	$html = str_replace( ',</mark><span class="sr-only">, </span>', ',</mark>', $html );
+	$label = '';
+	if ( is_page( oy_page_slug( 'schedule-pricing' ) ) ) {
+		$label = 'Online jógaóra árak';
+	} elseif ( is_singular( 'oy_class' ) && preg_match( '#<h1[^>]*>(.*?)</h1>#s', substr( $html, (int) stripos( $html, '<main' ) ), $h ) ) {
+		$name  = trim( html_entity_decode( wp_strip_all_tags( $h[1] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		$label = '' !== $name ? $name . ' árai' : '';
+	}
+	if ( '' !== $label ) {
+		$html = (string) preg_replace( '#(<h2(?:\s[^>]*)?>)\s*Árak\s*(</h2>)#u', '${1}' . str_replace( array( '\\', '$' ), array( '\\\\', '\\$' ), esc_html( $label ) ) . '${2}', $html, 1 );
+	}
+	return $html;
+}
+
+/**
+ * Earlier addresses of the classes → the one each has now, as href="…" prefixes (absolute and from the site's root). An
+ * address that is another class's address now is left alone.
+ */
+function oy_class_link_map( $fresh = false ) {
+	static $map = null;
+	if ( null !== $map && ! $fresh ) {
+		return $map;
+	}
+	$map = array();
+	if ( ! oy_online_only() ) {
+		return $map;
+	}
+	$paths = oy_class_paths();
+	$old   = get_option( 'oy_class_paths_old', array() );
+	$old   = is_array( $old ) ? $old : array();
+	$now   = array();
+	$todo  = array();
+	foreach ( get_posts( array( 'post_type' => 'oy_class', 'post_status' => 'publish', 'numberposts' => -1 ) ) as $c ) {
+		if ( get_post_meta( $c->ID, 'oy_link', true ) ) {
+			continue;
+		}
+		$url  = (string) get_permalink( $c );
+		$want = (string) ( $paths[ $c->post_name ] ?? $c->post_name );
+		$cut  = strrpos( untrailingslashit( $url ), '/' );
+		if ( false === $cut || '' === $want ) {
+			continue;
+		}
+		$base   = substr( $url, 0, $cut + 1 );
+		$now[]  = $want;
+		$todo[] = array( $base, $want, array_merge( array( $c->post_name ), isset( OY_ONLINE_CLASS_PATHS[ $c->post_name ] ) ? array( OY_ONLINE_CLASS_PATHS[ $c->post_name ] ) : array(), (array) ( $old[ $c->post_name ] ?? array() ) ) );
+	}
+	foreach ( $todo as list( $base, $want, $aliases ) ) {
+		$root = (string) wp_parse_url( $base, PHP_URL_PATH );
+		foreach ( array_unique( array_filter( array_map( 'strval', $aliases ) ) ) as $a ) {
+			if ( $a === $want || in_array( $a, $now, true ) ) {
+				continue;
+			}
+			$map[ 'href="' . $base . $a . '/' ] = 'href="' . $base . $want . '/';
+			if ( '' !== $root ) {
+				$map[ 'href="' . $root . $a . '/' ] = 'href="' . $root . $want . '/';
+			}
+		}
+	}
+	return $map;
+}
+
+add_action( 'template_redirect', function () {
+	if ( ! oy_online_only() || is_admin() || is_feed() || is_robots() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	if ( function_exists( 'oye_editing' ) && oye_editing() ) {
+		return;
+	}
+	ob_start( 'oy_seo_html' ); // before the typography's buffer (900): output buffers run inside out, so this one runs after it
+}, 899 );
