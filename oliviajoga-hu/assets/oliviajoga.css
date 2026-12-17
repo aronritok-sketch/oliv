@@ -314,6 +314,7 @@ h1, h2, .oj-h2, .oj-display, .oj-title__h, .page-head .page-head__title, .oj-loc
 @media (max-width: 600px) { .oj-twins .btn { font-size: .8rem; letter-spacing: .08em; padding-inline: 1rem; white-space: nowrap; } }
 /* Áron, 17 December: „Csoportos online jóga bejelentkezés” – longer than the 320 px phones' line: two balanced lines there */
 @media (max-width: 380px) { .oj-twins .btn { white-space: normal; text-wrap: balance; line-height: 1.3; } }
+.oj-online__go .btn { text-wrap: balance; } /* „Csoportos online jóga” on a 320 px phone: two even lines */
 
 /* Home: Olivia's favourite photos in the theme's frames */
 .oj-photos-wrap { padding-top: 0; }
