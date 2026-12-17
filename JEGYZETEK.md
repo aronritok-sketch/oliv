@@ -3025,9 +3025,17 @@
     kismamatorna” (Egyéni órák doboz, árlisták, ajándékutalvány, e-mailek); a „Melyik órát válasszam?” dobozai; a Rólam
     „Egyéni online jóga” kártyája „Magán jógaóra”; a vizuális szerkesztő mentett szövegében is.
   - Séma: az órák `alternateName`-je a keresett nevekkel (Magán jógaóra, Kismama jóga, Terhestorna …).
-  - .hu: a magánjóga-link az új címre, az /arak címe-leírása az .online-é, a cikkek a `seo_1217` címét kapják.
+  - .hu: a magánjóga-link az új címre, az /arak címe-leírása az .online-é, a cikkek a `seo_1217` címét kapják. Áron: „ez
+    a gomb a .hu-n ide vigyen: …/bejelentkezes-es-arak/” – a „Bejelentkezés” gombok (fejléc, lebegő, tartalom) és a régi
+    Motibro-linkek a Bejelentkezés és árak oldalra (Olívia 11-16-i „főoldalra” szabálya helyett); „ezeknek a gomboknak is az
+    legyen az elnevezése hogy csoportos online jóga bejelentkezés és online magán jógaóra bejelentkezés” – az „Online jóga
+    bejelentkezés” gombok mind „Csoportos online jóga bejelentkezés” (`GROUP_BOOK`), a privát doboz gombja „Online magán
+    jógaóra bejelentkezés” (`PRIVATE_BOOK`); 320 px-en a hős két gombja két sorba törhet (WebKit iPhone SE / 13, asztal).
   - A „kismama jóga” a keresett alakban (a szabályos egybeírt „kismamajóga”-t senki nem keresi); a „kismamatorna” egyben.
   - Helyi hu-online próba (8095): 13 cím/leírás, 2 GYIK, nevek, 301, oldaltérkép, linkek rendben.
+  - Teljes sor: eszközös Chromium 136/136, WebKit 159/159 (friss, többszálú próbaszerverrel; az egyszálún a belépésnél
+    megakadt), tartalék 12/12, kamera ki-be 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22,
+    PHP 2376 sikeres, 0 hibás; .hu 4390 + 1385, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

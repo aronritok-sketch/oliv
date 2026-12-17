@@ -39,6 +39,11 @@ ONLINE_PATHS = {'home': '/', 'yoga': '/online-orak/hatha-flow-joga-online/', 'pr
                 'relax': '/online-orak/relaxacio-es-legzes/', 'prices': '/bejelentkezes-es-arak/', 'contact': '/kapcsolat/',
                 'privacy': '/adatvedelem/', 'signup': '/wp-admin/admin-post.php'}
 ONLINE_TIME = 'szerdánként 18:30-tól 20:00-ig'
+# Áron, 17 December (the two boxes of the online classes): „ezeknek a gomboknak is az legyen az elnevezése hogy csoportos
+# online jóga bejelentkezés és online magán jógaóra bejelentkezés” – every group class booking button (Olivia's „Online jóga
+# bejelentkezés” of 26 November) and the one-to-one box's button
+GROUP_BOOK = 'Csoportos online jóga bejelentkezés'
+PRIVATE_BOOK = 'Online magán jógaóra bejelentkezés'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
@@ -371,9 +376,9 @@ PLACE_WORDS = re.compile(r'kerület|csepel|pestszentl|lőrinc|prána|korall', re
 
 
 def after_label(label):
-    """From 26 November: a booking button that names a place says „Online jóga bejelentkezés” (Olivia)."""
+    """From 26 November: a booking button that names a place says „Online jóga bejelentkezés” (Olivia; GROUP_BOOK)."""
     if AFTER and 'bejelentkez' in label.lower() and PLACE_WORDS.search(text_of(label)):
-        return 'Online jóga bejelentkezés'
+        return GROUP_BOOK
     return label
 
 
@@ -1239,14 +1244,14 @@ def online_boxes():
             f'<p class="oj-loc__seo">Hatha flow jóga online</p>'
             f'<ul class="oj-slots"><li class="oj-slot"><span>szerda</span><span>18:30 – 20:00</span><span>90 perc</span></li></ul>'
             f'<ul class="oj-loc__prices">{yoga_prices}</ul>'
-            f'<p class="btn-row">{button(online("yoga"), "Online jóga bejelentkezés", "dark")}</p></article>'
+            f'<p class="btn-row">{button(online("yoga"), GROUP_BOOK, "dark")}</p></article>'
             # Áron, 26 November (the prenatal box on the home page): „a .hu-n ennek a helyére a főoldalon inkább a privát jóga
             # árait tegyük be” – the online site's one-to-one yoga prices (ONLINE_SERVICES), alone and in pairs, 60 and 90 min
             f'<article class="oj-loc oj-loc--lilac oj-loc--online" data-reveal><p class="oj-loc__name">Privát online jóga</p>'
             f'<p class="oj-loc__seo">Privát jóga online, egyénileg</p>'
             f'<ul class="oj-slots"><li class="oj-slot"><span>egyéni időpontban</span><span>60 vagy 90 perc</span></li></ul>'
             f'<ul class="oj-loc__prices">{private_prices()}</ul>'
-            f'<p class="btn-row">{button(online("private"), "Privát online jóga", "dark")}</p></article>')
+            f'<p class="btn-row">{button(online("private"), PRIVATE_BOOK, "dark")}</p></article>')
 
 
 def private_prices():
@@ -1295,7 +1300,7 @@ def home(p):
     # the two places are equal: the same button for both (Olivia)
     # Olivia (11.12): the two buttons green; from 26 November: online booking and the online prenatal class
     if AFTER:
-        btns = button(online('prices'), 'Online jóga bejelentkezés', 'forest', ' btn--lg') + button(online('prenatal'), 'Online kismamatorna', 'forest', ' btn--lg')
+        btns = button(online('prices'), GROUP_BOOK, 'forest', ' btn--lg') + button(online('prenatal'), 'Online kismamatorna', 'forest', ' btn--lg')
     else:
         btns = ''.join(button(h, l, 'forest', ' btn--lg') for h, l in (x for x in hero_links if x))
     hero = f'''<section class="hero oj-hero" aria-labelledby="hero-title">
@@ -1604,7 +1609,7 @@ def contact_page(p):
                          f'<ul class="oj-slots"><li class="oj-slot oj-slot--2"><span>szerda</span><span>18.30 - 20.00</span></li>'
                          f'<li class="oj-slot oj-slot--2 oj-slot--words"><span>egyéni</span><span>egyeztetett időpontban</span></li></ul>')
                 mapped = ''
-                links = [(hh, 'Online jóga bejelentkezés' if re.match(r'\s*bejelentkezés', text_of(ll), re.I) else ll) for hh, ll in links]
+                links = [(hh, GROUP_BOOK if re.match(r'\s*bejelentkezés', text_of(ll), re.I) else ll) for hh, ll in links]
             boxes.append(f'<article class="oj-loc oj-loc--{tone} oj-loc--contact" data-reveal>{seo_heading(h, "oj-loc__kw")}'
                          f'{heading(place, "oj-loc__place") if place else ""}{slots}'
                          # Olivia (2026-11-06): the buttons and maps of the two boxes in one line → this block sits at the bottom
@@ -1711,7 +1716,7 @@ def prices_after(head):
         return (f'<article class="price price--{["paper", "forest"][n % 2]}"><h4>{esc(count)}</h4><p class="price__amount">{esc(amount)}</p>'
                 f'<p class="price__unit">{esc(unit)}</p>{more}<ul class="oj-price-links">{lis}</ul>'
                 f'{button(online(cta[1]), cta[0], ["dark", "orchid"][n % 2])}</article>')
-    yoga = ''.join(card(n, c, a, u, links, ('Online jóga bejelentkezés', 'prices'),
+    yoga = ''.join(card(n, c, a, u, links, (GROUP_BOOK, 'prices'),
                         '<p class="price__note">Ha én mondok le egy órát, a bérlet érvényessége annyival kitolódik.</p>' if n else '')
                    for n, (c, a, u, links) in enumerate(YOGA_PRICES))
     pre = [(c, a, u) for c, a, u in PRENATAL_PRICES]
