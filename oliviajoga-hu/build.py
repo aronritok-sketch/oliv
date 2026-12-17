@@ -47,7 +47,7 @@ PRIVATE_BOOK = 'Online magán jógaóra bejelentkezés'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.10.4'
+VERSION = '1.10.5'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -843,7 +843,8 @@ def prefooter(p):
         slots = [f'<div class="oj-pre__slot oj-pre__slot--go"><p class="oj-pre__time">{icon("clock")}<span>szerda 18:30 – 20:00 (90 perc)</span></p>'
                  f'<p class="oj-pre__go">{button(online("yoga"), "Online csoportos flow jóga", "dark", " btn--sm")}</p></div>',
                  f'<div class="oj-pre__slot oj-pre__slot--go"><p class="oj-pre__time">{icon("clock")}<span>egyéni időpontban (60 vagy 90 perc)</span></p>'
-                 f'<p class="oj-pre__go">{button(online("private"), "Privát online jóga", "dark", " btn--sm")}</p></div>']
+                 # Áron, 17 December: „itt is írjuk át magán jógaórára”
+                 f'<p class="oj-pre__go">{button(online("private"), "Magán jógaóra", "dark", " btn--sm")}</p></div>']
         if was:
             slots.append(f'<p class="oj-pre__was">2026. november 25-ig: {esc(was)}</p>')
     social = (f'<p class="social"><a href="{INSTAGRAM}" target="_blank" rel="noopener">{icon("ig")}<span class="sr-only">Instagram</span></a>'

@@ -3031,6 +3031,7 @@
     legyen az elnevezése hogy csoportos online jóga bejelentkezés és online magán jógaóra bejelentkezés” – az „Online jóga
     bejelentkezés” gombok mind „Csoportos online jóga bejelentkezés” (`GROUP_BOOK`), a privát doboz gombja „Online magán
     jógaóra bejelentkezés” (`PRIVATE_BOOK`); 320 px-en a hős két gombja két sorba törhet (WebKit iPhone SE / 13, asztal).
+    „itt is írjuk át magán jógaórára” – az oldalak alján a kis doboz gombja „Magán jógaóra” (oliviajoga.hu 1.10.5).
   - A „kismama jóga” a keresett alakban (a szabályos egybeírt „kismamajóga”-t senki nem keresi); a „kismamatorna” egyben.
   - Helyi hu-online próba (8095): 13 cím/leírás, 2 GYIK, nevek, 301, oldaltérkép, linkek rendben.
   - Teljes sor: eszközös Chromium 136/136, WebKit 159/159 (friss, többszálú próbaszerverrel; az egyszálún a belépésnél
