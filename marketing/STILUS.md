@@ -34,12 +34,46 @@ amilyen a vágókép!” A minta: a LOVE-reel vége (`love-vege/`, `final3.html`
 - A kisebb sorok felúsznak (0,5 mp). Kb. 3,5 mp-re minden kint van, utána áll.
 - Az ütemet a hangból mérjük.
 
-## Szöveg
+## Szöveg a videón
 - Emberközeli, laza, Olívia hangján, tegezve, váltakozó mondathosszal. A videón kevés szó.
   - Minta: „Szeress bele. / A fordított ászanákba, a gyakorlásba, a jógába.”
-- **Posztszöveg:** ugyanígy, emberközeli.
-  - Facebookon a link a szövegben.
-  - Instagramon: „link a bióban”.
+
+## Posztszöveg (a LOVE-reel végleges szövege a minta, 2026-12-17)
+- **Nyitás:** rögtön az olvasó gondjával, kérdésekkel. Két rövid kérdés, utána egy hosszabb, ami a kezdőt szólítja meg
+  („…teljesen el vagy veszve a sok jógatípusban…”).
+- **Hang:** Olívia egyes szám első személyben („tőlem”), tegezve, beszélt nyelven, szlenggel is („progi”, „pro tipp”).
+  Egy kis poén vagy csavar is belefér („Sőt, még csak el se kell jönni!”, mert online).
+- **Tartalom:**
+  - Az ajánlat egyszerűen elmondva: a csoportos órák helyett vagy mellett, valódi figyelem és segítség.
+  - Utána a közös célmeghatározás.
+  - Egy ellentétpár, ami megmutatja, hogy az órát a vendéghez igazítja („vasszigor és fegyelem” vagy „megengedés”).
+  - Egy jógafilozófiai mondat a középútról („a jóga nem csak nyújtogatás, de nem is folyamatos fejenállás és
+    chaturangák hada, hanem valahol a középpont”).
+- **A végén:**
+  - kisbetűs „pro tipp:” a páros vagy baráti ajánlatról;
+  - utána 👉 és a teljes link.
+- **Forma:**
+  - rövid bekezdések;
+  - váltakozó mondathossz;
+  - kevés emoji (csak a 👉);
+  - legfeljebb egy felkiáltójel.
+- **Hashtagek:** magyarul és angolul, ékezettel és anélkül is: `#yogalife #privateyoga #jóga #joga` + egy
+  „privát jóga” címke.
+- **Instagram:** a link nem kattintható, ott „link a bióban”.
+
+A végleges szöveg:
+
+> Félsz a fordított ászanáktól? Szeretnél megerősödni hozzá?
+> Vagy csak most szeretnél elkezdeni jógázni, de teljesen el vagy veszve a sok jógatípusban és úgy érzed, valódi
+> segítségre lenne szükséged az oktatódtól?
+> Ide tudsz jönni abban az időpontban, amikor neked jó. Sőt, még csak el se kell jönni!
+> A csoportos órák helyett vagy mellett is tudsz egyéni jógázni, ahol valódi figyelmet és segítést kapsz tőlem.
+> Beszéljük át a céljaidat, és mérjük fel, hogy mire van inkább szükséged a fejlődéshez: vasszigorra és fegyelemre,
+> vagy a megengedésre, hogy ne az lebegjen előtted, most is teljesíteni kell.
+> Hiszen a jóga nem csak nyújtogatás, de nem is folyamatos fejenállás és chaturangák hada, hanem valahol a középpont.
+> pro tipp: ha barátnővel, tesóval, pároddal jönnél rendszeres közös progiként, akkor még jobban is megéri.
+> 👉 https://oliviajoga.online/online-orak/egyeni-online-joga/
+> #yogalife #privateyoga #jóga #joga #privatjogja
 
 ## Menet
 1. Több állókép-vázlat, nem középre rendezve. Áron és Olívia választ.
