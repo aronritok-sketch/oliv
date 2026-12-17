@@ -47,7 +47,7 @@ PRIVATE_BOOK = 'Online magán jógaóra bejelentkezés'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.10.7'
+VERSION = '1.10.8'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -94,11 +94,12 @@ PRICES_SUB = ('élő online, csoportos hatha flow jóga órák', 'egyéni online
 # Legalább egyszer említsük meg” – and on the prices page (hu-11.12): every service's prices in a fold, as on the online site.
 # The prices are the online site's (oliviajoga.online, 16 November): (name, online key, request topic, [(who, length,
 # one session, 5 sessions)]).
+# Áron, 17 December (the prices page): „szedjük ezeknél ki hogy online és az első elnevezés az legyen hogy magán jóga”
 ONLINE_SERVICES = [
-    ('Egyéni online jóga', 'private', 'egyeni-joga', [('Egyedül', '60 perc', '8 000 Ft', '35 000 Ft'), ('Egyedül', '90 perc', '10 000 Ft', '43 000 Ft'),
+    ('Magán jóga', 'private', 'egyeni-joga', [('Egyedül', '60 perc', '8 000 Ft', '35 000 Ft'), ('Egyedül', '90 perc', '10 000 Ft', '43 000 Ft'),
                                                        ('Párban', '60 perc', '12 000 Ft', '52 000 Ft'), ('Párban', '90 perc', '15 000 Ft', '65 000 Ft')]),
-    ('Online kismamatorna', 'prenatal', 'prenatal', [('Egyedül', '60 perc', '8 000 Ft', '35 000 Ft'), ('A barátnőddel', '60 perc', '12 000 Ft', '52 000 Ft')]),
-    ('Online stretching és mobilizáció', 'stretching', 'stretching', [('Egyedül', '60 perc', '7 000 Ft', '30 000 Ft'), ('Párban', '60 perc', '10 500 Ft', '45 000 Ft')]),
+    ('Kismamatorna', 'prenatal', 'prenatal', [('Egyedül', '60 perc', '8 000 Ft', '35 000 Ft'), ('A barátnőddel', '60 perc', '12 000 Ft', '52 000 Ft')]),
+    ('Stretching és mobilizáció', 'stretching', 'stretching', [('Egyedül', '60 perc', '7 000 Ft', '30 000 Ft'), ('Párban', '60 perc', '10 500 Ft', '45 000 Ft')]),
     ('Relaxáció és légzés', 'relax', 'relax', [('Egyedül', '30 perc', '5 000 Ft', '20 000 Ft'), ('Párban', '30 perc', '7 500 Ft', '32 000 Ft')]),
 ]
 SERVICES_LINE = ('Élő online, a saját otthonodból: csoportos hatha flow jóga szerdánként 18:30-tól 20:00-ig, és egyéni '
