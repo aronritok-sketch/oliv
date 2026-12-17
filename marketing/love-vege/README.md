@@ -1,6 +1,13 @@
 # LOVE-reel: a videó vége (CTA az egyéni online jógára) – 2026-12-17
 
-**Végleges (Áron, 2026-12-17):** „Szeress bele. / A fordított ászanákba, a gyakorlásba, a jógába. / Egyéni online jóga –
+**Végleges, 2. kör (Áron, 2026-12-17): a 3. vázlat** – „SZERESS” balról, „BELE.” jobbról becsúszik Olívia felemelt
+keze mögé (Anton), jobbra „A fordított ászanákba, a gyakorlásba, a jógába.”, lent: „Egyéni jóga / Itt több figyelem jut
+rád, mint csoportban. / oliviajoga.online” (Inter Tight). A kép kicsit sötétebbre, melegebbre hangolva (fehér betű a
+világos falon). Forrás: `final3.html`, `f3render.js`, `kivagas.py` (Olívia kivágása a „kéz mögé” hatáshoz: rembg
+BiRefNet + élkezelés); a felirat úgy áll, hogy a kar az E függőleges szára előtt menjen fel (a vízszintes szár ne vágja
+ketté az ujjakat).
+
+**Korábbi (1. kör):** „Szeress bele. / A fordított ászanákba, a gyakorlásba, a jógába. / Egyéni online jóga –
 több figyelem, mint egy csoportban. · oliviajoga.online” – a szöveg a képen, fehér betűkkel, „mintha telóval dobtam
 volna össze” (Instagram-stílusú kiemelősávok). Forrás: `phone.html` (Inter), `kep.py` (Olívia képe álló, teljes
 képernyős fotóvá: a fal felfelé, a padló lefelé kiterjesztve), `prender.js`; ugyanígy fűzve a videóhoz (0–687. kocka +

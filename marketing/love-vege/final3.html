@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+  /* LOVE-reel, the end (1080×1920, 6.9 s): "SZERESS BELE." – BELE. slides in behind Olivia's raised hand */
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; color: #fff; }
+  .abs { position: absolute; inset: 0; }
+  .ph { background: center/cover no-repeat; filter: brightness(.74) contrast(1.06) saturate(1.04); transform-origin: 535px 700px; }
+  .bg { background-image: url(phone-full.png); }
+  .cut { background-image: url(cut.png); }
+  .last { background: url(last.png) center/cover; }
+  .t { position: absolute; margin: 0; }
+  .anton { font-family: 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .005em; line-height: 1; }
+  .sans { font-family: 'Inter Tight', sans-serif; letter-spacing: -.035em; text-shadow: 0 2px 18px rgba(0,0,0,.18); }
+
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes zoom { from { transform: scale(1); } to { transform: scale(1.04); } }
+  @keyframes fromLeft { from { transform: translateX(-980px); } to { transform: none; } }
+  @keyframes fromRight { from { transform: translateX(1000px); } to { transform: none; } }
+  @keyframes up { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+  .last { animation: fadeOut .55s ease-in-out .05s both; }
+  .ph { animation: zoom 6.9s linear 0s both; }
+  .w1 { animation: fromLeft .62s cubic-bezier(.16,.84,.24,1) .62s both; }
+  .w2 { animation: fromRight .78s cubic-bezier(.16,.84,.24,1) 1.25s both; }
+  .r { animation: up .55s cubic-bezier(.2,.7,.2,1) 2.15s both; }
+  .b1 { animation: up .55s cubic-bezier(.2,.7,.2,1) 2.85s both; }
+  .b2 { animation: up .55s cubic-bezier(.2,.7,.2,1) 3.05s both; }
+  .b3 { animation: up .55s cubic-bezier(.2,.7,.2,1) 3.55s both; }
+</style>
+</head>
+<body>
+  <div class="abs ph bg"></div>
+  <p class="t anton w1" style="left:107px;top:300px;font-size:250px">Szeress</p>
+  <p class="t anton w2" style="left:107px;top:540px;font-size:300px">bele.</p>
+  <div class="abs ph cut"></div>
+  <p class="t sans r" style="right:120px;top:940px;font-size:46px;line-height:1.06;font-weight:600;text-align:right">A fordított ászanákba,<br>a gyakorlásba,<br>a jógába.</p>
+  <p class="t sans b1" style="left:70px;top:1395px;font-size:55px;line-height:1.05;font-weight:700;letter-spacing:-.04em">Egyéni jóga</p>
+  <p class="t sans b2" style="left:70px;top:1461px;font-size:38px;line-height:1.18;font-weight:500">Itt több figyelem jut rád, mint csoportban.</p>
+  <p class="t sans b3" style="left:70px;top:1512px;font-size:40px;font-weight:700;letter-spacing:-.01em">oliviajoga.online</p>
+  <div class="abs last"></div>
+<script>
+  window.at = t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t * 1000; });
+</script>
+</body>
+</html>
