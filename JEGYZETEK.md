@@ -3039,7 +3039,9 @@
     magán jógaóra, egyéni kismamatorna, egyéni mobilizáció & stretching és privát relaxáció & légzés. Időpontok, bérletek és
     foglalás: oliviajoga.online.” – mind linkelve az .online oldalára (`online_note`, oliviajoga.hu 1.10.7). Az árak
     oldalán a szolgáltatások: „szedjük ezeknél ki hogy online és az első elnevezés az legyen hogy magán jóga” – Magán jóga,
-    Kismamatorna, Stretching és mobilizáció, Relaxáció és légzés (`ONLINE_SERVICES`, oliviajoga.hu 1.10.8).
+    Kismamatorna, Stretching és mobilizáció, Relaxáció és légzés (`ONLINE_SERVICES`, oliviajoga.hu 1.10.8). A főoldali
+    hősben: „ide a csoportos mellé a magán jógaórát tegyük gombként” – a kismamatorna helyett „Magán jógaóra
+    bejelentkezés” (a magánjóga-oldalra), a két gomb egyforma magas (oliviajoga.hu 1.10.9).
   - A „kismama jóga” a keresett alakban (a szabályos egybeírt „kismamajóga”-t senki nem keresi); a „kismamatorna” egyben.
   - Helyi hu-online próba (8095): 13 cím/leírás, 2 GYIK, nevek, 301, oldaltérkép, linkek rendben.
   - Teljes sor: eszközös Chromium 136/136, WebKit 159/159 (friss, többszálú próbaszerverrel; az egyszálún a belépésnél

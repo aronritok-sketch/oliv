@@ -47,7 +47,7 @@ PRIVATE_BOOK = 'Online magán jógaóra bejelentkezés'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.10.8'
+VERSION = '1.10.9'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -1308,7 +1308,8 @@ def home(p):
     # the two places are equal: the same button for both (Olivia)
     # Olivia (11.12): the two buttons green; from 26 November: online booking and the online prenatal class
     if AFTER:
-        btns = button(online('prices'), GROUP_BOOK, 'forest', ' btn--lg') + button(online('prenatal'), 'Online kismamatorna', 'forest', ' btn--lg')
+        # Áron, 17 December: „ide a csoportos mellé a magán jógaórát tegyük gombként” (the prenatal button was here)
+        btns = button(online('prices'), GROUP_BOOK, 'forest', ' btn--lg') + button(online('private'), 'Magán jógaóra bejelentkezés', 'forest', ' btn--lg')
     else:
         btns = ''.join(button(h, l, 'forest', ' btn--lg') for h, l in (x for x in hero_links if x))
     hero = f'''<section class="hero oj-hero" aria-labelledby="hero-title">
