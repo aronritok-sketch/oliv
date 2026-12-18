@@ -560,7 +560,8 @@ add_action( 'init', function () {
 		'#DEE7D6' => '#FFE2CC', // pale green → soft tangerine: to pay at the studio, coupon codes
 		'#FBEBDD' => '#FFE2CC',
 		'#d8d8d0' => '#E4DEE0', // the rules
-		'#D0457F' => '#D92B86', // the newsletter's accent → the pink of the logo's wave: „Newsletter · month”, bullets, button
+		'#D0457F' => '#DB2E5C', // the newsletter's accent → the site's orchid (its buttons): the button, the bullets, the quote's edge
+		'#FCFBF9' => '#FAF8F9', // the newsletter's card → the site's card
 	) : $m );
 	// the newsletter (Áron, 18 December: „a hírleveleket még kicsit designold”): the site's logo above the card and its
 	// fonts (Anton titles, Cabin text) where the mail app loads web fonts; elsewhere the safe stacks

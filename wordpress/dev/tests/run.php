@@ -2295,7 +2295,7 @@ test( 'Áron 18 Dec: the newsletter designed – logo, „Newsletter · month”
 	// the format: a picture line, a quote, a line, a list with bullets in the accent colour
 	$html = OYS_Newsletter::render( "Szia!\n\n![Olívia a folyóparton](https://example.test/river.jpg)\n\n> Ha csak 5 perced van,\n> az is gyakorlás.\n\n---\n\n- egy\n- kettő\nés egy sor utána" );
 	ok( preg_match( '/<img src="https:\/\/example\.test\/river\.jpg" alt="Olívia a folyóparton"[^>]*width:100%/', $html ), 'a picture across the card, with its description' );
-	ok( str_contains( $html, 'border-left:4px solid' ) && str_contains( $html, 'Ha csak 5 perced van,<br>az is gyakorlás.' ), 'a quote: a highlighted box, its lines kept' );
+	ok( str_contains( $html, 'border-left:3px solid #D0457F' ) && str_contains( $html, 'Ha csak 5 perced van,<br>az is gyakorlás.' ), 'a quote: a highlighted box, its lines kept' );
 	ok( str_contains( $html, 'border-top:1px solid' ), 'a line' );
 	ok( 2 === substr_count( $html, '<li ' ) && str_contains( $html, '<p style="margin:0 0 16px">és egy sor utána</p>' ), 'a list, and the line after it a paragraph of its own' );
 	$bad = OYS_Newsletter::render( '![x](javascript:alert(1))' . "\n\n" . '![y](/relative.jpg)' );

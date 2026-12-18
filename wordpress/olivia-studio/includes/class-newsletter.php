@@ -534,7 +534,7 @@ class OYS_Newsletter {
 				if ( 'list' === $kind ) {
 					$out .= '<ul style="margin:0 0 18px;padding-left:22px">' . implode( '', array_map( fn( $l ) => '<li style="margin:0 0 8px;color:#D0457F"><span style="color:#26352B">' . self::inline( substr( ltrim( $l ), 2 ) ) . '</span></li>', $run ) ) . '</ul>';
 				} elseif ( 'quote' === $kind ) {
-					$out .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0"><tr><td style="border-left:4px solid #C6A3EE;background:#F3EDFB;border-radius:0 12px 12px 0;padding:16px 20px;font-size:17px;line-height:1.6;font-style:italic;color:#12231A">'
+					$out .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0"><tr><td style="border-left:3px solid #D0457F;background:#FBEBDD;border-radius:0 12px 12px 0;padding:16px 20px;font-size:17px;line-height:1.6;font-style:italic;color:#12231A">'
 						. implode( '<br>', array_map( fn( $l ) => self::inline( ltrim( substr( $l, 1 ) ) ), $run ) ) . '</td></tr></table>';
 				} else {
 					$out .= '<p style="margin:0 0 16px">' . implode( '<br>', array_map( array( __CLASS__, 'inline' ), $run ) ) . '</p>';

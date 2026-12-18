@@ -100,7 +100,8 @@ class OYS_Emails {
 	 * A newsletter (Áron, 18 December: „a hírleveleket még kicsit designold”): the studio's logo on the paper (filter
 	 * `oys_email_logo`: [ url, width ]; without one its name), a rounded card with „Newsletter · month”, a big title
 	 * with a short bar under it, the text, the button in the accent colour, and a calm footer with the links, why it came
-	 * and the unsubscribe link. No photo of its own: pictures go in from the editor (Áron: „fotó nem kell bele, csak a
+	 * and the unsubscribe link – in the site's own colours (Áron: „azokat a színeket használd ami az oliviajoga.onlineon
+	 * vannak”: the theme maps the accent to the site's button colour, the card to its card colour). No photo of its own: pictures go in from the editor (Áron: „fotó nem kell bele, csak a
 	 * szerkesztőben lehessen hozzáadni”). Written in the studio's first palette, recoloured like every email.
 	 */
 	public static function newsletter_html( $heading, $preheader, $body, $cta, $unsubscribe_url ) {
@@ -127,8 +128,8 @@ class OYS_Emails {
 			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F2EC"><tr><td align="center" class="oys-nl-wrap" style="padding:30px 14px 40px">'
 			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">'
 			. '<tr><td align="center" style="padding:0 0 22px">' . $top . '</td></tr>'
-			. '<tr><td class="oys-nl-card" style="background:#FBFBF8;border:1px solid #d8d8d0;border-radius:22px;padding:38px 40px 34px;font-size:16px;line-height:1.65;color:#26352B;font-family:' . esc_attr( $f['text'] ) . '">'
-			. '<p style="margin:0 0 12px;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#D0457F">' . esc_html( $kick ) . '</p>'
+			. '<tr><td class="oys-nl-card" style="background:#FCFBF9;border:1px solid #d8d8d0;border-radius:22px;padding:38px 40px 34px;font-size:16px;line-height:1.65;color:#26352B;font-family:' . esc_attr( $f['text'] ) . '">'
+			. '<p style="margin:0 0 12px;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#12231A"><span style="display:inline-block;width:26px;height:2px;margin:0 10px 0 0;background:#D0457F;vertical-align:middle;font-size:0;line-height:0">&nbsp;</span>' . esc_html( $kick ) . '</p>'
 			. '<h1 class="oys-nl-h1" style="margin:0;font-family:' . esc_attr( $f['display'] ) . ';font-weight:400;font-size:34px;line-height:1.2;letter-spacing:.01em;text-transform:uppercase;color:#12231A">' . esc_html( $heading ) . '</h1>'
 			. '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 24px"><tr><td style="width:56px;height:5px;border-radius:3px;background:#C6A3EE;font-size:0;line-height:0">&nbsp;</td></tr></table>'
 			. $body . $btn

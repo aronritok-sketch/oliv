@@ -3146,7 +3146,11 @@
     - a logó a papíron (`oys_email_logo`; online: `assets/img/logo-online-email.png`, az SVG-logóból rajzolva);
     - lekerekített fehér kártya, benne „Hírlevél · 2026. december”;
     - Anton cím, alatta rövid arany sáv;
-    - a gomb a logó hullámának rózsaszínjében (`#D0457F` → online `#D92B86`);
+    - Áron: „azokat a színeket használd ami az oliviajoga.onlineon vannak”, ezért az oldal színei:
+      - a gomb, a pöttyök és az idézet széle az oldal gombszíne, orchidea (`#D0457F` → online `#DB2E5C`);
+      - a „Hírlevél” sor sötét, előtte orchidea vonalka, mint az oldal kis feliratainál;
+      - az idézet háttere barack (`#FFE2CC`), mint az oldal idézeteinél;
+      - a kártya az oldal kártyaszíne (`#FCFBF9` → `#FAF8F9`);
     - csendes lábléc: weboldal, Fiókom, Facebook-csoport, miért kapja, leiratkozás.
   - Betűk: `oys_email_fonts`. Online Anton + Cabin, ahol a levelezőprogram betölti (Apple Mail, iPhone); máshol a
     biztonságos betűkészlet.
