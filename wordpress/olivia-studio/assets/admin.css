@@ -150,3 +150,29 @@ body[class*="_page_oys"] .update-nag, body.toplevel_page_oys .update-nag { displ
 .oys-pick__later { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .oys-pick__later .description { flex-basis: 100%; }
 .oys-nl__sched { background: #fff8e1; border-left: 4px solid #dba617; }
+
+/* The newsletter editor (Áron, 18 December: „a hírlevél szerkesztőjét is csináld meg rendesen!”): writing on the left,
+   the letter as the guests see it on the right (below on a narrow screen), a toolbar over the text */
+.oys-nl__edit { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 1280px) {
+	.oys-nl__edit { grid-template-columns: minmax(0, 1fr) minmax(400px, 600px); }
+	.oys-nl__side { position: sticky; top: 46px; }
+}
+.oys-nl__edit .oys-nl__ai, .oys-nl__edit .oys-nl__form { max-width: none; }
+.oys-nl__label { margin-bottom: 4px; }
+.oys-nl__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px; border: 1px solid #8c8f94; border-bottom: 0; border-radius: 6px 6px 0 0; background: #f6f7f7; }
+.oys-nl__tools .button { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 9px; }
+.oys-nl__tools .dashicons { width: 18px; height: 18px; font-size: 18px; }
+.oys-nl__sep { align-self: stretch; width: 1px; margin: 2px 4px; background: #dcdcde; }
+.oys-nl__form textarea[data-nl-body] { display: block; min-height: 420px; margin: 0; padding: 14px 16px; border-radius: 0 0 6px 6px; font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; resize: vertical; }
+.oys-nl__save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.oys-nl__dirty { color: #996800; font-weight: 600; }
+.oys-nl__side h2 { margin-top: 0; }
+.oys-nl__subj { margin: 0 0 8px; }
+.oys-nl__frame { display: block; width: 100%; height: 78vh; min-height: 560px; border: 1px solid #dcdcde; border-radius: 10px; background: #F0EDEE; transition: opacity .2s; }
+.oys-nl__side.is-loading .oys-nl__frame { opacity: .72; }
+@media (max-width: 782px) {
+	.oys-nl__tools .button span:not(.dashicons) { display: none; }
+	.oys-nl__tools .button { padding: 0 8px; }
+	.oys-nl__frame { height: 70vh; min-height: 480px; }
+}

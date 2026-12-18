@@ -10404,3 +10404,92 @@ msgstr "Felvétel lejátszása"
 #: Hub: recordings
 msgid "The class page and memo"
 msgstr "Az óra oldala és memója"
+
+#: Newsletter editor
+msgid "You are getting this email as a guest or a newsletter subscriber."
+msgstr "Ezt a levelet vendégként vagy hírlevél-feliratkozóként kapod."
+
+#: Newsletter editor
+msgctxt "the newsletter's month"
+msgid "F Y"
+msgstr "Y. F"
+
+#: Newsletter editor
+msgid "Formatting"
+msgstr "Formázás"
+
+#: Newsletter editor
+msgid "Subheading"
+msgstr "Alcím"
+
+#: Newsletter editor
+msgid "Bold"
+msgstr "Félkövér"
+
+#: Newsletter editor
+msgid "List"
+msgstr "Lista"
+
+#: Newsletter editor
+msgid "Link"
+msgstr "Link"
+
+#: Newsletter editor
+msgid "Picture"
+msgstr "Kép"
+
+#: Newsletter editor
+msgid "Quote"
+msgstr "Idézet"
+
+#: Newsletter editor
+msgid "Line"
+msgstr "Vonal"
+
+#: Newsletter editor
+msgid "Password button"
+msgstr "Jelszó gomb"
+
+#: Newsletter editor
+msgid "Blank line = new paragraph · \"## \" subheading · \"- \" list · **bold** · [link text](https://…) · \"> \" quote · \"---\" line · a picture from the Picture button · {first_name} = each reader's name."
+msgstr "Üres sor = új bekezdés · \"## \" alcím · \"- \" lista · **félkövér** · [link szövege](https://…) · \"> \" idézet · \"---\" vonal · kép a Kép gombbal · {first_name} = az olvasó keresztneve."
+
+#: Newsletter editor
+msgid "Not saved yet"
+msgstr "Még nincs mentve"
+
+#: Newsletter editor
+msgid "It changes as you type: this is what your guests will see. The unsubscribe link does nothing here."
+msgstr "Gépelés közben frissül: így látják a vendégeid. A leiratkozó link itt nem működik."
+
+#: Newsletter editor
+msgid "bold text"
+msgstr "félkövér szöveg"
+
+#: Newsletter editor
+msgid "first point"
+msgstr "első pont"
+
+#: Newsletter editor
+msgid "a thought worth remembering"
+msgstr "egy gondolat, amit érdemes megjegyezni"
+
+#: Newsletter editor
+msgid "link text"
+msgstr "link szövege"
+
+#: Newsletter editor
+msgid "The link's address (https://…)"
+msgstr "A link címe (https://…)"
+
+#: Newsletter editor
+msgid "Choose a picture for the newsletter"
+msgstr "Válassz képet a hírlevélbe"
+
+#: Newsletter editor
+msgid "Put it in the newsletter"
+msgstr "Beteszem a hírlevélbe"
+
+#: Newsletter editor
+msgid "The newsletter has changes that are not saved yet."
+msgstr "A hírlevélben még mentetlen változások vannak."

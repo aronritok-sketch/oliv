@@ -560,7 +560,16 @@ add_action( 'init', function () {
 		'#DEE7D6' => '#FFE2CC', // pale green → soft tangerine: to pay at the studio, coupon codes
 		'#FBEBDD' => '#FFE2CC',
 		'#d8d8d0' => '#E4DEE0', // the rules
+		'#D0457F' => '#D92B86', // the newsletter's accent → the pink of the logo's wave: „Newsletter · month”, bullets, button
 	) : $m );
+	// the newsletter (Áron, 18 December: „a hírleveleket még kicsit designold”): the site's logo above the card and its
+	// fonts (Anton titles, Cabin text) where the mail app loads web fonts; elsewhere the safe stacks
+	add_filter( 'oys_email_logo', fn( $l ) => oy_online_only() ? array( get_template_directory_uri() . '/assets/img/logo-online-email.png', 150 ) : $l );
+	add_filter( 'oys_email_fonts', fn( $f ) => oy_online_only() ? array(
+		'display' => "Anton, 'Arial Narrow', Arial, Helvetica, sans-serif",
+		'text'    => "Cabin, 'Helvetica Neue', Arial, Helvetica, sans-serif",
+		'css'     => 'https://fonts.googleapis.com/css2?family=Anton&family=Cabin:wght@400;600;700&display=swap',
+	) : $f );
 	// „Choose more in the calendar” on the request form: the calendar on the prices page
 	add_filter( 'oys_calendar_url', fn( $u ) => oy_online_only() ? oy_page_link( 'schedule-pricing', 'naptar' ) : $u );
 	// Olívia, 19 November (portal chat): „itt 14:00-tól lehessen kiválasztani 22:00-ig” – Áron, 26 November: „Olívia kérése

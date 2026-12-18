@@ -3139,6 +3139,26 @@
 
     Most 24 írás van, minden méreten teli sorokkal.
   - 4 új cikknél kerülnek fel, egyszerre: ez gépen egy teli új sor, tableten kettő. Az 1. jelölt az abhyasa–vairagya.
+- **2026-12-18 – Új hírlevél-dizájn és rendes szerkesztő (olivia-studio 1.34.37, oliviajoga.online 3.12.103).**
+  Áron: „az oliviajoga.online-on a hírleveleket még kicsit designold!”, majd „fotó nem kell bele, csak a szerkesztőben
+  lehessen hozzáadni!” és „a hírlevél szerkesztőjét is csináld meg rendesen!”
+  - Levél (`OYS_Emails::newsletter_html`):
+    - a logó a papíron (`oys_email_logo`; online: `assets/img/logo-online-email.png`, az SVG-logóból rajzolva);
+    - lekerekített fehér kártya, benne „Hírlevél · 2026. december”;
+    - Anton cím, alatta rövid arany sáv;
+    - a gomb a logó hullámának rózsaszínjében (`#D0457F` → online `#D92B86`);
+    - csendes lábléc: weboldal, Fiókom, Facebook-csoport, miért kapja, leiratkozás.
+  - Betűk: `oys_email_fonts`. Online Anton + Cabin, ahol a levelezőprogram betölti (Apple Mail, iPhone); máshol a
+    biztonságos betűkészlet.
+  - Saját fotó nincs a levélben.
+  - Forma (`OYS_Newsletter::render`): a régi jelek mellett új a kép sora (`![leírás](https://…)`), az idézet
+    (`> `, kiemelt doboz), a vonal (`---`), és a listák rózsaszín pöttyei. Kép csak webcímről lehet.
+  - Szerkesztő: balra az írás, jobbra az élő előnézet; keskeny képernyőn alatta.
+    - Eszköztár: Alcím, Félkövér, Lista, Link, Kép (médiatár), Idézet, Vonal, Keresztnév, Jelszó gomb. Ctrl/⌘+B és
+      Ctrl/⌘+K is működik.
+    - Az előnézet gépelés közben frissül (`POST oys/v1/newsletters/preview`, csak a stúdiónak, nem ment).
+    - „Még nincs mentve” jelzés, és figyelmeztetés kilépés előtt.
+  - Próbák: PHP (forma, keret, előnézet-végpont), `dev/qa/hub/newsletter-editor.js` (Chromium + WebKit, gép + telefon).
 
 ## Következő kör – nyitott pontok / ötletek
 - Cikkjelöltek (`marketing/cikk-jeloltek/`): 4 összegyűlve kerülnek fel a „Jógáról” oldalra (most 1/4: abhyasa–vairagya).

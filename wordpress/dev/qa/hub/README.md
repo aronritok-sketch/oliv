@@ -14,6 +14,7 @@ soha.
 | `recordings.js` | a felvételek |
 | `calendar-dialog.js` | a naptár kis ablaka |
 | `phone-bar.js` | a telefon alsó sávja |
+| `newsletter-editor.js` | a hírlevél szerkesztője: eszköztár, élő előnézet, kép, mentés |
 
 A `sheets.js` minden méretben nézi:
 - lefelé görgetve az X látszik és kattintható;
@@ -41,3 +42,7 @@ node calendar-dialog.js chromium oys-calendar <képek>
 ```
 
 A `phone-bar.js` nézi, hogy a hat fül felirata 320, 375, 393 és 430 px szélességen is egészben látszik (WebKit).
+
+A `newsletter-editor.js` nézi, hogy az eszköztár megírja a formát (alcím, lista, idézet, vonal, félkövér), az élő előnézet
+kövesse (cím, alcím, lista, kép, idézet, „Hírlevél · hónap”), megjelenjen a „Még nincs mentve”, és a mentés piszkozatot ad
+(gépen és telefonon).

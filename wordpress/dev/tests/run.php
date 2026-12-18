@@ -2291,6 +2291,44 @@ test( 'loyalty draw: a ticket per class, weighted draw once, prize and anonymous
 	eq( 0, OYS_Rewards::tickets( $ann ), 'new period: tickets start again' );
 } );
 
+test( 'Áron 18 Dec: the newsletter designed – logo, „Newsletter · month”, pictures, quotes and lines from the editor, the live preview', function () {
+	// the format: a picture line, a quote, a line, a list with bullets in the accent colour
+	$html = OYS_Newsletter::render( "Szia!\n\n![Olívia a folyóparton](https://example.test/river.jpg)\n\n> Ha csak 5 perced van,\n> az is gyakorlás.\n\n---\n\n- egy\n- kettő\nés egy sor utána" );
+	ok( preg_match( '/<img src="https:\/\/example\.test\/river\.jpg" alt="Olívia a folyóparton"[^>]*width:100%/', $html ), 'a picture across the card, with its description' );
+	ok( str_contains( $html, 'border-left:4px solid' ) && str_contains( $html, 'Ha csak 5 perced van,<br>az is gyakorlás.' ), 'a quote: a highlighted box, its lines kept' );
+	ok( str_contains( $html, 'border-top:1px solid' ), 'a line' );
+	ok( 2 === substr_count( $html, '<li ' ) && str_contains( $html, '<p style="margin:0 0 16px">és egy sor utána</p>' ), 'a list, and the line after it a paragraph of its own' );
+	$bad = OYS_Newsletter::render( '![x](javascript:alert(1))' . "\n\n" . '![y](/relative.jpg)' );
+	ok( ! str_contains( $bad, '<img' ) && ! str_contains( $bad, 'href="javascript' ), 'only a web address is a picture; anything else stays plain text' );
+	// the frame: the logo (a site's own), the month, the accent button, why it came, the unsubscribe link
+	add_filter( 'oys_email_logo', $logo = fn() => array( 'https://example.test/logo.png', 150 ) );
+	$n = (object) array( 'subject' => 'Decemberi órák', 'preheader' => 'Szerdánként', 'body' => "Szia {first_name}!\n\n{password_button}", 'button_label' => 'Foglalok', 'button_url' => 'https://example.test/book' );
+	$u = make_user( 'Kata' );
+	[ $subject, $mail ] = OYS_Newsletter::email_for( $n, $u );
+	remove_filter( 'oys_email_logo', $logo );
+	ok( str_contains( $mail, 'data-newsletter="1"' ) && str_contains( $mail, '<img src="https://example.test/logo.png" width="150"' ), 'the logo at the top' );
+	ok( str_contains( $mail, 'Newsletter · ' . wp_date( 'F Y' ) ) || str_contains( $mail, __( 'Newsletter', 'olivia-studio' ) . ' · ' ), '„Newsletter · month”' );
+	ok( str_contains( $mail, '>Decemberi órák</h1>' ) && str_contains( $mail, 'Szia Kata!' ) && str_contains( $mail, 'Set my password</a>' ), 'the title, the name, the password button' );
+	ok( preg_match( '/<a href="https:\/\/example\.test\/book"[^>]*>Foglalok<\/a>/', $mail ) && str_contains( $mail, 'oys_unsub=' . $u . '.' ), 'the button and the reader\'s own unsubscribe link' );
+	ok( str_contains( $mail, 'You are getting this email as a guest or a newsletter subscriber.' ) || str_contains( $mail, 'Ezt a levelet' ), 'why it came' );
+	ok( ! preg_match( '/<img[^>]+(avatar|portrait)/i', $mail ), 'no photo of its own (Áron: „fotó nem kell bele”)' );
+	// the editor's live preview: the studio only, the letter as typed (not saved)
+	$req = new WP_REST_Request( 'POST', '/oys/v1/newsletters/preview' );
+	$req->set_body_params( array( 'subject' => 'Próba', 'body' => "## Cím\n\n![k](https://example.test/k.jpg)" ) );
+	ok( in_array( rest_do_request( $req )->get_status(), array( 401, 403 ), true ), 'the preview: not for a visitor' );
+	wp_set_current_user( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] );
+	$before = count( OYS_Newsletter::query( 500 ) );
+	$res    = rest_do_request( $req );
+	wp_set_current_user( 0 );
+	ok( 200 === $res->get_status() && 'Próba' === $res->get_data()['subject'] && str_contains( $res->get_data()['html'], '<img src="https://example.test/k.jpg"' ) && str_contains( $res->get_data()['html'], 'oys_unsub=preview' ), 'the preview: the letter as typed, with a harmless unsubscribe link' );
+	eq( $before, count( OYS_Newsletter::query( 500 ) ), '… and nothing is saved' );
+	// the editor page: the toolbar, the picture button, the live preview, the script
+	$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/includes/admin/class-admin.php' );
+	ok( str_contains( $admin, "\$tool( 'image', 'format-image'" ) && str_contains( $admin, 'data-nl-preview' ) && str_contains( $admin, "wp_enqueue_media()" ), 'the editor: toolbar with a picture button, live preview, the media library' );
+	$js = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/newsletter-editor.js' );
+	ok( str_contains( $js, "block( '![' + alt + '](' + src + ')' )" ) && str_contains( $js, 'newsletters/preview' ) === false && str_contains( $js, 'OYS_NL.preview' ) && str_contains( $js, 'beforeunload' ), 'the script: pictures from the library, the preview, the reminder before leaving' );
+} );
+
 test( 'newsletter: format, queue in batches, unsubscribe, subscribers only', function () {
 	$html = OYS_Newsletter::render( "Hi {first_name},\n\n## New class\nSunday sunrise **on the beach**.\n\n- One\n- Two\n\n[Book now](https://example.test/book) or https://example.test" );
 	ok( str_contains( $html, '<h2' ) && str_contains( $html, '<b>on the beach</b>' ) && str_contains( $html, '<li' ) && str_contains( $html, 'href="https://example.test/book"' ), 'headings, bold, lists and links' );

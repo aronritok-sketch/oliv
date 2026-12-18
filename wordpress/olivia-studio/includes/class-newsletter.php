@@ -70,6 +70,24 @@ class OYS_Newsletter {
 				},
 			),
 		) );
+		// the editor's live preview (Áron, 18 December: „a hírlevél szerkesztőjét is csináld meg rendesen!”): the letter as
+		// it is typed, not saved – the studio's own preview (its unsubscribe link does nothing)
+		register_rest_route( 'oys/v1', '/newsletters/preview', array(
+			'methods'             => 'POST',
+			'permission_callback' => $manage,
+			'callback'            => function ( WP_REST_Request $r ) {
+				$p = (array) ( $r->get_json_params() ?: $r->get_params() );
+				$n = (object) array(
+					'subject'      => sanitize_text_field( (string) ( $p['subject'] ?? '' ) ),
+					'preheader'    => sanitize_text_field( (string) ( $p['preheader'] ?? '' ) ),
+					'body'         => sanitize_textarea_field( (string) ( $p['body'] ?? '' ) ),
+					'button_label' => sanitize_text_field( (string) ( $p['button_label'] ?? '' ) ),
+					'button_url'   => esc_url_raw( (string) ( $p['button_url'] ?? '' ) ),
+				);
+				[ $subject, $html ] = self::email_for( $n, get_current_user_id(), true );
+				return rest_ensure_response( array( 'subject' => $subject, 'html' => $html ) );
+			},
+		) );
 		register_rest_route( 'oys/v1', '/newsletters/(?P<id>\d+)/test', array(
 			'methods'             => 'POST',
 			'permission_callback' => $manage,
@@ -476,25 +494,52 @@ class OYS_Newsletter {
 		$wpdb->delete( OYS_Install::table( 'newsletters' ), array( 'id' => (int) $id, 'status' => 'draft' ) );
 	}
 
-	/** The body format → email HTML (escaped). */
+	/**
+	 * The body format → email HTML (escaped): a blank line = a new block; „## ” a subheading; „- ” lines a list (the
+	 * bullets in the accent colour); „> ” lines a highlighted quote; „---” a thin line; a line that is only
+	 * „![description](https://…)” a picture across the card (Áron, 18 December: pictures go in from the editor).
+	 */
 	public static function render( $text ) {
+		$f   = OYS_Emails::fonts();
 		$out = '';
 		foreach ( preg_split( "/\n\s*\n/", str_replace( "\r", '', trim( (string) $text ) ) ) as $block ) {
 			$lines = array_values( array_filter( array_map( 'rtrim', explode( "\n", $block ) ), 'strlen' ) );
-			if ( ! $lines ) {
-				continue;
-			}
-			if ( str_starts_with( $lines[0], '## ' ) ) {
-				$out .= '<h2 style="margin:26px 0 8px;font-size:20px;line-height:1.2;text-transform:uppercase;color:#2B5036">' . self::inline( substr( array_shift( $lines ), 3 ) ) . '</h2>';
-				if ( ! $lines ) {
+			while ( $lines ) {
+				$line = $lines[0];
+				if ( str_starts_with( $line, '## ' ) ) {
+					array_shift( $lines );
+					$out .= '<h2 style="margin:30px 0 10px;font-family:' . esc_attr( $f['display'] ) . ';font-weight:400;font-size:22px;line-height:1.25;letter-spacing:.01em;text-transform:uppercase;color:#2B5036">' . self::inline( substr( $line, 3 ) ) . '</h2>';
 					continue;
 				}
+				if ( preg_match( '/^-{3,}$/', trim( $line ) ) ) {
+					array_shift( $lines );
+					$out .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0"><tr><td style="border-top:1px solid #d8d8d0;font-size:0;line-height:0">&nbsp;</td></tr></table>';
+					continue;
+				}
+				if ( preg_match( '/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/', trim( $line ), $m ) ) {
+					array_shift( $lines );
+					$out .= '<p style="margin:24px 0"><img src="' . esc_url( html_entity_decode( $m[2] ) ) . '" alt="' . esc_attr( $m[1] ) . '" width="520" style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:14px"></p>';
+					continue;
+				}
+				$kind = str_starts_with( ltrim( $line ), '- ' ) ? 'list' : ( str_starts_with( $line, '>' ) ? 'quote' : 'p' );
+				$run  = array();
+				while ( $lines ) {
+					$l = $lines[0];
+					$k = str_starts_with( ltrim( $l ), '- ' ) ? 'list' : ( str_starts_with( $l, '>' ) ? 'quote' : ( str_starts_with( $l, '## ' ) || preg_match( '/^-{3,}$/', trim( $l ) ) || preg_match( '/^!\[[^\]]*\]\(https?:\/\/[^\s)]+\)$/', trim( $l ) ) ? 'stop' : 'p' ) );
+					if ( $k !== $kind ) {
+						break;
+					}
+					$run[] = array_shift( $lines );
+				}
+				if ( 'list' === $kind ) {
+					$out .= '<ul style="margin:0 0 18px;padding-left:22px">' . implode( '', array_map( fn( $l ) => '<li style="margin:0 0 8px;color:#D0457F"><span style="color:#26352B">' . self::inline( substr( ltrim( $l ), 2 ) ) . '</span></li>', $run ) ) . '</ul>';
+				} elseif ( 'quote' === $kind ) {
+					$out .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0"><tr><td style="border-left:4px solid #C6A3EE;background:#F3EDFB;border-radius:0 12px 12px 0;padding:16px 20px;font-size:17px;line-height:1.6;font-style:italic;color:#12231A">'
+						. implode( '<br>', array_map( fn( $l ) => self::inline( ltrim( substr( $l, 1 ) ) ), $run ) ) . '</td></tr></table>';
+				} else {
+					$out .= '<p style="margin:0 0 16px">' . implode( '<br>', array_map( array( __CLASS__, 'inline' ), $run ) ) . '</p>';
+				}
 			}
-			if ( array_filter( $lines, fn( $l ) => str_starts_with( ltrim( $l ), '- ' ) ) === $lines ) {
-				$out .= '<ul style="margin:0 0 16px;padding-left:20px">' . implode( '', array_map( fn( $l ) => '<li style="margin:0 0 6px">' . self::inline( substr( ltrim( $l ), 2 ) ) . '</li>', $lines ) ) . '</ul>';
-				continue;
-			}
-			$out .= '<p>' . implode( '<br>', array_map( array( __CLASS__, 'inline' ), $lines ) ) . '</p>';
 		}
 		return $out;
 	}
@@ -514,7 +559,7 @@ class OYS_Newsletter {
 		$mark = 'OYSPASSWORDBUTTON';
 		$text = str_replace( self::PASSWORD_BUTTON, "\n\n" . $mark . "\n\n", OYS_Email_Templates::fill( $n->body, $vars ) );
 		$html = self::render( $text );
-		return str_contains( $html, '<p>' . $mark . '</p>' ) ? str_replace( '<p>' . $mark . '</p>', $button(), $html ) : $html;
+		return preg_match( '#<p[^>]*>' . $mark . '</p>#', $html ) ? preg_replace_callback( '#<p[^>]*>' . $mark . '</p>#', fn() => $button(), $html ) : $html;
 	}
 
 	/** Any studio text in the newsletter's format, with the password button where {password_button} stands. */

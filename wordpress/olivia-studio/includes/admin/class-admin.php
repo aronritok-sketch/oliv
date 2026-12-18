@@ -22,6 +22,9 @@ class OYS_Admin {
 			if ( str_ends_with( $hook, '_page_oys-calendar' ) ) {
 				OYS_Calendar::enqueue();
 			}
+			if ( str_ends_with( $hook, '_page_oys-newsletter' ) && isset( $_GET['edit'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+				self::newsletter_editor_assets();
+			}
 		} );
 		$actions = array( 'save_session', 'cancel_session', 'roster', 'save_template', 'delete_template', 'generate', 'private_offer', 'private_decline',
 			'grant_pass', 'adjust_pass', 'refund', 'save_product', 'delete_product', 'save_settings', 'cancel_booking', 'membership', 'zoom_test', 'live_test', 'live_test_open', 'zoom_start', 'zoom_create', 'save_emails', 'save_email_template', 'reset_email_template', 'test_email', 'smtp_test', 'hpv_register', 'message', 'pay_later_reset', 'customer_extend', 'customer_newsletter', 'save_locations', 'coupon_create', 'coupon_delete', 'save_rewards', 'raffle_draw', 'newsletter_save', 'newsletter_ai', 'newsletter_test', 'newsletter_send', 'newsletter_unschedule', 'newsletter_delete', 'save_ai', 'import_customers', 'subscriber_add', 'subscriber_remove', 'subscribers_export' );
@@ -1374,6 +1377,27 @@ class OYS_Admin {
 		echo '</form></div>';
 	}
 
+	/** The newsletter editor's toolbar, picture picker (the media library) and live preview. */
+	private static function newsletter_editor_assets() {
+		wp_enqueue_media();
+		wp_enqueue_script( 'oys-nl-editor', OYS_URL . 'assets/newsletter-editor.js', array(), OYS_VERSION, true );
+		wp_localize_script( 'oys-nl-editor', 'OYS_NL', array(
+			'preview' => esc_url_raw( rest_url( 'oys/v1/newsletters/preview' ) ),
+			'nonce'   => wp_create_nonce( 'wp_rest' ),
+			'i18n'    => array(
+				'heading'  => __( 'Subheading', 'olivia-studio' ),
+				'bold'     => __( 'bold text', 'olivia-studio' ),
+				'item'     => __( 'first point', 'olivia-studio' ),
+				'quote'    => __( 'a thought worth remembering', 'olivia-studio' ),
+				'linkText' => __( 'link text', 'olivia-studio' ),
+				'linkUrl'  => __( 'The link\'s address (https://…)', 'olivia-studio' ),
+				'pick'     => __( 'Choose a picture for the newsletter', 'olivia-studio' ),
+				'insert'   => __( 'Put it in the newsletter', 'olivia-studio' ),
+				'leave'    => __( 'The newsletter has changes that are not saved yet.', 'olivia-studio' ),
+			),
+		) );
+	}
+
 	private static function page_newsletter_edit( $id ) {
 		$n    = $id ? OYS_Newsletter::get( $id ) : null;
 		$v    = $n ?: (object) array( 'id' => 0, 'subject' => '', 'preheader' => '', 'body' => __( 'Hi {first_name},', 'olivia-studio' ) . "\n\n", 'button_label' => __( 'Book a class', 'olivia-studio' ), 'button_url' => oys_page_url( 'book' ), 'status' => 'draft', 'sent' => 0, 'total' => 0 );
@@ -1387,6 +1411,9 @@ class OYS_Admin {
 				. self::form( 'newsletter_unschedule', 'class="oys-inline"' ) . '<input type="hidden" name="id" value="' . (int) $n->id . '"><button class="button">' . esc_html__( 'Cancel the timing', 'olivia-studio' ) . '</button></form> <a class="button" href="#kinek">' . esc_html__( 'Change the day or the people', 'olivia-studio' ) . '</a></div>'; // phpcs:ignore
 		}
 		if ( $edit ) {
+			// Áron, 18 December: „a hírlevél szerkesztőjét is csináld meg rendesen!” – writing on the left, the letter as the
+			// guests will see it on the right, refreshed while typing; a toolbar for headings, lists, links, pictures
+			echo '<div class="oys-nl__edit"><div class="oys-nl__main">';
 			echo '<div class="oys-nl__ai oys-box"><h2>' . esc_html__( 'Write it with AI', 'olivia-studio' ) . '</h2>';
 			if ( OYS_AI::ready() ) {
 				echo self::form( 'newsletter_ai' ) . '<input type="hidden" name="id" value="' . (int) $v->id . '">' // phpcs:ignore
@@ -1397,18 +1424,30 @@ class OYS_Admin {
 				echo '<p>' . wp_kses_post( sprintf( __( 'Add an Anthropic API key under <a href="%s">AI settings</a> to draft newsletters with AI.', 'olivia-studio' ), esc_url( admin_url( 'admin.php?page=oys-newsletter#ai' ) ) ) ) . '</p>';
 			}
 			echo '</div>';
-			echo self::form( 'newsletter_save', 'class="oys-form oys-nl__form"' ) . '<input type="hidden" name="id" value="' . (int) $v->id . '">' // phpcs:ignore
+			$tool = fn( $act, $icon, $label ) => '<button type="button" class="button" data-nl="' . $act . '" title="' . esc_attr( $label ) . '"><span class="dashicons dashicons-' . $icon . '" aria-hidden="true"></span><span>' . esc_html( $label ) . '</span></button>';
+			echo self::form( 'newsletter_save', 'class="oys-form oys-nl__form" data-nl-form' ) . '<input type="hidden" name="id" value="' . (int) $v->id . '">' // phpcs:ignore
 				. '<p><label><b>' . esc_html__( 'Subject', 'olivia-studio' ) . '</b><br><input name="subject" class="large-text" value="' . esc_attr( $v->subject ) . '" required></label></p>'
 				. '<p><label>' . esc_html__( 'Preview line (shown next to the subject in the inbox)', 'olivia-studio' ) . '<br><input name="preheader" class="large-text" value="' . esc_attr( $v->preheader ) . '"></label></p>'
-				. '<p><label><b>' . esc_html__( 'Message', 'olivia-studio' ) . '</b><br><textarea name="body" rows="16" class="large-text code">' . esc_textarea( $v->body ) . '</textarea></label></p>'
-				. '<p class="description">' . esc_html__( 'Blank line = new paragraph · "## " heading · "- " list · **bold** · [link text](https://…) · {first_name} = each reader\'s name.', 'olivia-studio' ) . '</p>'
+				. '<p class="oys-nl__label"><label for="oys-nl-body"><b>' . esc_html__( 'Message', 'olivia-studio' ) . '</b></label></p>'
+				. '<div class="oys-nl__tools" role="toolbar" aria-label="' . esc_attr__( 'Formatting', 'olivia-studio' ) . '" aria-controls="oys-nl-body">'
+				. $tool( 'h2', 'heading', __( 'Subheading', 'olivia-studio' ) ) . $tool( 'bold', 'editor-bold', __( 'Bold', 'olivia-studio' ) ) . $tool( 'list', 'editor-ul', __( 'List', 'olivia-studio' ) )
+				. $tool( 'link', 'admin-links', __( 'Link', 'olivia-studio' ) ) . $tool( 'image', 'format-image', __( 'Picture', 'olivia-studio' ) ) . $tool( 'quote', 'editor-quote', __( 'Quote', 'olivia-studio' ) )
+				. $tool( 'hr', 'minus', __( 'Line', 'olivia-studio' ) ) . '<span class="oys-nl__sep" aria-hidden="true"></span>'
+				. $tool( 'name', 'admin-users', __( 'First name', 'olivia-studio' ) ) . $tool( 'password', 'lock', __( 'Password button', 'olivia-studio' ) ) . '</div>'
+				. '<textarea id="oys-nl-body" name="body" rows="18" class="large-text" data-nl-body>' . esc_textarea( $v->body ) . '</textarea>'
+				. '<p class="description">' . esc_html__( 'Blank line = new paragraph · "## " subheading · "- " list · **bold** · [link text](https://…) · "> " quote · "---" line · a picture from the Picture button · {first_name} = each reader\'s name.', 'olivia-studio' ) . '</p>'
 				. '<p class="description">' . esc_html__( '{password_button} on a line of its own = the „Set my password” button: each guest gets their own link – one tap, a password, and they are logged in (for guests from Motibro who have not logged in yet). In a test to your own address the button only says it is a preview; send the test to a guest test account to try the whole way in.', 'olivia-studio' ) . '</p>'
 				. '<p><label>' . esc_html__( 'Button', 'olivia-studio' ) . ' <input name="button_label" value="' . esc_attr( $v->button_label ) . '" placeholder="' . esc_attr__( 'Book a class', 'olivia-studio' ) . '"></label> <label>' . esc_html__( 'links to', 'olivia-studio' ) . ' <input type="url" name="button_url" class="regular-text" value="' . esc_attr( $v->button_url ) . '"></label></p>'
-				. '<p><button class="button button-primary">' . esc_html__( 'Save draft', 'olivia-studio' ) . '</button> <button class="button" name="and_test" value="1">' . esc_html( sprintf( __( 'Save and send a test to %s', 'olivia-studio' ), wp_get_current_user()->user_email ) ) . '</button></p></form>';
+				. '<p class="oys-nl__save"><button class="button button-primary">' . esc_html__( 'Save draft', 'olivia-studio' ) . '</button> <button class="button" name="and_test" value="1">' . esc_html( sprintf( __( 'Save and send a test to %s', 'olivia-studio' ), wp_get_current_user()->user_email ) ) . '</button> <span class="oys-nl__dirty" data-nl-dirty hidden>' . esc_html__( 'Not saved yet', 'olivia-studio' ) . '</span></p></form>';
+			[ $psub, $phtml ] = OYS_Newsletter::email_for( $v, get_current_user_id(), true ); // the unsubscribe link of the preview does nothing
+			echo '</div><aside class="oys-nl__side" data-nl-side><h2>' . esc_html__( 'Preview', 'olivia-studio' ) . '</h2>'
+				. '<p class="oys-nl__subj"><b data-nl-subject>' . esc_html( $psub ) . '</b> <span class="description" data-nl-pre>' . esc_html( $v->preheader ) . '</span></p>'
+				. '<iframe class="oys-preview oys-nl__frame" data-nl-preview title="' . esc_attr__( 'Email preview', 'olivia-studio' ) . '" srcdoc="' . esc_attr( $phtml ) . '"></iframe>'
+				. '<p class="description">' . esc_html__( 'It changes as you type: this is what your guests will see. The unsubscribe link does nothing here.', 'olivia-studio' ) . '</p></aside></div>';
 		}
 		if ( $n ) {
-			[ $subject, $html ] = OYS_Newsletter::email_for( $n, get_current_user_id(), true ); // the unsubscribe link of the preview does nothing
-			echo '<h2>' . esc_html__( 'Preview', 'olivia-studio' ) . '</h2><p><b>' . esc_html( $subject ) . '</b>' . ( $n->preheader ? ' — <span class="description">' . esc_html( $n->preheader ) . '</span>' : '' ) . '</p>'
+			[ $subject, $html ] = $edit ? array( '', '' ) : OYS_Newsletter::email_for( $n, get_current_user_id(), true ); // the unsubscribe link of the preview does nothing
+			echo $edit ? '' : '<h2>' . esc_html__( 'Preview', 'olivia-studio' ) . '</h2><p><b>' . esc_html( $subject ) . '</b>' . ( $n->preheader ? ' — <span class="description">' . esc_html( $n->preheader ) . '</span>' : '' ) . '</p>'
 				. '<iframe class="oys-preview" title="' . esc_attr__( 'Email preview', 'olivia-studio' ) . '" srcdoc="' . esc_attr( $html ) . '" style="width:100%;max-width:640px;height:640px;border:1px solid #dcdcde;background:#fff"></iframe>';
 			if ( $edit ) {
 				$me = wp_get_current_user()->user_email;

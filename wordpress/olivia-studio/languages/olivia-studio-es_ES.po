@@ -6151,3 +6151,92 @@ msgstr "Ver la grabación"
 #: Hub: recordings
 msgid "The class page and memo"
 msgstr "La página de la clase y la nota"
+
+#: Newsletter editor
+msgid "You are getting this email as a guest or a newsletter subscriber."
+msgstr "Recibes este correo como cliente o suscriptor del boletín."
+
+#: Newsletter editor
+msgctxt "the newsletter's month"
+msgid "F Y"
+msgstr "F \\d\\e Y"
+
+#: Newsletter editor
+msgid "Formatting"
+msgstr "Formato"
+
+#: Newsletter editor
+msgid "Subheading"
+msgstr "Subtítulo"
+
+#: Newsletter editor
+msgid "Bold"
+msgstr "Negrita"
+
+#: Newsletter editor
+msgid "List"
+msgstr "Lista"
+
+#: Newsletter editor
+msgid "Link"
+msgstr "Enlace"
+
+#: Newsletter editor
+msgid "Picture"
+msgstr "Imagen"
+
+#: Newsletter editor
+msgid "Quote"
+msgstr "Cita"
+
+#: Newsletter editor
+msgid "Line"
+msgstr "Línea"
+
+#: Newsletter editor
+msgid "Password button"
+msgstr "Botón de contraseña"
+
+#: Newsletter editor
+msgid "Blank line = new paragraph · \"## \" subheading · \"- \" list · **bold** · [link text](https://…) · \"> \" quote · \"---\" line · a picture from the Picture button · {first_name} = each reader's name."
+msgstr "Línea en blanco = párrafo nuevo · \"## \" subtítulo · \"- \" lista · **negrita** · [texto del enlace](https://…) · \"> \" cita · \"---\" línea · una imagen con el botón Imagen · {first_name} = el nombre de cada lector."
+
+#: Newsletter editor
+msgid "Not saved yet"
+msgstr "Aún no guardado"
+
+#: Newsletter editor
+msgid "It changes as you type: this is what your guests will see. The unsubscribe link does nothing here."
+msgstr "Cambia mientras escribes: así lo verán tus clientes. El enlace para darse de baja no funciona aquí."
+
+#: Newsletter editor
+msgid "bold text"
+msgstr "texto en negrita"
+
+#: Newsletter editor
+msgid "first point"
+msgstr "primer punto"
+
+#: Newsletter editor
+msgid "a thought worth remembering"
+msgstr "una idea para recordar"
+
+#: Newsletter editor
+msgid "link text"
+msgstr "texto del enlace"
+
+#: Newsletter editor
+msgid "The link's address (https://…)"
+msgstr "La dirección del enlace (https://…)"
+
+#: Newsletter editor
+msgid "Choose a picture for the newsletter"
+msgstr "Elige una imagen para el boletín"
+
+#: Newsletter editor
+msgid "Put it in the newsletter"
+msgstr "Ponerla en el boletín"
+
+#: Newsletter editor
+msgid "The newsletter has changes that are not saved yet."
+msgstr "El boletín tiene cambios sin guardar."
