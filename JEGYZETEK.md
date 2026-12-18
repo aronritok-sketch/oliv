@@ -3092,6 +3092,9 @@
     óra.”; a kártyacím „Online óra Zoom-link nélkül”, az egyoldalas oszlopa „Az online órán”, a hátoldal és a lépések
     szövege is „online óra”.
   - `pdf.js`: 12 + 1 oldal, semmi nem lóg túl.
+  - Utána: „a linkek a pdf-ben mind legyenek kattinthatók”. Minden webcím valódi link lett: az oliviajoga.online a
+    borítón, a hátoldalon és az egyoldalason, a HelloProVision (helloprovision.com) a hátoldalon. A PDF-ben ellenőrizve: 3 + 1
+    link, a kattintható terület a szövegen van. A futó szövegben vékony aláhúzás jelzi őket.
 - **2026-12-18 – Olívia csoportposztja: abhyasa és vairagya (marketing/abhyasa-vairagya/).** Áron: „készíts egy
   egyszerű, minimalista képet a témához! Ne Olíviáról legyen rajta kép”. 1080×1350, Anton + Cabin, világos és sötét
   változat: a két szó átlósan, alattuk a jelentésük („kitartó gyakorlás”, „az eredmény elengedése”), köztük pöttyök (a
