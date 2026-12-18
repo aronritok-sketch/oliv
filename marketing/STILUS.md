@@ -1,4 +1,7 @@
-# Olívia közösségi posztjai – a stílus (Áron, 2026-12-17)
+# Olívia közösségi posztjai – a stílusok (Áron, 2026-12-17, 2026-12-18)
+
+- **1. stílus: fotós vágókép** (alább, a LOVE-reel vége): Olívia fotója, fehér betű, Reels és Story.
+- **2. stílus: retró hullám** (a végén): tipográfiai posztok hullámzó színmezőkkel, pattogós retró betűvel.
 
 Áron: „szuper, hasonló szerkesztéseket végezz legközelebb Oliviának social postokhoz. Jegyezd meg ezt a stílust, mint
 amilyen a vágókép!” A minta: a LOVE-reel vége (`love-vege/`, `final3.html`, kész videó: `LOVE-szeress-bele-v3.mp4`).
@@ -85,3 +88,69 @@ A végleges szöveg:
    - nincs fekete vagy félig betöltött kocka;
    - a varrat zökkenőmentes;
    - a hang azonos az eredetivel.
+
+---
+
+# 2. stílus: retró hullám (Áron, 2026-12-18)
+
+Áron (egy könyvborító fotójával): „ezt a designt mindenképp mentsd el az Olivia jógás postokhoz, csinálj majd ilyet!”
+
+- **A minta:** Florence Given: *Women Don't Owe You Pretty* borítója (`retro-hullam/minta/`).
+  - Csak ihlet: a hangulatát, a formavilágát és a betű jellegét vesszük át.
+  - A borítót, a szövegét és a pontos elrendezését nem másoljuk.
+- **Mikor:** tipográfiai posztokhoz. Ilyen egy idézet, egy gondolat, egy bejelentés (új időpont, ünnepi szünet), egy
+  ajánlat vagy egy kérdés. A fotós Reels-hez az 1. stílus való (fent).
+
+## Kép
+- **Formátum:** IG-poszt 1080×1350 (4:5), Story/Reels 1080×1920.
+- **Háttér:** lapos, hullámzó színmezők, a 70-es évek „lávalámpás” formái.
+  - Nagy, lágy S-ívek és foltok nyúlnak be a sarkokból és a szélekről.
+  - A mezők egymásra rétegződnek.
+  - Nincs színátmenet, árnyék, textúra vagy körvonal.
+- **Szín** (a borító fotójából, a fényképezés okozta fakulást visszaigazítva):
+
+  | Szerep | Szín |
+  |---|---|
+  | Fő mező (paradicsompiros) | `#E2482C` |
+  | Narancs | `#EE7A1F` |
+  | Rágógumi-pink | `#EE99C6` |
+  | Citromsárga | `#F4DD1B` |
+  | Krémfehér | `#F5F2EA` |
+  | Betű (halványpink) | `#F7C3DA` |
+
+  - Olívia színeivel is működik: orchidea `#DB2E5C` (a piros helyett), barack `#FFAC81` (a narancs helyett), napsárga
+    `#FFDF22`, rózsaszín `#FF72B6`; a betű halványpink vagy krém.
+- **Fotó:** alapból nincs. Ha mégis kell, Olívia kivágott alakja egy színmezőn ülhet, a betű mögé bújva (1. stílus,
+  kivágás).
+
+## Betű és elrendezés
+- **Cím:** Gluten ExtraBold (800–900), nagybetűs, óriási, halványpink a piros mezőn.
+  - Ez áll legközelebb a borító lágy, pattogós, álló betűihez.
+  - Tudja az ő, ű, Ő, Ű betűket (próba: `retro-hullam/betuproba.png`).
+- **Kiemelt szó** (egy): Shrikhand.
+  - Dőlt, cirádás, retró; az utolsó, legfontosabb szó lehet ilyen.
+  - A betű farka (pl. egy J, Y vagy G szára) hullámként folytatódhat a háttérbe, mint a borítón a „PRETTY” Y-ja. Ez SVG
+    útvonal, a betű színével.
+- **Elrendezés:**
+  - 3–4 rövid sor, balra zárva, lépcsőzetesen beljebb-kijjebb húzva.
+  - A sorok majdnem összeérnek (sorköz kb. 0,9).
+  - A legfontosabb szó a legnagyobb.
+- **Másodlagos sor:** ugyanaz a betű, krémben, kicsiben, lent balra, egy kontrasztos mezőn. Ez lehet „Kovács Olívia”
+  vagy „oliviajoga.online”.
+  - Krém betű krém mezőn soha.
+- **Nem jó:**
+  - Coiny (a V-je U-nak látszik: „UELEM”);
+  - Lilita One, Bagel Fat One, Chango, Chicle (nincs ő/ű);
+  - Righteous (túl vékony és mértani ehhez).
+
+## Szöveg
+- Ugyanaz a hang, mint fent: Olívia, tegezve, emberközeli, rövid.
+- A képen 2–6 szó, a többi a posztszövegbe megy.
+- Ékezettel, helyesen. Egy szót soha nem törünk két sorba.
+
+## Menet
+1. Állókép-vázlatok HTML-ben (a betűk: `retro-hullam/fonts/`, SIL OFL), 2–3 változat más színösszeállítással és
+   sortöréssel. Áron és Olívia választ.
+2. Kép: Playwright-képernyőkép 1080 px szélesen. Story esetén mozgás is lehet: a színmezők lassan hullámzanak, a sorok
+   egymás után úsznak be (az 1. stílus mozgásszabályai szerint).
+3. Ellenőrzés: telefonméretben olvasható-e, nincs-e szöveg a Reels/Story felület alatt (biztonságos zóna, fent).
