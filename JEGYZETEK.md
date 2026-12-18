@@ -3125,8 +3125,20 @@
     - A „Több” csempe is maradt. A 3.12.101 ezért nem ment élesbe.
   - Próbák: `dev/qa/hub/` (ablakok, vendégkártya, felvételek, naptárablak, telefonsáv; Chromium + WebKit, gép + iPhone).
     - PHP: új teszt a felvételekre (sorrend, napok, próbaterem, oktató, REST).
+- **2026-12-18 – Olívia posztjai cikkjelöltek (marketing/cikk-jeloltek/).** Áron (az abhyasa–vairagya poszt végleges
+  szövegével): „Ha majd még írok, be lehet tenni cikként az oldalra, amikor lesz annyi egy új sorban, hogy jól nézzen ki
+  gépről és telefonról is”.
+  - A „Jógáról” rácsa az élő oldalon mérve:
+    - 1366 px-től 4 oszlop;
+    - 1024–1280 px között 3;
+    - tableten 2;
+    - telefonon 1.
+
+    Most 24 írás van, minden méreten teli sorokkal.
+  - 4 új cikknél kerülnek fel, egyszerre: ez gépen egy teli új sor, tableten kettő. Az 1. jelölt az abhyasa–vairagya.
 
 ## Következő kör – nyitott pontok / ötletek
+- Cikkjelöltek (`marketing/cikk-jeloltek/`): 4 összegyűlve kerülnek fel a „Jógáról” oldalra (most 1/4: abhyasa–vairagya).
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
 - Tagság: csomagváltás (upgrade/downgrade), szüneteltetés, próbaidőszak – ha kell.
 - Valódi Stripe teszt-fiókkal végigpróbálni (a fejlesztői környezetből a Stripe nem érhető el, szimulátorral tesztelt).
