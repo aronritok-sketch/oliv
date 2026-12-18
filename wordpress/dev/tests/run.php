@@ -7844,6 +7844,61 @@ test( 'Áron, 17 December („a terméknevet átírhatod online magán jógára�
 	ok( ! $left, '… and so on a new site' );
 } );
 
+test( 'Áron, 18 December („képeknél is mindenhol írd át magán jóga órára …”): the one-to-one yoga\'s photos', function () {
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	$up   = wp_upload_dir();
+	$src  = get_template_directory() . '/assets/img/private-tree-pose-1200.jpg';
+	$make = function ( $name, $alt, $title = null ) use ( $up, $src ) {
+		$dst = $up['path'] . '/' . $name;
+		copy( $src, $dst );
+		$id = wp_insert_attachment( array( 'post_mime_type' => 'image/jpeg', 'post_title' => $title ?? $alt, 'post_status' => 'inherit' ), $dst );
+		wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $dst ) );
+		update_post_meta( $id, '_wp_attachment_image_alt', $alt );
+		return $id;
+	};
+	$tree  = $make( 'egyeni-jogaora-fa-poz-kovacs-olivia.jpg', 'Egyéni jógaóra Kovács Olíviával: fa póz (vrikshászana) a jógateremben' );
+	$raw   = $make( 'IMG_7309-teszt.jpg', 'online jóga csoportos egyéni privát élő', 'online_joga_csoportos_egyeni_privát_elo' );
+	$copy  = $make( 'online-joga-csoportos-egyeni-privat-elo-kovacs-olivia-kitores.jpg', 'Kovács Olívia alacsony kitörésben a nappaliban – élő online jóga: csoportos és egyéni, privát órák' );
+	$other = $make( 'kovacs-olivia-halpoz-joga-teszt.jpg', 'Kovács Olívia halpózban, egyéni gyakorlás közben' ); // not one of them: stays
+	$old1  = wp_get_attachment_url( $tree );
+	$old2  = wp_get_attachment_image_src( $copy, 'medium' )[0];
+	$page  = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Képteszt', 'post_content' => '<p><img src="' . $old1 . '" alt="x"><img src="' . $old2 . '" alt="y"></p>' ) );
+	$oyem  = get_option( 'oye_edits_meta', false );
+	update_option( 'oye_edits_meta', array( 'k1' => array( 'def' => $old1 ) ), false );
+	$moved0 = get_option( 'oy_img_moved', false );
+	update_option( 'oy_edition', 'hu-online' );
+	delete_option( 'oy_images_1218_rev' );
+	$l1 = oy_migrate_images_1218();
+	$l2 = oy_migrate_images_1218();
+	$to1 = oy_img_moved_to( (string) wp_parse_url( $old1, PHP_URL_PATH ) );
+	$to2 = oy_img_moved_to( (string) wp_parse_url( $old2, PHP_URL_PATH ) );
+	$no  = oy_img_moved_to( '/wp-content/uploads/nincs-ilyen.jpg' );
+	update_option( 'oy_edition', 'fort-myers' );
+	$new1 = wp_get_attachment_url( $tree );
+	$new2 = wp_get_attachment_image_src( $copy, 'medium' )[0];
+	$c    = get_post_field( 'post_content', $page );
+	$meta = get_option( 'oye_edits_meta' );
+	$res  = array(
+		'tree_file' => basename( $new1 ), 'tree_alt' => get_post_meta( $tree, '_wp_attachment_image_alt', true ), 'tree_title' => get_the_title( $tree ),
+		'copy_file' => basename( wp_get_attachment_url( $copy ) ), 'copy_alt' => get_post_meta( $copy, '_wp_attachment_image_alt', true ),
+		'raw_file' => basename( wp_get_attachment_url( $raw ) ), 'raw_alt' => get_post_meta( $raw, '_wp_attachment_image_alt', true ), 'raw_title' => get_the_title( $raw ),
+		'other' => basename( wp_get_attachment_url( $other ) ) . ' | ' . get_post_meta( $other, '_wp_attachment_image_alt', true ),
+		'files' => is_file( get_attached_file( $tree ) ) && ! is_file( $up['path'] . '/egyeni-jogaora-fa-poz-kovacs-olivia.jpg' ),
+	);
+	foreach ( array( $tree, $raw, $copy, $other ) as $a ) {
+		wp_delete_attachment( $a, true );
+	}
+	false === $oyem ? delete_option( 'oye_edits_meta' ) : update_option( 'oye_edits_meta', $oyem, false );
+	false === $moved0 ? delete_option( 'oy_img_moved' ) : update_option( 'oy_img_moved', $moved0, false );
+	ok( (bool) $l1 && array() === $l2 && 'magan-jogaora-fa-poz-kovacs-olivia.jpg' === $res['tree_file'] && 'online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores.jpg' === $res['copy_file'] && $res['files'], 'file names: „egyeni-jogaora” → „magan-jogaora”, „egyeni-privat” → „magan-jogaora” (every size moves; once)' . ' ' . wp_json_encode( $res, JSON_UNESCAPED_UNICODE ) );
+	ok( 'Magán jógaóra Kovács Olíviával: fa póz (vrikshászana) a jógateremben – online magán jóga' === $res['tree_alt'] && $res['tree_alt'] === $res['tree_title'] && 'Kovács Olívia alacsony kitörésben a nappaliban – élő online jóga: csoportos óra és magán jógaóra' === $res['copy_alt'] && 'online jóga csoportos és magán jóga élő' === $res['raw_alt'] && 'online jóga csoportos és magán jóga élő' === $res['raw_title'] && 'IMG_7309-teszt.jpg' === $res['raw_file'], '… alt texts and titles with accents: „Magán jógaóra …”, „… csoportos óra és magán jógaóra”; a camera file name stays' );
+	ok( 'kovacs-olivia-halpoz-joga-teszt.jpg | Kovács Olívia halpózban, egyéni gyakorlás közben' === $res['other'], '… a photo that is not one of them is not touched' );
+	ok( str_contains( $c, $new1 ) && str_contains( $c, $new2 ) && ! str_contains( $c, 'egyeni-' ) && $new1 === ( $meta['k1']['def'] ?? '' ), '… the pages and the page editor\'s saved images show the new files' );
+	ok( $to1 === $new1 && $to2 === $new2 && '' === $no, '… and the old addresses (every size) lead to the new ones with a 301' );
+	$data = json_decode( (string) file_get_contents( get_template_directory() . '/assets/img/images.json' ), true );
+	ok( 'magan-jogaora-fa-poz-kovacs-olivia' === $data['private-tree-pose']['hu']['file'] && str_starts_with( $data['private-tree-pose']['hu']['alt'], 'Magán jógaóra' ), '… and so on a new site' );
+} );
+
 test( 'Áron, 17 December („itt írd át magán jógára és egyéni kismamatornára”, „itt írd át magán jógaórára”): the one-to-one names', function () {
 	$data  = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
 	$sv0   = $data['setup']['services'];

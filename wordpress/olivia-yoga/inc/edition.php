@@ -196,6 +196,29 @@ const OY_ONLINE_POST_MOVED = array(
 	'foglalkozol-massal-is' => 'torodni-magaddal-nem-luxus',
 );
 
+/**
+ * A media library photo that got a new name (Áron, 18 December: the one-to-one yoga's photos say „magán jógaóra”,
+ * oy_migrate_images_1218): its old address – every size – leads to the new one. '' when the address is not one of them.
+ */
+function oy_img_moved_to( $path ) {
+	$moved = get_option( 'oy_img_moved', array() );
+	$to    = is_array( $moved ) ? (string) ( $moved[ (string) $path ] ?? '' ) : '';
+	return '' === $to ? '' : (string) preg_replace( '#^(https?://[^/]+).*$#', '$1', home_url( '/' ) ) . $to;
+}
+
+// before WordPress's own guess for a missing address (redirect_canonical, 10), which may send it to the home page; not
+// only on a 404 – the list holds only addresses whose file is gone, and a server may hand them over differently
+add_action( 'template_redirect', function () {
+	if ( ! oy_online_only() ) {
+		return;
+	}
+	$img = oy_img_moved_to( (string) wp_parse_url( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), PHP_URL_PATH ) );
+	if ( '' !== $img ) {
+		wp_safe_redirect( $img, 301 );
+		exit;
+	}
+}, 1 );
+
 add_action( 'template_redirect', function () {
 	if ( ! is_404() || ! oy_online_only() ) {
 		return;

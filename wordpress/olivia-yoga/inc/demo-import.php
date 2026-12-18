@@ -1330,6 +1330,75 @@ function oy_migrate_products_1217() {
 }
 
 /**
+ * Áron, 18 December: „képeknél is mindenhol írd át magán jóga órára, magán jógára, magán jóga árra, magán jógaóra ára stb
+ * mindenhol (képfájl név ékezetek nélkül, kötőjellel, alt text ékezettel)” – the media library's photos of the one-to-one
+ * yoga: their texts say „magán jógaóra” / „magán jóga” instead of „egyéni” and „privát” (only the texts as they were set –
+ * one she wrote differently stays), and a file name with „egyeni-jogaora” / „egyeni-privat” becomes „magan-jogaora” (every
+ * size; the pages, the page editor's saved images and the old addresses follow: oy_img_moved, a 301 to the new file). Once.
+ */
+const OY_1218_IMG_TEXT = array(
+	'Egyéni jógaóra Kovács Olíviával: fa póz (vrikshászana) a jógateremben'                         => 'Magán jógaóra Kovács Olíviával: fa póz (vrikshászana) a jógateremben – online magán jóga',
+	'Kovács Olívia alacsony kitörésben a nappaliban – élő online jóga: csoportos és egyéni, privát órák' => 'Kovács Olívia alacsony kitörésben a nappaliban – élő online jóga: csoportos óra és magán jógaóra',
+	'online jóga csoportos egyéni privát élő'                                                      => 'online jóga csoportos és magán jóga élő',
+	'online_joga_csoportos_egyeni_privát_elo'                                                      => 'online jóga csoportos és magán jóga élő',
+);
+const OY_1218_IMG_FILE = array(
+	'egyeni-jogaora' => 'magan-jogaora',
+	'egyeni-privat'  => 'magan-jogaora',
+);
+
+function oy_migrate_images_1218() {
+	$rev = '2026-12-18';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_images_1218_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_images_1218_rev', $rev );
+	global $wpdb;
+	$texts = 0;
+	$urls  = array();
+	foreach ( get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any', 'post_mime_type' => 'image', 'numberposts' => -1, 'fields' => 'ids' ) ) as $att ) {
+		$alt = trim( (string) get_post_meta( $att, '_wp_attachment_image_alt', true ) );
+		if ( isset( OY_1218_IMG_TEXT[ $alt ] ) ) {
+			update_post_meta( $att, '_wp_attachment_image_alt', OY_1218_IMG_TEXT[ $alt ] );
+			++$texts;
+		}
+		$title = trim( (string) get_post_field( 'post_title', $att ) );
+		if ( isset( OY_1218_IMG_TEXT[ $title ] ) ) {
+			wp_update_post( array( 'ID' => $att, 'post_title' => OY_1218_IMG_TEXT[ $title ] ) );
+		}
+		$name = (string) preg_replace( '/-scaled$/', '', (string) pathinfo( (string) get_attached_file( $att ), PATHINFO_FILENAME ) );
+		$new  = strtr( $name, OY_1218_IMG_FILE );
+		if ( $new !== $name ) {
+			$urls += oy_rename_attachment( $att, $new );
+		}
+	}
+	if ( $urls ) {
+		foreach ( $urls as $old => $new ) { // the old addresses in the texts (a photo placed in a page or a post)
+			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_content = REPLACE(post_content, %s, %s) WHERE post_content LIKE %s", $old, $new, '%' . $wpdb->esc_like( $old ) . '%' ) );
+		}
+		foreach ( array( 'oye_edits', 'oye_edits_meta' ) as $opt ) { // the page editor's saved images
+			$v = get_option( $opt, null );
+			if ( is_array( $v ) ) {
+				array_walk_recursive( $v, function ( &$x ) use ( $urls ) {
+					$x = is_string( $x ) ? strtr( $x, $urls ) : $x;
+				} );
+				update_option( $opt, $v, 'oye_edits' === $opt );
+			}
+		}
+		$moved = get_option( 'oy_img_moved', array() );
+		$moved = is_array( $moved ) ? $moved : array();
+		foreach ( $urls as $old => $new ) {
+			$moved[ (string) wp_parse_url( $old, PHP_URL_PATH ) ] = (string) wp_parse_url( $new, PHP_URL_PATH );
+		}
+		update_option( 'oy_img_moved', $moved, false );
+		clean_post_cache( 0 );
+		wp_cache_flush();
+	}
+	$files = count( array_unique( array_map( fn( $u ) => (string) preg_replace( '/-\d+x\d+(?=\.\w+$)|-scaled(?=\.\w+$)/', '', $u ), array_keys( $urls ) ) ) );
+	return $texts || $urls ? array( sprintf( 'photos: %d texts and %d file names say „magán jóga”', $texts, $files ) ) : array();
+}
+
+/**
  * Áron, 17 December (the „Egyéni órák” box, the price list, the „Melyik órát válasszam?” boxes): „itt írd át magán jógára és
  * egyéni kismamatornára” – the one-to-one services' names follow the class names she gave (Magán jóga, Egyéni kismamatorna):
  * the booking plugin's names (the box of one-to-one sessions, the price lists, the gift cards, the emails) and the boxes of

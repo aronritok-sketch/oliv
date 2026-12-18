@@ -3054,6 +3054,24 @@
   - Teljes sor: eszközös Chromium 136/136, WebKit 159/159 (friss, többszálú próbaszerverrel; az egyszálún a belépésnél
     megakadt), tartalék 12/12, kamera ki-be 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22,
     PHP 2376 sikeres, 0 hibás; .hu 4390 + 1385, 0 hibás.
+- **2026-12-18 – Képek: „magán jógaóra” a fájlnevekben és az alt szövegekben (oliviajoga.online 3.12.98, oliviajoga.hu
+  1.10.10).**
+  - Áron: „képeknél is mindenhol írd át magán jóga órára, magán jógára, magán jóga árra, magán jógaóra ára stb mindenhol.
+    (képfájl név ékezetek nélkül, kötőjellel, alt text ékezettel)”.
+  - .online médiatár (a nyilvános média-REST-ből felmérve, 69 kép): a fa pózos kép `magan-jogaora-fa-poz-kovacs-olivia`,
+    alt „Magán jógaóra Kovács Olíviával: fa póz (vrikshászana) a jógateremben – online magán jóga”; Olívia kitöréses
+    fotójának webes példánya `online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores`, a példányok altja „… élő
+    online jóga: csoportos óra és magán jógaóra”; az eredeti (IMG_7309) altja és címe „online jóga csoportos és magán jóga
+    élő” (a fényképezőgépes fájlnév marad). `oy_migrate_images_1218`: csak a pontosan így álló szövegeknél; minden méret
+    átnevezve, az oldalak és a vizuális szerkesztő mentett képei követik, a régi címek 301-gyel az újra
+    (`oy_img_moved`, `oy_img_moved_to`, template_redirect 1 – a WordPress saját 404-tippje elé, 404-től függetlenül).
+  - .hu: az árak oldal fotója `magan-jogaora-kovacs-oliviaval-fa-poz-vrikshaszana-vilagos`, alt „Magán jógaóra Kovács
+    Olíviával: fa póz (vrikshászana) egy világos jógateremben – online magán jóga, magán jógaóra árak” (a `drop_xi` a záró
+    „jóga” szót levágja, ezért nem arra végződik). `image-names.json`: a régi kulcsnév is az újra mutat, így a szerveren
+    meglévő fájlból másolódik és a beállított képhelyzet is átjön.
+  - Teljes sor: Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat
+    12/12, időzóna 22/22 + 22/22, PHP 2386 sikeres, 0 hibás; .hu 4390 + 1385. (Az időzóna-próba éjfél után New Yorknál
+    elbukott: ott még előző nap van, így a fejléc helyesen dátumot is ír – a próba mostantól a dátumos alakot is elfogadja.)
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

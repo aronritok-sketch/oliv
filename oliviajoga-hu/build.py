@@ -47,7 +47,7 @@ PRIVATE_BOOK = 'Online magán jógaóra bejelentkezés'
 # The second half of her document („NOVEMBER 26-ÁN”): --after builds it; the WordPress theme switches on AFTER_FROM.
 AFTER = False
 AFTER_FROM = '2026-11-26'
-VERSION = '1.10.9'
+VERSION = '1.10.10'
 # "Jógaóra cégeknek" left the menu and the home page (Olivia, 2026-11-05); the page stays at its address.
 NAV = [
     ('', 'Főoldal'), ('rólam', 'Rólam'), ('események', 'Események'), ('árak', 'Árak'), ('jógáról', 'Jógáról'),
@@ -65,7 +65,8 @@ NEW_PHOTOS = {
     'diszito5': 'Szabadtéri csoportos jógaóra kitörésben – hatha flow jóga a szabadban, Kovács Olívia jógaoktató',
     'diszito6': 'Jógázó hátulról, fordított namaszte kéztartással, mögötte csoportos óra – nyújtás a hatha flow jógaórán',
     'olivia3': 'Kovács Olívia guggoló pózban, összetett kézzel egy fesztivál teraszán – Kovács Olívia jógaoktató',
-    'private-yoga': 'Egyéni jógaóra Kovács Olíviával: fa póz (vrikshászana) egy világos jógateremben – privát jóga, egyéni online jóga',
+    # Áron, 18 December: „képeknél is mindenhol írd át magán jóga órára, magán jógára, magán jóga árra …” (the prices page's photo)
+    'private-yoga': 'Magán jógaóra Kovács Olíviával: fa póz (vrikshászana) egy világos jógateremben – online magán jóga, magán jógaóra árak',
     # 2026-11-06 (Olivia, CRM chat): instead of the old round cut-outs; the old pictures' keywords stay after the description
     'miert-joga': ('Csoportos hatha flow jógaóra egy tóparti fateraszon, a résztvevők felnyújtott karokkal ülnek – jóga 21. kerület, '
                    'jóga 18. kerület, jóga 11. kerület, jóga Csepel, flow jóga, Kovács Olívia jógaoktató'),
