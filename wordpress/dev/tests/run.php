@@ -3341,7 +3341,7 @@ test( 'hub: the recordings – newest first, play and save, the participants\' d
 		ok( '1' === (string) ( $q['dl'] ?? '' ), 'saved with the download address' );
 		ok( false === $r['canDrive'] && false === $n['canDrive'], 'no Drive button while the Drive is not connected' );
 		eq( OYS_Live::url( $new->id ), $n['page'], 'the class page (memo)' );
-		$recent = array_map( fn( $i ) => $i['id'], OYS_Hub_Classes::recordings( 50, 3 )['items'] );
+		$recent = array_map( fn( $i ) => $i['id'], OYS_Hub_Classes::recordings( 1000, 3 )['items'] ); // the test site keeps the UI tests' classes too
 		ok( in_array( (int) $new->id, $recent, true ) && ! in_array( (int) $old->id, $recent, true ), 'on Today: only the last 3 days' );
 		ok( count( OYS_Hub_Classes::recordings( 2, 3 )['items'] ) <= 2, '… at most two' );
 		eq( 1, OYS_Hub_Classes::sheet( $new )['recs'], 'the class sheet knows it has a recording' );
