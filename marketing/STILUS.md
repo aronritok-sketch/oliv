@@ -96,8 +96,11 @@ A végleges szöveg:
 Áron (egy könyvborító fotójával): „ezt a designt mindenképp mentsd el az Olivia jógás postokhoz, csinálj majd ilyet!”
 
 - **A minta:** Florence Given: *Women Don't Owe You Pretty* borítója (`retro-hullam/minta/`).
-  - Csak ihlet: a hangulatát, a formavilágát és a betű jellegét vesszük át.
-  - A borítót, a szövegét és a pontos elrendezését nem másoljuk.
+  - Amit átveszünk: **az elrendezés ötletét, főleg a lelógó Y-t** (Áron: „pont hogy az elrendezést, hogy az y lelóg,
+    jegyezd meg. nem kell pontosan ugyanilyet csinálni de ezt a kreativitást használjuk majd később”), a hangulatot, a
+    formákat és a betű jellegét.
+  - Amit nem: a borítót egy az egyben, a szövegét, a pontos formáit. Minden posztnál új, Olívia szövegére szabott
+    megoldás kell, ugyanezzel a játékossággal.
 - **Mikor:** tipográfiai posztokhoz. Ilyen egy idézet, egy gondolat, egy bejelentés (új időpont, ünnepi szünet), egy
   ajánlat vagy egy kérdés. A fotós Reels-hez az 1. stílus való (fent).
 
@@ -123,14 +126,37 @@ A végleges szöveg:
 - **Fotó:** alapból nincs. Ha mégis kell, Olívia kivágott alakja egy színmezőn ülhet, a betű mögé bújva (1. stílus,
   kivágás).
 
+## A lényeg: a betű, ami lelóg és a kép része lesz
+A borítón a „PRETTY” Y-jának szára nem áll meg a sor alatt. Hosszú, vastag szalagként lefelé fut, jobbra kanyarodik,
+és a kép jobb alsó negyedében kunkorral végződik. Betű és grafika egyszerre. Ezt a gondolkodást visszük tovább:
+- **Egy betű kilép a szövegből.** A cím egyik betűjének szára vagy farka lelóg, és hullámzó szalagként folytatódik.
+  Magyar szövegben jellemzően ilyen betű a J (JÓGA, JÓGÁZZ), az Y (a GY: EGYÉNI, GYAKOROLJ), a G vagy a Q.
+  - Kisbetűs kiemelésnél a j, g, y, p.
+  - Ha a szövegben nincs ilyen betű, egy vessző vagy felkiáltójel farka is lehet.
+- **A szalag vezet.** A kanyar a kép üres részét tölti ki, és a szemet a következő elemhez viszi: a CTA-hoz, a névhez,
+  Olívia fotójához vagy egy kunkorral lezárja a képet.
+- **A háttér körülöleli.** A szöveg mögötti színmező a szöveg és a lelógó szalag körvonalát követi, mintha kiöntötték
+  volna köré. A szalag így színhatárokat keresztez (piroson, krémen, narancson fut át).
+- **Egyensúly:** ha a szalag jobbra kanyarodik, a kis sor (név vagy cím) az átellenes sarokba kerül, más színű mezőre.
+- **Lépcsőzetes sorok:** a 3–4 sor felváltva beljebb és kijjebb indul, és együtt kitöltik a kép szélességét. A
+  legfontosabb szó a legnagyobb, és általában ebből lóg le a betű.
+- **Megvalósítás:**
+  - A betű maga a fontból jön, a szalag SVG útvonal ugyanabban a színben, a betűszár vastagságával.
+  - A szalag lekerekített végű, és pontosan a szár aljából folytatódik, varrat nélkül; nagyítva ellenőrizzük.
+  - A színmezők útvonalait a szöveg és a szalag köré rajzoljuk.
+- **Variációk** (nem kell minden posztban ugyanúgy):
+  - a szalag felfelé is indulhat (egy ékezet vagy egy t szára);
+  - körbefuthatja Olívia kivágott alakját;
+  - aláhúzásként futhat egy szó alatt;
+  - Story-ban a mozgás is lehet ez: a szalag „kifolyik” a betűből.
+
 ## Betű és elrendezés
 - **Cím:** Gluten ExtraBold (800–900), nagybetűs, óriási, halványpink a piros mezőn.
   - Ez áll legközelebb a borító lágy, pattogós, álló betűihez.
   - Tudja az ő, ű, Ő, Ű betűket (próba: `retro-hullam/betuproba.png`).
 - **Kiemelt szó** (egy): Shrikhand.
   - Dőlt, cirádás, retró; az utolsó, legfontosabb szó lehet ilyen.
-  - A betű farka (pl. egy J, Y vagy G szára) hullámként folytatódhat a háttérbe, mint a borítón a „PRETTY” Y-ja. Ez SVG
-    útvonal, a betű színével.
+  - Ennek a szónak egy betűjéből lóghat le a szalag (lásd fent: a lényeg).
 - **Elrendezés:**
   - 3–4 rövid sor, balra zárva, lépcsőzetesen beljebb-kijjebb húzva.
   - A sorok majdnem összeérnek (sorköz kb. 0,9).
