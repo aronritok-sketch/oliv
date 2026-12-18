@@ -21,6 +21,13 @@ node pdf.js <build> egyoldalas.html kesz/HathaFlow-roviden.pdf
 - `state.php live|restore <óra>`: egy órát „most zajlik” állapotba tesz az élő terem képeihez, majd visszaállítja.
 - Valódi órából: `TEACHER_VIDEO=<mp4>#<másodperc>` – az ffmpeg kivágja azt a kockát, és az lesz a tanár kamerája (a
   résztvevők maradnak rajzoltak: valódi vendég arca, neve nem mehet eladási anyagba).
+- Olívia saját fotói (Áron, 2026-12-18: „a bemutatóhoz ezeket a képeket használd inkább”), a `foto/` mappában:
+  - `TEACHER_PHOTO=foto/teacher-standing.jpg`: amit a tanár lát magáról a teremben (álló fotó, 16:9-re vágva);
+  - `GUEST_PHOTO=foto/warrior-arm.jpg`: amit a vendégek látnak belőle (egy valódi óra kockája, a lejátszó vezérlői
+    nélkül);
+  - `REPLAY=foto/replay.mp4`: a visszanézés videója (három kocka ugyanabból az óráról).
+- Címek: az Anton ékezetei (Á, É, Ó: 1,10 em; Ő, Ű: 1,17 em) a sor fölé nyúlnak, ezért minden cím sorköze 1,24 – így
+  egyik ékezet sem ér bele a fölötte lévő sorba (Áron, 2026-12-18). Új címnél is ennyi kell.
 - `fake-lk-demo.js`: a `tests/live-devices/fake-lk.js` másolata; a tanár kamerája Olívia saját fotója
   (`online-yoga-living-room`), a résztvevőké rajzolt sziluett – valódi ember fotója nem kerül a képekre.
 - `pdf.js` szól, ha valami túllóg az oldal láblécén. PDF-ben nincs árnyék, szűrő, áttetszés (az iPhone fekete

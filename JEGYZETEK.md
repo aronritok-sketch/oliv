@@ -3080,6 +3080,22 @@
   - Utána: „most még csak 1 vélemény van és így nem néz ki jól, most szedjük le ezt a blokkot. de ha már jóvá van hagyva
     legalább 3, akkor tedd majd ki!” – a blokk a 3. jóváhagyott véleménytől jelenik meg (`OY_REVIEWS_MIN`), magától; a
     várakozó és a levett nem számít (oliviajoga.online 3.12.100). PHP 2389 sikeres, 0 hibás.
+- **2026-12-18 – Az értékesítési PDF javítása (HathaFlow-bemutató, 12 oldal + egyoldalas).** Áron (Olívia hat
+  fotójával): „a bemutatóhoz ezeket a képeket használd inkább. Az egész dokumentuban javítsd, hogy ne lógjon bele az
+  ékezet a felette lévő betűbe! a cmben inkább online óra legyen élő óra helyett”.
+  - Képek (`dev/sales/foto/`): a tanár saját képe a teremben az álló, oldalra nyújtós fotó; amit a vendégek látnak, egy
+    valódi óra kockája (harcos póz, a lejátszó vezérlői levágva); a visszanézés három kockából álló videó. A
+    résztvevők továbbra is rajzolt sziluettek.
+  - Ékezetek: minden cím sorköze 1,24 (Anton: az Ő/Ű 1,17 em magasra nyúlik). 110 dpi-n oldalanként ellenőrizve: egyik
+    ékezet sem éri a fölötte lévő sort.
+  - „Online óra”: a borító címe „Foglalás. Bérlet. Online óra. Egy helyen.”, az egyoldalasé „Foglalás, bérlet, online
+    óra.”; a kártyacím „Online óra Zoom-link nélkül”, az egyoldalas oszlopa „Az online órán”, a hátoldal és a lépések
+    szövege is „online óra”.
+  - `pdf.js`: 12 + 1 oldal, semmi nem lóg túl.
+- **2026-12-18 – Olívia csoportposztja: abhyasa és vairagya (marketing/abhyasa-vairagya/).** Áron: „készíts egy
+  egyszerű, minimalista képet a témához! Ne Olíviáról legyen rajta kép”. 1080×1350, Anton + Cabin, világos és sötét
+  változat: a két szó átlósan, alattuk a jelentésük („kitartó gyakorlás”, „az eredmény elengedése”), köztük pöttyök (a
+  napi kis lépések), amelyek egy nyitott körbe (elengedés) futnak.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

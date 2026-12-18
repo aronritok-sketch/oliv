@@ -22,6 +22,11 @@ if (process.env.TEACHER_VIDEO) {
   execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-ss', sec || '0', '-i', file, '-frames:v', '1', '-q:v', '2', path.join(WP, 'wp-content/uploads/teacher-frame.jpg')]);
   TEACHER_IMG = BASE + '/wp-content/uploads/teacher-frame.jpg?' + Date.now();
 }
+// Áron, 18 December („a bemutatóhoz ezeket a képeket használd inkább”): her own photos – TEACHER_PHOTO=<jpg> is what the
+// teacher sees of herself, GUEST_PHOTO=<jpg> what the guests see of her (16:9 stills of her real classes)
+const upload = (file, name) => { fs.copyFileSync(file, path.join(WP, 'wp-content/uploads', name)); return BASE + '/wp-content/uploads/' + name + '?' + Date.now(); };
+const TEACHER_SELF = process.env.TEACHER_PHOTO ? upload(process.env.TEACHER_PHOTO, 'teacher-self.jpg') : TEACHER_IMG;
+if (process.env.GUEST_PHOTO) TEACHER_IMG = upload(process.env.GUEST_PHOTO, 'teacher-guest.jpg');
 const HIDE = '#wpadminbar{display:none!important} html{margin-top:0!important} .oys-testbar,.oy-demo-bar,.oye-editbtn,#wpbody .notice,#wpbody .update-nag,#wpfooter{display:none!important}';
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -128,7 +133,7 @@ const want = n => !only.length || only.includes(n);
     const figs = { 'Fehér Lilla': 'figure:0', 'Varga Noémi': 'figure:1', 'Lakatos Júlia': 'figure:2' };
     // the teacher (laptop and phone)
     {
-      const { ctx, p } = await open('olivia', {}, { 'Te': TEACHER_IMG, ...figs });
+      const { ctx, p } = await open('olivia', {}, { 'Te': TEACHER_SELF, ...figs });
       await p.addInitScript(x => { window.__lkPeople = x.slice(1); window.__lkMe = 'teacher-1'; }, people);
       await go(p, L.teacher, 1200); await shot(p, 'teacher-lobby');
       await joinRoom(p, L.teacher);

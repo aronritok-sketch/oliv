@@ -12,9 +12,11 @@ b { font-weight: 700; }
 
 .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; break-after: page; background: var(--paper); padding: 15mm 15mm 18mm; }
 .page:last-child { break-after: auto; }
+/* Anton's accents reach 1.10 em (Á, É) and 1.17 em (Ő, Ű) above the baseline: a line of capitals under another needs
+   line-height 1.24, or the accent touches the line above (Áron, 18 December) */
 h1, h2, h3, .brand, .url { font-family: 'Anton', 'Impact', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .005em; }
-h2 { font-size: 30pt; line-height: 1.07; margin: 2mm 0 5mm; }
-h3 { font-size: 13.5pt; line-height: 1.15; margin-bottom: 1.8mm; }
+h2 { font-size: 30pt; line-height: 1.24; margin: 2mm 0 5mm; }
+h3 { font-size: 13.5pt; line-height: 1.24; margin-bottom: 1.8mm; }
 .kicker { display: flex; align-items: center; gap: 2.5mm; font-weight: 700; font-size: 8pt; letter-spacing: .16em; text-transform: uppercase; color: var(--pink); }
 .kicker span { display: inline-block; background: var(--pink); color: #fff; border-radius: 99px; padding: .6mm 2.4mm; letter-spacing: .06em; }
 .lead { font-size: 11.6pt; line-height: 1.45; color: var(--muted); max-width: 165mm; margin-bottom: 6mm; }
@@ -70,7 +72,7 @@ figcaption { font-size: 8pt; color: var(--muted); margin-top: 2mm; text-align: c
 .c-ink .ico { background: var(--ink); color: var(--yellow); }
 .c-pink2 .ico { background: #FFE3EA; color: var(--pink); }
 .who { margin-top: 7mm; background: var(--ink); color: var(--cream); border-radius: 5mm; padding: 6mm 7mm; display: grid; grid-template-columns: 34mm 1fr; gap: 5mm; align-items: center; }
-.who-t { font-family: 'Anton', sans-serif; text-transform: uppercase; font-size: 17pt; color: var(--yellow); line-height: 1; }
+.who-t { font-family: 'Anton', sans-serif; text-transform: uppercase; font-size: 17pt; color: var(--yellow); line-height: 1.24; }
 .who p { font-size: 9.8pt; }
 
 /* page 3 time zone */
@@ -100,7 +102,7 @@ figcaption { font-size: 8pt; color: var(--muted); margin-top: 2mm; text-align: c
 .cover .sun { position: absolute; right: -30mm; top: -30mm; width: 95mm; height: 95mm; border-radius: 50%; background: var(--yellow); }
 .cover .moon { position: absolute; right: 52mm; top: 52mm; width: 15mm; height: 15mm; border-radius: 50%; background: var(--pink); }
 .cover .brand { font-size: 15pt; letter-spacing: .14em; color: var(--yellow); margin-bottom: 9mm; }
-.cover h1 { font-size: 56pt; line-height: 1.05; color: #fff; margin-bottom: 7mm; }
+.cover h1 { font-size: 56pt; line-height: 1.24; color: #fff; margin-bottom: 7mm; }
 .cover h1 .hl { color: var(--yellow); }
 .cover .sub { font-size: 12.4pt; line-height: 1.45; max-width: 128mm; color: var(--cream); }
 .cover-shots { position: absolute; left: 14mm; right: 14mm; bottom: 30mm; height: 120mm; }
