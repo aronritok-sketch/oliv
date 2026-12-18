@@ -3163,6 +3163,10 @@
     - Az előnézet gépelés közben frissül (`POST oys/v1/newsletters/preview`, csak a stúdiónak, nem ment).
     - „Még nincs mentve” jelzés, és figyelmeztetés kilépés előtt.
   - Próbák: PHP (forma, keret, előnézet-végpont), `dev/qa/hub/newsletter-editor.js` (Chromium + WebKit, gép + telefon).
+  - Élesítve 2026-12-18 22:05-kor (3.12.100 → 3.12.103; a 3.12.101 és a 3.12.102 nem ment élesbe), a teljes
+    tesztsor után (Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9,
+    chat 12/12, időzóna 22/22 + 22/22, PHP 2427/0). Élőn: `site.css`/`online.css?ver=3.12.103`, `oys.css?ver=1.34.37`;
+    a levél logója (`oliviayoga-booking/assets/img/logo-online-email.png`) és a szerkesztő szkriptje is betölt (200).
 
 ## Következő kör – nyitott pontok / ötletek
 - Cikkjelöltek (`marketing/cikk-jeloltek/`): 4 összegyűlve kerülnek fel a „Jógáról” oldalra (most 1/4: abhyasa–vairagya).
