@@ -164,6 +164,7 @@ class OYS_Hub_Classes {
 			'started' => oys_ts( $s->starts_at ) - 15 * MINUTE_IN_SECONDS <= time(),
 			'live'    => $live ? OYS_Live::url( $s->id ) : '',
 			'roster'  => admin_url( 'admin.php?page=' . ( OYS_Hub::can_manage() ? 'oys-schedule' : 'oys-teach' ) . '&session=' . (int) $s->id ),
+			'recs'    => $live && ! OYS_Live::is_test( $s ) ? count( OYS_Live::watchable( OYS_Live::row( $s->id ) ) ) : 0,
 			'people'  => $people,
 			'tally'   => $tally,
 			'waitlist' => count( OYS_Bookings::waitlist( $s->id ) ),
@@ -452,6 +453,106 @@ class OYS_Hub_Classes {
 		exit;
 	}
 
+	/* ---------- Recordings ---------- */
+
+	/**
+	 * Áron, 18 December: „a stúdió hubba tedd bele a felvételeket is, hogy könnyen el lehessen érni” – the recorded live
+	 * classes she may see (the studio: all; a teacher: her own), newest first, with what she can do with each part: play
+	 * it here, save it, send it to the Drive; and how long the participants can still watch it, when the server deletes
+	 * it. Test rooms are left out. $days: only classes that ended in the last so many days (the Today page); $only: one
+	 * class (its sheet).
+	 */
+	public static function recordings( $limit = 60, $days = 0, $only = 0 ) {
+		global $wpdb;
+		$items = array();
+		if ( ! class_exists( 'OYS_Live' ) ) {
+			return array( 'items' => $items );
+		}
+		$watch = max( 0, (int) OYS_Settings::get( 'live_replay_days' ) );
+		$keep  = max( 1, (int) OYS_Settings::get( 'live_keep_days' ) );
+		$drive = class_exists( 'OYS_Drive' ) && OYS_Drive::connected();
+		$who   = array( 'owner' => true, 'booking' => null );
+		$rows  = $only
+			? $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . OYS_Live::table() . ' WHERE session_id = %d', (int) $only ) )
+			: $wpdb->get_results( $wpdb->prepare( 'SELECT l.* FROM ' . OYS_Live::table() . ' l JOIN ' . OYS_Install::table( 'sessions' ) . ' s ON s.id = l.session_id WHERE l.recordings LIKE %s AND s.ends_at >= %s ORDER BY s.starts_at DESC LIMIT 300', '%finished%', oys_utc_plus( -( $days ?: $keep + 1 ) * DAY_IN_SECONDS ) ) );
+		foreach ( (array) $rows as $row ) {
+			$s = OYS_Schedule::get( (int) $row->session_id );
+			if ( ! $s || OYS_Live::is_test( $s ) || ! OYS_Hub::can_session( $s ) ) {
+				continue;
+			}
+			$recs = OYS_Live::watchable( $row );
+			if ( ! $recs ) {
+				continue;
+			}
+			$end   = oys_ts( $s->ends_at );
+			$parts = array();
+			foreach ( $recs as $r ) {
+				$parts[] = array(
+					'id'        => (string) $r['id'],
+					'minutes'   => (int) $r['minutes'],
+					'size'      => size_format( (int) ( $r['bytes'] ?? 0 ) ),
+					'play'      => OYS_Live::pub_url( $r ) ?: OYS_Live::replay_url( $s->id, $r['id'], $who ),
+					'mime'      => (string) $r['mime'],
+					'codecs'    => (string) ( $r['codecs'] ?? '' ),
+					'download'  => OYS_Live::replay_url( $s->id, $r['id'], $who, true ),
+					'drive'     => (string) ( $r['drive'] ?? '' ),
+					'driveLink' => 'done' === ( $r['drive'] ?? '' ) ? (string) ( $r['drive_link'] ?? '' ) : '',
+				);
+			}
+			$items[] = array(
+				'id'      => (int) $s->id,
+				'title'   => oys_session_title( $s ),
+				'when'    => oys_date( $s->starts_at, 'l, F j' ) . ' · ' . oys_time( $s->starts_at ),
+				'date'    => oys_date( $s->starts_at, 'M j' ),
+				'minutes' => array_sum( array_map( fn( $p ) => $p['minutes'], $parts ) ),
+				'parts'   => $parts,
+				'booked'  => count( OYS_Bookings::for_session( $s->id, OYS_Live::SEEN ) ),
+				// the participants can watch it until …; the server deletes it on … (the Drive copy stays)
+				'open'    => $watch && time() <= $end + $watch * DAY_IN_SECONDS,
+				'until'   => $watch ? rtrim( oys_date( gmdate( 'Y-m-d H:i:s', $end + $watch * DAY_IN_SECONDS ), 'M j' ), '.' ) : '',
+				'gone'    => rtrim( oys_date( gmdate( 'Y-m-d H:i:s', $end + $keep * DAY_IN_SECONDS ), 'M j' ), '.' ),
+				'page'    => OYS_Live::url( $s->id ),
+				'canDrive' => $drive,
+				'_start'  => oys_ts( $s->starts_at ),
+			);
+		}
+		usort( $items, fn( $a, $b ) => $b['_start'] <=> $a['_start'] );
+		$items = array_map(
+			function ( $i ) {
+				unset( $i['_start'] );
+				return $i;
+			},
+			array_slice( $items, 0, max( 1, (int) $limit ) )
+		);
+		return array( 'items' => $items, 'canDrive' => $drive, 'watchDays' => $watch, 'keepDays' => $keep );
+	}
+
+	public static function rest_recordings( WP_REST_Request $req ) {
+		$only = absint( $req->get_param( 'class' ) );
+		if ( $only ) {
+			$s = OYS_Schedule::get( $only );
+			if ( ! $s || ! OYS_Hub::can_session( $s ) ) {
+				return new WP_Error( 'oys_hub', __( 'This class is not yours.', 'olivia-studio' ), array( 'status' => 404 ) );
+			}
+		}
+		return rest_ensure_response( self::recordings( 60, 0, $only ) );
+	}
+
+	/** „Save to the Drive” from the Hub (the same queue as the button in the live room). */
+	public static function rest_rec_drive( WP_REST_Request $req ) {
+		$s = self::session_req( $req );
+		if ( is_wp_error( $s ) ) {
+			return $s;
+		}
+		if ( ! class_exists( 'OYS_Drive' ) || ! OYS_Drive::connected() ) {
+			return new WP_Error( 'oys_hub', __( 'Google Drive is not connected yet: Studio → Settings → Live online classes.', 'olivia-studio' ), array( 'status' => 409 ) );
+		}
+		if ( ! OYS_Drive::queue( $s->id, sanitize_key( (string) $req['rec'] ) ) ) {
+			return new WP_Error( 'oys_hub', __( 'This recording is not ready yet, or it is on the Drive already.', 'olivia-studio' ), array( 'status' => 409 ) );
+		}
+		return rest_ensure_response( self::recordings( 1, 0, $s->id ) );
+	}
+
 	/* ---------- REST (oys/v1/hub/…) ---------- */
 
 	public static function routes() {
@@ -464,6 +565,8 @@ class OYS_Hub_Classes {
 		register_rest_route( $ns, '/hub/class/(?P<id>\d+)/add', array( 'methods' => 'POST', 'permission_callback' => $can, 'callback' => array( __CLASS__, 'rest_add' ) ) );
 		register_rest_route( $ns, '/hub/class/(?P<id>\d+)/cancel', array( 'methods' => 'POST', 'permission_callback' => $can, 'callback' => array( __CLASS__, 'rest_cancel' ) ) );
 		register_rest_route( $ns, '/hub/class/(?P<id>\d+)/collect', array( 'methods' => 'POST', 'permission_callback' => $can, 'callback' => array( __CLASS__, 'rest_collect' ) ) );
+		register_rest_route( $ns, '/hub/recordings', array( 'methods' => 'GET', 'permission_callback' => $can, 'callback' => array( __CLASS__, 'rest_recordings' ) ) );
+		register_rest_route( $ns, '/hub/recordings/(?P<id>\d+)/(?P<rec>[a-z0-9]+)/drive', array( 'methods' => 'POST', 'permission_callback' => $can, 'callback' => array( __CLASS__, 'rest_rec_drive' ) ) );
 		register_rest_route( $ns, '/hub/reports', array( 'methods' => 'GET', 'permission_callback' => $manage, 'callback' => fn( WP_REST_Request $r ) => self::report( (string) $r->get_param( 'month' ) ) ) );
 	}
 

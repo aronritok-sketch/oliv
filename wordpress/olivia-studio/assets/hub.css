@@ -694,3 +694,50 @@ html.oys-app body.oys-hub-screen #wpcontent { margin-left: 0 !important; }
 .hub-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--hub-magenta); }
 .hub-btn--danger { background: var(--hub-magenta); border-color: var(--hub-magenta); color: #fff; }
 .hub-btn--danger:hover { filter: brightness(.95); color: #fff; }
+
+/* Sheets and side cards (Áron, 18 December: „nem tudok felgörgetni és ki x-elni, ha legörgettem”): the title and the X
+   stay on top while the list scrolls under them, the box always fits what is visible (dvh: the iPhone toolbars), and a
+   wheel or a swipe never scrolls the page behind a sheet. */
+.hub-sheet { padding-top: 10vh; padding-top: 10dvh; overscroll-behavior: contain; }
+.hub-sheet, .hub-sheet *, .hub-sheet *::before, .hub-sheet *::after { box-sizing: border-box; }
+.hub-sheet__box { max-height: 80vh; max-height: 80dvh; padding-top: 0; overscroll-behavior: contain; }
+.hub-sheet__box > header { position: sticky; top: 0; z-index: 3; padding-top: 16px; background: #fff; transition: box-shadow .2s; }
+.hub-sheet__box.is-scrolled > header { box-shadow: 0 12px 14px -14px rgba(0, 46, 44, .45); }
+.hub-sheet__box--wide { max-height: 92vh; max-height: 92dvh; }
+.hub-sheet__box--wide > header.hub-sheet__head { margin: 0 -16px; padding: 16px 16px 8px !important; }
+.hub-sheet--class { padding-top: 0; }
+@media (min-width: 700px) {
+	.hub-sheet--class { padding-top: 6vh; padding-top: 6dvh; }
+	.hub-sheet__box--wide { max-height: 86vh; max-height: 86dvh; }
+}
+.hub-ctx__close { position: sticky; top: 0; z-index: 3; background: #fff; box-shadow: 0 0 0 4px #fff; }
+@media (max-width: 899px) {
+	body.oys-hub-screen .hub-ctx__close { top: env(safe-area-inset-top, 0px); }
+}
+
+/* Recordings (Áron, 18 December: „a stúdió hubba tedd bele a felvételeket is, hogy könnyen el lehessen érni”):
+   a tab on the computer, a tile under More on the phone, a block on Today, a button on the class's sheet. */
+.hub-recs { padding: 28px clamp(16px, 4vw, 48px) 48px; }
+.hub-recs__help { max-width: 640px; margin: -10px 0 18px; }
+.hub-recs__list { display: grid; gap: 10px; max-width: 760px; margin: 0; padding: 0; list-style: none; }
+.hub-rec { margin: 0; }
+.hub-rec__btn { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 1.5px solid var(--hub-line); border-radius: var(--hub-r); background: #fff; color: var(--hub-ink); font: inherit; text-align: left; cursor: pointer; }
+.hub-rec__btn:hover { border-color: var(--hub-forest); }
+.hub-rec__icon { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: var(--hub-forest); color: #fff; }
+.hub-rec__icon .hub-i { width: 22px; height: 22px; margin-left: 2px; }
+.hub-rec__main { display: grid; gap: 3px; min-width: 0; }
+.hub-rec__main b { font-size: 15.5px; color: var(--hub-forest); }
+.hub-rec__main small { font-size: 12.5px; line-height: 1.45; color: var(--hub-muted); }
+.hub-rec__state.is-open { color: var(--hub-forest); font-weight: 600; }
+.hub-sheet--play { align-items: end; padding: 0; }
+@media (min-width: 700px) { .hub-sheet--play { align-items: start; padding: 6vh 16px 16px; padding-top: 6dvh; } }
+.hub-player { margin: 4px 0 12px; }
+.hub-player video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; }
+.hub-player__err { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #fdeef2; color: var(--hub-ink); font-size: 13.5px; }
+.hub-rec__parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.hub-rec__acts { margin: 0 0 10px; align-items: center; }
+.hub-rec__acts small { font-weight: 500; opacity: .75; }
+@media (max-width: 899px) {
+	.hub-recs { padding: 16px 16px 32px; }
+	.hub-nav__tab--recordings { display: none; }
+}

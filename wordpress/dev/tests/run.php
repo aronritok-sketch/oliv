@@ -3294,6 +3294,90 @@ test( 'live: the recording – only the teacher records, pieces in order, the pa
 	}
 } );
 
+/** A finished recording of a class that is moved $days_ago into the past (the live tests' REST, as the studio). */
+function hub_recorded_class( $days_ago, $args = array() ) {
+	$s = make_session( array_merge( array( 'format' => 'online', 'in_hours' => 0.1 ), $args ) );
+	list( , $d ) = live_owner_req( 'POST', '/live/' . $s->id . '/rec', array( 'mime' => 'video/mp4' ) );
+	live_owner_req( 'POST', '/live/' . $s->id . '/rec/' . $d['id'] . '/chunk', array( 'seq' => 0 ), 'MP4DATA' );
+	live_owner_req( 'POST', '/live/' . $s->id . '/rec/' . $d['id'] . '/stop', array( 'seconds' => 75 * 60 ) );
+	$end = time() - (int) round( $days_ago * DAY_IN_SECONDS );
+	OYS_Schedule::save( array( 'starts_at' => gmdate( 'Y-m-d H:i:s', $end - 90 * MINUTE_IN_SECONDS ), 'ends_at' => gmdate( 'Y-m-d H:i:s', $end ) ), $s->id );
+	return array( OYS_Schedule::get( $s->id ), $d['id'] );
+}
+
+test( 'hub: the recordings – newest first, play and save, the participants\' days, test rooms out, a teacher sees her own', function () {
+	global $wpdb;
+	live_on();
+	$files = array();
+	try {
+		// Áron, 18 December: „a stúdió hubba tedd bele a felvételeket is, hogy könnyen el lehessen érni”
+		list( $old, $old_rec ) = hub_recorded_class( 10 );
+		list( $new, $new_rec ) = hub_recorded_class( 1 );
+		list( $test ) = hub_recorded_class( 1 );
+		$wpdb->update( OYS_Install::table( 'sessions' ), array( 'kind' => 'test' ), array( 'id' => $test->id ) );
+		OYS_Bookings::book_manual( make_user(), $new, 'comp', false, true );
+		foreach ( array( $old, $new, $test ) as $x ) {
+			foreach ( OYS_Live::recordings( OYS_Live::row( $x->id ) ) as $r ) {
+				$files[] = OYS_Live::rec_dir() . '/' . $r['file'];
+			}
+		}
+		wp_set_current_user( get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] );
+		$r   = OYS_Hub_Classes::recordings( 1000 ); // the test site keeps the UI tests' recorded classes too
+		$ids = array_map( fn( $i ) => $i['id'], $r['items'] );
+		ok( in_array( (int) $new->id, $ids, true ) && in_array( (int) $old->id, $ids, true ), 'the recorded classes are listed' );
+		ok( array_search( (int) $new->id, $ids, true ) < array_search( (int) $old->id, $ids, true ), 'newest first' );
+		ok( ! in_array( (int) $test->id, $ids, true ), 'the test room is not listed' );
+		$n = array_values( array_filter( $r['items'], fn( $i ) => $i['id'] === (int) $new->id ) )[0];
+		$o = array_values( array_filter( $r['items'], fn( $i ) => $i['id'] === (int) $old->id ) )[0];
+		eq( 75, $n['minutes'], 'its length' );
+		eq( 1, $n['booked'], 'how many booked it' );
+		ok( $n['open'] && ! $o['open'], 'the participants can watch it for 7 days, then no more' );
+		ok( '' !== $n['until'] && '' !== $n['gone'], 'until when they can watch it, when it is deleted' );
+		$part = $n['parts'][0];
+		eq( $new_rec, $part['id'], 'the part' );
+		parse_str( (string) parse_url( $part['play'], PHP_URL_QUERY ), $q );
+		ok( (int) $q['oys_replay'] === (int) $new->id && $q['rec'] === $new_rec && empty( $q['dl'] ), 'played from the teacher\'s own address' );
+		parse_str( (string) parse_url( $part['download'], PHP_URL_QUERY ), $q );
+		ok( '1' === (string) ( $q['dl'] ?? '' ), 'saved with the download address' );
+		ok( false === $r['canDrive'] && false === $n['canDrive'], 'no Drive button while the Drive is not connected' );
+		eq( OYS_Live::url( $new->id ), $n['page'], 'the class page (memo)' );
+		$recent = array_map( fn( $i ) => $i['id'], OYS_Hub_Classes::recordings( 50, 3 )['items'] );
+		ok( in_array( (int) $new->id, $recent, true ) && ! in_array( (int) $old->id, $recent, true ), 'on Today: only the last 3 days' );
+		ok( count( OYS_Hub_Classes::recordings( 2, 3 )['items'] ) <= 2, '… at most two' );
+		eq( 1, OYS_Hub_Classes::sheet( $new )['recs'], 'the class sheet knows it has a recording' );
+		eq( 0, OYS_Hub_Classes::sheet( make_session( array( 'format' => 'online' ) ) )['recs'], '… and when it has none' );
+
+		// REST: the list, one class, the Drive refused while not connected
+		$res = rest_do_request( new WP_REST_Request( 'GET', '/oys/v1/hub/recordings' ) );
+		ok( 200 === $res->get_status() && count( $res->get_data()['items'] ) >= 2, 'GET hub/recordings' );
+		$req = new WP_REST_Request( 'GET', '/oys/v1/hub/recordings' );
+		$req->set_query_params( array( 'class' => $old->id ) );
+		eq( array( (int) $old->id ), array_map( fn( $i ) => $i['id'], rest_do_request( $req )->get_data()['items'] ), 'one class (its sheet)' );
+		$res = rest_do_request( new WP_REST_Request( 'POST', '/oys/v1/hub/recordings/' . $new->id . '/' . $new_rec . '/drive' ) );
+		eq( 409, $res->get_status(), 'to the Drive: not connected yet' );
+
+		// a teacher sees her own classes' recordings only
+		$t   = make_teacher();
+		$uid = OYS_Teachers::give_access( $t->id );
+		$wpdb->update( OYS_Install::table( 'sessions' ), array( 'teacher_id' => $t->id ), array( 'id' => $old->id ) );
+		wp_set_current_user( $uid );
+		eq( array( (int) $old->id ), array_map( fn( $i ) => $i['id'], OYS_Hub_Classes::recordings()['items'] ), 'the teacher: only her own class' );
+		$req = new WP_REST_Request( 'GET', '/oys/v1/hub/recordings' );
+		$req->set_query_params( array( 'class' => $new->id ) );
+		eq( 404, rest_do_request( $req )->get_status(), 'another teacher\'s class: not hers' );
+		wp_set_current_user( 0 );
+		eq( 401, rest_do_request( new WP_REST_Request( 'GET', '/oys/v1/hub/recordings' ) )->get_status(), 'logged out: no' );
+	} finally {
+		wp_set_current_user( 0 );
+		foreach ( $files as $f ) {
+			if ( is_file( $f ) ) {
+				wp_delete_file( $f );
+			}
+		}
+		live_off();
+	}
+} );
+
 test( 'live: the class chat stays after class, people remove their own messages', function () {
 	live_on();
 	try {

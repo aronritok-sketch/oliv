@@ -289,6 +289,33 @@ class OYS_Hub_Admin {
 			'autoLive'        => __( 'If you don\'t mark them, %d hours after the class whoever was in the live room is marked as here, the others as not come.', 'olivia-studio' ),
 			'autoPlain'       => __( 'If you don\'t mark them, %d hours after the class everyone booked is marked as here.', 'olivia-studio' ),
 			'fullRoster'      => __( 'Full roster', 'olivia-studio' ),
+			// the recordings (Áron, 18 December: „a stúdió hubba tedd bele a felvételeket is”)
+			'recordings'      => __( 'Recordings', 'olivia-studio' ),
+			'recSub'          => __( 'The recorded live classes', 'olivia-studio' ),
+			'recNew'          => __( 'New recordings', 'olivia-studio' ),
+			'recAll'          => __( 'All recordings', 'olivia-studio' ),
+			'recNone'         => __( 'No recordings yet. When you record a live class, it is here.', 'olivia-studio' ),
+			/* translators: 1: days the participants can watch it, 2: days it stays on the server */
+			'recHelp'         => __( 'The participants can watch a recording for %1$d days after the class; it is deleted from the server after %2$d days (a copy on the Drive stays).', 'olivia-studio' ),
+			/* translators: %d: minutes */
+			'recMin'          => __( '%d min', 'olivia-studio' ),
+			/* translators: %d: people */
+			'recBooked'       => __( '%d people booked', 'olivia-studio' ),
+			/* translators: %s: date */
+			'recOpen'         => __( 'The participants can watch it until %s', 'olivia-studio' ),
+			'recClosed'       => __( 'The participants can no longer watch it', 'olivia-studio' ),
+			/* translators: %s: date */
+			'recGone'         => __( 'deleted from the server on %s', 'olivia-studio' ),
+			/* translators: %d: number of the part */
+			'recPart'         => __( 'Part %d', 'olivia-studio' ),
+			'recPlayClass'    => __( 'Play the recording', 'olivia-studio' ),
+			'recPage'         => __( 'The class page and memo', 'olivia-studio' ),
+			'recSave'         => __( 'Save to my computer', 'olivia-studio' ),
+			'recDrive'        => __( 'Save to the Drive', 'olivia-studio' ),
+			'recDriveAgain'   => __( 'Save to the Drive again', 'olivia-studio' ),
+			'recDriveOpen'    => __( 'On the Drive: open', 'olivia-studio' ),
+			'recDriveGoing'   => __( 'Going to the Drive…', 'olivia-studio' ),
+			'recBad'          => __( 'This device can\'t play this recording. Watch it on a computer (Chrome), or save it with „Save to my computer” and open it from there.', 'olivia-studio' ),
 			'firstClass'      => __( 'First class', 'olivia-studio' ),
 			'heldTitle'       => __( 'From Motibro (not bookable online)', 'olivia-studio' ),
 			/* translators: 1: sessions, 2: their value */

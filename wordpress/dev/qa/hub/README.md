@@ -1,0 +1,40 @@
+# A Stúdió hub ablakai és felvételei – böngészős próbák
+
+Áron, 2026-12-18:
+- „nem tudok felgörgetni és ki x-elni, ha legörgettem”;
+- „a stúdió hubba tedd bele a felvételeket is, hogy könnyen el lehessen érni”.
+
+A próbák a helyi bemutató oldalon futnak (8095-ös port; `dev/sales/seed.php` adataival, belépés: olivia). Élő oldalra
+soha.
+
+| Fájl | Mit néz |
+|---|---|
+| `sheets.js` | az óra névsora és az új üzenet ablaka |
+| `card.js` | a vendégkártya a beszélgetés mellett |
+| `recordings.js` | a felvételek |
+| `calendar-dialog.js` | a naptár kis ablaka |
+
+A `sheets.js` minden méretben nézi:
+- lefelé görgetve az X látszik és kattintható;
+- a háttér nem mozdul;
+- a sötét részen görgetve a lista megy vissza;
+- az X bezár.
+
+A `card.js` nézi, hogy a kártya végére görgetve is látszik az X.
+
+A `recordings.js` nézi:
+- gépen a fül, telefonon a „Több” csempe;
+- a lista és a lejátszó;
+- a „Mentés a gépemre” és a cím, ami a videót adja;
+- a „Ma” oldal blokkját;
+- az óra ablakának gombját;
+- a bezárást Esc-re.
+
+A `calendar-dialog.js` nézi, hogy kis ablakban is belefér a cím és a gombok, és hogy a „Megtartom” semmit nem mond le.
+
+```
+node sheets.js chromium <képek> ; PLAYWRIGHT_BROWSERS_PATH=<webkit> node sheets.js webkit <képek>
+node card.js chromium <képek>
+node recordings.js chromium <képek>
+node calendar-dialog.js chromium oys-calendar <képek>
+```

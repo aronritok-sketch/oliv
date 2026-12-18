@@ -34,6 +34,8 @@
 		plus: '<path d="M12 5v14M5 12h14"/>',
 		search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
 		x: '<path d="M6 6l12 12M18 6 6 18"/>',
+		play: '<path d="M8.5 5.5v13l10-6.5z"/>',
+		down: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
 		video: '<rect x="3.5" y="6.5" width="12" height="11" rx="2"/><path d="m15.5 10.5 5-3v9l-5-3z"/>',
 		list: '<path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/>',
 		star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>',
@@ -114,6 +116,39 @@
 		}
 	};
 
+	/* A sheet (Áron, 18 December: „nem tudok felgörgetni és ki x-elni, ha legörgettem”): a wheel over the dimmed part
+	   scrolls the list, a list at its end never hands the wheel on to the page behind, and the header – the title and
+	   the X, sticky in hub.css – gets a shadow once the list scrolls under it. */
+	const sheetUp = ( el ) => {
+		el.addEventListener( 'wheel', ( e ) => {
+			const box = $( '.hub-sheet__box', el );
+			const dy = e.deltaY * ( 1 === e.deltaMode ? 32 : 1 );
+			if ( ! box || ! dy ) {
+				return;
+			}
+			if ( ! box.contains( e.target ) ) {
+				e.preventDefault();
+				box.scrollTop += 2 === e.deltaMode ? Math.sign( dy ) * box.clientHeight : dy;
+				return;
+			}
+			const top = box.scrollTop <= 0;
+			const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 1;
+			if ( ( dy < 0 && top ) || ( dy > 0 && end ) ) {
+				e.preventDefault();
+			}
+		}, { passive: false } );
+		el.addEventListener( 'touchmove', ( e ) => {
+			if ( e.target === el ) {
+				e.preventDefault();
+			}
+		}, { passive: false } );
+		el.addEventListener( 'scroll', ( e ) => {
+			if ( e.target.classList && e.target.classList.contains( 'hub-sheet__box' ) ) {
+				e.target.classList.toggle( 'is-scrolled', e.target.scrollTop > 2 );
+			}
+		}, true );
+	};
+
 	/* ---------- shell ---------- */
 	function shell() {
 		const tabs = [
@@ -121,12 +156,13 @@
 			[ 'inbox', 'chat', T.inbox ],
 		].concat( B.manage ? [ [ 'alerts', 'bell', T.alerts ] ] : [] ).concat( [
 			[ 'calendar', 'calendar', T.calendar ],
+			[ 'recordings', 'play', T.recordings ],
 			[ 'more', 'grid', T.more ],
 		] );
 		root.innerHTML =
 			'<nav class="hub-nav" aria-label="Hub">' +
 			'<div class="hub-nav__brand"><span class="hub-nav__logo">' + icon( 'heart' ) + '</span><b>' + esc( T.hub ) + '</b></div>' +
-			tabs.map( ( t ) => '<button type="button" class="hub-nav__tab" data-view="' + t[ 0 ] + '">' + icon( t[ 1 ] ) + '<span>' + esc( t[ 2 ] ) + '</span>' + ( 'inbox' === t[ 0 ] ? '<i class="hub-badge" data-badge hidden></i>' : '' ) + ( 'alerts' === t[ 0 ] ? '<i class="hub-badge" data-badge-act hidden></i>' : '' ) + '</button>' ).join( '' ) +
+			tabs.map( ( t ) => '<button type="button" class="hub-nav__tab hub-nav__tab--' + t[ 0 ] + '" data-view="' + t[ 0 ] + '">' + icon( t[ 1 ] ) + '<span>' + esc( t[ 2 ] ) + '</span>' + ( 'inbox' === t[ 0 ] ? '<i class="hub-badge" data-badge hidden></i>' : '' ) + ( 'alerts' === t[ 0 ] ? '<i class="hub-badge" data-badge-act hidden></i>' : '' ) + '</button>' ).join( '' ) +
 			'<button type="button" class="hub-nav__tab hub-nav__tab--settings" data-view="settings">' + icon( 'gear' ) + '<span>' + esc( T.settings ) + '</span></button>' +
 			'</nav>' +
 			'<main class="hub-main">' +
@@ -142,6 +178,7 @@
 			'<section class="hub-view hub-alerts" data-panel="alerts"></section>' +
 			'<section class="hub-view hub-week" data-panel="calendar"></section>' +
 			'<section class="hub-view hub-reports" data-panel="reports"></section>' +
+			'<section class="hub-view hub-recs" data-panel="recordings"></section>' +
 			'<section class="hub-view hub-more" data-panel="more"></section>' +
 			'<section class="hub-view hub-settings" data-panel="settings"></section>' +
 			'</main>';
@@ -177,6 +214,8 @@
 			loadWeek( S.week || '' );
 		} else if ( 'reports' === view ) {
 			loadReports( S.month || '' );
+		} else if ( 'recordings' === view ) {
+			loadRecs();
 		} else if ( 'more' === view ) {
 			renderMore();
 		} else if ( 'settings' === view ) {
@@ -316,6 +355,11 @@
 			// Áron: „óra után nagyon egyszerűen … ki jött, ki nem jött el”
 			h += '<section class="hub-block"><h2 class="hub-h">' + esc( T.afterClass ) + '</h2><div class="hub-tomark">' + d.tomark.map( ( c ) => '<button type="button" class="hub-tomark__item" data-sheet="' + c.id + '">' + icon( 'check' ) + '<span><b>' + esc( c.title ) + '</b><small>' + esc( c.day + ' ' + c.time ) + ' · ' + esc( fmt( T.toMark, c.open ) ) + '</small></span>' + icon( 'back' ) + '</button>' ).join( '' ) + '</div></section>';
 		}
+		if ( d.recs && d.recs.length ) {
+			// Áron, 18 December: „a stúdió hubba tedd bele a felvételeket is, hogy könnyen el lehessen érni”
+			h += '<section class="hub-block"><h2 class="hub-h">' + esc( T.recNew ) + '</h2><ul class="hub-recs__list">' + d.recs.map( recRow ).join( '' ) + '</ul>' +
+				'<p class="hub-more"><button type="button" class="hub-link-btn" data-goview="recordings">' + esc( T.recAll ) + ' →</button></p></section>';
+		}
 		h += '<section class="hub-block"><h2 class="hub-h">' + esc( T.nextClasses ) + '</h2>';
 		if ( ! d.classes.length ) {
 			h += '<p class="hub-muted">' + esc( T.noClasses ) + '</p>';
@@ -345,6 +389,7 @@
 		$$( '[data-person]', p ).forEach( ( b ) => b.addEventListener( 'click', () => startWith( parseInt( b.dataset.person, 10 ) ) ) );
 		$$( '[data-sheet]', p ).forEach( ( b ) => b.addEventListener( 'click', () => openSheet( parseInt( b.dataset.sheet, 10 ) ) ) );
 		$$( '[data-goview]', p ).forEach( ( b ) => b.addEventListener( 'click', () => go( b.dataset.goview ) ) );
+		$$( '[data-rec]', p ).forEach( ( b ) => b.addEventListener( 'click', () => playRec( d.recs[ parseInt( b.dataset.rec, 10 ) ] ) ) );
 	}
 
 	/* ---------- The week (Áron: „heti nézetes naptár is legyen”) ---------- */
@@ -393,6 +438,7 @@
 			el.setAttribute( 'role', 'dialog' );
 			el.setAttribute( 'aria-modal', 'true' );
 			root.appendChild( el );
+			sheetUp( el );
 		}
 		el.innerHTML = '<div class="hub-sheet__box"><p class="hub__loading">' + esc( T.loading ) + '</p></div>';
 		try {
@@ -440,6 +486,9 @@
 				'</div>' : '' ) +
 				'</li>';
 		};
+		// a refill (a cancel, a cash payment, someone added) keeps the list where she was, the header stays on top
+		const was = $( '.hub-sheet__box', el );
+		const keep = was ? was.scrollTop : 0;
 		requestAnimationFrame( () => nudge( $( '.hub-sheet__box', el ) ) );
 		el.innerHTML = '<div class="hub-sheet__box hub-sheet__box--wide">' +
 			'<header class="hub-sheet__head"><div><h2>' + esc( d.title ) + '</h2><p class="hub-muted">' + esc( d.when ) + '</p></div><button type="button" class="hub-btn hub-btn--icon" data-close aria-label="' + esc( T.close ) + '">' + icon( 'x' ) + '</button></header>' +
@@ -447,8 +496,11 @@
 			( d.people.length ? '<ul class="hub-atts">' + d.people.map( row ).join( '' ) + '</ul>' : '<p class="hub-muted">' + esc( T.nobody ) + '</p>' ) +
 			( d.people.length && d.canCancel ? '<p class="hub-muted hub-small">' + esc( T.cancelHelp ) + '</p>' : '' ) +
 			( d.canAdd ? '<details class="hub-addp"><summary class="hub-btn hub-btn--ghost">' + icon( 'plus' ) + esc( T.addPerson ) + '</summary><p class="hub-muted hub-small">' + esc( T.addHelp ) + '</p><label class="hub-search">' + icon( 'search' ) + '<input type="search" placeholder="' + esc( T.findCustomer ) + '" data-addfind aria-label="' + esc( T.addPerson ) + '"></label><ul class="hub-found" data-addfound></ul></details>' : '' ) +
-			'<p class="hub-row hub-sheet__links">' + ( d.live ? '<a class="hub-btn" href="' + esc( d.live ) + '" target="_blank" rel="noopener">' + icon( 'video' ) + esc( T.room ) + '</a><button type="button" class="hub-btn" data-chat="' + d.id + '">' + icon( 'chat' ) + esc( T.chat ) + '</button>' : '' ) +
+			'<p class="hub-row hub-sheet__links">' + ( d.recs ? '<button type="button" class="hub-btn hub-btn--primary" data-recplay="' + d.id + '">' + icon( 'play' ) + esc( T.recPlayClass ) + '</button>' : '' ) + ( d.live ? '<a class="hub-btn" href="' + esc( d.live ) + '" target="_blank" rel="noopener">' + icon( 'video' ) + esc( T.room ) + '</a><button type="button" class="hub-btn" data-chat="' + d.id + '">' + icon( 'chat' ) + esc( T.chat ) + '</button>' : '' ) +
 			'<a class="hub-btn hub-btn--ghost" href="' + esc( d.roster ) + '">' + icon( 'list' ) + esc( T.fullRoster ) + '</a></p></div>';
+		if ( keep ) {
+			$( '.hub-sheet__box', el ).scrollTop = keep;
+		}
 		const send = async ( path, json ) => {
 			try {
 				renderSheet( await api( 'class/' + d.id + '/' + path, { method: 'POST', json } ) );
@@ -524,12 +576,139 @@
 			el.remove();
 			openItem( 'c' + b.dataset.chat );
 		} ) );
+		$$( '[data-recplay]', el ).forEach( ( b ) => b.addEventListener( 'click', async () => {
+			b.disabled = true;
+			try {
+				const r = await api( 'recordings?class=' + b.dataset.recplay );
+				if ( r.items && r.items.length ) {
+					el.remove();
+					playRec( r.items[ 0 ] );
+				} else {
+					b.disabled = false;
+					toast( T.recNone, true );
+				}
+			} catch ( e ) {
+				b.disabled = false;
+				toast( e.message, true );
+			}
+		} ) );
 		$( '[data-close]', el ).addEventListener( 'click', closeSheet );
 		el.addEventListener( 'click', ( e ) => {
 			if ( e.target === el ) {
 				closeSheet();
 			}
 		} );
+	}
+
+	/* ---------- Recordings (Áron, 18 December: „a stúdió hubba tedd bele a felvételeket is, hogy könnyen el lehessen
+	   érni”): the recorded live classes, newest first; a tap plays it right here, with save, Drive and the class page ---------- */
+	const recState = ( r ) => ( r.open ? fmt( T.recOpen, r.until ) : T.recClosed ) + ' · ' + fmt( T.recGone, r.gone );
+	function recRow( r, i ) {
+		return '<li class="hub-rec"><button type="button" class="hub-rec__btn" data-rec="' + i + '">' +
+			'<span class="hub-rec__icon">' + icon( 'play' ) + '</span>' +
+			'<span class="hub-rec__main"><b>' + esc( r.title ) + '</b><small>' + esc( r.when ) + ' · ' + esc( fmt( T.recMin, r.minutes ) ) + ( r.booked ? ' · ' + esc( fmt( T.recBooked, r.booked ) ) : '' ) + '</small>' +
+			'<small class="hub-rec__state' + ( r.open ? ' is-open' : '' ) + '">' + esc( recState( r ) ) + '</small></span></button></li>';
+	}
+	async function loadRecs() {
+		const p = $( '[data-panel="recordings"]' );
+		p.innerHTML = '<h1 class="hub-title">' + esc( T.recordings ) + '</h1><p class="hub__loading">' + esc( T.loading ) + '</p>';
+		try {
+			const r = await api( 'recordings' );
+			S.recs = r.items || [];
+			p.innerHTML = '<h1 class="hub-title">' + esc( T.recordings ) + '</h1>' +
+				'<p class="hub-muted hub-recs__help">' + esc( fmt( T.recHelp, r.watchDays || 0, r.keepDays || 0 ) ) + '</p>' +
+				( S.recs.length ? '<ul class="hub-recs__list">' + S.recs.map( recRow ).join( '' ) + '</ul>' : '<p class="hub-empty">' + esc( T.recNone ) + '</p>' );
+			$$( '[data-rec]', p ).forEach( ( b ) => b.addEventListener( 'click', () => playRec( S.recs[ parseInt( b.dataset.rec, 10 ) ] ) ) );
+		} catch ( e ) {
+			p.innerHTML = '<h1 class="hub-title">' + esc( T.recordings ) + '</h1><p class="hub-muted">' + esc( e.message ) + '</p>';
+		}
+	}
+	function playRec( r ) {
+		if ( ! r ) {
+			return;
+		}
+		const d = document.createElement( 'div' );
+		d.className = 'hub-sheet hub-sheet--play';
+		d.setAttribute( 'role', 'dialog' );
+		d.setAttribute( 'aria-modal', 'true' );
+		d.setAttribute( 'aria-label', r.title );
+		d.innerHTML = '<div class="hub-sheet__box hub-sheet__box--wide">' +
+			'<header class="hub-sheet__head"><div><h2>' + esc( r.title ) + '</h2><p class="hub-muted">' + esc( r.when ) + ' · ' + esc( fmt( T.recMin, r.minutes ) ) + '</p></div><button type="button" class="hub-btn hub-btn--icon" data-close aria-label="' + esc( T.close ) + '">' + icon( 'x' ) + '</button></header>' +
+			'<div class="hub-player" data-player></div>' +
+			( r.parts.length > 1 ? '<div class="hub-chips hub-rec__parts" role="tablist">' + r.parts.map( ( x, i ) => '<button type="button" role="tab" class="hub-chip" data-part="' + i + '">' + esc( fmt( T.recPart, i + 1 ) ) + ' · ' + esc( fmt( T.recMin, x.minutes ) ) + '</button>' ).join( '' ) + '</div>' : '' ) +
+			'<p class="hub-row hub-rec__acts" data-acts></p>' +
+			'<p class="hub-muted hub-small">' + esc( recState( r ) ) + '</p>' +
+			'<p class="hub-row"><a class="hub-btn hub-btn--ghost" href="' + esc( r.page ) + '" target="_blank" rel="noopener">' + icon( 'list' ) + esc( T.recPage ) + '</a></p></div>';
+		root.appendChild( d ); // inside the Hub, like the class's sheet: its sizes and colours
+		sheetUp( d );
+		const close = () => d.remove();
+		$( '[data-close]', d ).addEventListener( 'click', close );
+		d.addEventListener( 'click', ( e ) => {
+			if ( e.target === d ) {
+				close();
+			}
+		} );
+		let at = 0;
+		const acts = () => {
+			const x = r.parts[ at ];
+			let h = '<a class="hub-btn" href="' + esc( x.download ) + '">' + icon( 'down' ) + esc( T.recSave ) + ( x.size ? ' <small>(' + esc( x.size ) + ')</small>' : '' ) + '</a>';
+			if ( 'done' === x.drive && x.driveLink ) {
+				h += '<a class="hub-btn hub-btn--ghost" href="' + esc( x.driveLink ) + '" target="_blank" rel="noopener">' + icon( 'globe' ) + esc( T.recDriveOpen ) + '</a>';
+			} else if ( 'queued' === x.drive || 'uploading' === x.drive ) {
+				h += '<span class="hub-muted hub-small">' + esc( T.recDriveGoing ) + '</span>';
+			} else if ( r.canDrive ) {
+				h += '<button type="button" class="hub-btn hub-btn--ghost" data-drive>' + icon( 'globe' ) + esc( 'error' === x.drive ? T.recDriveAgain : T.recDrive ) + '</button>';
+			}
+			const box = $( '[data-acts]', d );
+			box.innerHTML = h;
+			const b = $( '[data-drive]', box );
+			if ( b ) {
+				b.addEventListener( 'click', async () => {
+					b.disabled = true;
+					try {
+						const res = await api( 'recordings/' + r.id + '/' + x.id + '/drive', { method: 'POST' } );
+						const fresh = ( res.items || [] )[ 0 ];
+						if ( fresh ) {
+							r.parts = fresh.parts;
+						}
+						acts();
+					} catch ( e ) {
+						b.disabled = false;
+						toast( e.message, true );
+					}
+				} );
+			}
+		};
+		const show = ( i ) => {
+			at = i;
+			const x = r.parts[ i ];
+			const box = $( '[data-player]', d );
+			box.innerHTML = '';
+			const v = document.createElement( 'video' );
+			v.controls = true;
+			v.playsInline = true;
+			v.preload = 'metadata';
+			v.setAttribute( 'x-webkit-airplay', 'allow' );
+			v.src = x.play;
+			box.appendChild( v );
+			// this device can't play this recording's format: say so, and what to do (as on the class page)
+			const bad = () => {
+				if ( ! $( '.hub-player__err', box ) ) {
+					box.insertAdjacentHTML( 'beforeend', '<p class="hub-player__err">' + esc( T.recBad ) + '</p>' );
+				}
+			};
+			v.addEventListener( 'error', bad );
+			if ( /vp09|av01/.test( x.codecs ) && v.canPlayType && ! v.canPlayType( 'video/mp4; codecs="' + ( /av01/.test( x.codecs ) ? 'av01.0.05M.08' : 'vp09.00.10.08' ) + '"' ) ) {
+				bad();
+			}
+			$$( '[data-part]', d ).forEach( ( c ) => {
+				c.classList.toggle( 'is-on', parseInt( c.dataset.part, 10 ) === i );
+				c.setAttribute( 'aria-selected', parseInt( c.dataset.part, 10 ) === i ? 'true' : 'false' );
+			} );
+			acts();
+		};
+		$$( '[data-part]', d ).forEach( ( c ) => c.addEventListener( 'click', () => show( parseInt( c.dataset.part, 10 ) ) ) );
+		show( 0 );
 	}
 
 	/* ---------- Reports (Motibro: havi jelenlét/bevétel, toplisták, lemorzsolódók, születésnapok, Excel) ---------- */
@@ -972,6 +1151,7 @@
 		d.innerHTML = '<div class="hub-sheet__box" role="dialog" aria-modal="true" aria-label="' + esc( T.newMsg ) + '"><header><h3>' + esc( T.newMsg ) + '</h3><button type="button" class="hub-btn hub-btn--icon" data-x aria-label="' + esc( T.back ) + '">' + icon( 'x' ) + '</button></header>' +
 			'<label class="hub-search">' + icon( 'search' ) + '<input type="search" placeholder="' + esc( T.findCustomer ) + '" data-find aria-label="' + esc( T.to ) + '"></label><ul class="hub-found" data-found></ul></div>';
 		document.body.appendChild( d );
+		sheetUp( d );
 		const close = () => d.remove();
 		d.addEventListener( 'click', ( e ) => {
 			if ( e.target === d ) {
@@ -1006,6 +1186,7 @@
 	function renderMore() {
 		$( '[data-panel="more"]' ).innerHTML = '<h1 class="hub-title">' + esc( T.more ) + '</h1><div class="hub-tiles">' +
 			'<button type="button" class="hub-tile hub-tile--phone" data-goview="settings">' + icon( 'gear' ) + '<b>' + esc( T.settings ) + '</b></button>' +
+			'<button type="button" class="hub-tile" data-goview="recordings">' + icon( 'play' ) + '<b>' + esc( T.recordings ) + '</b><small>' + esc( T.recSub ) + '</small></button>' +
 			( B.manage ? '<button type="button" class="hub-tile" data-goview="reports">' + icon( 'chart' ) + '<b>' + esc( T.reports ) + '</b><small>' + esc( T.reportsSub ) + '</small></button>' : '' ) +
 			B.links.map( ( l ) => '<a class="hub-tile" href="' + esc( l[ 2 ] ) + '"' + ( 'globe' === l[ 0 ] ? ' target="_blank" rel="noopener"' : '' ) + '>' + icon( l[ 0 ] ) + '<b>' + esc( l[ 1 ] ) + '</b>' + ( l[ 3 ] ? '<small>' + esc( l[ 3 ] ) + '</small>' : '' ) + '</a>' ).join( '' ) +
 			'<a class="hub-tile hub-tile--quiet" href="' + esc( B.logout ) + '">' + icon( 'logout' ) + '<b>' + esc( T.logout ) + '</b></a></div>';
@@ -1306,7 +1487,7 @@
 		openSheet( parseInt( hash.slice( 1 ), 10 ) );
 	} else if ( 'alerts' === hash || ( ! hash && 'alerts' === B.start ) ) {
 		go( B.manage ? 'alerts' : 'today', false );
-	} else if ( [ 'today', 'inbox', 'calendar', 'reports', 'more', 'settings' ].includes( hash ) ) {
+	} else if ( [ 'today', 'inbox', 'calendar', 'recordings', 'reports', 'more', 'settings' ].includes( hash ) ) {
 		go( hash, false );
 	} else {
 		go( 'today', false );
@@ -1326,7 +1507,9 @@
 	window.addEventListener( 'keydown', ( e ) => {
 		if ( 'Escape' === e.key ) {
 			const lb = document.querySelector( '.hub-lightbox, .hub-sheet' );
-			if ( lb ) {
+			if ( lb && lb.classList.contains( 'hub-sheet--class' ) ) {
+				closeSheet();
+			} else if ( lb ) {
 				lb.remove();
 			} else if ( S.info ) {
 				S.info = false;

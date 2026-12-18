@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OY_VERSION', '3.12.100' );
+define( 'OY_VERSION', '3.12.101' );
 
 require_once get_template_directory() . '/inc/edition.php';
 

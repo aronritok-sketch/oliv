@@ -10347,3 +10347,60 @@ msgstr "Miről szólt az óra"
 
 msgid "This device can't play this recording. Watch it on a computer (Chrome), or save it with „Save to my computer” and open it from there."
 msgstr "Ezen az eszközön ez a felvétel nem játszható le. Nézd meg számítógépen (Chrome), vagy mentsd el a gépedre, és onnan nyisd meg."
+
+#: Hub: recordings
+msgid "Recordings"
+msgstr "Felvételek"
+
+#: Hub: recordings
+msgid "The recorded live classes"
+msgstr "Az élő online órák felvételei"
+
+#: Hub: recordings
+msgid "New recordings"
+msgstr "Új felvételek"
+
+#: Hub: recordings
+msgid "All recordings"
+msgstr "Az összes felvétel"
+
+#: Hub: recordings
+msgid "No recordings yet. When you record a live class, it is here."
+msgstr "Még nincs felvétel. Ha felveszel egy élő órát, itt találod."
+
+#: Hub: recordings
+#, php-format
+msgid "The participants can watch a recording for %1$d days after the class; it is deleted from the server after %2$d days (a copy on the Drive stays)."
+msgstr "A résztvevők az óra után %1$d napig nézhetik vissza a felvételt. A szerverről %2$d nap után törlődik (a Drive-on lévő másolat megmarad)."
+
+#: Hub: recordings
+#, php-format
+msgid "%d people booked"
+msgstr "%d foglaló"
+
+#: Hub: recordings
+#, php-format
+msgid "The participants can watch it until %s"
+msgstr "A résztvevők %s-ig nézhetik vissza"
+
+#: Hub: recordings
+msgid "The participants can no longer watch it"
+msgstr "A résztvevők már nem nézhetik"
+
+#: Hub: recordings
+#, php-format
+msgid "deleted from the server on %s"
+msgstr "a szerverről törlődik: %s"
+
+#: Hub: recordings
+#, php-format
+msgid "Part %d"
+msgstr "%d. rész"
+
+#: Hub: recordings
+msgid "Play the recording"
+msgstr "Felvétel lejátszása"
+
+#: Hub: recordings
+msgid "The class page and memo"
+msgstr "Az óra oldala és memója"

@@ -6094,3 +6094,60 @@ msgstr "De qué trató la clase"
 
 msgid "This device can't play this recording. Watch it on a computer (Chrome), or save it with „Save to my computer” and open it from there."
 msgstr "Este dispositivo no puede reproducir esta grabación. Mírala en un ordenador (Chrome), o guárdala en tu equipo y ábrela desde allí."
+
+#: Hub: recordings
+msgid "Recordings"
+msgstr "Grabaciones"
+
+#: Hub: recordings
+msgid "The recorded live classes"
+msgstr "Las clases en directo grabadas"
+
+#: Hub: recordings
+msgid "New recordings"
+msgstr "Grabaciones nuevas"
+
+#: Hub: recordings
+msgid "All recordings"
+msgstr "Todas las grabaciones"
+
+#: Hub: recordings
+msgid "No recordings yet. When you record a live class, it is here."
+msgstr "Aún no hay grabaciones. Cuando grabes una clase en directo, estará aquí."
+
+#: Hub: recordings
+#, php-format
+msgid "The participants can watch a recording for %1$d days after the class; it is deleted from the server after %2$d days (a copy on the Drive stays)."
+msgstr "Los participantes pueden ver una grabación durante %1$d días después de la clase; se borra del servidor a los %2$d días (la copia en Drive se queda)."
+
+#: Hub: recordings
+#, php-format
+msgid "%d people booked"
+msgstr "%d reservas"
+
+#: Hub: recordings
+#, php-format
+msgid "The participants can watch it until %s"
+msgstr "Los participantes pueden verla hasta el %s"
+
+#: Hub: recordings
+msgid "The participants can no longer watch it"
+msgstr "Los participantes ya no pueden verla"
+
+#: Hub: recordings
+#, php-format
+msgid "deleted from the server on %s"
+msgstr "se borra del servidor el %s"
+
+#: Hub: recordings
+#, php-format
+msgid "Part %d"
+msgstr "Parte %d"
+
+#: Hub: recordings
+msgid "Play the recording"
+msgstr "Ver la grabación"
+
+#: Hub: recordings
+msgid "The class page and memo"
+msgstr "La página de la clase y la nota"

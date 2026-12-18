@@ -3096,6 +3096,31 @@
   egyszerű, minimalista képet a témához! Ne Olíviáról legyen rajta kép”. 1080×1350, Anton + Cabin, világos és sötét
   változat: a két szó átlósan, alattuk a jelentésük („kitartó gyakorlás”, „az eredmény elengedése”), köztük pöttyök (a
   napi kis lépések), amelyek egy nyitott körbe (elengedés) futnak.
+- **2026-12-18 – Stúdió hub: az X görgetés után is elérhető, felvételek a hubban (olivia-studio 1.34.35,
+  oliviajoga.online 3.12.101).**
+  - Áron (az óra névsorának képével): „ezeket is javítsd mindenhol! nem tudok felgörgetni és ki x-elni, ha
+    legörgettem”.
+    - Az ablakok fejléce (cím + X) ragadós a görgő dobozban, árnyékot kap, ha a lista alá csúszik. Ez érvényes az óra
+      névsorára, az új üzenet és a lejátszó ablakára, és a vendégkártya X-ére is.
+    - A doboz `dvh`-ban fér a képbe (iPhone-sávok).
+    - A sötét részen a görgő a listát viszi, a lista végén nem adja tovább az oldalnak. Telefonon a háttér nem görög.
+    - A sötét részre kattintás és az Esc bezár. Az óra ablakát az Esc is a rendes módon zárja (a naptár frissül).
+    - Lemondás vagy fizetés után a lista ott marad, ahol volt (`renderSheet` megtartja a görgetést).
+    - A naptár kis ablaka (Lemondod?): a törzs görög, a cím és a gombok látszanak; a mezők nem lógnak ki.
+    - A téma mobilmenüje: az online oldalon a lenti sáv „Menü” gombja zárja be. A menü aljára görgetve is látszik és
+      bezár (WebKit, 320×420).
+  - Áron: „a stúdió hubba tedd bele a felvételeket is, hogy könnyen el lehessen érni”. Hol érhetők el:
+    - gépen „Felvételek” fül;
+    - telefonon a „Több” alatt;
+    - a „Ma” oldalon „Új felvételek” (utolsó 3 nap, legfeljebb 2);
+    - az óra ablakában „Felvétel lejátszása”.
+
+    A lista legújabb elöl: cím, időpont, hossz, foglalók száma, meddig nézhetik a résztvevők, mikor törlődik a
+    szerverről. A lejátszó a hubban nyílik (részek, ha több van). Mellette „Mentés a gépemre” (méret), Drive gomb vagy
+    link, és „Az óra oldala és memója”. Próbaterem nincs benne; az oktató csak a saját óráit látja.
+    - Kód: `OYS_Hub_Classes::recordings()`, `GET hub/recordings[?class=]`, `POST hub/recordings/<óra>/<rész>/drive`.
+  - Próbák: `dev/qa/hub/` (ablakok, vendégkártya, felvételek, naptárablak; Chromium + WebKit, gép + iPhone).
+    - PHP: új teszt a felvételekre (sorrend, napok, próbaterem, oktató, REST).
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
