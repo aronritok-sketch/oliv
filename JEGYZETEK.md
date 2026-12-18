@@ -3077,6 +3077,9 @@
   Vélemények → „Megjelenítés az oldalon”), majd a „A véleményeket olyan vendégek írták, akik már voltak órán.” sorra: „ez
   nem kell ide”. A téma a `do_shortcode_tag` szűrővel veszi ki az online oldalon (a bővítmény nem változott; máshol marad).
   PHP 2387 sikeres, 0 hibás; helyben a főoldalon a vélemény látszik, a sor nem.
+  - Utána: „most még csak 1 vélemény van és így nem néz ki jól, most szedjük le ezt a blokkot. de ha már jóvá van hagyva
+    legalább 3, akkor tedd majd ki!” – a blokk a 3. jóváhagyott véleménytől jelenik meg (`OY_REVIEWS_MIN`), magától; a
+    várakozó és a levett nem számít (oliviajoga.online 3.12.100). PHP 2389 sikeres, 0 hibás.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).

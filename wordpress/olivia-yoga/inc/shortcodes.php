@@ -700,11 +700,19 @@ add_filter( 'the_content', function ( $content ) {
 
 /**
  * Áron, 18 December (the guests' reviews on the home page): „A véleményeket olyan vendégek írták, akik már voltak órán.” –
- * „ez nem kell ide”. The booking plugin's line under the reviews stays out on the online site.
+ * „ez nem kell ide”: the booking plugin's line under the reviews stays out on the online site. And „most még csak 1 vélemény
+ * van és így nem néz ki jól, most szedjük le ezt a blokkot. de ha már jóvá van hagyva legalább 3, akkor tedd majd ki!” – the
+ * block shows from the third approved review on (OY_REVIEWS_MIN); the third approval puts it there by itself.
  */
+const OY_REVIEWS_MIN = 3;
+
 add_filter( 'do_shortcode_tag', function ( $out, $tag ) {
 	if ( 'oys_reviews' !== $tag || ! oy_online_only() ) {
 		return $out;
+	}
+	$approved = class_exists( 'OYS_Reviews' ) ? count( get_posts( array( 'post_type' => OYS_Reviews::CPT, 'post_status' => 'publish', 'numberposts' => OY_REVIEWS_MIN, 'fields' => 'ids' ) ) ) : 0;
+	if ( $approved < OY_REVIEWS_MIN ) {
+		return '';
 	}
 	return (string) preg_replace( '#<p class="oys-reviews__note">.*?</p>#s', '', (string) $out );
 }, 10, 2 );

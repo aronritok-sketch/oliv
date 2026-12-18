@@ -7899,15 +7899,27 @@ test( 'Áron, 18 December („képeknél is mindenhol írd át magán jóga ór�
 	ok( 'magan-jogaora-fa-poz-kovacs-olivia' === $data['private-tree-pose']['hu']['file'] && str_starts_with( $data['private-tree-pose']['hu']['alt'], 'Magán jógaóra' ), '… and so on a new site' );
 } );
 
-test( 'Áron, 18 December: no „A véleményeket olyan vendégek írták…” line under the reviews on the online site', function () {
-	$uid = wp_insert_user( array( 'user_login' => 'velemeny' . wp_rand( 1000, 9999 ), 'user_pass' => wp_generate_password(), 'user_email' => 'velemeny' . wp_rand( 1000, 9999 ) . '@example.com', 'first_name' => 'Anna', 'last_name' => 'Teszt' ) );
-	$rid = wp_insert_post( array( 'post_type' => OYS_Reviews::CPT, 'post_status' => 'publish', 'post_author' => $uid, 'post_content' => 'Nagyon jó óra volt, köszönöm!', 'post_title' => 'Nagyon jó óra volt' ) );
-	$us  = do_shortcode( '[oys_reviews]' );
+test( 'Áron, 18 December: the reviews on the online site from the third approved one on, without the line under them', function () {
+	foreach ( get_posts( array( 'post_type' => OYS_Reviews::CPT, 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) as $old ) {
+		wp_delete_post( $old, true );
+	}
+	$uid  = wp_insert_user( array( 'user_login' => 'velemeny' . wp_rand( 1000, 9999 ), 'user_pass' => wp_generate_password(), 'user_email' => 'velemeny' . wp_rand( 1000, 9999 ) . '@example.com', 'first_name' => 'Anna', 'last_name' => 'Teszt' ) );
+	$make = fn( $text, $status = 'publish' ) => wp_insert_post( array( 'post_type' => OYS_Reviews::CPT, 'post_status' => $status, 'post_author' => $uid, 'post_content' => $text, 'post_title' => $text ) );
+	$r1   = $make( 'Nagyon jó óra volt, köszönöm!' );
+	$make( 'Ez még jóváhagyásra vár.', 'pending' );
+	$make( 'Ezt levette az oldalról.', 'draft' );
 	update_option( 'oy_edition', 'hu-online' );
+	$one = do_shortcode( '[oys_reviews]' );
+	$r2  = $make( 'Második vélemény.' );
+	$two = do_shortcode( '[oys_reviews]' );
+	$r3  = $make( 'Harmadik vélemény.' );
 	$hu  = do_shortcode( '[oys_reviews]' );
 	update_option( 'oy_edition', 'fort-myers' );
-	wp_delete_post( $rid, true );
-	ok( str_contains( $hu, 'Nagyon jó óra volt, köszönöm!' ) && ! str_contains( $hu, 'oys-reviews__note' ) && str_contains( $us, 'oys-reviews__note' ), 'the reviews show on the online site without the line under them (Áron: „ez nem kell ide”); elsewhere the line stays' );
+	wp_delete_post( $r3, true );
+	$us  = do_shortcode( '[oys_reviews]' );
+	ok( '' === $one && '' === $two, 'one or two approved reviews: no block on the online site (Áron: „most még csak 1 vélemény van és így nem néz ki jól”); waiting and hidden ones do not count' );
+	ok( str_contains( $hu, 'Nagyon jó óra volt, köszönöm!' ) && str_contains( $hu, 'Harmadik vélemény.' ) && ! str_contains( $hu, 'jóváhagyásra vár' ) && ! str_contains( $hu, 'oys-reviews__note' ), '… from the third approved one: the block, by itself („ha már jóvá van hagyva legalább 3, akkor tedd majd ki”), without the line under it' );
+	ok( str_contains( $us, 'oys-reviews__note' ) && str_contains( $us, 'Második vélemény.' ), '… elsewhere (another studio\'s site) the plugin\'s block as it is' );
 } );
 
 test( 'Áron, 17 December („itt írd át magán jógára és egyéni kismamatornára”, „itt írd át magán jógaórára”): the one-to-one names', function () {
