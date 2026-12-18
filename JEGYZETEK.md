@@ -3119,7 +3119,11 @@
     szerverről. A lejátszó a hubban nyílik (részek, ha több van). Mellette „Mentés a gépemre” (méret), Drive gomb vagy
     link, és „Az óra oldala és memója”. Próbaterem nincs benne; az oktató csak a saját óráit látja.
     - Kód: `OYS_Hub_Classes::recordings()`, `GET hub/recordings[?class=]`, `POST hub/recordings/<óra>/<rész>/drive`.
-  - Próbák: `dev/qa/hub/` (ablakok, vendégkártya, felvételek, naptárablak; Chromium + WebKit, gép + iPhone).
+  - Áron utána: „a felvételek telefonon is látszon” (olivia-studio 1.34.36, oliviajoga.online 3.12.102).
+    - A „Felvételek” fül a telefon alsó sávjába is bekerült: Ma, Üzenetek, Értesítések, Naptár, Felvételek, Több.
+    - 360 px alatt a sáv betűi kicsit kisebbek, így 320 px-en (iPhone SE) is mind a hat felirat egészben látszik.
+    - A „Több” csempe is maradt. A 3.12.101 ezért nem ment élesbe.
+  - Próbák: `dev/qa/hub/` (ablakok, vendégkártya, felvételek, naptárablak, telefonsáv; Chromium + WebKit, gép + iPhone).
     - PHP: új teszt a felvételekre (sorrend, napok, próbaterem, oktató, REST).
 
 ## Következő kör – nyitott pontok / ötletek

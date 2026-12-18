@@ -739,5 +739,11 @@ html.oys-app body.oys-hub-screen #wpcontent { margin-left: 0 !important; }
 .hub-rec__acts small { font-weight: 500; opacity: .75; }
 @media (max-width: 899px) {
 	.hub-recs { padding: 16px 16px 32px; }
-	.hub-nav__tab--recordings { display: none; }
+}
+/* the Recordings tab in the phone bar too (Áron, 18 December: „a felvételek telefonon is látszon”): six tabs, every
+   label whole down to a 320-px phone */
+@media (max-width: 359px) {
+	.hub-nav { padding-left: 2px; padding-right: 2px; }
+	.hub-nav__tab { padding-left: 0; padding-right: 0; font-size: 9.6px; }
+	.hub-nav__tab span { letter-spacing: -.02em; }
 }

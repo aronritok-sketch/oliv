@@ -13,6 +13,7 @@ soha.
 | `card.js` | a vendégkártya a beszélgetés mellett |
 | `recordings.js` | a felvételek |
 | `calendar-dialog.js` | a naptár kis ablaka |
+| `phone-bar.js` | a telefon alsó sávja |
 
 A `sheets.js` minden méretben nézi:
 - lefelé görgetve az X látszik és kattintható;
@@ -23,7 +24,7 @@ A `sheets.js` minden méretben nézi:
 A `card.js` nézi, hogy a kártya végére görgetve is látszik az X.
 
 A `recordings.js` nézi:
-- gépen a fül, telefonon a „Több” csempe;
+- a „Felvételek” fül gépen és telefonon is (Áron: „a felvételek telefonon is látszon”), és a „Több” csempe;
 - a lista és a lejátszó;
 - a „Mentés a gépemre” és a cím, ami a videót adja;
 - a „Ma” oldal blokkját;
@@ -38,3 +39,5 @@ node card.js chromium <képek>
 node recordings.js chromium <képek>
 node calendar-dialog.js chromium oys-calendar <képek>
 ```
+
+A `phone-bar.js` nézi, hogy a hat fül felirata 320, 375, 393 és 430 px szélességen is egészben látszik (WebKit).

@@ -20,9 +20,11 @@ const OUT = process.argv[3] || '.';
     const todayRec = await p.$('[data-panel="today"] [data-rec]');
     check(!!todayRec, tag + ' Today shows the new recording');
     const tabVisible = await p.evaluate(() => { const t = document.querySelector('.hub-nav__tab--recordings'); return !!t && getComputedStyle(t).display !== 'none'; });
-    check(phone ? !tabVisible : tabVisible, tag + (phone ? ' no tab in the phone bar' : ' the tab is in the side bar'));
-    if (phone) { await p.click('[data-view="more"]'); await p.waitForTimeout(500); await p.click('[data-panel="more"] [data-goview="recordings"]'); }
-    else await p.click('.hub-nav__tab--recordings');
+    // Áron, 18 December: „a felvételek telefonon is látszon” – the tab is in the phone's bar too, and a tile under More
+    check(tabVisible, tag + (phone ? ' the Recordings tab is in the phone bar' : ' the tab is in the side bar'));
+    await p.click('[data-view="more"]'); await p.waitForTimeout(500);
+    check(!!(await p.$('[data-panel="more"] [data-goview="recordings"]')), tag + ' … and a tile under More');
+    await p.click('.hub-nav__tab--recordings');
     await p.waitForTimeout(1500);
     const list = await p.evaluate(() => [...document.querySelectorAll('[data-panel="recordings"] .hub-rec')].map(li => li.innerText.replace(/\s+/g, ' ').trim()));
     check(list.length >= 1 && /Csoportos flow jóga/.test(list[0]) && /perc/.test(list[0]) && /nézhetik vissza|már nem nézhetik/.test(list[0]), tag + ' list: ' + (list[0] || '—'));
