@@ -7899,6 +7899,17 @@ test( 'Áron, 18 December („képeknél is mindenhol írd át magán jóga ór�
 	ok( 'magan-jogaora-fa-poz-kovacs-olivia' === $data['private-tree-pose']['hu']['file'] && str_starts_with( $data['private-tree-pose']['hu']['alt'], 'Magán jógaóra' ), '… and so on a new site' );
 } );
 
+test( 'Áron, 18 December: no „A véleményeket olyan vendégek írták…” line under the reviews on the online site', function () {
+	$uid = wp_insert_user( array( 'user_login' => 'velemeny' . wp_rand( 1000, 9999 ), 'user_pass' => wp_generate_password(), 'user_email' => 'velemeny' . wp_rand( 1000, 9999 ) . '@example.com', 'first_name' => 'Anna', 'last_name' => 'Teszt' ) );
+	$rid = wp_insert_post( array( 'post_type' => OYS_Reviews::CPT, 'post_status' => 'publish', 'post_author' => $uid, 'post_content' => 'Nagyon jó óra volt, köszönöm!', 'post_title' => 'Nagyon jó óra volt' ) );
+	$us  = do_shortcode( '[oys_reviews]' );
+	update_option( 'oy_edition', 'hu-online' );
+	$hu  = do_shortcode( '[oys_reviews]' );
+	update_option( 'oy_edition', 'fort-myers' );
+	wp_delete_post( $rid, true );
+	ok( str_contains( $hu, 'Nagyon jó óra volt, köszönöm!' ) && ! str_contains( $hu, 'oys-reviews__note' ) && str_contains( $us, 'oys-reviews__note' ), 'the reviews show on the online site without the line under them (Áron: „ez nem kell ide”); elsewhere the line stays' );
+} );
+
 test( 'Áron, 17 December („itt írd át magán jógára és egyéni kismamatornára”, „itt írd át magán jógaórára”): the one-to-one names', function () {
 	$data  = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
 	$sv0   = $data['setup']['services'];

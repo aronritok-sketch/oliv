@@ -697,3 +697,14 @@ add_filter( 'the_content', 'oy_private_callout', 20 );
 add_filter( 'the_content', function ( $content ) {
 	return preg_replace( '#<p>\s*(\[(?:oy|oys)_[^\]]+\])\s*</p>#', '$1', $content );
 }, 9 );
+
+/**
+ * Áron, 18 December (the guests' reviews on the home page): „A véleményeket olyan vendégek írták, akik már voltak órán.” –
+ * „ez nem kell ide”. The booking plugin's line under the reviews stays out on the online site.
+ */
+add_filter( 'do_shortcode_tag', function ( $out, $tag ) {
+	if ( 'oys_reviews' !== $tag || ! oy_online_only() ) {
+		return $out;
+	}
+	return (string) preg_replace( '#<p class="oys-reviews__note">.*?</p>#s', '', (string) $out );
+}, 10, 2 );

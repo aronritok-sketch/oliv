@@ -3072,6 +3072,11 @@
   - Teljes sor: Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat
     12/12, időzóna 22/22 + 22/22, PHP 2386 sikeres, 0 hibás; .hu 4390 + 1385. (Az időzóna-próba éjfél után New Yorknál
     elbukott: ott még előző nap van, így a fejléc helyesen dátumot is ír – a próba mostantól a dátumos alakot is elfogadja.)
+- **2026-12-18 – Vélemények a főoldalon: az alattuk lévő sor nélkül (oliviajoga.online 3.12.99).** Áron („jött egy
+  vélemény a .onlinera. ez hova kerül ki?” – jóváhagyás után a főoldalra, a légzőgyakorlat és a GYIK közé; Stúdió →
+  Vélemények → „Megjelenítés az oldalon”), majd a „A véleményeket olyan vendégek írták, akik már voltak órán.” sorra: „ez
+  nem kell ide”. A téma a `do_shortcode_tag` szűrővel veszi ki az online oldalon (a bővítmény nem változott; máshol marad).
+  PHP 2387 sikeres, 0 hibás; helyben a főoldalon a vélemény látszik, a sor nem.
 
 ## Következő kör – nyitott pontok / ötletek
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
