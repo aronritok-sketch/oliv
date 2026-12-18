@@ -1,7 +1,9 @@
 # Olívia közösségi posztjai – a stílusok (Áron, 2026-12-17, 2026-12-18)
 
 - **1. stílus: fotós vágókép** (alább, a LOVE-reel vége): Olívia fotója, fehér betű, Reels és Story.
-- **2. stílus: retró hullám** (a végén): tipográfiai posztok hullámzó színmezőkkel, pattogós retró betűvel.
+- **2. stílus: retró hullám** (lent): tipográfiai posztok hullámzó színmezőkkel, pattogós retró betűvel.
+- **3. stílus: lapozós fotós poszt** (a végén): több kockás karusszel fotókra írt, vastag, lekerekített betűkkel, kézzel
+  rajzolt hullámos nyilakkal. Olívia is szeret ilyet csinálni.
 
 Áron: „szuper, hasonló szerkesztéseket végezz legközelebb Oliviának social postokhoz. Jegyezd meg ezt a stílust, mint
 amilyen a vágókép!” A minta: a LOVE-reel vége (`love-vege/`, `final3.html`, kész videó: `LOVE-szeress-bele-v3.mp4`).
@@ -180,3 +182,71 @@ A borítón a „PRETTY” Y-jának szára nem áll meg a sor alatt. Hosszú, va
 2. Kép: Playwright-képernyőkép 1080 px szélesen. Story esetén mozgás is lehet: a színmezők lassan hullámzanak, a sorok
    egymás után úsznak be (az 1. stílus mozgásszabályai szerint).
 3. Ellenőrzés: telefonméretben olvasható-e, nincs-e szöveg a Reels/Story felület alatt (biztonságos zóna, fent).
+
+---
+
+# 3. stílus: lapozós fotós poszt, kézzel rajzolt nyíllal (Áron, 2026-12-18)
+
+Áron (11 képernyőképpel, @nicolatalia_ Instagram-posztjai): „ismét egy adag post design inspiráció. jegyezd meg a
+későbbiekre!”, majd: „ezek lapozós postok, Olívia is szeret ilyeneket csinálni”.
+
+- **A minta:** `foto-nyil/minta/01–11.webp`.
+- **Amit átveszünk:** a szerkezetet, a betű jellegét, a kézzel rajzolt nyilat és a hangot. Mindig Olívia saját fotóival és
+  szövegével, magyarul. Képet, szöveget nem másolunk.
+
+## Formátum
+- **Karusszel (lapozós poszt):** 4–9 kocka, IG 1080×1350 (4:5). Ugyanez Reelsként is mehet (1080×1920) zenével, kockánként
+  2–3 mp.
+- **Az első kocka a horog:** közeli, személyes fotó vagy egy erős mondat. Erről dönt az olvasó, hogy lapoz-e.
+- **Az utolsó kocka a lezárás:** dátum, hely, „Foglalás: link a bióban”, a webcím, vagy egy gondolat.
+
+## Kép
+- **Fotó teljes kockán**, természetes fényben: otthon, a teremben, óra közben, kellékekkel (henger, takaró, blokk).
+  Gyakran mozgás vagy félig elfordult alak. Nincs külön háttérszín.
+- **Fotórács:** egy kockán két fotó egymás alatt (fent a hely, lent a terem), vagy egy kisebb, polaroidszerű fotó a nagy
+  fotóra téve.
+- **A szöveg mögé nem kerül doboz.** Ha kell, enyhe árnyék az olvashatóságért.
+
+## Betű és szín
+- **Betű:** vastag, lekerekített, geometrikus talpatlan (Poppins Bold / ExtraBold jellegű).
+  - A kiemelt sor lehet dőlt vastag.
+  - A nagy címkockán kézírásos, kerek, vastag nagybetű (a „SOUL MEETS BODY” kockához hasonló).
+- **Két szín:**
+  - fehér: a fő mondat;
+  - halvány citromsárga vagy lime (kb. `#EEF39A`): a cím, a szerep és a második gondolat.
+
+  Olívia színeivel: a citromsárga helyett a Bright Gold (`#FFDF22`) vagy egy halványabb arany, a fehér marad.
+- **Méretek:** a szerepnév (pl. „The Yoga Teacher”) nagy. Alatta a fehér mondat közepes, alatta a színes, kisebb
+  „régen… / most…” sorok.
+- **Elrendezés:** balra zárva, vagy átlósan lépcsőzve (bal fent → jobb lent, mint a „Feeling / physically stuck / is an
+  invitation / into the body” kockán). Középre csak a rövid címkék kerülnek („The Place”, „The Space”).
+
+## A kézzel rajzolt nyíl
+- Vékony, hullámos vonal nyílheggyel, a kiemelő színben.
+- A szöveghez vagy az alakhoz vezet: lefelé a címre, oldalról a szerepnévre, vagy a mondat végéről kifelé (lapozz).
+- Kockánként legfeljebb egy.
+- Megvalósítás: SVG útvonal, kerek végű vonal, kicsit egyenetlen, mintha kézzel húzták volna.
+
+## Szöveg és szerkezet (két bevált minta)
+1. **„Ki vagyok” sorozat:**
+   - 1. kocka: „Szia, Olívia vagyok, és ~~jógaoktató~~ vagyok.” A szó áthúzva, poénnak.
+   - 2. kocka: „…egy nő, aki sok mindenben otthon van.”
+   - Utána kockánként egy szerep: a festő, a táncos, a jógaoktató, a kismamákat kísérő stb. Mindegyiken egy fehér
+     mondat, alatta a színes „Régen… / Most…” pár.
+2. **Esemény vagy elvonulás:**
+   - címkés kockák: „A hely”, „A tér”, „A gyakorlás”, „A játék”, „A vezető”;
+   - az utolsó kockán nagy kézírásos cím, alatta a dátum | hely, „Foglalás a bióban” és a webcím.
+
+- **Hang:** Olívia, egyes szám első vagy harmadik személyben, rövid, őszinte mondatokkal, egy kis humorral (áthúzás,
+  „régen/most”).
+- **Posztszöveg:** a 1. stílusnál leírt szabályok szerint.
+
+## Menet
+1. Olívia fotóiból vagy videókockáiból válogatás, és a kockák sorrendje.
+2. Állókép-vázlatok HTML-ben, 1080×1350, Poppins (Google Fonts, SIL OFL), az SVG-nyilakkal. Áron és Olívia választ.
+3. Kép: Playwright-képernyőkép kockánként. Ha Reels kell, ffmpeg-gel fűzve, zenével.
+4. Ellenőrzés:
+   - telefonméretben olvasható-e;
+   - Reelsként nincs-e szöveg a felület alatt (az 1. stílus biztonságos zónája: lent kb. 400 px, jobbra kb. 130 px);
+   - ékezet nem ér a fölötte lévő sorba;
+   - egy szó nincs két sorba törve.
