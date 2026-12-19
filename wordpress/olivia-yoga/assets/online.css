@@ -1932,3 +1932,33 @@ body .oys-gift-group--sage { --g-dot: var(--forest); }
 /* 19 December: „Itt meg a sárga hullámot cseréljük a zöldre” – behind the prenatal photo on the home page the pale
    yellow wave becomes the palette's Evergreen (the Tangerine one stays) */
 .oj-prenatal .oj-waved--soft > .oj-blob:not(.oj-brush) .oj-blob__back { fill: var(--forest); }
+
+/* =====================================================================================================================
+   19 December: „Ahol pedig a pasztell rózsaszín van mindenhol cseréld ezekre a színre” – the „Magán jóga” card's
+   Tangerine Dream (#FFAC81) – and the light yellows: „Olyan legyen mindenhol mint a vár a matracod háttere” (#FFF4C2,
+   --sun-soft). The pastel pink is now Tangerine everywhere it is used (backgrounds, the photo frames' offset block, the
+   tags, notices); the surfaces that mixed it with white get the full Tangerine. Where a Tangerine circle would sit on
+   the new Tangerine, it turns Magenta. Left as they are: the near-white „who is it for” cards (only a hint of colour,
+   Olívia's November wish), the breathing glow and petals (a light, not a surface), the Studio hub.
+   ===================================================================================================================== */
+:root { --pink-soft: var(--tangerine); }
+/* the pink surfaces that were mixed with white */
+.entry .oj-lines--pink { background: var(--tangerine); }
+.entry .oj-lines--pink::before { background: var(--pink); }
+.entry .oj-lines--pink > p + p { border-top-color: rgba(230, 52, 98, .55); }
+.entry ol.oj-flow > li:nth-child(4n + 2) > p { background: var(--tangerine); }
+.oj-price--pair { --bg: var(--tangerine); }
+.entry .oj-keynote--pink { background: var(--tangerine); }
+/* a Tangerine circle or tape on the new Tangerine: Magenta / Gold instead */
+.entry .oj-opening--pink::before { background: var(--pink); }
+.oj-secret::before { background: var(--sun); }
+.oj-only-me::before, .oj-only-me::after { background: var(--pink); }
+/* the booking plugin's pink: the gift group's card and the „Párban” switch (while it is off) */
+body .oys-gift-group--pink { --g-bg: var(--tangerine); --g-line: var(--tangerine); }
+body .oys-pair:not(:has(input:checked)) { background: var(--tangerine); }
+/* the light yellows: the cream of „Vár a matracod” */
+.entry .oj-lines--lilac, .entry .oj-lines--sun { background: var(--sun-soft); }
+.entry .oj-lines--lilac::before, .entry .oj-lines--sun::before { background: var(--sun); }
+.entry ol.oj-flow > li:nth-child(4n + 3) > p { background: var(--sun-soft); }
+.entry .oj-keynote--sun, .entry .oj-keynote:not(.oj-keynote--pink):not(.oj-keynote--lilac):not(.oj-keynote--sage) { background: var(--sun-soft); }
+.oj-intro-wave > .oj-blob:not(.oj-brush) .oj-blob__back { fill: var(--sun-soft); }

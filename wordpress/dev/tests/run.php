@@ -2316,6 +2316,28 @@ test( '19 Dec: the decorative circles in the palette\'s full colours, not pastel
 	}
 } );
 
+test( '19 Dec: the pastel pink → the card\'s Tangerine, the light yellows → the cream of „Vár a matracod”', function () {
+	$css  = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
+	$at   = strpos( $css, '„Ahol pedig a pasztell rózsaszín van mindenhol cseréld ezekre a színre”' );
+	ok( false !== $at, 'the block is in the online stylesheet' );
+	$tail = substr( $css, (int) $at );
+	ok( str_contains( $tail, ':root { --pink-soft: var(--tangerine); }' ), 'the pastel pink is Tangerine Dream everywhere it is used' );
+	foreach ( array(
+		'.entry .oj-lines--pink { background: var(--tangerine); }'                   => 'the „Szerdánként” box',
+		'.entry ol.oj-flow > li:nth-child(4n + 2) > p { background: var(--tangerine); }' => 'the pink steps of the 1–6 flow',
+		'.oj-price--pair { --bg: var(--tangerine); }'                                => 'the „Párban” prices',
+		'.entry .oj-opening--pink::before { background: var(--pink); }'               => 'a Tangerine circle on the new Tangerine turns Magenta',
+		'body .oys-gift-group--pink { --g-bg: var(--tangerine); --g-line: var(--tangerine); }' => 'the gift page\'s pink group (the plugin)',
+		'body .oys-pair:not(:has(input:checked)) { background: var(--tangerine); }'   => 'the „Párban” switch while it is off',
+		'.entry .oj-lines--lilac, .entry .oj-lines--sun { background: var(--sun-soft); }' => 'the yellow boxes: the cream',
+		'.oj-intro-wave > .oj-blob:not(.oj-brush) .oj-blob__back { fill: var(--sun-soft); }' => 'the wave behind the home photo: the cream',
+	) as $rule => $what ) {
+		ok( str_contains( $tail, $rule ), $what );
+	}
+	ok( ! str_contains( $tail, 'color-mix(' ) && ! preg_match( '/#FCE4EA|#FFEF91|#FFF7D1/i', $tail ), '… no new pastel mixes in it' );
+	ok( (bool) preg_match( '/--sun-soft:\s*#FFF4C2/i', $css ) && (bool) preg_match( '/--tangerine:\s*#FFAC81/i', $css ), 'the two colours: the cream #FFF4C2 and Tangerine Dream #FFAC81' );
+} );
+
 test( 'Áron 18 Dec: the newsletter designed – logo (no „Newsletter · month” since 19 Dec), pictures, quotes and lines from the editor, the live preview', function () {
 	// the format: a picture line, a quote, a line, a list with bullets in the accent colour
 	$html = OYS_Newsletter::render( "Szia!\n\n![Olívia a folyóparton](https://example.test/river.jpg)\n\n> Ha csak 5 perced van,\n> az is gyakorlás.\n\n---\n\n- egy\n- kettő\nés egy sor utána" );

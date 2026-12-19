@@ -3251,7 +3251,8 @@
     töltődik. Az adminba nem tudok belépni, élőn nem időzítettem levelet.
 
 - **2026-12-19 – „Gyakorolj velem élőben” kártya: pöttyök a nyilak helyett; „Írj nekem”: ikonok a link mellett;
-  a kismama-kép mögött zöld hullám (oliviajoga.online 3.12.108; a 3.12.107 nem ment élesbe).**
+  a kismama-kép mögött zöld hullám; pasztell rózsaszín → narancs, sárgák → krém (oliviajoga.online 3.12.109; a
+  3.12.107 és a 3.12.108 nem ment élesbe).**
   - Kérés (iPhone-képernyőképpel): „Ezt javítsd meg. Lehetnek itt pöttyök/körök is nyíl helyett”, majd „Itt is javítsd”.
   - A hiba: telefonon minden listalink 44 px magas (bökhető), a szöveg ezen belül középen, a nyíl viszont felül –
     ezért a nyíl a cím fölött ült, az időtartam messze alatta.
@@ -3269,6 +3270,18 @@
   - Utána: „Itt meg a sárga hullámot cseréljük a zöldre” – a főoldal kismamatorna-képe mögött a hátsó, halványsárga
     hullám most Evergreen `#002E2C` (az elülső narancs marad), mint a többi kép mögötti hullámnál. Ez felülírja a
     november 14-i „a sárga helyett a halványsárga” beállítást ennél a képnél.
+  - Utána két kérés (képernyőképekkel, majd a kérdésemre adott válasszal):
+    - „Ahol pedig a pasztell rózsaszín van mindenhol cseréld ezekre a színre” → „Narancs mint a kártya”: a halvány
+      rózsaszín (`--pink-soft`, #FCE4EA és a fehérrel kevert változatai) helyett mindenhol a „Magán jóga” kártya narancsa,
+      Tangerine Dream `#FFAC81`. Érinti: a „Szerdánként” dobozt, a „Magán jóga” / kismama dobozokat és kártyákat, a
+      lépések 2. és 6. dobozát, a „Párban” árakat, a visszahívás-dobozt, az ajándékutalványt, a GYIK-címkéket, a fotók
+      mögötti eltolt keretet, a hibaüzeneteket, a bővítmény ajándék-csoportját és a „Párban” kapcsolót. Ahol egy narancs
+      kör narancs háttérre került volna (magánóra-nyitókártya), ott a kör magenta; a cetli ragasztója arany.
+    - A sárgáról: „Olyan legyen mindenhol mint a vár a matracod háttere” → a világos sárgák (#FFF7D1, #FFF9E0, a
+      főoldali fotó mögötti hullám #FFEF91) helyett a krém `#FFF4C2` (`--sun-soft`).
+    - Szándékosan maradt: a légzőgyakorlat fénye és szirmai (fény, nem felület), a majdnem fehér „kinek szól” kártyák
+      (Olívia novemberi kérése: csak árnyalat), a Stúdió hub.
+    - Új próba: `dev/qa/circles/tints.js` – 17 lap gépen és telefonon; a régi CSS-en 16 hibát jelez, az újon 0-t.
 
 ## Következő kör – nyitott pontok / ötletek
 - **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a

@@ -1,0 +1,17 @@
+http://127.0.0.1:8095/
+http://127.0.0.1:8095/rolam/
+http://127.0.0.1:8095/online-orak/
+http://127.0.0.1:8095/online-orak/hatha-flow-joga-online/
+http://127.0.0.1:8095/online-orak/magan-jogaora/
+http://127.0.0.1:8095/online-orak/online-kismamatorna/
+http://127.0.0.1:8095/online-orak/stretching-mobility/
+http://127.0.0.1:8095/online-orak/relaxacio-es-legzes/
+http://127.0.0.1:8095/bejelentkezes-es-arak/
+http://127.0.0.1:8095/gyakori-kerdesek/
+http://127.0.0.1:8095/kapcsolat/
+http://127.0.0.1:8095/ajandekutalvany/
+http://127.0.0.1:8095/foglalas/
+http://127.0.0.1:8095/fiokom/
+http://127.0.0.1:8095/jogarol/
+http://127.0.0.1:8095/legzessel-barmit-elerhetsz/
+http://127.0.0.1:8095/mit-ad-a-joga/
