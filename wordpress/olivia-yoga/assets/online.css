@@ -1921,3 +1921,10 @@ body .oys-gift-group--sage { --g-dot: var(--forest); }
 	.aside-card--practice .aside-list .aside-class small { display: inline; margin: 0; }
 	.aside-class__name { display: inline; }
 }
+
+/* 19 December: „Ezt javítsd meg” (the „Írj nekem” card on a phone): a link there is 44px tall with its text in the
+   middle (for a thumb), but its icon sat at the top, above the text. An icon beside a link now sits in the middle too. */
+@media (max-width: 759px) {
+	.aside-list li:has(> a) { align-items: center; }
+	.aside-list li:has(> a) > svg { margin-top: 0; }
+}

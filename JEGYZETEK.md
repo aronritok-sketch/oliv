@@ -3250,6 +3250,23 @@
     PHP 2475/0). Élőn `oys.css?ver=1.34.39`, `online.css?ver=3.12.106`; az új `newsletter-editor.js` és `admin.css`
     töltődik. Az adminba nem tudok belépni, élőn nem időzítettem levelet.
 
+- **2026-12-19 – „Gyakorolj velem élőben” kártya: pöttyök a nyilak helyett; „Írj nekem”: ikonok a link mellett
+  (oliviajoga.online 3.12.107).**
+  - Kérés (iPhone-képernyőképpel): „Ezt javítsd meg. Lehetnek itt pöttyök/körök is nyíl helyett”, majd „Itt is javítsd”.
+  - A hiba: telefonon minden listalink 44 px magas (bökhető), a szöveg ezen belül középen, a nyíl viszont felül –
+    ezért a nyíl a cím fölött ült, az időtartam messze alatta.
+  - Most: a nyíl helyett 12 px-es pötty a paletta színeiben (narancs, magenta, arany, Platinum), pontosan a cím első
+    sorának közepén; alatta közvetlenül az időtartam; az egész sor egy link, telefonon is legalább 44 px. Alacsony
+    laptop-képernyőn egy sorban: „Csoportos flow jóga · 90 perc”. Kód: `functions.php` (`oy_page_aside`, `about`),
+    `online.css` záróblokk.
+  - Ellenőrzés: WebKit (iPhone 14 Pro) és Chromium, telefon / gép / 1366×768: a pötty és a cím sorának közepe 0–0,1
+    px-re esik egymástól, a sorok 49 px magasak; PHP-ellenőrzés a jelölésre és a CSS-re; `vivid.js`.
+  - Utána (új képernyőkép, „Ezt javítsd meg”): az „Írj nekem” kártyán (Kapcsolat oldal) ugyanez – telefonon a
+    levél-, Instagram-, Facebook- és csoport-ikon a link fölött ült. Most telefonon minden ikon, ami egy link mellett
+    áll, a 44 px-es link közepén van (`.aside-list li:has(> a)`). Új próba: `dev/qa/icons/align.js` – iPhone-méreten
+    10 oldalon minden ikon + szöveg listaelem; WebKitben és Chromiumban is 0–0,8 px az eltérés. (A „Gyakorolj velem
+    élőben” kártya ugyanebben a kiadásban.)
+
 ## Következő kör – nyitott pontok / ötletek
 - **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a
   felvételek az óra után 30 nappal törlődnek a szerverről. Olívia nagyon köszöni.
