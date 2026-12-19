@@ -3282,6 +3282,11 @@
     - Szándékosan maradt: a légzőgyakorlat fénye és szirmai (fény, nem felület), a majdnem fehér „kinek szól” kártyák
       (Olívia novemberi kérése: csak árnyalat), a Stúdió hub.
     - Új próba: `dev/qa/circles/tints.js` – 17 lap gépen és telefonon; a régi CSS-en 16 hibát jelez, az újon 0-t.
+  - Élesítve 2026-12-19 22:06-kor (Budapest; 3.12.106 → 3.12.109, a 3.12.107 és a 3.12.108 nem ment ki), 22:00 után
+    a lehetséges magánórák miatt, a teljes tesztsor után (Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera
+    21/21 + 19/19 – a WebKit-futás egyszer a belépésnél elakadt, mielőtt bármi lefutott; újra: 19/19 –, zene 17/17 +
+    5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22, PHP 2491/0). Élőn `online.css?ver=3.12.109`; az élő oldalon is:
+    `vivid.js` 908 kör OK, `tints.js` gép + telefon OK, `align.js` WebKit + Chromium OK; a Rólam oldalon ott a 5 pötty.
 
 ## Következő kör – nyitott pontok / ötletek
 - **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a
