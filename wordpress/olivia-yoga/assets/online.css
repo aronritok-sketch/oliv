@@ -1928,3 +1928,7 @@ body .oys-gift-group--sage { --g-dot: var(--forest); }
 	.aside-list li:has(> a) { align-items: center; }
 	.aside-list li:has(> a) > svg { margin-top: 0; }
 }
+
+/* 19 December: „Itt meg a sárga hullámot cseréljük a zöldre” – behind the prenatal photo on the home page the pale
+   yellow wave becomes the palette's Evergreen (the Tangerine one stays) */
+.oj-prenatal .oj-waved--soft > .oj-blob:not(.oj-brush) .oj-blob__back { fill: var(--forest); }

@@ -3250,8 +3250,8 @@
     PHP 2475/0). Élőn `oys.css?ver=1.34.39`, `online.css?ver=3.12.106`; az új `newsletter-editor.js` és `admin.css`
     töltődik. Az adminba nem tudok belépni, élőn nem időzítettem levelet.
 
-- **2026-12-19 – „Gyakorolj velem élőben” kártya: pöttyök a nyilak helyett; „Írj nekem”: ikonok a link mellett
-  (oliviajoga.online 3.12.107).**
+- **2026-12-19 – „Gyakorolj velem élőben” kártya: pöttyök a nyilak helyett; „Írj nekem”: ikonok a link mellett;
+  a kismama-kép mögött zöld hullám (oliviajoga.online 3.12.108; a 3.12.107 nem ment élesbe).**
   - Kérés (iPhone-képernyőképpel): „Ezt javítsd meg. Lehetnek itt pöttyök/körök is nyíl helyett”, majd „Itt is javítsd”.
   - A hiba: telefonon minden listalink 44 px magas (bökhető), a szöveg ezen belül középen, a nyíl viszont felül –
     ezért a nyíl a cím fölött ült, az időtartam messze alatta.
@@ -3266,6 +3266,9 @@
     áll, a 44 px-es link közepén van (`.aside-list li:has(> a)`). Új próba: `dev/qa/icons/align.js` – iPhone-méreten
     10 oldalon minden ikon + szöveg listaelem; WebKitben és Chromiumban is 0–0,8 px az eltérés. (A „Gyakorolj velem
     élőben” kártya ugyanebben a kiadásban.)
+  - Utána: „Itt meg a sárga hullámot cseréljük a zöldre” – a főoldal kismamatorna-képe mögött a hátsó, halványsárga
+    hullám most Evergreen `#002E2C` (az elülső narancs marad), mint a többi kép mögötti hullámnál. Ez felülírja a
+    november 14-i „a sárga helyett a halványsárga” beállítást ennél a képnél.
 
 ## Következő kör – nyitott pontok / ötletek
 - **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a
