@@ -232,7 +232,9 @@ function oy_page_aside( $slug ) {
 				$items = '';
 				foreach ( oy_classes() as $c ) {
 					$len    = oy_class_meta( $c->ID, 'oy_duration' );
-					$items .= '<li>' . oy_icon( 'arrow' ) . '<span><a href="' . esc_url( oy_class_url( $c->post_name ) ) . '">' . esc_html( get_the_title( $c ) ) . '</a>' . ( $len ? ' <small>' . esc_html( $len ) . '</small>' : '' ) . '</span></li>';
+					// 19 December: „Ezt javítsd meg. Lehetnek itt pöttyök/körök is nyíl helyett” – a coloured dot on the title's
+					// line instead of the arrow (on a phone the arrow sat above the title), the whole row one link
+					$items .= '<li><a class="aside-class" href="' . esc_url( oy_class_url( $c->post_name ) ) . '"><span class="aside-class__dot" aria-hidden="true"></span><span class="aside-class__text"><span class="aside-class__name">' . esc_html( get_the_title( $c ) ) . '</span>' . ( $len ? ' <small>' . esc_html( $len ) . '</small>' : '' ) . '</span></a></li>';
 				}
 				return '<div class="aside-card aside-card--forest aside-card--practice"><h2>' . esc_html__( 'Practise with me, live', 'olivia-yoga' ) . '</h2>' . $next
 					. ( $items ? '<ul class="aside-list aside-list--light">' . $items . '</ul>' : '' ) . oy_btn( oy_page_link( 'schedule-pricing' ), oy_schedule_label(), 'orchid' ) . '</div>';

@@ -1900,3 +1900,24 @@ a.oj-voucher:hover, a.oj-voucher:focus-visible { transform: translateY(-2px); bo
 .oj-ways p:nth-child(3)::before { background-color: var(--sun); }
 .oj-ways p:nth-child(4)::before { background-color: var(--forest); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='27.4' cy='9.4' r='3.2'/%3E%3Cpath d='M26.4 13.4c-1 4.2-1.6 8-1.8 12'/%3E%3Cpath d='M26.2 15.6c2.8-2.6 5.6-5.8 8.2-9.6'/%3E%3Cpath d='M26 16.4c-3.6-.8-6.8-2.6-9.2-5.4'/%3E%3Cpath d='M24.6 25.4c3.6.4 6.4 1.8 8.2 4.4.4 3.2.4 6.6 0 10.2'/%3E%3Cpath d='M24.4 25.6c-4.6 2.6-9.2 6.6-14 12.4'/%3E%3Cpath d='M7 40.2c11.4.6 22.8.6 34 0'/%3E%3C/svg%3E"); }
 body .oys-gift-group--sage { --g-dot: var(--forest); }
+
+/* 19 December: „Ezt javítsd meg. Lehetnek itt pöttyök/körök is nyíl helyett” (the „Gyakorolj velem élőben” card): on a
+   phone the arrow sat above the title (the link is 44px tall there, its text in the middle) and the length far below.
+   Now a dot in the palette's full colours on the title's first line, the length right under it, the whole row one link
+   (still 44px for a thumb). */
+.aside-card--practice .aside-list { gap: .3rem; }
+.aside-card--practice .aside-list li { display: block; }
+.aside-card--practice .aside-list a.aside-class { display: grid; grid-template-columns: 12px minmax(0, 1fr); column-gap: .85rem; align-items: start; min-height: 44px; padding: .3rem 0; color: var(--paper); font-weight: 400; text-decoration: none; }
+.aside-class__dot { width: 12px; height: 12px; margin-top: calc(.7em - 6px); border-radius: 50%; background: var(--tangerine); }
+.aside-card--practice .aside-list li:nth-child(4n + 2) .aside-class__dot { background: var(--pink); }
+.aside-card--practice .aside-list li:nth-child(4n + 3) .aside-class__dot { background: var(--sun); }
+.aside-card--practice .aside-list li:nth-child(4n) .aside-class__dot { background: var(--paper); }
+.aside-class__name { display: block; font-weight: 700; line-height: 1.4; }
+.aside-card--practice .aside-list .aside-class small { display: block; margin-top: .1rem; line-height: 1.35; }
+.aside-card--practice .aside-list a.aside-class:hover .aside-class__name { color: var(--pink); }
+.aside-card--practice .aside-list a.aside-class:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; border-radius: 6px; }
+@media (min-width: 1000px) and (max-height: 880px) {
+	.aside-card--practice .aside-list a.aside-class { min-height: 0; padding: .15rem 0; }
+	.aside-card--practice .aside-list .aside-class small { display: inline; margin: 0; }
+	.aside-class__name { display: inline; }
+}
