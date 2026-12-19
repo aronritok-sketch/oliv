@@ -10493,3 +10493,46 @@ msgstr "Beteszem a hírlevélbe"
 #: Newsletter editor
 msgid "The newsletter has changes that are not saved yet."
 msgstr "A hírlevélben még mentetlen változások vannak."
+
+#: Drive account and folder (19 December)
+msgid "Connected with this Google account: %s"
+msgstr "Összekötve ezzel a Google-fiókkal: %s"
+
+msgid "The recordings' folder on its Drive: „%s”"
+msgstr "A felvételek mappája ennek a fióknak a Drive-ján: „%s”"
+
+msgid "Open the folder on the Drive"
+msgstr "Mappa megnyitása a Drive-on"
+
+msgid "The folder opens when you are signed in to this Google account in the browser."
+msgstr "A mappa akkor nyílik meg, ha a böngészőben ebbe a Google-fiókba vagy belépve."
+
+msgid "The folder is made when the first recording goes to the Drive."
+msgstr "A mappa az első Drive-ra küldött felvétellel jön létre."
+
+msgid "Drive account: %s"
+msgstr "Drive-fiók: %s"
+
+msgid "Open the Drive folder"
+msgstr "Drive-mappa megnyitása"
+
+msgid "Save the earlier recording to the Drive (%d)"
+msgid_plural "Save the earlier recordings to the Drive (%d)"
+msgstr[0] "Az eddigi felvétel mentése a Drive-ra (%d)"
+msgstr[1] "Az eddigi felvételek mentése a Drive-ra (%d)"
+
+msgid "It is only on the site now, and the server deletes it %d days after the class."
+msgid_plural "These are only on the site now, and the server deletes them %d days after the class."
+msgstr[0] "Ez most csak az oldalon van, és a szerver az óra után %d nappal törli."
+msgstr[1] "Ezek most csak az oldalon vannak, és a szerver az óra után %d nappal törli őket."
+
+msgid "%d recording is on its way to the Drive."
+msgid_plural "%d recordings are on their way to the Drive."
+msgstr[0] "%d felvétel úton van a Drive-ra."
+msgstr[1] "%d felvétel úton van a Drive-ra."
+
+msgid "The class recordings are deleted from the server %1$d days after the class, and no Google Drive is connected yet. Connect one under <a href=\"%2$s\">Studio → Settings → Live online classes</a>, so the recordings are saved there."
+msgstr "Az órák felvételei az óra után %1$d nappal törlődnek a szerverről, és még nincs Google Drive bekötve. Köss be egyet a <a href=\"%2$s\">Stúdió → Beállítások → Élő online órák</a> alatt, hogy a felvételek oda mentődjenek."
+
+msgid "No Google Drive is connected yet: the recordings are only on the server, which deletes them %d days after the class."
+msgstr "Még nincs Google Drive bekötve: a felvételek csak a szerveren vannak, ami az óra után %d nappal törli őket."

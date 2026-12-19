@@ -44,5 +44,5 @@ node calendar-dialog.js chromium oys-calendar <képek>
 A `phone-bar.js` nézi, hogy a hat fül felirata 320, 375, 393 és 430 px szélességen is egészben látszik (WebKit).
 
 A `newsletter-editor.js` nézi, hogy az eszköztár megírja a formát (alcím, lista, idézet, vonal, félkövér), az élő előnézet
-kövesse (cím, alcím, lista, kép, idézet, „Hírlevél · hónap”), megjelenjen a „Még nincs mentve”, és a mentés piszkozatot ad
+kövesse (cím, alcím, lista, kép, idézet; 2026-12-19 óta „Hírlevél · hónap” sor nélkül), megjelenjen a „Még nincs mentve”, és a mentés piszkozatot ad
 (gépen és telefonon).

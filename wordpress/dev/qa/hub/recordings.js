@@ -30,6 +30,9 @@ const OUT = process.argv[3] || '.';
     check(list.length >= 1 && /Csoportos flow jóga/.test(list[0]) && /perc/.test(list[0]) && /nézhetik vissza|már nem nézhetik/.test(list[0]), tag + ' list: ' + (list[0] || '—'));
     const help = await p.textContent('.hub-recs__help').catch(() => '');
     check(/napig/.test(help) && /törlődik/.test(help), tag + ' the help line in Hungarian');
+    // 19 December: „hol találom a driveon a felvételeket?” / „kösse össze … egy drive fiókkal” – the Drive line under it
+    const drive = await p.evaluate(() => { const d = document.querySelector('[data-panel="recordings"] [data-drive]'); if (!d) return null; const r = d.getBoundingClientRect(); return { text: d.innerText.replace(/\s+/g, ' ').trim(), off: d.classList.contains('is-off'), right: Math.round(r.right), vw: innerWidth }; });
+    check(drive && (drive.off ? /Még nincs Google Drive bekötve/.test(drive.text) && /nappal törli/.test(drive.text) : /Drive-fiók:|Google Drive/.test(drive.text)) && drive.right <= drive.vw, tag + ' the Drive line: ' + JSON.stringify(drive));
     await p.screenshot({ path: `${OUT}/recs-${engine}-${tag}-list.png` });
     await p.click('[data-panel="recordings"] [data-rec="0"]'); await p.waitForTimeout(1500);
     const sh = await p.evaluate(() => {

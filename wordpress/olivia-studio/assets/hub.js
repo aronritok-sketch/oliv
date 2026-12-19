@@ -617,6 +617,10 @@
 			S.recs = r.items || [];
 			p.innerHTML = '<h1 class="hub-title">' + esc( T.recordings ) + '</h1>' +
 				'<p class="hub-muted hub-recs__help">' + esc( fmt( T.recHelp, r.watchDays || 0, r.keepDays || 0 ) ) + '</p>' +
+				// Áron, 19 December: „hol találom a driveon a felvételeket?” – which Google account, and its folder
+				( r.canDrive ? '<p class="hub-muted hub-recs__drive" data-drive>' + icon( 'globe' ) + '<span>' + esc( r.driveAccount ? fmt( T.recDriveWho, r.driveAccount ) : T.recDriveOn ) + '</span>' +
+					( r.driveFolder ? '<a class="hub-btn hub-btn--ghost hub-btn--sm" href="' + esc( r.driveFolder ) + '" target="_blank" rel="noopener">' + esc( T.recDriveFolder ) + '</a>' : '' ) + '</p>' :
+					( S.recs.length ? '<p class="hub-muted hub-recs__drive is-off" data-drive>' + icon( 'globe' ) + '<span>' + esc( fmt( T.recDriveNone, r.keepDays || 0 ) ) + '</span></p>' : '' ) ) +
 				( S.recs.length ? '<ul class="hub-recs__list">' + S.recs.map( recRow ).join( '' ) + '</ul>' : '<p class="hub-empty">' + esc( T.recNone ) + '</p>' );
 			$$( '[data-rec]', p ).forEach( ( b ) => b.addEventListener( 'click', () => playRec( S.recs[ parseInt( b.dataset.rec, 10 ) ] ) ) );
 		} catch ( e ) {

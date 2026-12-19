@@ -524,7 +524,15 @@ class OYS_Hub_Classes {
 			},
 			array_slice( $items, 0, max( 1, (int) $limit ) )
 		);
-		return array( 'items' => $items, 'canDrive' => $drive, 'watchDays' => $watch, 'keepDays' => $keep );
+		return array(
+			'items'        => $items,
+			'canDrive'     => $drive,
+			'watchDays'    => $watch,
+			'keepDays'     => $keep,
+			// „melyik e-mail címmel van ez a drive?” – which account, and the way into its folder
+			'driveAccount' => $drive ? OYS_Drive::account()['email'] : '',
+			'driveFolder'  => $drive ? OYS_Drive::folder_url() : '',
+		);
 	}
 
 	public static function rest_recordings( WP_REST_Request $req ) {

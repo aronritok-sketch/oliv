@@ -997,7 +997,15 @@ class OYS_Live {
 			'SELECT l.* FROM ' . self::table() . ' l JOIN ' . OYS_Install::table( 'sessions' ) . " s ON s.id = l.session_id WHERE l.recordings LIKE %s AND s.ends_at < %s LIMIT 50",
 			'%"file"%', oys_utc_plus( -$days * DAY_IN_SECONDS )
 		) );
+		$hold = oys_utc_plus( -( $days + 7 ) * DAY_IN_SECONDS );
 		foreach ( $rows as $row ) {
+			// on its way to the Drive: kept until it is there (a week longer at most), so a late „save them all” is not cut off
+			if ( class_exists( 'OYS_Drive' ) && OYS_Drive::connected() && array_filter( self::recordings( $row ), fn( $r ) => in_array( $r['drive'] ?? '', array( 'queued', 'uploading' ), true ) ) ) {
+				$s = OYS_Schedule::get( (int) $row->session_id );
+				if ( $s && (string) $s->ends_at >= $hold ) {
+					continue;
+				}
+			}
 			foreach ( self::recordings( $row ) as $r ) {
 				self::unpublish_rec( 0, $r );
 				if ( ! empty( $r['file'] ) && is_file( self::rec_dir() . '/' . $r['file'] ) ) {

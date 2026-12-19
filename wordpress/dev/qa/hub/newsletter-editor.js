@@ -27,7 +27,7 @@ const pw = require('playwright');
     await p.waitForTimeout(1800);
     const v = await p.$eval(ta, t => t.value);
     check(/## Ünnepi menetrend/.test(v) && /- december 23/.test(v) && /> Ha csak 5/.test(v) && /\n---\n/.test(v), w + ' the toolbar writes the format');
-    const pv = await p.evaluate(() => { const d = document.querySelector('[data-nl-preview]').contentDocument; return { h1: d.querySelector('h1') && d.querySelector('h1').textContent, h2: d.querySelector('h2') && d.querySelector('h2').textContent, li: d.querySelectorAll('li').length, img: !!d.querySelector('img[alt="Olívia a folyóparton"]'), quote: /Ha csak 5 perced/.test(d.body.innerText), kick: /Hírlevél ·/i.test(d.body.innerText) }; });
+    const pv = await p.evaluate(() => { const d = document.querySelector('[data-nl-preview]').contentDocument; return { h1: d.querySelector('h1') && d.querySelector('h1').textContent, h2: d.querySelector('h2') && d.querySelector('h2').textContent, li: d.querySelectorAll('li').length, img: !!d.querySelector('img[alt="Olívia a folyóparton"]'), quote: /Ha csak 5 perced/.test(d.body.innerText), kick: !/Hírlevél ·/i.test(d.body.innerText) }; });
     check(pv.h1 === 'Decemberi órák' && /Ünnepi/.test(pv.h2 || '') && pv.li === 1 && pv.img && pv.quote && pv.kick, w + ' the live preview follows: ' + JSON.stringify(pv));
     check(await p.$eval('[data-nl-dirty]', e => !e.hidden), w + ' „Még nincs mentve” shows');
     const sub = await p.textContent('[data-nl-subject]');

@@ -28,6 +28,7 @@ class OYS_Drive {
 		add_action( 'admin_post_oys_drive_connect', array( __CLASS__, 'connect' ) );
 		add_action( 'admin_post_oys_drive_callback', array( __CLASS__, 'callback' ) );
 		add_action( 'admin_post_oys_drive_disconnect', array( __CLASS__, 'disconnect' ) );
+		add_action( 'admin_post_oys_drive_all', array( __CLASS__, 'send_all' ) );
 		add_action( self::HOOK, array( __CLASS__, 'run' ) );
 		add_action( 'oys_frequent', array( __CLASS__, 'run' ) ); // a lost single event: the 5-minute job picks it up
 	}
@@ -120,7 +121,59 @@ class OYS_Drive {
 			'connected_at'  => time(),
 		), false );
 		delete_option( self::FOLDER );
+		self::account();
 		return true;
+	}
+
+	/**
+	 * Áron, 19 December: „melyik e-mail címmel van ez a drive?” – the connected Google account, asked from Google once
+	 * (Drive about → user; the drive.file permission is enough) and kept with the tokens. A failed ask is tried again
+	 * an hour later at the earliest. @return array{email:string,name:string} (empty strings when not known)
+	 */
+	public static function account() {
+		$none = array( 'email' => '', 'name' => '' );
+		if ( ! self::connected() ) {
+			return $none;
+		}
+		$t = self::tokens();
+		if ( ! empty( $t['email'] ) ) {
+			return array( 'email' => (string) $t['email'], 'name' => (string) ( $t['name'] ?? '' ) );
+		}
+		if ( (int) ( $t['account_asked'] ?? 0 ) > time() - HOUR_IN_SECONDS ) {
+			return $none;
+		}
+		$token = self::access_token();
+		$data  = array();
+		if ( ! is_wp_error( $token ) ) {
+			$res  = wp_remote_get( self::API . 'about?fields=' . rawurlencode( 'user(displayName,emailAddress)' ), array(
+				'timeout' => 10,
+				'headers' => array( 'Authorization' => 'Bearer ' . $token ),
+			) );
+			$data = is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ? array() : (array) json_decode( (string) wp_remote_retrieve_body( $res ), true );
+		}
+		$t     = self::tokens(); // the token may have been refreshed meanwhile
+		$email = sanitize_email( (string) ( $data['user']['emailAddress'] ?? '' ) );
+		if ( '' !== $email ) {
+			$t['email'] = $email;
+			$t['name']  = sanitize_text_field( (string) ( $data['user']['displayName'] ?? '' ) );
+			unset( $t['account_asked'] );
+		} else {
+			$t['account_asked'] = time();
+		}
+		update_option( self::TOKENS, $t, false );
+		return '' !== $email ? array( 'email' => $email, 'name' => $t['name'] ) : $none;
+	}
+
+	/** The name the recordings' folder gets on the Drive („<site> – felvételek”). */
+	public static function folder_name() {
+		/* translators: %s: the site's name */
+		return sprintf( __( '%s – recordings', 'olivia-studio' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
+	}
+
+	/** The recordings' folder on drive.google.com, once the first recording made it ('' before that). */
+	public static function folder_url() {
+		$id = self::connected() ? (string) get_option( self::FOLDER, '' ) : '';
+		return '' === $id ? '' : 'https://drive.google.com/drive/folders/' . rawurlencode( $id );
 	}
 
 	public static function disconnect() {
@@ -182,8 +235,7 @@ class OYS_Drive {
 		if ( is_wp_error( $token ) ) {
 			return $token;
 		}
-		/* translators: %s: the site's name */
-		$name = sprintf( __( '%s – recordings', 'olivia-studio' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
+		$name = self::folder_name();
 		$res  = wp_remote_post( self::API . 'files?fields=id', array(
 			'timeout' => 20,
 			'headers' => array( 'Authorization' => 'Bearer ' . $token, 'Content-Type' => 'application/json' ),
@@ -199,13 +251,63 @@ class OYS_Drive {
 
 	/* ---------- The recordings ---------- */
 
-	/** A finished recording waits for the Drive; the upload starts in the background. */
+	/** A finished recording waits for the Drive; the upload starts in the background (a new try starts its count again). */
 	public static function queue( $session_id, $rec_id ) {
-		$ok = OYS_Live::set_rec_fields( $session_id, $rec_id, array( 'drive' => 'queued', 'drive_error' => '' ), fn( $r ) => 'finished' === $r['status'] && 'done' !== ( $r['drive'] ?? '' ) );
+		$ok = OYS_Live::set_rec_fields( $session_id, $rec_id, array( 'drive' => 'queued', 'drive_error' => '', 'drive_tries' => 0 ), fn( $r ) => 'finished' === $r['status'] && 'done' !== ( $r['drive'] ?? '' ) );
 		if ( $ok && ! wp_next_scheduled( self::HOOK ) ) {
 			wp_schedule_single_event( time(), self::HOOK );
 		}
 		return $ok;
+	}
+
+	/**
+	 * 19 December: „a szerverről 1 hónap múlva törlődik az összes felvétel és legyenek oda mentve” – the recordings that
+	 * are only on the server (finished, the file there, not on the Drive and not on their way; a test room's never).
+	 * @param int $limit stop after this many (0: all). @return array [ [ session_id, recording id ], … ]
+	 */
+	public static function server_only( $limit = 0 ) {
+		global $wpdb;
+		$out = array();
+		if ( ! class_exists( 'OYS_Live' ) ) {
+			return $out;
+		}
+		foreach ( (array) $wpdb->get_results( 'SELECT * FROM ' . OYS_Live::table() . " WHERE recordings LIKE '%finished%' ORDER BY session_id ASC" ) as $row ) { // phpcs:ignore
+			$s = OYS_Schedule::get( (int) $row->session_id );
+			if ( ! $s || OYS_Live::is_test( $s ) ) {
+				continue;
+			}
+			foreach ( OYS_Live::watchable( $row ) as $r ) {
+				if ( ! in_array( $r['drive'] ?? '', array( 'done', 'queued', 'uploading' ), true ) ) {
+					$out[] = array( (int) $row->session_id, (string) $r['id'] );
+					if ( $limit && count( $out ) >= $limit ) {
+						return $out;
+					}
+				}
+			}
+		}
+		return $out;
+	}
+
+	/** Every recording still only on the server goes to the Drive (oldest first). @return int how many set off */
+	public static function queue_all() {
+		$n = 0;
+		if ( self::connected() ) {
+			foreach ( self::server_only() as $x ) {
+				$n += self::queue( $x[0], $x[1] ) ? 1 : 0;
+			}
+		}
+		return $n;
+	}
+
+	/** Settings → „Save the earlier recordings to the Drive”. */
+	public static function send_all() {
+		if ( ! current_user_can( 'oys_manage' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'olivia-studio' ) );
+		}
+		check_admin_referer( 'oys_drive_all' );
+		$n = self::queue_all();
+		wp_safe_redirect( add_query_arg( array( 'oys_drive' => 'all', 'n' => $n ), admin_url( 'admin.php?page=oys-settings' ) ) . '#live' );
+		exit;
 	}
 
 	/** What waits for the Drive, oldest first: [ session_id, recording ]. */

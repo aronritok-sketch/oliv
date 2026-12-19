@@ -3175,7 +3175,42 @@
     chat 12/12, időzóna 22/22 + 22/22, PHP 2427/0). Élőn: `site.css`/`online.css?ver=3.12.103`, `oys.css?ver=1.34.37`;
     a levél logója (`oliviayoga-booking/assets/img/logo-online-email.png`) és a szerkesztő szkriptje is betölt (200).
 
+- **2026-12-19 – Hírlevél: eszköztár-ikonok, „Hírlevél · hónap” sor ki; Drive: melyik fiók, mappa, eddigi
+  felvételek (olivia-studio 1.34.38, oliviajoga.online 3.12.104).**
+  - „ezeken még igazíts de csini lett amúgy” (képernyőkép: az eszköztár ikonjai lejjebb ültek a feliratnál) → az
+    ikonbetű (dashicons) helyett rajzolt SVG-ikonok; a gombok minden mérete rögzítve (32 px magas, `line-height: 1`,
+    margó 0), így a WordPress saját (telefonos, magasabb) gombszabályai sem tolják szét az ikont és a feliratot. Egérrel
+    kattintva nincs fókuszkeret, billentyűvel van. Telefonon 42 × 42 px-es ikongombok.
+  - „ez nem kell ezeket szedjük ki” (a „— HÍRLEVÉL · 2026. DECEMBER” sor) → a levél kártyája a címmel kezdődik.
+  - „hol találom a driveon a felvételeket?” / „melyik e-mail címmel van ez a drive?” – a bővítmény eddig nem jegyezte
+    meg a fiókot:
+    - `OYS_Drive::account()`: a bekötött Google-fiók e-mail-címe és neve (Drive `about`, a `drive.file` engedély elég),
+      egyszer kérdezi meg, a tokenek mellett tárolja; sikertelen kérdés után legkorábban egy óra múlva próbálja újra.
+    - Beállítások → Élő online órák: „Összekötve ezzel a Google-fiókkal: …”, a mappa neve („<oldal> – felvételek”),
+      „Mappa megnyitása a Drive-on” (`OYS_Drive::folder_url()`, az első feltöltés után).
+    - Hub → Felvételek: „Drive-fiók: …” + „Drive-mappa megnyitása”; ha nincs Drive: „Még nincs Google Drive bekötve:
+      a felvételek csak a szerveren vannak, ami az óra után 30 nappal törli őket.”
+  - „írd meg Áronnak jól látható helyen, hogy kösse össze … egy drive fiókkal …, mert a szerverről 1 hónap múlva
+    törlődik az összes felvétel” → értesítés Áronnak; a Stúdió admin oldalain figyelmeztetés, amíg nincs Drive és van
+    felvétel (`OYS_Admin::drive_notice()`); a teendő a nyitott pontok elején.
+    - „Az eddigi felvételek mentése a Drive-ra (N)” gomb (`OYS_Drive::queue_all()`, `server_only()`): ami csak a
+      szerveren van, mind a Drive-ra indul (a tesztszobáké soha). Új próbálkozásnál a számláló nulláról indul.
+    - A szerver nem törli, ami épp úton van a Drive-ra (legfeljebb egy héttel tovább tartja), így a késői
+      „mindet mentsd” sem szakad félbe.
+  - Próbák: PHP (fiók, mappa, gomb, figyelmeztetés, a tartás a törlésnél, a levél címmel kezdődik, SVG-ikonok),
+    `dev/qa/hub/recordings.js` (a Drive-sor), `newsletter-editor.js` (nincs „Hírlevél ·” sor) – Chromium + WebKit.
+
 ## Következő kör – nyitott pontok / ötletek
+- **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a
+  felvételek az óra után 30 nappal törlődnek a szerverről. Olívia nagyon köszöni.
+  1. Google Cloud Console: projekt → APIs & Services → Library → „Google Drive API” bekapcsolása.
+  2. OAuth consent screen (Google Auth Platform): External, app neve, e-mail; a hozzáférés `drive.file`.
+     **Publish app → In production** – „Testing” állapotban a Google 7 nap után lejárónak adja az engedélyt.
+  3. Credentials → OAuth client ID → Web application; Authorized redirect URI: az, amit a Stúdió → Beállítások → Élő
+     online órák kiír (`…/wp-admin/admin-post.php?action=oys_drive_callback`).
+  4. A Client ID és a secret be a Stúdió → Beállítások → Élő online órák → „Google Drive a felvételeknek” mezőibe,
+     Mentés, majd „Google Drive összekötése” – azzal a Google-fiókkal, amelyiknek a Drive-ján a felvételek legyenek.
+  5. Utána: „Az eddigi felvételek mentése a Drive-ra (N)”, és „A felvétel leállítása után” → „Magától a Drive-ra menti”.
 - Cikkjelöltek (`marketing/cikk-jeloltek/`): 4 összegyűlve kerülnek fel a „Jógáról” oldalra (most 1/4: abhyasa–vairagya).
 - Admin felület magyarul (fordítási fájl), ha Olivia így kényelmesebb (a látogatói felület már 3 nyelvű).
 - Tagság: csomagváltás (upgrade/downgrade), szüneteltetés, próbaidőszak – ha kell.

@@ -6240,3 +6240,46 @@ msgstr "Ponerla en el boletín"
 #: Newsletter editor
 msgid "The newsletter has changes that are not saved yet."
 msgstr "El boletín tiene cambios sin guardar."
+
+#: Drive account and folder (19 December)
+msgid "Connected with this Google account: %s"
+msgstr "Conectado con esta cuenta de Google: %s"
+
+msgid "The recordings' folder on its Drive: „%s”"
+msgstr "La carpeta de las grabaciones en su Drive: «%s»"
+
+msgid "Open the folder on the Drive"
+msgstr "Abrir la carpeta en Drive"
+
+msgid "The folder opens when you are signed in to this Google account in the browser."
+msgstr "La carpeta se abre si en el navegador has iniciado sesión con esta cuenta de Google."
+
+msgid "The folder is made when the first recording goes to the Drive."
+msgstr "La carpeta se crea con la primera grabación que se envía a Drive."
+
+msgid "Drive account: %s"
+msgstr "Cuenta de Drive: %s"
+
+msgid "Open the Drive folder"
+msgstr "Abrir la carpeta de Drive"
+
+msgid "Save the earlier recording to the Drive (%d)"
+msgid_plural "Save the earlier recordings to the Drive (%d)"
+msgstr[0] "Guardar en Drive la grabación anterior (%d)"
+msgstr[1] "Guardar en Drive las grabaciones anteriores (%d)"
+
+msgid "It is only on the site now, and the server deletes it %d days after the class."
+msgid_plural "These are only on the site now, and the server deletes them %d days after the class."
+msgstr[0] "Ahora solo está en el sitio, y el servidor la borra %d días después de la clase."
+msgstr[1] "Ahora solo están en el sitio, y el servidor las borra %d días después de la clase."
+
+msgid "%d recording is on its way to the Drive."
+msgid_plural "%d recordings are on their way to the Drive."
+msgstr[0] "%d grabación va camino de Drive."
+msgstr[1] "%d grabaciones van camino de Drive."
+
+msgid "The class recordings are deleted from the server %1$d days after the class, and no Google Drive is connected yet. Connect one under <a href=\"%2$s\">Studio → Settings → Live online classes</a>, so the recordings are saved there."
+msgstr "Las grabaciones de las clases se borran del servidor %1$d días después de la clase, y todavía no hay ningún Google Drive conectado. Conecta uno en <a href=\"%2$s\">Estudio → Ajustes → Clases en directo online</a> para que las grabaciones se guarden allí."
+
+msgid "No Google Drive is connected yet: the recordings are only on the server, which deletes them %d days after the class."
+msgstr "Todavía no hay ningún Google Drive conectado: las grabaciones solo están en el servidor, que las borra %d días después de la clase."

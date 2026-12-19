@@ -98,7 +98,8 @@ class OYS_Emails {
 
 	/**
 	 * A newsletter (Áron, 18 December: „a hírleveleket még kicsit designold”): the studio's logo on the paper (filter
-	 * `oys_email_logo`: [ url, width ]; without one its name), a rounded card with „Newsletter · month”, a big title
+	 * `oys_email_logo`: [ url, width ]; without one its name), a rounded card with a big title (no „Newsletter · month”
+	 * line over it – 19 December: „ez nem kell, ezeket szedjük ki”)
 	 * with a short bar under it, the text, the button in the accent colour, and a calm footer with the links, why it came
 	 * and the unsubscribe link – in the site's own colours (Áron: „azokat a színeket használd ami az oliviajoga.onlineon
 	 * vannak”: the theme maps the accent to the site's button colour, the card to its card colour). No photo of its own: pictures go in from the editor (Áron: „fotó nem kell bele, csak a
@@ -112,7 +113,6 @@ class OYS_Emails {
 			? '<a href="' . esc_url( home_url( '/' ) ) . '" style="text-decoration:none"><img src="' . esc_url( $logo[0] ) . '" width="' . (int) ( $logo[1] ?? 150 ) . '" alt="' . esc_attr( $name ) . '" style="display:block;border:0;width:' . (int) ( $logo[1] ?? 150 ) . 'px;max-width:100%;height:auto"></a>'
 			: '<a href="' . esc_url( home_url( '/' ) ) . '" style="text-decoration:none;color:#12231A;font-family:' . esc_attr( $f['display'] ) . ';font-size:24px;letter-spacing:.06em;text-transform:uppercase">' . esc_html( $name ) . '</a>';
 		$pre  = $preheader ? '<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">' . esc_html( $preheader ) . str_repeat( '&#8204;&nbsp;', 40 ) . '</div>' : '';
-		$kick = __( 'Newsletter', 'olivia-studio' ) . ' · ' . wp_date( _x( 'F Y', 'the newsletter\'s month', 'olivia-studio' ) );
 		$btn  = $cta ? '<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:30px auto 6px"><tr><td style="border-radius:999px;background:#D0457F">'
 			. '<a href="' . esc_url( $cta[1] ) . '" style="display:inline-block;padding:16px 32px;border-radius:999px;font-family:' . esc_attr( $f['text'] ) . ';font-size:15px;font-weight:700;letter-spacing:.03em;line-height:1.2;color:#FFFFFF;text-decoration:none">' . esc_html( $cta[0] ) . '</a></td></tr></table>' : '';
 		$link = 'color:#53635A;text-decoration:underline';
@@ -129,7 +129,6 @@ class OYS_Emails {
 			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">'
 			. '<tr><td align="center" style="padding:0 0 22px">' . $top . '</td></tr>'
 			. '<tr><td class="oys-nl-card" style="background:#FCFBF9;border:1px solid #d8d8d0;border-radius:22px;padding:38px 40px 34px;font-size:16px;line-height:1.65;color:#26352B;font-family:' . esc_attr( $f['text'] ) . '">'
-			. '<p style="margin:0 0 12px;font-size:12px;line-height:1.4;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#12231A"><span style="display:inline-block;width:26px;height:2px;margin:0 10px 0 0;background:#D0457F;vertical-align:middle;font-size:0;line-height:0">&nbsp;</span>' . esc_html( $kick ) . '</p>'
 			. '<h1 class="oys-nl-h1" style="margin:0;font-family:' . esc_attr( $f['display'] ) . ';font-weight:400;font-size:34px;line-height:1.2;letter-spacing:.01em;text-transform:uppercase;color:#12231A">' . esc_html( $heading ) . '</h1>'
 			. '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 24px"><tr><td style="width:56px;height:5px;border-radius:3px;background:#C6A3EE;font-size:0;line-height:0">&nbsp;</td></tr></table>'
 			. $body . $btn

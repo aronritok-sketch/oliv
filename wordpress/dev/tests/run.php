@@ -2291,7 +2291,7 @@ test( 'loyalty draw: a ticket per class, weighted draw once, prize and anonymous
 	eq( 0, OYS_Rewards::tickets( $ann ), 'new period: tickets start again' );
 } );
 
-test( 'Áron 18 Dec: the newsletter designed – logo, „Newsletter · month”, pictures, quotes and lines from the editor, the live preview', function () {
+test( 'Áron 18 Dec: the newsletter designed – logo (no „Newsletter · month” since 19 Dec), pictures, quotes and lines from the editor, the live preview', function () {
 	// the format: a picture line, a quote, a line, a list with bullets in the accent colour
 	$html = OYS_Newsletter::render( "Szia!\n\n![Olívia a folyóparton](https://example.test/river.jpg)\n\n> Ha csak 5 perced van,\n> az is gyakorlás.\n\n---\n\n- egy\n- kettő\nés egy sor utána" );
 	ok( preg_match( '/<img src="https:\/\/example\.test\/river\.jpg" alt="Olívia a folyóparton"[^>]*width:100%/', $html ), 'a picture across the card, with its description' );
@@ -2307,7 +2307,8 @@ test( 'Áron 18 Dec: the newsletter designed – logo, „Newsletter · month”
 	[ $subject, $mail ] = OYS_Newsletter::email_for( $n, $u );
 	remove_filter( 'oys_email_logo', $logo );
 	ok( str_contains( $mail, 'data-newsletter="1"' ) && str_contains( $mail, '<img src="https://example.test/logo.png" width="150"' ), 'the logo at the top' );
-	ok( str_contains( $mail, 'Newsletter · ' . wp_date( 'F Y' ) ) || str_contains( $mail, __( 'Newsletter', 'olivia-studio' ) . ' · ' ), '„Newsletter · month”' );
+	ok( ! str_contains( $mail, 'Newsletter · ' ) && ! str_contains( $mail, 'Hírlevél · ' ) && ! str_contains( $mail, 'width:26px;height:2px' ), '19 Dec, „ez nem kell, ezeket szedjük ki”: no „Newsletter · month” line, no dash over the title' );
+	ok( preg_match( '/oys-nl-card[^>]*>\s*<h1 /', $mail ), '… the card starts with the title' );
 	ok( str_contains( $mail, '>Decemberi órák</h1>' ) && str_contains( $mail, 'Szia Kata!' ) && str_contains( $mail, 'Set my password</a>' ), 'the title, the name, the password button' );
 	ok( preg_match( '/<a href="https:\/\/example\.test\/book"[^>]*>Foglalok<\/a>/', $mail ) && str_contains( $mail, 'oys_unsub=' . $u . '.' ), 'the button and the reader\'s own unsubscribe link' );
 	ok( str_contains( $mail, 'You are getting this email as a guest or a newsletter subscriber.' ) || str_contains( $mail, 'Ezt a levelet' ), 'why it came' );
@@ -2324,7 +2325,10 @@ test( 'Áron 18 Dec: the newsletter designed – logo, „Newsletter · month”
 	eq( $before, count( OYS_Newsletter::query( 500 ) ), '… and nothing is saved' );
 	// the editor page: the toolbar, the picture button, the live preview, the script
 	$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/includes/admin/class-admin.php' );
-	ok( str_contains( $admin, "\$tool( 'image', 'format-image'" ) && str_contains( $admin, 'data-nl-preview' ) && str_contains( $admin, "wp_enqueue_media()" ), 'the editor: toolbar with a picture button, live preview, the media library' );
+	ok( str_contains( $admin, "\$tool( 'image', __( 'Picture'" ) && str_contains( $admin, 'data-nl-preview' ) && str_contains( $admin, "wp_enqueue_media()" ), 'the editor: toolbar with a picture button, live preview, the media library' );
+	ok( str_contains( $admin, '<svg class="oys-nl__ico"' ) && ! str_contains( $admin, "dashicons-' . \$icon" ), '19 Dec, „ezeken még igazíts”: drawn icons on the toolbar, not the icon font (they sat low on some systems)' );
+	$css = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/admin.css' );
+	ok( str_contains( $css, '.wp-core-ui .oys-nl__tools .button { display: inline-flex; align-items: center;' ) && str_contains( $css, 'height: 32px; min-height: 32px; margin: 0;' ) && str_contains( $css, 'line-height: 1;' ), '… every size of the buttons set, so WordPress\'s own (taller) button rules can not push the icon and the label apart' );
 	$js = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/newsletter-editor.js' );
 	ok( str_contains( $js, "block( '![' + alt + '](' + src + ')' )" ) && str_contains( $js, 'newsletters/preview' ) === false && str_contains( $js, 'OYS_NL.preview' ) && str_contains( $js, 'beforeunload' ), 'the script: pictures from the library, the preview, the reminder before leaving' );
 } );
@@ -5476,6 +5480,10 @@ test( 'Áron, 14 December: the teacher starts the recording herself; after it st
 			$calls[] = 'token:' . ( $args['body']['grant_type'] ?? '' );
 			return array( 'headers' => array(), 'body' => wp_json_encode( array( 'access_token' => 'at-' . count( $calls ), 'expires_in' => 3600, 'refresh_token' => 'rt-1', 'scope' => OYS_Drive::SCOPE ) ), 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
 		}
+		if ( str_starts_with( $url, OYS_Drive::API . 'about?' ) ) {
+			$calls[] = 'about';
+			return array( 'headers' => array(), 'body' => wp_json_encode( array( 'user' => array( 'emailAddress' => 'studio@example.test', 'displayName' => 'Olívia Stúdió' ) ) ), 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
+		}
 		if ( str_starts_with( $url, OYS_Drive::API . 'files' ) ) {
 			$calls[] = 'folder:' . ( json_decode( $args['body'], true )['name'] ?? '' );
 			return array( 'headers' => array(), 'body' => wp_json_encode( array( 'id' => 'folder-1' ) ), 'response' => array( 'code' => 200, 'message' => 'OK' ), 'cookies' => array(), 'filename' => null );
@@ -5520,7 +5528,31 @@ test( 'Áron, 14 December: the teacher starts the recording herself; after it st
 		$q->set_param( 'id', $s->id );
 		$q->set_param( 'rec', $r1 );
 		ok( is_wp_error( OYS_Live::rest_rec_drive( $q ) ), '… „Save to the Drive” says the Drive is not connected yet' );
+		// 19 December: „kösse össze … egy drive fiókkal …, mert a szerverről 1 hónap múlva törlődik az összes felvétel”
+		if ( ! class_exists( 'OYS_Admin' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/admin.php';
+			require_once OYS_DIR . 'includes/admin/class-admin.php';
+		}
+		$GLOBALS['current_screen'] = WP_Screen::get( 'toplevel_page_oys-dashboard' );
+		ob_start();
+		OYS_Admin::drive_notice();
+		$note = ob_get_clean();
+		ok( str_contains( $note, 'data-drive-notice' ) && str_contains( $note, 'page=oys-settings#live' ) && str_contains( $note, max( 1, (int) OYS_Settings::get( 'live_keep_days' ) ) . ' days' ), 'a recording on the server and no Drive: the Studio\'s pages ask for one (the days until the server deletes it)' );
+		ok( in_array( array( (int) $s->id, $r1 ), OYS_Drive::server_only(), true ) && 0 === OYS_Drive::queue_all(), '… the recording is only on the server, and nothing can go to the Drive yet' );
+		eq( array( 'email' => '', 'name' => '' ), OYS_Drive::account(), '… no account before connecting' );
 		ok( true === OYS_Drive::exchange( 'code-1' ) && OYS_Drive::connected(), 'the Drive connected (the code from Google\'s consent screen)' );
+		eq( array( 'email' => 'studio@example.test', 'name' => 'Olívia Stúdió' ), OYS_Drive::account(), '„melyik e-mail címmel van ez a drive?”: the connected Google account, from Google' );
+		OYS_Drive::account();
+		eq( 1, count( array_keys( $calls, 'about', true ) ), '… asked once, then kept with the tokens' );
+		ob_start();
+		OYS_Admin::drive_notice();
+		eq( '', ob_get_clean(), 'connected: the Studio stops asking' );
+		ob_start();
+		OYS_Admin::page_settings();
+		$page = ob_get_clean();
+		ok( str_contains( $page, 'Connected with this Google account: studio@example.test (Olívia Stúdió)' ) && str_contains( $page, '„' . OYS_Drive::folder_name() . '”' ), 'settings: the account and the folder\'s name' );
+		$left = count( OYS_Drive::server_only() ); // the test site's other classes have recordings too
+		ok( str_contains( $page, 'data-drive-all' ) && str_contains( $page, sprintf( _n( 'Save the earlier recording to the Drive (%d)', 'Save the earlier recordings to the Drive (%d)', $left, 'olivia-studio' ), $left ) ) && ! str_contains( $page, 'data-drive-folder' ), '… a button for the recordings made before (how many); no folder link before the folder exists' );
 		ok( OYS_Live::rec_choices( $s, $r1, $who )['canDrive'], '… now the teacher can send it to the Drive' );
 		eq( array( 'drive' => 'queued' ), OYS_Live::rest_rec_drive( $q )->get_data(), '„Save to the Drive”: on its way' );
 		add_filter( 'oys_drive_run_seconds', $long = fn() => 30 );
@@ -5530,6 +5562,13 @@ test( 'Áron, 14 December: the teacher starts the recording herself; after it st
 		ok( 3 === count( $put ) && 0 === $put[0][0] && 262143 === $put[0][1] && 699999 === $put[2][1], '… in pieces, each one going on where Google says the last one ended (a 1 GB class does not time out)' );
 		ok( in_array( 'folder:' . sprintf( '%s – recordings', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ), $calls, true ) && (bool) preg_grep( '#^session:.*' . preg_quote( oys_session_title( $s ), '#' ) . '\.webm\|folder-1$#', $calls ), '… into the site\'s own folder, named by the class\'s day, time and title' );
 		ok( str_contains( OYS_Live::drive_html( $done ), 'https://drive.google.com/file/d/file-1/view' ), 'after the class: „On the Drive: open”' );
+		eq( 'https://drive.google.com/drive/folders/folder-1', OYS_Drive::folder_url(), '„hol találom a driveon a felvételeket?”: the folder\'s own link once it is made' );
+		ob_start();
+		OYS_Admin::page_settings();
+		$page = ob_get_clean();
+		ok( str_contains( $page, 'data-drive-folder' ) && str_contains( $page, 'href="https://drive.google.com/drive/folders/folder-1"' ) && $left - 1 === count( OYS_Drive::server_only() ) && ! in_array( array( (int) $s->id, $r1 ), OYS_Drive::server_only(), true ), 'settings: „Open the folder on the Drive”; the sent one is no longer counted as only on the server' );
+		$hubr = OYS_Hub_Classes::recordings( 1000 );
+		ok( 'studio@example.test' === $hubr['driveAccount'] && 'https://drive.google.com/drive/folders/folder-1' === $hubr['driveFolder'], 'the Hub\'s Recordings: which account, and its folder' );
 		ok( is_wp_error( OYS_Live::rest_rec_drive( $q ) ), '… and it is not sent twice' );
 		OYS_Settings::update( array( 'live_rec_after' => 'drive' ) );
 		$r2   = $rec();
@@ -5539,6 +5578,24 @@ test( 'Áron, 14 December: the teacher starts the recording herself; after it st
 		$r3    = $rec();
 		$three = array_values( array_filter( OYS_Live::recordings( OYS_Live::row( $s->id ) ), fn( $x ) => $x['id'] === $r3 ) )[0];
 		ok( '' === ( $three['drive'] ?? '' ), '„It stays on the site”: nothing goes to the Drive by itself' );
+		global $wpdb;
+		$others = $wpdb->get_results( $wpdb->prepare( 'SELECT session_id, recordings FROM ' . OYS_Live::table() . ' WHERE session_id <> %d', $s->id ) ); // put back afterwards
+		$mine   = array_values( array_filter( OYS_Drive::server_only(), fn( $x ) => (int) $s->id === $x[0] ) );
+		eq( array( array( (int) $s->id, $r3 ) ), $mine, 'only on the server, of this class: the one that stayed on the site (the queued and the done ones are not)' );
+		$all = count( OYS_Drive::server_only() );
+		eq( $all, OYS_Drive::queue_all(), '„Save the earlier recordings to the Drive”: every one only on the server sets off' );
+		foreach ( $others as $o ) {
+			$wpdb->update( OYS_Live::table(), array( 'recordings' => $o->recordings ), array( 'session_id' => $o->session_id ) );
+		}
+		$three = array_values( array_filter( OYS_Live::recordings( OYS_Live::row( $s->id ) ), fn( $x ) => $x['id'] === $r3 ) )[0];
+		ok( 'queued' === $three['drive'] && 0 === (int) $three['drive_tries'] && ! in_array( array( (int) $s->id, $r3 ), OYS_Drive::server_only(), true ), '… on its way, its tries counted from 0' );
+		$f3 = OYS_Live::rec_dir() . '/' . $three['file'];
+		OYS_Schedule::save( array( 'starts_at' => oys_utc_plus( -33 * DAY_IN_SECONDS ), 'ends_at' => oys_utc_plus( -33 * DAY_IN_SECONDS + HOUR_IN_SECONDS ) ), $s->id );
+		OYS_Live::clean_up();
+		ok( is_file( $f3 ) && 3 === count( OYS_Live::recordings( OYS_Live::row( $s->id ) ) ), 'past the 30 days but on its way to the Drive: the server keeps it until it is there' );
+		OYS_Schedule::save( array( 'starts_at' => oys_utc_plus( -40 * DAY_IN_SECONDS ), 'ends_at' => oys_utc_plus( -40 * DAY_IN_SECONDS + HOUR_IN_SECONDS ) ), $s->id );
+		OYS_Live::clean_up();
+		ok( ! is_file( $f3 ) && array() === OYS_Live::recordings( OYS_Live::row( $s->id ) ), '… a week longer at most' );
 		eq( array( 'Mentés a gépemre', 'Mentés a Drive-ra', 'Kérdezze meg az oktatót: a gépére vagy a Drive-ra' ), OYS_I18n::with( 'hu', fn() => array( __( 'Save to my computer', 'olivia-studio' ), __( 'Save to the Drive', 'olivia-studio' ), __( 'Ask the teacher: her computer or the Drive', 'olivia-studio' ) ) ), 'in Hungarian' );
 	} finally {
 		remove_filter( 'pre_http_request', $fake, 7 );
@@ -5550,6 +5607,7 @@ test( 'Áron, 14 December: the teacher starts the recording herself; after it st
 		delete_option( OYS_Drive::TOKENS );
 		delete_option( OYS_Drive::FOLDER );
 		delete_transient( 'oys_drive_lock' );
+		$GLOBALS['current_screen'] = null;
 		OYS_Settings::update( array( 'google_client_id' => '', 'google_client_secret' => '', 'live_rec_after' => 'ask' ) );
 		OYS_Live::wipe( $s->id );
 		wp_set_current_user( 0 );

@@ -314,6 +314,12 @@ class OYS_Hub_Admin {
 			'recDrive'        => __( 'Save to the Drive', 'olivia-studio' ),
 			'recDriveAgain'   => __( 'Save to the Drive again', 'olivia-studio' ),
 			'recDriveOpen'    => __( 'On the Drive: open', 'olivia-studio' ),
+			/* translators: %s: the Google account's email address */
+			'recDriveWho'     => __( 'Drive account: %s', 'olivia-studio' ),
+			'recDriveOn'      => __( 'Google Drive is connected.', 'olivia-studio' ),
+			'recDriveFolder'  => __( 'Open the Drive folder', 'olivia-studio' ),
+			/* translators: %d: days */
+			'recDriveNone'    => __( 'No Google Drive is connected yet: the recordings are only on the server, which deletes them %d days after the class.', 'olivia-studio' ),
 			'recDriveGoing'   => __( 'Going to the Drive…', 'olivia-studio' ),
 			'recBad'          => __( 'This device can\'t play this recording. Watch it on a computer (Chrome), or save it with „Save to my computer” and open it from there.', 'olivia-studio' ),
 			'firstClass'      => __( 'First class', 'olivia-studio' ),

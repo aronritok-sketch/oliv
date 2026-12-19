@@ -68,6 +68,7 @@ class OYS_Admin {
 	}
 
 	public static function setup_notice() {
+		self::drive_notice();
 		if ( ! current_user_can( self::CAP ) || OYS_Settings::payments_ready() ) {
 			return;
 		}
@@ -75,6 +76,22 @@ class OYS_Admin {
 		if ( $screen && str_contains( $screen->id, 'oys' ) ) {
 			echo '<div class="notice notice-warning"><p>' . wp_kses_post( sprintf( __( 'Online payments are off until you add your Stripe keys in <a href="%s">Studio → Settings</a>. Bookings with passes and free sessions still work.', 'olivia-studio' ), esc_url( admin_url( 'admin.php?page=oys-settings' ) ) ) ) . '</p></div>';
 		}
+	}
+
+	/**
+	 * 19 December: „kösse össze légyszi egy drive fiókkal a beállításokban, mert a szerverről 1 hónap múlva törlődik az
+	 * összes felvétel” – on the Studio's pages, while there are recordings and no Drive connected.
+	 */
+	public static function drive_notice() {
+		if ( ! current_user_can( self::CAP ) || ! class_exists( 'OYS_Drive' ) || OYS_Drive::connected() ) {
+			return;
+		}
+		$screen = get_current_screen();
+		if ( ! $screen || ! str_contains( $screen->id, 'oys' ) || ! OYS_Drive::server_only( 1 ) ) {
+			return;
+		}
+		/* translators: 1: days, 2: the settings page's address */
+		echo '<div class="notice notice-warning" data-drive-notice><p><strong>' . wp_kses_post( sprintf( __( 'The class recordings are deleted from the server %1$d days after the class, and no Google Drive is connected yet. Connect one under <a href="%2$s">Studio → Settings → Live online classes</a>, so the recordings are saved there.', 'olivia-studio' ), max( 1, (int) OYS_Settings::get( 'live_keep_days' ) ), esc_url( admin_url( 'admin.php?page=oys-settings#live' ) ) ) ) . '</strong></p></div>';
 	}
 
 	/** Every admin action goes through here: capability + nonce, then the handler. */
@@ -1105,14 +1122,34 @@ class OYS_Admin {
 		if ( $gd ) {
 			echo '<p class="description">' . esc_html__( 'Redirect URI to add in Google Cloud (OAuth client):', 'olivia-studio' ) . ' <code>' . esc_html( OYS_Drive::redirect_uri() ) . '</code></p>';
 			if ( OYS_Drive::connected() ) {
-				echo '<p><strong>' . esc_html__( 'Connected: the recordings go to the „– recordings” folder of this Google account\'s Drive.', 'olivia-studio' ) . '</strong> <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=oys_drive_disconnect' ), 'oys_drive_disconnect' ) ) . '">' . esc_html__( 'Disconnect', 'olivia-studio' ) . '</a></p>';
+				// Áron, 19 December: „melyik e-mail címmel van ez a drive?” – the account, the folder's name and a way into it
+				$acc = OYS_Drive::account();
+				$url = OYS_Drive::folder_url();
+				/* translators: %s: the Google account's email address */
+				echo '<p data-drive-account><strong>' . ( '' !== $acc['email'] ? sprintf( esc_html__( 'Connected with this Google account: %s', 'olivia-studio' ), esc_html( $acc['email'] ) ) . ( '' !== $acc['name'] ? ' (' . esc_html( $acc['name'] ) . ')' : '' ) : esc_html__( 'Google Drive is connected.', 'olivia-studio' ) ) . '</strong></p>';
+				/* translators: %s: the folder's name */
+				echo '<p>' . sprintf( esc_html__( 'The recordings\' folder on its Drive: „%s”', 'olivia-studio' ), esc_html( OYS_Drive::folder_name() ) ) . '</p>';
+				echo '<p>' . ( '' !== $url ? '<a class="button button-primary" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" data-drive-folder>' . esc_html__( 'Open the folder on the Drive', 'olivia-studio' ) . '</a> ' : '' )
+					. '<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=oys_drive_disconnect' ), 'oys_drive_disconnect' ) ) . '">' . esc_html__( 'Disconnect', 'olivia-studio' ) . '</a></p>';
+				echo '<p class="description">' . esc_html( '' !== $url ? __( 'The folder opens when you are signed in to this Google account in the browser.', 'olivia-studio' ) : __( 'The folder is made when the first recording goes to the Drive.', 'olivia-studio' ) ) . '</p>';
+				$left = count( OYS_Drive::server_only() );
+				if ( $left ) {
+					/* translators: %d: how many recordings */
+					echo '<p><a class="button" data-drive-all href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=oys_drive_all' ), 'oys_drive_all' ) ) . '">' . esc_html( sprintf( _n( 'Save the earlier recording to the Drive (%d)', 'Save the earlier recordings to the Drive (%d)', $left, 'olivia-studio' ), $left ) ) . '</a></p>'
+						/* translators: %d: days */
+						. '<p class="description">' . esc_html( sprintf( _n( 'It is only on the site now, and the server deletes it %d days after the class.', 'These are only on the site now, and the server deletes them %d days after the class.', $left, 'olivia-studio' ), max( 1, (int) OYS_Settings::get( 'live_keep_days' ) ) ) ) . '</p>';
+				}
 			} elseif ( OYS_Drive::configured() ) {
 				echo '<p><a class="button button-primary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=oys_drive_connect' ), 'oys_drive_connect' ) ) . '">' . esc_html__( 'Connect Google Drive', 'olivia-studio' ) . '</a></p>';
 			} else {
 				echo '<p class="description">' . esc_html__( 'Save the client ID and secret first, then connect.', 'olivia-studio' ) . '</p>';
 			}
 			if ( isset( $_GET['oys_drive'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-				echo '<p><strong>' . esc_html( 'ok' === $_GET['oys_drive'] ? __( 'Google Drive is connected.', 'olivia-studio' ) : __( 'Google Drive could not be connected. Try again.', 'olivia-studio' ) ) . '</strong></p>'; // phpcs:ignore
+				$sent = absint( $_GET['n'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
+				/* translators: %d: how many recordings */
+				$said = 'all' === $_GET['oys_drive'] ? sprintf( _n( '%d recording is on its way to the Drive.', '%d recordings are on their way to the Drive.', $sent, 'olivia-studio' ), $sent ) // phpcs:ignore WordPress.Security.NonceVerification
+					: ( 'ok' === $_GET['oys_drive'] ? __( 'Google Drive is connected.', 'olivia-studio' ) : __( 'Google Drive could not be connected. Try again.', 'olivia-studio' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+				echo '<p><strong>' . esc_html( $said ) . '</strong></p>';
 			}
 		}
 		echo '</td></tr>';
@@ -1424,16 +1461,29 @@ class OYS_Admin {
 				echo '<p>' . wp_kses_post( sprintf( __( 'Add an Anthropic API key under <a href="%s">AI settings</a> to draft newsletters with AI.', 'olivia-studio' ), esc_url( admin_url( 'admin.php?page=oys-newsletter#ai' ) ) ) ) . '</p>';
 			}
 			echo '</div>';
-			$tool = fn( $act, $icon, $label ) => '<button type="button" class="button" data-nl="' . $act . '" title="' . esc_attr( $label ) . '"><span class="dashicons dashicons-' . $icon . '" aria-hidden="true"></span><span>' . esc_html( $label ) . '</span></button>';
+			// Áron, 19 December: „ezeken még igazíts” – drawn icons instead of the icon font, so the icon and the label sit
+			// on one line in every browser (the font's glyphs dropped low on some systems)
+			$ico  = array(
+				'h2'       => '<path d="M6.5 5v14M17.5 5v14M6.5 12h11" stroke-width="2.2"/>',
+				'bold'     => '<path d="M7.5 5h5.25a3.5 3.5 0 0 1 0 7H7.5zM7.5 12h6.25a3.5 3.5 0 0 1 0 7H7.5z" stroke-width="2.3"/>',
+				'list'     => '<path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><circle cx="4.75" cy="6.5" r="1.1" fill="currentColor"/><circle cx="4.75" cy="12" r="1.1" fill="currentColor"/><circle cx="4.75" cy="17.5" r="1.1" fill="currentColor"/>',
+				'link'     => '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.2 1.2M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.2-1.2"/>',
+				'image'    => '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.75" r="1.6"/><path d="m4 17.5 4.75-4.75 3.75 3.75 2.75-2.75L20 18.5"/>',
+				'quote'    => '<path d="M4 18.5V13c0-3.9 1.9-6.4 5.25-7.5M4 12.5h5.25v6H4M13.75 18.5V13c0-3.9 1.9-6.4 5.25-7.5M13.75 12.5H19v6h-5.25"/>',
+				'hr'       => '<path d="M3.5 12h17" stroke-width="2.2"/>',
+				'name'     => '<circle cx="12" cy="8.5" r="3.75"/><path d="M4.75 20c1.25-3.6 3.9-5.5 7.25-5.5s6 1.9 7.25 5.5"/>',
+				'password' => '<rect x="5" y="10.5" width="14" height="10" rx="2.25"/><path d="M8.25 10.5V8a3.75 3.75 0 0 1 7.5 0v2.5M12 14.5v2.25"/>',
+			);
+			$tool = fn( $act, $label ) => '<button type="button" class="button" data-nl="' . $act . '" title="' . esc_attr( $label ) . '" aria-label="' . esc_attr( $label ) . '"><svg class="oys-nl__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $ico[ $act ] . '</svg><span>' . esc_html( $label ) . '</span></button>';
 			echo self::form( 'newsletter_save', 'class="oys-form oys-nl__form" data-nl-form' ) . '<input type="hidden" name="id" value="' . (int) $v->id . '">' // phpcs:ignore
 				. '<p><label><b>' . esc_html__( 'Subject', 'olivia-studio' ) . '</b><br><input name="subject" class="large-text" value="' . esc_attr( $v->subject ) . '" required></label></p>'
 				. '<p><label>' . esc_html__( 'Preview line (shown next to the subject in the inbox)', 'olivia-studio' ) . '<br><input name="preheader" class="large-text" value="' . esc_attr( $v->preheader ) . '"></label></p>'
 				. '<p class="oys-nl__label"><label for="oys-nl-body"><b>' . esc_html__( 'Message', 'olivia-studio' ) . '</b></label></p>'
 				. '<div class="oys-nl__tools" role="toolbar" aria-label="' . esc_attr__( 'Formatting', 'olivia-studio' ) . '" aria-controls="oys-nl-body">'
-				. $tool( 'h2', 'heading', __( 'Subheading', 'olivia-studio' ) ) . $tool( 'bold', 'editor-bold', __( 'Bold', 'olivia-studio' ) ) . $tool( 'list', 'editor-ul', __( 'List', 'olivia-studio' ) )
-				. $tool( 'link', 'admin-links', __( 'Link', 'olivia-studio' ) ) . $tool( 'image', 'format-image', __( 'Picture', 'olivia-studio' ) ) . $tool( 'quote', 'editor-quote', __( 'Quote', 'olivia-studio' ) )
-				. $tool( 'hr', 'minus', __( 'Line', 'olivia-studio' ) ) . '<span class="oys-nl__sep" aria-hidden="true"></span>'
-				. $tool( 'name', 'admin-users', __( 'First name', 'olivia-studio' ) ) . $tool( 'password', 'lock', __( 'Password button', 'olivia-studio' ) ) . '</div>'
+				. $tool( 'h2', __( 'Subheading', 'olivia-studio' ) ) . $tool( 'bold', __( 'Bold', 'olivia-studio' ) ) . $tool( 'list', __( 'List', 'olivia-studio' ) )
+				. $tool( 'link', __( 'Link', 'olivia-studio' ) ) . $tool( 'image', __( 'Picture', 'olivia-studio' ) ) . $tool( 'quote', __( 'Quote', 'olivia-studio' ) )
+				. $tool( 'hr', __( 'Line', 'olivia-studio' ) ) . '<span class="oys-nl__sep" aria-hidden="true"></span>'
+				. $tool( 'name', __( 'First name', 'olivia-studio' ) ) . $tool( 'password', __( 'Password button', 'olivia-studio' ) ) . '</div>'
 				. '<textarea id="oys-nl-body" name="body" rows="18" class="large-text" data-nl-body>' . esc_textarea( $v->body ) . '</textarea>'
 				. '<p class="description">' . esc_html__( 'Blank line = new paragraph · "## " subheading · "- " list · **bold** · [link text](https://…) · "> " quote · "---" line · a picture from the Picture button · {first_name} = each reader\'s name.', 'olivia-studio' ) . '</p>'
 				. '<p class="description">' . esc_html__( '{password_button} on a line of its own = the „Set my password” button: each guest gets their own link – one tap, a password, and they are logged in (for guests from Motibro who have not logged in yet). In a test to your own address the button only says it is a preview; send the test to a guest test account to try the whole way in.', 'olivia-studio' ) . '</p>'
