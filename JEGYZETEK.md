@@ -3220,6 +3220,9 @@
   - Próbák: PHP (a blokk szabályai, utána nincs fehérrel keverés); `dev/qa/circles/vivid.js` – 16 lap gépen és telefonon,
     902 kör, mind élénk (a régi CSS-en 338 hibát jelez). Az élő oldal két csak ott lévő elemét (magánóra-nyitókártya,
     pajzsmirigy-cikk) az új CSS-t ráirányítva néztem meg.
+  - Élesítve 2026-12-19 03:50 körül (Budapest; 3.12.104 → 3.12.105), a teljes tesztsor után (Chromium 136/136, WebKit
+    159/159, tartalék 12/12, kamera 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22,
+    PHP 2462/0). Élőn `online.css?ver=3.12.105`, és a `vivid.js` az élő oldalon is: 898 kör, mind élénk.
 
 ## Következő kör – nyitott pontok / ötletek
 - **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a
