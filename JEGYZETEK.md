@@ -3092,6 +3092,13 @@
     óra.”; a kártyacím „Online óra Zoom-link nélkül”, az egyoldalas oszlopa „Az online órán”, a hátoldal és a lépések
     szövege is „online óra”.
   - `pdf.js`: 12 + 1 oldal, semmi nem lóg túl.
+  - Utána (Áron: „most az egyszerűsített magyar verziót csináljuk … saját domain itt nem lesz, minden a hathaflow
+    alatt fog futni”, majd „igen, írd át ebben a pdf-ben”): a „saját weboldal” ígéretek helyett „saját oldal a HathaFlow
+    alatt”.
+    - A kártya címe „Saját oldal, saját név”, szövege: „…a HathaFlow alatt … Nem kell hozzá saját weboldal, se
+      tárhely”. A „nem közös piactér” mondat kikerült.
+    - A 6. oldal címe „Élő online óra, a saját oldaladon”.
+    - A borító, a bevezető, az online óra kártyája, az összefoglaló és az egyoldalas is ehhez igazodik.
   - Utána: „a linkek a pdf-ben mind legyenek kattinthatók”. Minden webcím valódi link lett: az oliviajoga.online a
     borítón, a hátoldalon és az egyoldalason, a HelloProVision (helloprovision.com) a hátoldalon. A PDF-ben ellenőrizve: 3 + 1
     link, a kattintható terület a szövegen van. A futó szövegben vékony aláhúzás jelzi őket.
