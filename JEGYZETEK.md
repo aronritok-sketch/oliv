@@ -3224,6 +3224,28 @@
     159/159, tartalék 12/12, kamera 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22,
     PHP 2462/0). Élőn `online.css?ver=3.12.105`, és a `vivid.js` az élő oldalon is: 898 kör, mind élénk.
 
+- **2026-12-19 – Hírlevél: időzítő a szerkesztőben, a mentés gombok alatt (olivia-studio 1.34.39, oliviajoga.online
+  3.12.106).**
+  - Kérés: „A hírlevélnél legyen időzítő!” Időzítő november 26. óta volt, de csak egy már elmentett hírlevél aljára
+    eldugva, a címzettlista alatt („Vagy később:”), ezért nem találták meg.
+  - Most a szerkesztőben, a „Piszkozat mentése” és a „Mentés és teszt” alatt: „⏰ Időzítés” – nap, időpont (alapból
+    9:00), „Mentés és időzítés”. Egy lépésben ment és időzít, egy vadonatúj hírlevélnél is.
+    - Kinek megy: akiket korábban a „Kinek megy?” résznél kijelöltek ehhez a levélhez; ha senkit, akkor mindenkinek,
+      aki kéri a hírlevelet (az indulás pillanatában). Ezt a sor alatt ki is írja.
+    - Időzítve a gomb „Mentés és új időpont”, a nap és az idő kitöltve; a lap tetején a meglévő „Időzítve: …” sáv az
+      „Időzítés törlése” gombbal. A sima „Piszkozat mentése” megtartja az időzítést.
+    - Nap nélkül a gomb nem küldi el a lapot, hanem a napra kérdez; múltbeli időpontnál a lap kiírja: „A piszkozat
+      elmentve, de nincs időzítve: …”.
+    - A régi „Vagy később:” a címzettlista alatt is marad (kijelölt embereknek).
+  - Közben javítva: a hírlevél-szerkesztő telefonon 12 px-lel szélesebb volt a képernyőnél (a rács oszlopa a
+    legszélesebb elemhez nőtt) – most egy oszlop, ami nem nő túl.
+  - Kód: `OYS_Admin::newsletter_when()`, `OYS_Admin::newsletter_schedule_from_editor()`, `do_newsletter_save`
+    (`and_schedule`); a küldés a meglévő `OYS_Newsletter::schedule()` / `run_schedule()` (5 percenként).
+  - Próbák: PHP (nap nélkül / múltba nem; nap + idő a stúdió időzónájában; 9:00, ha rossz az idő; a korábban
+    kijelölt emberek megmaradnak; a szerkesztő űrlapjában, a mentés gombok alatt, kitöltve; új levélnél is);
+    `dev/qa/hub/newsletter-editor.js` (nap nélkül kérdez, időzít, a sima mentés megtartja, törölhető) – Chromium +
+    WebKit, gép + telefon.
+
 ## Következő kör – nyitott pontok / ötletek
 - **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a
   felvételek az óra után 30 nappal törlődnek a szerverről. Olívia nagyon köszöni.

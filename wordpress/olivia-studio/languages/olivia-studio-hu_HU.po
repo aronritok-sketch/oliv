@@ -10536,3 +10536,28 @@ msgstr "Az órák felvételei az óra után %1$d nappal törlődnek a szerverrő
 
 msgid "No Google Drive is connected yet: the recordings are only on the server, which deletes them %d days after the class."
 msgstr "Még nincs Google Drive bekötve: a felvételek csak a szerveren vannak, ami az óra után %d nappal törli őket."
+
+#: Newsletter timer in the editor (19 December)
+msgid "Timing"
+msgstr "Időzítés"
+
+msgid "Time"
+msgstr "Időpont"
+
+msgid "Choose the day it should go out."
+msgstr "Válaszd ki, melyik napon menjen ki."
+
+msgid "Save and change the timing"
+msgstr "Mentés és új időpont"
+
+msgid "Save and schedule"
+msgstr "Mentés és időzítés"
+
+msgid "It goes to the people chosen under „Who gets it?” below."
+msgstr "Azoknak megy, akiket lent, a „Kinek megy?” résznél kijelöltél."
+
+msgid "It goes to everyone who asked for the newsletter. To choose the people one by one: „Who gets it?” below (after the first save)."
+msgstr "Mindenkinek megy, aki kéri a hírlevelet. Ha egyenként választanád ki a címzetteket: lent, a „Kinek megy?” résznél (az első mentés után jelenik meg)."
+
+msgid "Draft saved, but not scheduled: %s"
+msgstr "A piszkozat elmentve, de nincs időzítve: %s"

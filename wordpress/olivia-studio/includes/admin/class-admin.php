@@ -1488,7 +1488,8 @@ class OYS_Admin {
 				. '<p class="description">' . esc_html__( 'Blank line = new paragraph · "## " subheading · "- " list · **bold** · [link text](https://…) · "> " quote · "---" line · a picture from the Picture button · {first_name} = each reader\'s name.', 'olivia-studio' ) . '</p>'
 				. '<p class="description">' . esc_html__( '{password_button} on a line of its own = the „Set my password” button: each guest gets their own link – one tap, a password, and they are logged in (for guests from Motibro who have not logged in yet). In a test to your own address the button only says it is a preview; send the test to a guest test account to try the whole way in.', 'olivia-studio' ) . '</p>'
 				. '<p><label>' . esc_html__( 'Button', 'olivia-studio' ) . ' <input name="button_label" value="' . esc_attr( $v->button_label ) . '" placeholder="' . esc_attr__( 'Book a class', 'olivia-studio' ) . '"></label> <label>' . esc_html__( 'links to', 'olivia-studio' ) . ' <input type="url" name="button_url" class="regular-text" value="' . esc_attr( $v->button_url ) . '"></label></p>'
-				. '<p class="oys-nl__save"><button class="button button-primary">' . esc_html__( 'Save draft', 'olivia-studio' ) . '</button> <button class="button" name="and_test" value="1">' . esc_html( sprintf( __( 'Save and send a test to %s', 'olivia-studio' ), wp_get_current_user()->user_email ) ) . '</button> <span class="oys-nl__dirty" data-nl-dirty hidden>' . esc_html__( 'Not saved yet', 'olivia-studio' ) . '</span></p></form>';
+				. '<p class="oys-nl__save"><button class="button button-primary">' . esc_html__( 'Save draft', 'olivia-studio' ) . '</button> <button class="button" name="and_test" value="1">' . esc_html( sprintf( __( 'Save and send a test to %s', 'olivia-studio' ), wp_get_current_user()->user_email ) ) . '</button> <span class="oys-nl__dirty" data-nl-dirty hidden>' . esc_html__( 'Not saved yet', 'olivia-studio' ) . '</span></p>'
+				. self::newsletter_when( $sched ) . '</form>';
 			[ $psub, $phtml ] = OYS_Newsletter::email_for( $v, get_current_user_id(), true ); // the unsubscribe link of the preview does nothing
 			echo '</div><aside class="oys-nl__side" data-nl-side><h2>' . esc_html__( 'Preview', 'olivia-studio' ) . '</h2>'
 				. '<p class="oys-nl__subj"><b data-nl-subject>' . esc_html( $psub ) . '</b> <span class="description" data-nl-pre>' . esc_html( $v->preheader ) . '</span></p>'
@@ -1516,6 +1517,33 @@ class OYS_Admin {
 	 * levelet, és lássuk mellette, hogy hány alkalma is van”): every guest and signup address with a tick – those who asked
 	 * for the newsletter ticked at first – the sessions they have left next to them, a search and quick choices.
 	 */
+	/**
+	 * 19 December: „A hírlevélnél legyen időzítő!” – the timer was there since 26 November, but only at the bottom of a
+	 * saved letter, under the list of people. Now it sits under the Save buttons: a day, a time, „Save and schedule” –
+	 * a new letter too, in one step. It goes to the people chosen for this letter before (under „Who gets it?”), else to
+	 * everyone who asked for the newsletter at that time.
+	 */
+	private static function newsletter_when( $sched ) {
+		$picked = is_array( $sched['pick'] ?? null );
+		return '<div class="oys-nl__when" data-nl-when><p class="oys-nl__when-row"><b>⏰ ' . esc_html__( 'Timing', 'olivia-studio' ) . '</b> '
+			. '<label><span class="screen-reader-text">' . esc_html__( 'Day', 'olivia-studio' ) . '</span><input type="date" name="send_date" data-nl-date value="' . esc_attr( $sched ? wp_date( 'Y-m-d', oys_ts( $sched['at'] ) ) : '' ) . '"></label> '
+			. '<label><span class="screen-reader-text">' . esc_html__( 'Time', 'olivia-studio' ) . '</span><input type="time" name="send_time" value="' . esc_attr( $sched ? wp_date( 'H:i', oys_ts( $sched['at'] ) ) : '09:00' ) . '"></label> '
+			. '<button class="button" name="and_schedule" value="1" data-nl-schedule data-ask-day="' . esc_attr__( 'Choose the day it should go out.', 'olivia-studio' ) . '">' . esc_html( $sched ? __( 'Save and change the timing', 'olivia-studio' ) : __( 'Save and schedule', 'olivia-studio' ) ) . '</button></p>'
+			. '<p class="description">' . esc_html( $picked ? __( 'It goes to the people chosen under „Who gets it?” below.', 'olivia-studio' ) : __( 'It goes to everyone who asked for the newsletter. To choose the people one by one: „Who gets it?” below (after the first save).', 'olivia-studio' ) )
+			. ' ' . esc_html__( 'Until then you can still change the text: it goes out as it is at that moment. A day before, your phone reminds you.', 'olivia-studio' ) . '</p></div>';
+	}
+
+	/**
+	 * The editor's „Save and schedule”: the day and time (the studio's time zone) → the timing, to the people chosen
+	 * before for this letter, else to every subscriber at that time. @return true|WP_Error
+	 */
+	public static function newsletter_schedule_from_editor( $id, $date, $time ) {
+		$date = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $date ) ? (string) $date : '';
+		$time = preg_match( '/^\d{2}:\d{2}$/', (string) $time ) ? (string) $time : '09:00';
+		$prev = OYS_Newsletter::scheduled( $id );
+		return OYS_Newsletter::schedule( $id, $date ? OYS_Notes::utc( $date . ' ' . $time ) : '', is_array( $prev['pick'] ?? null ) ? $prev['pick'] : null );
+	}
+
 	private static function newsletter_pick( $n ) {
 		$people = OYS_Newsletter::pick_list();
 		$sched  = OYS_Newsletter::scheduled( $n->id );
@@ -1603,6 +1631,12 @@ class OYS_Admin {
 
 	private static function do_newsletter_save() {
 		$id = OYS_Newsletter::save( self::newsletter_fields(), (int) $_POST['id'] );
+		if ( ! empty( $_POST['and_schedule'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- guard() checked it
+			$res = self::newsletter_schedule_from_editor( $id, sanitize_text_field( wp_unslash( $_POST['send_date'] ?? '' ) ), sanitize_text_field( wp_unslash( $_POST['send_time'] ?? '' ) ) ); // phpcs:ignore
+			$s   = OYS_Newsletter::scheduled( $id );
+			/* translators: %s: why it could not be scheduled */
+			self::back( 'oys-newsletter', array( 'edit' => $id ), is_wp_error( $res ) ? sprintf( __( 'Draft saved, but not scheduled: %s', 'olivia-studio' ), $res->get_error_message() ) : sprintf( _n( 'Scheduled: %1$s, to %2$d person. Until then you can still change it.', 'Scheduled: %1$s, to %2$d people. Until then you can still change it.', (int) $s['count'], 'olivia-studio' ), oys_date( $s['at'], 'M j, Y g:i a' ), (int) $s['count'] ), is_wp_error( $res ) ? 'error' : 'success' );
+		}
 		if ( ! empty( $_POST['and_test'] ) ) { // phpcs:ignore
 			$me = wp_get_current_user()->user_email;
 			$ok = OYS_Newsletter::send_test( $id, $me );

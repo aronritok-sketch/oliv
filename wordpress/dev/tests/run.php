@@ -6865,6 +6865,59 @@ test( 'Áron 26 Nov: „A hírlevelekhez kellene egy időzítés is” – a dra
 	wp_set_current_user( 0 );
 } );
 
+test( '19 Dec: „A hírlevélnél legyen időzítő!” – the timer under the Save buttons: a day, a time, save and schedule in one step', function () {
+	if ( ! class_exists( 'OYS_Admin' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+		require_once OYS_DIR . 'includes/admin/class-admin.php';
+	}
+	$staff = wp_insert_user( array( 'user_login' => 'timer.staff.' . wp_rand(), 'user_email' => 'timer.staff.' . wp_rand() . '@example.test', 'user_pass' => wp_generate_password(), 'role' => 'administrator' ) );
+	wp_set_current_user( $staff );
+	$a = make_user( 'Ágota' );
+	update_user_meta( $a, 'oys_marketing', '1' ); // at least one who asked for the newsletter
+	$id = OYS_Newsletter::save( array( 'subject' => 'Februári órák', 'body' => "Szia {first_name}!\n\nÚj órák jönnek." ) );
+	try {
+		ok( is_wp_error( OYS_Admin::newsletter_schedule_from_editor( $id, '', '10:00' ) ) && ! OYS_Newsletter::scheduled( $id ), 'no day: not scheduled (the page says why; the draft is saved)' );
+		ok( is_wp_error( OYS_Admin::newsletter_schedule_from_editor( $id, wp_date( 'Y-m-d', time() - DAY_IN_SECONDS ), '10:00' ) ), 'a day gone by: not scheduled' );
+		$day = wp_date( 'Y-m-d', time() + 2 * DAY_IN_SECONDS );
+		ok( true === OYS_Admin::newsletter_schedule_from_editor( $id, $day, '07:30' ), 'a day and a time: scheduled' );
+		$s = OYS_Newsletter::scheduled( $id );
+		eq( $day . ' 07:30', wp_date( 'Y-m-d H:i', oys_ts( $s['at'] ) ), '… at that time, in the studio\'s time zone' );
+		ok( null === $s['pick'] && $s['count'] === count( OYS_Newsletter::subscribers() ) + count( OYS_Newsletter::list_recipients() ), '… to everyone who asked for the newsletter (as the list below ticks them at first)' );
+		OYS_Admin::newsletter_schedule_from_editor( $id, $day, 'xx' );
+		eq( '09:00', wp_date( 'H:i', oys_ts( OYS_Newsletter::scheduled( $id )['at'] ) ), 'a broken time: 9:00' );
+		// people chosen one by one earlier (under „Who gets it?”): a new day keeps them
+		OYS_Newsletter::schedule( $id, oys_utc_plus( 3 * DAY_IN_SECONDS ), array( 'users' => array( $a ), 'subs' => array() ) );
+		OYS_Admin::newsletter_schedule_from_editor( $id, wp_date( 'Y-m-d', time() + 5 * DAY_IN_SECONDS ), '18:00' );
+		$s = OYS_Newsletter::scheduled( $id );
+		ok( array( $a ) === $s['pick']['users'] && 1 === $s['count'] && '18:00' === wp_date( 'H:i', oys_ts( $s['at'] ) ), 'a new day keeps the people chosen before' );
+		// the page: the timer sits in the editor's form, under the Save buttons, prefilled when scheduled
+		$_GET['edit'] = $id;
+		ob_start();
+		OYS_Admin::page_newsletter();
+		$page = (string) ob_get_clean();
+		unset( $_GET['edit'] );
+		$form = substr( $page, (int) strpos( $page, 'data-nl-form' ) );
+		$form = substr( $form, 0, (int) strpos( $form, '</form>' ) );
+		ok( str_contains( $form, 'data-nl-when' ) && str_contains( $form, 'name="and_schedule" value="1"' ) && str_contains( $form, 'name="send_date" data-nl-date value="' . wp_date( 'Y-m-d', time() + 5 * DAY_IN_SECONDS ) . '"' ) && str_contains( $form, 'name="send_time" value="18:00"' ), 'the editor\'s form has the timer, filled with the planned day and time' );
+		ok( str_contains( $form, 'Save and change the timing' ) && str_contains( $form, 'It goes to the people chosen under „Who gets it?” below.' ), '… „Save and change the timing”, and who it goes to' );
+		ok( strpos( $form, 'data-nl-when' ) > strpos( $form, 'and_test' ), '… under the Save buttons' );
+		// a new letter: the timer is there before the first save
+		$_GET['edit'] = 0;
+		ob_start();
+		OYS_Admin::page_newsletter();
+		$fresh = (string) ob_get_clean();
+		unset( $_GET['edit'] );
+		ok( str_contains( $fresh, 'data-nl-when' ) && str_contains( $fresh, 'Save and schedule' ) && str_contains( $fresh, 'after the first save' ), 'a new letter: the timer is there at once (save and schedule in one step)' );
+		eq( array( 'Időzítés', 'Mentés és időzítés', 'A piszkozat elmentve, de nincs időzítve: %s' ), OYS_I18n::with( 'hu', fn() => array( __( 'Timing', 'olivia-studio' ), __( 'Save and schedule', 'olivia-studio' ), __( 'Draft saved, but not scheduled: %s', 'olivia-studio' ) ) ), 'in Hungarian' );
+		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/newsletter-editor.js' );
+		ok( str_contains( $js, "b.hasAttribute( 'data-nl-schedule' ) && day && ! day.value" ), 'the script: „Save and schedule” with no day asks for the day instead of sending the form off' );
+	} finally {
+		OYS_Newsletter::unschedule( $id );
+		OYS_Newsletter::delete( $id );
+		wp_set_current_user( 0 );
+	}
+} );
+
 test( 'Áron 26 Nov: „küldj egy push üzenetet a telefonjára” – a push to a member of the studio, by the site owner only', function () {
 	$routes = rest_get_server()->get_routes();
 	ok( isset( $routes['/oys/v1/hub/push/send'] ), 'the route' );

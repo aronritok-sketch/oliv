@@ -169,6 +169,22 @@
 	} );
 
 	/* ---------- not saved yet ---------- */
+	// „Save and schedule” without a day: say so here, before anything is sent off
+	form.addEventListener( 'submit', ( e ) => {
+		const b = e.submitter, day = form.querySelector( '[data-nl-date]' );
+		if ( b && b.hasAttribute( 'data-nl-schedule' ) && day && ! day.value ) {
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			day.setCustomValidity( b.dataset.askDay || '' );
+			day.reportValidity();
+			day.focus();
+		}
+	} );
+	// the note is only for that button: a day typed in, or any other button, clears it (no past-day check here – „Save
+	// draft” must always work; the server says if the time is not in the future)
+	const clearDay = () => { const day = form.querySelector( '[data-nl-date]' ); if ( day ) { day.setCustomValidity( '' ); } };
+	form.addEventListener( 'input', clearDay );
+	form.addEventListener( 'click', ( e ) => { if ( e.target.closest( 'button' ) && ! e.target.closest( '[data-nl-schedule]' ) ) { clearDay(); } }, true );
 	form.addEventListener( 'submit', () => {
 		dirty = false;
 	} );

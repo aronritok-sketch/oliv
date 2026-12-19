@@ -41,6 +41,27 @@ const pw = require('playwright');
     p.on('dialog', d => d.accept());
     await Promise.all([p.waitForNavigation(), p.click('.oys-nl__save .button-primary')]);
     check(/edit=\d+/.test(p.url()) && /\*\*az utolsó óra\*\*/.test(await p.$eval(ta, t => t.value)), w + ' saved as a draft');
+    // 19 December: „A hírlevélnél legyen időzítő!” – the timer under the Save buttons
+    const when = await p.evaluate(() => { const x = document.querySelector('[data-nl-when]'), s = document.querySelector('.oys-nl__save'); if (!x) return null; const r = x.getBoundingClientRect(); return { below: r.top >= s.getBoundingClientRect().bottom - 1, inForm: !!x.closest('[data-nl-form]'), right: Math.round(r.right), vw: innerWidth, text: x.innerText.replace(/\s+/g, ' ').slice(0, 90) }; });
+    check(when && when.below && when.inForm && when.right <= when.vw && /Időzítés/.test(when.text), w + ' the timer under the Save buttons: ' + JSON.stringify(when));
+    const url0 = p.url();
+    await p.fill('[data-nl-date]', '');
+    await p.click('[data-nl-schedule]'); await p.waitForTimeout(700);
+    check(p.url() === url0 && await p.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-nl-date')), w + ' no day: it stays and asks for the day');
+    const day = await p.evaluate(() => { const d = new Date(Date.now() + 3 * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
+    await p.fill('[data-nl-date]', day); await p.fill('[data-nl-when] input[type="time"]', '08:15');
+    await Promise.all([p.waitForNavigation(), p.click('[data-nl-schedule]')]);
+    const banner = await p.textContent('.oys-nl__sched').catch(() => '');
+    check(/Időzítve/.test(banner) && await p.$eval('[data-nl-date]', e => e.value) === day && await p.$eval('[data-nl-when] input[type="time"]', e => e.value) === '08:15', w + ' saved and scheduled: ' + banner.replace(/\s+/g, ' ').slice(0, 80));
+    check(/Mentés és új időpont/.test(await p.textContent('[data-nl-schedule]')), w + ' … the button now changes the timing');
+    // a plain „Save draft” still works with the timer filled in, and keeps the timing
+    await Promise.all([p.waitForNavigation(), p.click('.oys-nl__save .button-primary')]);
+    check(/Időzítve/.test(await p.textContent('.oys-nl__sched').catch(() => '')), w + ' „Save draft” keeps the timing');
+    await p.screenshot({ path: `${process.argv[3] || '.'}/nl-timer-${w}.png`, fullPage: false });
+    // cancel the timing, then the draft goes (the demo stays clean)
+    await Promise.all([p.waitForNavigation(), p.click('.oys-nl__sched button')]);
+    check(!(await p.$('.oys-nl__sched')), w + ' the timing can be cancelled');
+    await Promise.all([p.waitForNavigation(), p.click('.button-link-delete')]);
     check(!errs.length, w + ' no script errors ' + errs.join(' | '));
     await ctx.close();
   }

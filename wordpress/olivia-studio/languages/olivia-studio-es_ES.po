@@ -6283,3 +6283,34 @@ msgstr "Las grabaciones de las clases se borran del servidor %1$d días después
 
 msgid "No Google Drive is connected yet: the recordings are only on the server, which deletes them %d days after the class."
 msgstr "Todavía no hay ningún Google Drive conectado: las grabaciones solo están en el servidor, que las borra %d días después de la clase."
+
+#: Newsletter timer in the editor (19 December)
+msgid "Timing"
+msgstr "Programación"
+
+msgid "Time"
+msgstr "Hora"
+
+msgid "Choose the day it should go out."
+msgstr "Elige el día en que debe salir."
+
+msgid "Save and change the timing"
+msgstr "Guardar y cambiar la programación"
+
+msgid "Save and schedule"
+msgstr "Guardar y programar"
+
+msgid "It goes to the people chosen under „Who gets it?” below."
+msgstr "Va a las personas elegidas abajo, en «¿Quién lo recibe?»."
+
+msgid "It goes to everyone who asked for the newsletter. To choose the people one by one: „Who gets it?” below (after the first save)."
+msgstr "Va a todas las personas que pidieron el boletín. Para elegirlas una a una: «¿Quién lo recibe?» abajo (después del primer guardado)."
+
+msgid "Draft saved, but not scheduled: %s"
+msgstr "Borrador guardado, pero no programado: %s"
+
+msgid "Who gets it?"
+msgstr "¿Quién lo recibe?"
+
+msgid "Until then you can still change the text: it goes out as it is at that moment. A day before, your phone reminds you."
+msgstr "Hasta entonces aún puedes cambiar el texto: sale tal como esté en ese momento. Un día antes, tu teléfono te lo recuerda."

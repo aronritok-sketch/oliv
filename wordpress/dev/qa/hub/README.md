@@ -45,4 +45,5 @@ A `phone-bar.js` nézi, hogy a hat fül felirata 320, 375, 393 és 430 px széle
 
 A `newsletter-editor.js` nézi, hogy az eszköztár megírja a formát (alcím, lista, idézet, vonal, félkövér), az élő előnézet
 kövesse (cím, alcím, lista, kép, idézet; 2026-12-19 óta „Hírlevél · hónap” sor nélkül), megjelenjen a „Még nincs mentve”, és a mentés piszkozatot ad
-(gépen és telefonon).
+(gépen és telefonon). 2026-12-19 óta az időzítőt is: a mentés gombok alatt van, nap nélkül a napra kérdez, időzít,
+a sima mentés megtartja az időzítést, és az időzítés törölhető (a próba végén a piszkozatot is törli).
