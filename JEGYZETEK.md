@@ -3245,7 +3245,7 @@
     kijelölt emberek megmaradnak; a szerkesztő űrlapjában, a mentés gombok alatt, kitöltve; új levélnél is);
     `dev/qa/hub/newsletter-editor.js` (nap nélkül kérdez, időzít, a sima mentés megtartja, törölhető) – Chromium +
     WebKit, gép + telefon.
-  - Élesítve 2026-12-19 04:05 körül (Budapest; 3.12.105 → 3.12.106), a teljes tesztsor után (Chromium 136/136, WebKit
+  - Élesítve 2026-12-19 03:55 körül (Budapest; 3.12.105 → 3.12.106), a teljes tesztsor után (Chromium 136/136, WebKit
     159/159, tartalék 12/12, kamera 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22,
     PHP 2475/0). Élőn `oys.css?ver=1.34.39`, `online.css?ver=3.12.106`; az új `newsletter-editor.js` és `admin.css`
     töltődik. Az adminba nem tudok belépni, élőn nem időzítettem levelet.
