@@ -2291,6 +2291,31 @@ test( 'loyalty draw: a ticket per class, weighted draw once, prize and anonymous
 	eq( 0, OYS_Rewards::tickets( $ann ), 'new period: tickets start again' );
 } );
 
+test( '19 Dec: the decorative circles in the palette\'s full colours, not pastel („mindenhol használd az alap élénk színeket”)', function () {
+	$css  = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
+	$at   = strpos( $css, '„ahol ilyen díszítő körök vannak az oldalon' );
+	ok( false !== $at, 'the block is in the online stylesheet' );
+	$tail = substr( $css, (int) $at );
+	ok( ! str_contains( $tail, 'color-mix(' ), '… after it, nothing is mixed with white again' );
+	foreach ( array(
+		'.oj-modules:not(.oj-modules--why) li::before { background: var(--dot); }' => 'the corner circles of the tiles (Légzőtorna …)',
+		'.entry .oj-opening::before, .entry .oj-poses::before { background: var(--edge); }' => 'the circle of the class page\'s opening card (Online magánórák)',
+		'.oj-area::before { background: var(--tone); }' => 'the „Rólam” area cards',
+		'.entry .oj-flow__n { background: var(--c); }' => 'the numbered steps (1–6)',
+		'.steps li:nth-child(4n + 3)::before { background: var(--forest); color: #fff; }' => 'the home steps: the green one is Evergreen with a white number',
+		'.oj-guide__box .way__art .wa-1, .oj-guide__box .way__art .wa-2, .oj-guide__box .way__art .wa-3 { opacity: 1; }' => 'the little pictures of the class boxes at full strength',
+		'.entry .oj-path ol li:nth-child(4n):not(:last-child)::before { background: var(--paper); }' => 'on the Evergreen band a Platinum dot; „Ma” keeps its ring',
+	) as $rule => $what ) {
+		ok( str_contains( $tail, $rule ), $what );
+	}
+	ok( str_contains( $tail, '.oj-ways p:nth-child(4)::before { background-color: var(--forest); background-image: url("' ) && str_contains( $tail, "stroke='%23FFFFFF'" ), 'the fourth „Rólam” icon on Evergreen, drawn in white' );
+	ok( str_contains( $tail, '.oj-callback::before { right: -40px; top: -40px; width: 96px; height: 96px; background: var(--pink); }' ), 'the call-back circle smaller, off the Magenta button' );
+	ok( str_contains( $tail, '.entry .credential:not(.credential--aside)::before { top: auto; bottom: -40px;' ), 'the training card\'s circle in the empty lower corner, off the logo' );
+	foreach ( array( '--tangerine' => '#FFAC81', '--pink' => '#E63462', '--sun' => '#FFDF22', '--forest' => '#002E2C' ) as $var => $hex ) {
+		ok( (bool) preg_match( '/' . preg_quote( $var, '/' ) . ':\s*' . preg_quote( $hex, '/' ) . '/i', $css ), $var . ' is the palette\'s ' . $hex );
+	}
+} );
+
 test( 'Áron 18 Dec: the newsletter designed – logo (no „Newsletter · month” since 19 Dec), pictures, quotes and lines from the editor, the live preview', function () {
 	// the format: a picture line, a quote, a line, a list with bullets in the accent colour
 	$html = OYS_Newsletter::render( "Szia!\n\n![Olívia a folyóparton](https://example.test/river.jpg)\n\n> Ha csak 5 perced van,\n> az is gyakorlás.\n\n---\n\n- egy\n- kettő\nés egy sor utána" );
@@ -4596,6 +4621,7 @@ test( 'Olívia\'s doc of 14 November, past midnight: the price cards look the sa
 	ok( has_action( 'template_redirect' ) && str_contains( (string) file_get_contents( get_template_directory() . '/inc/helpers.php' ), "ob_start( 'oy_main_transform' ); // before the page editor's buffer (1000)" ) && ! str_contains( (string) file_get_contents( get_template_directory() . '/single-oy_class.php' ), 'oy_opening(' ), '… not inside the template, where her edits are not in yet' );
 	$tail = substr( $oc2, (int) strpos( $oc2, '„ezek a hullámok az egész rólamban bénák, módosíts”' ) );
 	$tail = (string) preg_replace( '/[^}]*oj-flow--wave[^}]*\}/', '', $tail ); // the flow class's wave (asked for later) is a line on purpose
+	$tail = (string) preg_replace( '/\.oj-ways p:nth-child\(4\)::before \{[^}]*\}/', '', $tail ); // 19 Dec: the fourth About icon redrawn in white for its Evergreen circle – the same icon, not a wave
 	ok( str_contains( $tail, '.entry .oj-chapter::after { content: none; }' ) && str_contains( $tail, '-webkit-mask: none; mask: none; }' ) && ! preg_match( '/stroke=|M2 9C7 3/', $tail ), 'About: round marks instead of the small waves – before the chapters, around the statement, in the lists („ezek a hullámok az egész rólamban bénák”)' );
 	$old = get_page_by_path( 'teachers' );
 	$tp  = $old ? (int) $old->ID : wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Teachers', 'post_name' => 'teachers' ) );

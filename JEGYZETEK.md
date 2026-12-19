@@ -3203,6 +3203,24 @@
     159/159, tartalék 12/12, kamera 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22,
     PHP 2446/0). Élőn: `site.css?ver=3.12.104`, `oys.css?ver=1.34.38`, az új `admin.css` és `hub.js` töltődik.
 
+- **2026-12-19 – Díszítő körök: élénk alapszínek pasztell helyett (oliviajoga.online 3.12.105).**
+  - Kérés (5 képernyőképpel: a kismama-csempék sarokkörei, a számozott lépések, a magánóra-dobozok kis képei, az „Online
+    magánórák” kártya köre, az 1–6 idővonal): „ahol ilyen díszítő körök vannak az oldalon, mindenhol használd az alap
+    élénk színeket, amik az oldalon vannak, ne a pasztellt”.
+  - Előbb leltár: egy szkript az élő oldal 30 lapján kigyűjtötte az összes kört (elem, `::before`/`::after`, SVG). Kb.
+    25 fajta volt, ebből kb. 20 fehérrel kevert pasztell vagy áttetsző.
+  - Színek: Tangerine Dream `#FFAC81`, Magenta Bloom `#E63462`, Bright Gold `#FFDF22`; ahol zsálya/zöld volt, ott
+    Evergreen `#002E2C`, rajta fehér szám vagy ikon (Magentán is fehér a szám). Egy blokk az `online.css` végén, ez
+    felülírja a novemberi „ez túl színes” halványítást.
+  - Igazítások, hogy semmi ne csússzon szövegre: a visszahívás-doboz köre kisebb (ne érjen a Magenta gombhoz); a
+    Fitmummy-kártya köre a kártya üres jobb alsó sarkában (nem a logón), 1000 px alatt kisebb; az óraoldalak
+    nyitókártyájának köre telefonon kisebb; az „Az utam” sávon a 4. pont Platinum (Evergreen sávon), a „Ma” gyűrűje marad.
+  - Ami marad: a GYIK- és ár-lenyitók ikonjai, a nyilak, a közösségi gombok (kezelőelemek), a listapöttyök halvány
+    udvara, és a főoldali légzőgyakorlat lüktető fénye.
+  - Próbák: PHP (a blokk szabályai, utána nincs fehérrel keverés); `dev/qa/circles/vivid.js` – 16 lap gépen és telefonon,
+    902 kör, mind élénk (a régi CSS-en 338 hibát jelez). Az élő oldal két csak ott lévő elemét (magánóra-nyitókártya,
+    pajzsmirigy-cikk) az új CSS-t ráirányítva néztem meg.
+
 ## Következő kör – nyitott pontok / ötletek
 - **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a
   felvételek az óra után 30 nappal törlődnek a szerverről. Olívia nagyon köszöni.

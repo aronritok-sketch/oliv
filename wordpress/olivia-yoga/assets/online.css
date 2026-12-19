@@ -1833,3 +1833,70 @@ a.oj-voucher:hover, a.oj-voucher:focus-visible { transform: translateY(-2px); bo
 /* Áron, 26 November: „legyen egy picit nagyobb táv a betűk között, mert nehezen olvasható” – no faux bold, more air */
 .footer__nl .oys-nl__title { font-family: var(--f-display); font-weight: 400; text-transform: uppercase; letter-spacing: .08em; line-height: 1.1; font-size: clamp(1.35rem, 1.15rem + .6vw, 1.75rem); color: var(--paper, #fff); }
 .footer__nl .oys-nl__field input { border-color: transparent; }
+
+/* =====================================================================================================================
+   19 December: „ahol ilyen díszítő körök vannak az oldalon, mindenhol használd az alap élénk színeket, amik az oldalon
+   vannak, ne a pasztellt” – every decorative circle in the palette's own full colours: Tangerine Dream (#FFAC81),
+   Magenta Bloom (#E63462), Bright Gold (#FFDF22), and Evergreen (#002E2C) where a circle was sage or green; on Magenta
+   and Evergreen the number or the icon is white. This replaces the softened circles of November („ez túl színes”).
+   The controls (FAQ and price toggles, arrows, social buttons) and the halos round the list bullets stay as they are.
+   ===================================================================================================================== */
+/* the corner circles of the cards */
+#intro .prose > p:not(.btn-row)::before { background: var(--tangerine); }
+#intro .prose > p:not(.btn-row):nth-of-type(3n + 2)::before { background: var(--pink); }
+#intro .prose > p:not(.btn-row):nth-of-type(3n)::before { background: var(--sun); }
+.oj-modules:not(.oj-modules--why) li::before { background: var(--dot); }
+.entry ul.oj-kit li::before { background: var(--dot); }
+.entry .oj-opening::before, .entry .oj-poses::before { background: var(--edge); }
+@media (max-width: 599px) { .entry .oj-opening::before { right: -44px; top: -44px; width: 96px; height: 96px; } } /* off the first line on a phone */
+.entry .oj-info::before { background: var(--tangerine); }
+.oj-callback::before { right: -40px; top: -40px; width: 96px; height: 96px; background: var(--pink); } /* smaller, so it does not touch the Magenta button */
+.entry .oj-callout::before { opacity: 1; }
+.oj-area::before { background: var(--tone); }
+.oj-area--sage::before { background: var(--forest); }
+.entry .oj-group::before { background: var(--edge); }
+.entry .oj-group--sage::before { background: var(--forest); }
+.entry .oj-guide__box--lilac::before { background: var(--tangerine); }
+.entry .oj-guide__box--pink::before, .entry .oj-guide__box--sage::before { background: var(--pink); }
+.entry .oj-guide__box--sun::before, .entry .oj-guide__box--lilac-soft::before { background: var(--sun); }
+.entry .oj-keynote::before { background: var(--c); }
+.entry .oj-keynote--sage::before { background: var(--forest); }
+.oj-price::before, .oj-price--solo::before { background: var(--edge); }
+.entry .credential:not(.credential--aside)::before { top: auto; bottom: -40px; background: var(--forest); } /* in the empty lower corner, off the logo */
+@media (max-width: 999px) { .entry .credential:not(.credential--aside)::before { right: -30px; bottom: -30px; width: 70px; height: 70px; } }
+/* the little pictures of the „which class is for you” boxes: full colours, the small dot in a second one */
+.oj-guide__box .way__art .wa-1, .oj-guide__box .way__art .wa-2, .oj-guide__box .way__art .wa-3 { opacity: 1; }
+.oj-guide__box--lilac .way__art .wa-1, .oj-guide__box--lilac .way__art .wa-2, .oj-guide__box--lilac-soft .way__art .wa-1 { fill: var(--tangerine); }
+.oj-guide__box--pink .way__art .wa-1, .oj-guide__box--sage .way__art .wa-1 { fill: var(--pink); }
+.oj-guide__box--sun .way__art .wa-1, .oj-guide__box--lilac-soft .way__art .wa-2 { fill: var(--sun); }
+.oj-guide__box .way__art .wa-3 { fill: var(--pink); }
+.oj-guide__box--pink .way__art .wa-3, .oj-guide__box--sage .way__art .wa-3 { fill: var(--sun); }
+/* the numbers in circles */
+.steps li::before, .steps li:nth-child(4n + 1)::before { background: var(--tangerine); color: var(--ink); }
+.steps li:nth-child(4n + 2)::before { background: var(--pink); color: #fff; }
+.steps li:nth-child(4n + 3)::before { background: var(--forest); color: #fff; }
+.steps li:nth-child(4n)::before { background: var(--sun); color: var(--ink); }
+.entry .oj-flow__n { background: var(--c); }
+.entry ol.oj-flow > li:nth-child(4n + 2) > .oj-flow__n, .entry ol.oj-flow > li:nth-child(4n) > .oj-flow__n { color: #fff; }
+/* the small dots and round icons */
+.places li::before, .places li:nth-child(4n + 1)::before { background: var(--tangerine); }
+.places li:nth-child(4n + 2)::before { background: var(--pink); }
+.places li:nth-child(4n + 3)::before { background: var(--forest); }
+.places li:nth-child(4n)::before { background: var(--sun); }
+.answer ul.oj-dashes li::before, .oj-faq-answer ul.oj-dashes li::before { background: var(--pink); }
+.answer ul.oj-dashes li:nth-child(4n + 2)::before, .oj-faq-answer ul.oj-dashes li:nth-child(4n + 2)::before { background: var(--sun); }
+.answer ul.oj-dashes li:nth-child(4n + 3)::before, .oj-faq-answer ul.oj-dashes li:nth-child(4n + 3)::before { background: var(--tangerine); }
+.answer ul.oj-dashes li:nth-child(4n)::before, .oj-faq-answer ul.oj-dashes li:nth-child(4n)::before { background: var(--forest); }
+.entry ul:not([class]) li:not([class]):nth-child(4n) { --wave: var(--forest); }
+.entry .oj-path ol li:nth-child(4n):not(:last-child)::before { background: var(--paper); } /* on the Evergreen band: Platinum, not Evergreen (the last, „Ma”, keeps its ring) */
+.entry .oj-info__facts .icon { background: var(--tangerine); color: var(--ink); }
+.entry .oj-info__facts li:nth-child(4n + 2) .icon { background: var(--pink); color: #fff; }
+.entry .oj-info__facts li:nth-child(4n + 3) .icon { background: var(--forest); color: #fff; }
+.entry .oj-info__facts li:nth-child(4n) .icon { background: var(--sun); color: var(--ink); }
+.oj-note::before { background: radial-gradient(circle at 50% 50%, #fff 0 22%, transparent 24%), var(--orchid); }
+.oj-note--sun::before { background: radial-gradient(circle at 50% 50%, #fff 0 22%, transparent 24%), var(--sun); }
+.oj-ways p::before { background-color: var(--tangerine); }
+.oj-ways p:nth-child(2)::before { background-color: var(--pink); }
+.oj-ways p:nth-child(3)::before { background-color: var(--sun); }
+.oj-ways p:nth-child(4)::before { background-color: var(--forest); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='27.4' cy='9.4' r='3.2'/%3E%3Cpath d='M26.4 13.4c-1 4.2-1.6 8-1.8 12'/%3E%3Cpath d='M26.2 15.6c2.8-2.6 5.6-5.8 8.2-9.6'/%3E%3Cpath d='M26 16.4c-3.6-.8-6.8-2.6-9.2-5.4'/%3E%3Cpath d='M24.6 25.4c3.6.4 6.4 1.8 8.2 4.4.4 3.2.4 6.6 0 10.2'/%3E%3Cpath d='M24.4 25.6c-4.6 2.6-9.2 6.6-14 12.4'/%3E%3Cpath d='M7 40.2c11.4.6 22.8.6 34 0'/%3E%3C/svg%3E"); }
+body .oys-gift-group--sage { --g-dot: var(--forest); }
