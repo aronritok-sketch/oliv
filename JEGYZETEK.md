@@ -3199,6 +3199,9 @@
       „mindet mentsd” sem szakad félbe.
   - Próbák: PHP (fiók, mappa, gomb, figyelmeztetés, a tartás a törlésnél, a levél címmel kezdődik, SVG-ikonok),
     `dev/qa/hub/recordings.js` (a Drive-sor), `newsletter-editor.js` (nincs „Hírlevél ·” sor) – Chromium + WebKit.
+  - Élesítve 2026-12-19 03:15-kor (Budapest; 3.12.103 → 3.12.104), a teljes tesztsor után (Chromium 136/136, WebKit
+    159/159, tartalék 12/12, kamera 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22,
+    PHP 2446/0). Élőn: `site.css?ver=3.12.104`, `oys.css?ver=1.34.38`, az új `admin.css` és `hub.js` töltődik.
 
 ## Következő kör – nyitott pontok / ötletek
 - **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a
