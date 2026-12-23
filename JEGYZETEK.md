@@ -3299,6 +3299,10 @@
     (`.faq { overflow-anchor: none; }`), hogy ne igazodjon kétszer.
   - Próba: `dev/qa/faq/faq.js` – főoldal és GYIK oldal, 1280 / 852 / iPhone, kattintás előttről mérve: 0–1 px (régi
     kódon 210–1015 px); egyszerre egy nyitva, a nyitott becsukható, Enterrel nyílik, árkártyák rendben. Chromium + WebKit.
+  - Élesítve 2026-12-23 06:58-kor (Budapest, szerda reggel, óra nélkül; 3.12.109 → 3.12.110), a teljes tesztsor után
+    (Chromium 136/136, WebKit 159/159, tartalék 12/12, kamera 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12,
+    időzóna 22/22 + 22/22, PHP 2493/0; `faq.js`, `vivid.js`, `tints.js`, `align.js` OK). Élőn `site.js?ver=3.12.110`;
+    a `faq.js` az élő oldalon is: Chromium és WebKit, főoldal és GYIK, 0–1 px.
 
 ## Következő kör – nyitott pontok / ötletek
 - **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a
