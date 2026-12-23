@@ -3322,9 +3322,11 @@
   „startup_failure” (az „Ügyfél-témák kiadása” kézzel és ütemezve is, a „Tesztek” a great-gauss ágon is) – egy job sem
   indul el, a workflow-fájl december 15. óta nem változott. Valószínűleg fiókszintű ok (az Actions-percek / a
   költségkeret elfogyott, vagy az Actions le van tiltva); innen nem látható (a számlázás API-ja nem elérhető). Ezért a
-  3.12.111 / 1.34.40 nem ment ki élesre (oliviajoga.online marad 3.12.110-en; benne csak a „Motibro” rövid o-val és a
-  csak a magyar HathaFlow-n élő részek). Teendő: GitHub → Settings → Billing / Actions ellenőrzése; utána a kiadás
-  egy dispatch-csel megy (a hlprv 358fd1ea már fent van).
+  3.12.111 / 1.34.40 nem ment ki élesre (oliviajoga.online marad 3.12.110-en). Azóta kész a **3.12.112 / 1.34.41**
+  (benne a „Motibro” rövid o-val, és a csak a magyar HathaFlow-n élő részek: arculatválasztó, Segítség gomb), teljes
+  tesztsor zöld (PHP 2539/0, minden böngészős teszt; a Segítség gomb QA Chromium 15/15, WebKit 15/15), a hlprv-ben
+  fent. Teendő: GitHub → Settings → Billing / Actions ellenőrzése; utána a kiadás egy dispatch-csel megy, majd
+  `pin.sh 3.12.110 3.12.112`.
 - **ÁRON DÖNTÉSE KELL (kérés a chatből, 2026-12-23): a magyar HathaFlow.** „akkor kezdj el dolgozni rajta … a
   stúdiókra is legyen jól optimalizálva, oktatókra lehessen jól szűrni … próbaidő, éves/sima havi díjazás, minden”,
   „Legyen a már meglévő teszt verzió és a magyar külön.” A terv: `wordpress/dev/hathaflow-hu/TERV.md`. Áronra vár: a
