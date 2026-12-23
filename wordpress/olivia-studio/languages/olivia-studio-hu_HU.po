@@ -10591,3 +10591,109 @@ msgstr "Az oldal megnyitása"
 
 msgid "(after saving)"
 msgstr "(mentés után)"
+
+msgid "Question, I need help"
+msgstr "Kérdés, segítség kell"
+
+msgid "Something is wrong"
+msgstr "Hiba"
+
+msgid "Idea"
+msgstr "Ötlet"
+
+msgid "I like it"
+msgstr "Tetszik"
+
+msgid "Seen"
+msgstr "Megnéztük"
+
+msgid "Help"
+msgstr "Segítség"
+
+msgid "Help and feedback"
+msgstr "Segítség és visszajelzés"
+
+msgid "Ask, or tell us what you saw – right from this page."
+msgstr "Kérdezz, vagy írd meg, mit tapasztaltál – innen, erről az oldalról."
+
+msgid "I'd like a short call"
+msgstr "Kérek egy rövid hívást"
+
+msgid "Your phone number"
+msgstr "A telefonszámod"
+
+msgid "Asked for a call"
+msgstr "Hívást kért"
+
+msgid "What is it?"
+msgstr "Mi ez?"
+
+msgid "What did you see? In your own words."
+msgstr "Mit tapasztaltál? A saját szavaiddal."
+
+msgid "Add a screenshot"
+msgstr "Képernyőkép hozzáadása"
+
+msgid "or paste one (Ctrl+V)"
+msgstr "vagy illeszd be (Ctrl+V)"
+
+msgid "Remove the screenshot"
+msgstr "A kép eltávolítása"
+
+msgid "We add the page and your device ourselves."
+msgstr "Az oldalt és a készülékedet magától hozzáírjuk."
+
+msgid "Thank you! We have it."
+msgstr "Köszönjük, megkaptuk!"
+
+msgid "Your notes"
+msgstr "Az eddigiek"
+
+msgid "Nothing yet."
+msgstr "Még nincs ilyen."
+
+msgid "Our answer"
+msgstr "Válaszunk"
+
+msgid "Write a few words first."
+msgstr "Előbb írj pár szót!"
+
+msgid "Could not send it. Please try again."
+msgstr "Nem sikerült elküldeni. Próbáld újra!"
+
+msgid "This picture is too big."
+msgstr "Ez a kép túl nagy."
+
+msgid "Page"
+msgstr "Oldal"
+
+msgid "Too many notes in an hour – try again a little later."
+msgstr "Egy órán belül túl sok üzenet – próbáld kicsit később!"
+
+msgid "This is not a picture."
+msgstr "Ez nem kép."
+
+#, php-format
+msgid "Tester feedback (%1$s) – %2$s"
+msgstr "Tesztelői visszajelzés (%1$s) – %2$s"
+
+msgid "Screenshot"
+msgstr "Képernyőkép"
+
+msgid "Open the feedback"
+msgstr "A visszajelzések megnyitása"
+
+msgid "Help and feedback from the studios"
+msgstr "Segítség és visszajelzés a stúdióktól"
+
+msgid "No feedback yet."
+msgstr "Még nincs visszajelzés."
+
+msgid "We answered your feedback"
+msgstr "Válaszoltunk a visszajelzésedre"
+
+msgid "Open the page"
+msgstr "Az oldal megnyitása"
+
+msgid "Sorry, you are not allowed to access this page."
+msgstr "Sajnáljuk, ehhez az oldalhoz nincs hozzáférésed."

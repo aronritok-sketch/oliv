@@ -307,6 +307,7 @@ function oy_is_hathaflow_hu() {
 	return 'hathaflow-hu' === oy_edition();
 }
 add_filter( 'oys_looks_on', fn( $on ) => $on || oy_is_hathaflow_hu() );
+add_filter( 'oys_feedback_on', fn( $on ) => $on || oy_is_hathaflow_hu() ); // the testers' Help button
 
 /** A stylesheet of the theme in the site's look: assets/<name>.css, or its recoloured copy in assets/looks/. */
 function oy_look_css( $name ) {

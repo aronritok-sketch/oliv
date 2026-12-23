@@ -29,6 +29,7 @@ SOURCES = [
     ('olivia-yoga/assets/wp.css', 'olivia-yoga/assets/looks/wp-{}.css'),
     ('olivia-studio/assets/oys.css', 'olivia-studio/assets/looks/oys-{}.css'),
     ('olivia-studio/assets/hub.css', 'olivia-studio/assets/looks/hub-{}.css'),
+    ('olivia-studio/assets/feedback.css', 'olivia-studio/assets/looks/feedback-{}.css'),
 ]
 
 # Status colours keep their meaning in every look.
