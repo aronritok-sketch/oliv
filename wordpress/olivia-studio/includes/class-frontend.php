@@ -35,7 +35,7 @@ class OYS_Frontend {
 	}
 
 	public static function assets() {
-		wp_enqueue_style( 'olivia-studio', OYS_URL . 'assets/oys.css', array(), OYS_VERSION );
+		wp_enqueue_style( 'olivia-studio', oys_look_css( 'oys' ), array(), OYS_VERSION );
 		// the price list's switches (length, „with a friend”) and the private request form
 		wp_enqueue_script( 'olivia-studio', OYS_URL . 'assets/oys.js', array(), OYS_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		// the eye in the password fields (Áron, 15 December: „Oda menjen egy szemecske, hogy megnézze a jelszót”)

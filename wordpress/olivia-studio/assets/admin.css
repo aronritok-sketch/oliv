@@ -187,3 +187,14 @@ body[class*="_page_oys"] .update-nag, body.toplevel_page_oys .update-nag { displ
 	.oys-nl__ico { width: 20px; height: 20px; }
 	.oys-nl__frame { height: 70vh; min-height: 480px; }
 }
+
+/* Settings → Look: the palettes as cards with their colours (kérés a chatből, 2026-12-23) */
+.oys-looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; max-width: 760px; margin: 12px 0 8px; }
+.oys-look { position: relative; display: grid; gap: 4px; align-content: start; min-height: 44px; padding: 14px 40px 13px 14px; border: 1px solid #dcdcde; border-radius: 12px; background: #fff; cursor: pointer; }
+.oys-look input { position: absolute; top: 14px; right: 14px; margin: 0; }
+.oys-look:has(input:checked) { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+.oys-look:has(input:focus-visible) { outline: 2px solid #2271b1; outline-offset: 2px; }
+.oys-look__sw { display: flex; margin-bottom: 6px; }
+.oys-look__sw i { width: 28px; height: 28px; margin-right: -6px; border: 2px solid #fff; border-radius: 50%; }
+.oys-look b { font-size: 14px; }
+.oys-look small { color: #646970; line-height: 1.4; }

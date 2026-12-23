@@ -4951,7 +4951,7 @@ test( 'Olívia\'s doc of 14 November, past midnight: the price cards look the sa
 	$ocss = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
 	$pal = substr( $ocss, (int) strpos( $ocss, '--forest: #002E2C;' ) - 40 );
 	ok( str_contains( $pal, '--forest: #002E2C;' ) && str_contains( $pal, '--lilac-soft: #FFE2CC;' ) && str_contains( $pal, '--sun: #FFDF22;' ) && str_contains( $pal, '--pink: #E63462;' ) && str_contains( $pal, '--orchid: #DB2E5C;' ) && str_contains( $pal, '--paper: #F0EDEE;' ) && str_contains( $pal, '--sage-soft: #DEE5D3;' ) && ! preg_match( '/#D92B86|#9C6ADE|rgba\(217, 43, 134/i', substr( $ocss, 0, (int) strpos( $ocss, '--forest: #013220;' ) ) ) && str_contains( $ocss, ':root { --lilac: #FFAC81; --lilac-soft: #FFE2CC; --lilac-mark: #FFAC81; }' ) && ! preg_match( '/#(DAFFEF|EFFFF8|B9F0D8|A6EBCD)\b/i', substr( $ocss, (int) strpos( $ocss, '--forest: #002E2C;' ) ) ) && ! str_contains( $ocss, '.way--lilac { --tone: var(--lilac-mark); }' ), 'online site: her newest palette everywhere – Evergreen #002E2C, Platinum, Bright Gold, Magenta Bloom, Tangerine Dream, with the Frozen Water and light sage she kept („legyen ez az új paletta, ez alapján cserélj, de figyelj az előző szabályokra”)' );
-	ok( str_contains( $ocss, '.oj-logo [fill="#D92B86"] { fill: var(--orchid); }' ) && str_contains( (string) file_get_contents( get_template_directory() . '/header.php' ), "oy_online_only() ? '#002E2C'" ), '… her logo and the browser colour too' );
+	ok( str_contains( $ocss, '.oj-logo [fill="#D92B86"] { fill: var(--orchid); }' ) && str_contains( (string) file_get_contents( get_template_directory() . '/header.php' ), 'oy_theme_color()' ) && str_contains( (string) file_get_contents( get_template_directory() . '/functions.php' ), "oy_online_only() ? '#002E2C'" ), '… her logo and the browser colour too (the look\'s own colour when the studio chose one)' );
 	ok( str_contains( $ocss, '.oj-fit__item { padding: 1.3rem 1.4rem 1.35rem; border-radius: 24px; background: linear-gradient(' ), 'home: the one-to-one block\'s four cards a little nicer („ezek legyenek kicsit szebbek”)' );
 	ok( str_contains( $ocss, '.oj-area { --soft: var(--lilac-soft);' ) && str_contains( $ocss, '.entry .oj-area h3 a::after { content: ""; position: absolute; inset: 0;' ), 'About, „Amiben ma segítek”: new cards – pastel, a circle in the corner, the whole card a link („az elosztás jó, de a design legyen más”)' );
 	ok( str_contains( $ocss, '.section--pale.oj-prenatal .oj-modules li { background: var(--sage-soft); }' ), 'Home: the prenatal module tiles are pastel green on the lilac section („Ezeknél lehet az a pasztell zöld szín”)' );
@@ -8267,6 +8267,50 @@ test( 'Áron, 17 December: the finished page – links straight to a class\'s ad
 	ok( str_contains( $out, '<h2>Árak</h2>' ) && str_contains( $cls, "<h2>Magán\u{00A0}jóga árai</h2><h2>Más</h2><h2>Árak</h2>" ) && str_contains( $hers, '<h2>Az én áraim</h2>' ), '… „Árak” over a class\'s price list says whose (Magán jóga árai), only there; a heading she wrote stays' );
 	$src = (string) file_get_contents( get_template_directory() . '/inc/seo.php' );
 	ok( str_contains( $src, "ob_start( 'oy_seo_html' )" ) && str_contains( $src, '}, 899 );' ) && str_contains( $src, "'Kismama jóga'" ) && str_contains( $src, "'Magán jógaóra'" ) && str_contains( $src, "'alternateName'" ), '… run on the finished page after the typography (buffer started before it, at 899); the searched names as other names of the services in the structured data' );
+} );
+
+test( 'Kérés a chatből, 2026-12-23: „Lehessen választani 1-2 féle arculatot … az adminban is” – Vivid, Sand, Earth', function () {
+	$saved = get_option( 'oys_settings', array() );
+	$set   = function ( $look ) use ( $saved ) {
+		update_option( 'oys_settings', array_merge( is_array( $saved ) ? $saved : array(), array( 'look' => $look ) ) );
+	};
+	eq( '', OYS_Settings::defaults()['look'], 'the default is the site\'s own vivid palette (oliviajoga.online stays as it is)' );
+	eq( array( '', 'sand', 'earth' ), array_keys( OYS_Settings::LOOKS ), 'three looks: Vivid, Sand, Earth' );
+	eq( array_keys( OYS_Settings::LOOKS ), array_keys( OYS_Settings::look_names() ), '… each with a name and a line about it' );
+	$set( '' );
+	ok( '' === oys_look() && str_ends_with( oys_look_css( 'oys' ), 'assets/oys.css' ) && str_ends_with( oys_look_css( 'hub' ), 'assets/hub.css' ), 'Vivid: the plugin\'s own stylesheets' );
+	ok( str_ends_with( oy_look_css( 'site' ), '/assets/site.css' ) && str_ends_with( oy_look_css( 'online' ), '/assets/online.css' ) && '#002E2C' === OYS_Studio_App::theme_color(), '… the theme\'s too, and the app bar stays Evergreen' );
+	ok( ! str_contains( get_language_attributes(), 'data-look' ), '… no data-look on <html>' );
+	$set( 'sand' );
+	ok( 'sand' === oys_look() && 'sand' === oy_look() && str_ends_with( oys_look_css( 'oys' ), 'assets/looks/oys-sand.css' ) && str_ends_with( oys_look_css( 'hub' ), 'assets/looks/hub-sand.css' ), 'Sand: the booking pages and the Studio app load the recoloured copies' );
+	ok( str_ends_with( oy_look_css( 'site' ), '/assets/looks/site-sand.css' ) && str_ends_with( oy_look_css( 'online' ), '/assets/looks/online-sand.css' ), '… and the site\'s stylesheets' );
+	ok( str_contains( get_language_attributes(), 'data-look="sand"' ) && '#3B3129' === oy_theme_color() && '#3B3129' === OYS_Studio_App::theme_color(), '… <html data-look="sand">, the browser bar and the app in espresso' );
+	$set( 'earth' );
+	ok( 'earth' === oy_look() && str_ends_with( oys_look_css( 'oys' ), 'assets/looks/oys-earth.css' ) && '#3A4430' === oy_theme_color(), 'Earth: olive' );
+	$set( 'neon' );
+	eq( '', oys_look(), 'an unknown look falls back to Vivid' );
+	$set( '' );
+	add_filter( 'oy_look', $f = fn() => 'earth' );
+	ok( 'earth' === oys_look() && 'earth' === oy_look(), 'a platform can choose the look per site (filter oy_look)' );
+	remove_filter( 'oy_look', $f );
+	foreach ( array( 'sand', 'earth' ) as $look ) {
+		foreach ( array( 'olivia-yoga/assets/looks/site-', 'olivia-yoga/assets/looks/online-', 'olivia-studio/assets/looks/oys-', 'olivia-studio/assets/looks/hub-' ) as $f0 ) {
+			$css = (string) @file_get_contents( dirname( __DIR__, 2 ) . '/' . $f0 . $look . '.css' );
+			ok( strlen( $css ) > 20000 && ! preg_match( '/#(DB2E5C|E63462|FFDF22|FFAC81|002E2C|F0EDEE|072624)(?![0-9A-F])/i', preg_replace( '/\[[^\]\n]*\]/', '', $css ) ) && ! preg_match( '/%23(DB2E5C|E63462|FFDF22|FFAC81|002E2C)/i', $css ), $f0 . $look . '.css: there, and no colour of the vivid palette left in it' );
+		}
+	}
+	$online = (string) file_get_contents( dirname( __DIR__, 2 ) . '/olivia-yoga/assets/looks/online-sand.css' );
+	ok( str_contains( $online, '.oj-logo [fill="#D92B86"] { fill: var(--orchid); }' ) && str_contains( $online, '--orchid: #9E5A3C;' ) && str_contains( $online, '--paper: #F4EEE6;' ), '… the logo\'s attribute selector kept, the tokens in the look\'s colours' );
+	ok( str_contains( (string) file_get_contents( dirname( __DIR__, 2 ) . '/olivia-studio/assets/looks/hub-sand.css' ), 'color: #1d8a5b' ), '… status colours keep their meaning (paid, here: green)' );
+	exec( 'python3 ' . escapeshellarg( dirname( __DIR__ ) . '/build-looks.py' ) . ' --check 2>&1', $o, $code );
+	eq( 0, $code, 'the looks are built from the current stylesheets (python3 dev/build-looks.py): ' . implode( ' ', $o ) );
+	ob_start();
+	OYS_Admin::page_settings();
+	$page = ob_get_clean();
+	ok( str_contains( $page, '<h2 id="look">' ) && 3 === substr_count( $page, 'name="s[look]"' ) && str_contains( $page, 'value="" checked' ) && str_contains( $page, '<i style="background:#3B3129"></i>' ), 'Studio → Settings: Look, three cards with their colours, the current one ticked' );
+	$admin = (string) file_get_contents( dirname( __DIR__, 2 ) . '/olivia-studio/includes/admin/class-admin.php' );
+	ok( str_contains( $admin, "if ( isset( \$clean['look'] ) && ! isset( OYS_Settings::LOOKS[ \$clean['look'] ] ) ) {" ), '… saving accepts only a known look' );
+	update_option( 'oys_settings', $saved );
 } );
 
 $t = $GLOBALS['oys_t'];

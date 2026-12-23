@@ -6314,3 +6314,33 @@ msgstr "¿Quién lo recibe?"
 
 msgid "Until then you can still change the text: it goes out as it is at that moment. A day before, your phone reminds you."
 msgstr "Hasta entonces aún puedes cambiar el texto: sale tal como esté en ese momento. Un día antes, tu teléfono te lo recuerda."
+
+msgid "Look"
+msgstr "Estilo"
+
+msgid "Vivid"
+msgstr "Vivo"
+
+msgid "The site's own colours: evergreen, magenta, gold, tangerine."
+msgstr "Los colores propios del sitio: verde perenne, magenta, oro, mandarina."
+
+msgid "Sand"
+msgstr "Arena"
+
+msgid "Calm and minimal: beige, espresso, terracotta, caramel."
+msgstr "Sereno y minimalista: beige, café, terracota, caramelo."
+
+msgid "Earth"
+msgstr "Tierra"
+
+msgid "Natural earth tones: olive, clay, ochre, stone."
+msgstr "Tonos tierra naturales: oliva, arcilla, ocre, piedra."
+
+msgid "The colours of your site, the booking pages, the guests' accounts and the Studio app. The pictures, the texts and the layout stay as they are."
+msgstr "Los colores de tu sitio, las reservas, las cuentas de los clientes y la app del estudio. Las imágenes, los textos y el diseño no cambian."
+
+msgid "Open the site"
+msgstr "Abrir el sitio"
+
+msgid "(after saving)"
+msgstr "(después de guardar)"

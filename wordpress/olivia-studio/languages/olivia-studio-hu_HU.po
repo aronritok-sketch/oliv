@@ -10561,3 +10561,33 @@ msgstr "Mindenkinek megy, aki kéri a hírlevelet. Ha egyenként választanád k
 
 msgid "Draft saved, but not scheduled: %s"
 msgstr "A piszkozat elmentve, de nincs időzítve: %s"
+
+msgid "Look"
+msgstr "Arculat"
+
+msgid "Vivid"
+msgstr "Élénk"
+
+msgid "The site's own colours: evergreen, magenta, gold, tangerine."
+msgstr "Az oldal saját színei: örökzöld, magenta, arany, mandarin."
+
+msgid "Sand"
+msgstr "Homok"
+
+msgid "Calm and minimal: beige, espresso, terracotta, caramel."
+msgstr "Nyugodt, minimalista: bézs, eszpresszó, terrakotta, karamell."
+
+msgid "Earth"
+msgstr "Föld"
+
+msgid "Natural earth tones: olive, clay, ochre, stone."
+msgstr "Természetes földszínek: olíva, agyag, okker, kő."
+
+msgid "The colours of your site, the booking pages, the guests' accounts and the Studio app. The pictures, the texts and the layout stay as they are."
+msgstr "Az oldalad, a foglalás, a vendégek fiókja és a Stúdió app színei. A képek, a szövegek és az elrendezés nem változnak."
+
+msgid "Open the site"
+msgstr "Az oldal megnyitása"
+
+msgid "(after saving)"
+msgstr "(mentés után)"

@@ -154,8 +154,8 @@ class OYS_Studio_App {
 			'scope'            => $path( home_url( '/' ) ),
 			'display'          => 'standalone',
 			'orientation'      => 'portrait',
-			'background_color' => self::THEME,
-			'theme_color'      => self::THEME,
+			'background_color' => self::theme_color(),
+			'theme_color'      => self::theme_color(),
 			'icons'            => array(
 				array( 'src' => self::icon( 'icon-192.png' ), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any' ),
 				array( 'src' => self::icon( 'icon-512.png' ), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any' ),
@@ -169,11 +169,16 @@ class OYS_Studio_App {
 		) );
 	}
 
+	/** The app's bar colour: the darkest colour of the studio's look (Evergreen by default). */
+	public static function theme_color() {
+		return OYS_Settings::LOOKS[ oys_look() ][0] ?? self::THEME;
+	}
+
 	/** The tags that make a page installable (Hub, Studio pages, the guide, the login before the Studio). */
 	public static function head_tags() {
 		$n = self::app_name();
 		return '<link rel="manifest" href="' . esc_url( home_url( '/?oys_app=manifest' ) ) . '">' . "\n"
-			. '<meta name="theme-color" content="' . esc_attr( self::THEME ) . '">' . "\n"
+			. '<meta name="theme-color" content="' . esc_attr( self::theme_color() ) . '">' . "\n"
 			. '<meta name="mobile-web-app-capable" content="yes">' . "\n"
 			. '<meta name="apple-mobile-web-app-capable" content="yes">' . "\n"
 			. '<meta name="apple-mobile-web-app-status-bar-style" content="default">' . "\n"

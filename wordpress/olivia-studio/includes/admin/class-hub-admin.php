@@ -76,7 +76,7 @@ class OYS_Hub_Admin {
 		if ( ! self::is_hub_screen() ) {
 			return;
 		}
-		wp_enqueue_style( 'oys-hub', OYS_URL . 'assets/hub.css', array(), OYS_VERSION );
+		wp_enqueue_style( 'oys-hub', oys_look_css( 'hub' ), array(), OYS_VERSION );
 		wp_enqueue_script( 'oys-hub', OYS_URL . 'assets/hub.js', array(), OYS_VERSION, true );
 		wp_localize_script( 'oys-hub', 'OYS_HUB', self::boot() );
 	}

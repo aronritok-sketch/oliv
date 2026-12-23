@@ -1015,7 +1015,18 @@ class OYS_Admin {
 			? '<input type="password" name="s[' . $k . ']" value="" class="' . $cls . '" ' . ( '' !== (string) $s[ $k ] ? 'autocomplete="new-password" placeholder="••••••••••"' : $extra ) . '>' . ( '' !== (string) $s[ $k ] ? '<p class="description">' . esc_html__( 'A key is saved. Leave empty to keep it.', 'olivia-studio' ) . '</p>' : '' )
 			: '<input type="' . $type . '" name="s[' . $k . ']" value="' . esc_attr( $s[ $k ] ) . '" class="' . $cls . '" ' . $extra . '>';
 		$hook = rest_url( 'oys/v1/stripe-webhook' );
-		echo self::form( 'save_settings' ) . '<h2>' . esc_html__( 'Payments (Stripe)', 'olivia-studio' ) . '</h2><table class="form-table">'; // phpcs:ignore
+		echo self::form( 'save_settings' ); // phpcs:ignore
+		// The look (kérés a chatből, 2026-12-23: „Lehessen választani 1-2 féle arculatot … az adminban is nekik!”)
+		echo '<h2 id="look">' . esc_html__( 'Look', 'olivia-studio' ) . '</h2><p class="description" style="max-width:760px">' . esc_html__( 'The colours of your site, the booking pages, the guests\' accounts and the Studio app. The pictures, the texts and the layout stay as they are.', 'olivia-studio' ) . '</p><div class="oys-looks">';
+		foreach ( OYS_Settings::look_names() as $key => $name ) {
+			$sw = '';
+			foreach ( OYS_Settings::LOOKS[ $key ] as $c ) {
+				$sw .= '<i style="background:' . esc_attr( $c ) . '"></i>';
+			}
+			echo '<label class="oys-look"><input type="radio" name="s[look]" value="' . esc_attr( $key ) . '"' . checked( (string) $s['look'], (string) $key, false ) . '><span class="oys-look__sw" aria-hidden="true">' . $sw . '</span><b>' . esc_html( $name[0] ) . '</b><small>' . esc_html( $name[1] ) . '</small></label>'; // phpcs:ignore
+		}
+		echo '</div><p><a href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the site', 'olivia-studio' ) . ' ↗</a> <span class="description">' . esc_html__( '(after saving)', 'olivia-studio' ) . '</span></p>';
+		echo '<h2>' . esc_html__( 'Payments (Stripe)', 'olivia-studio' ) . '</h2><table class="form-table">';
 		// Who takes the card payments: the studio's own Stripe, or Arovia's through the HelloProVision CRM (class-hpv-pay.php)
 		$hpv = OYS_HPV_Pay::state();
 		echo '<tr><th>' . esc_html__( 'Payments go to', 'olivia-studio' ) . '</th><td><select name="s[pay_provider]"' . ( defined( 'OYS_PAY_PROVIDER' ) ? ' disabled' : '' ) . '><option value="stripe"' . selected( OYS_Settings::pay_provider(), 'stripe', false ) . '>' . esc_html__( 'The studio\'s own Stripe account (the keys below)', 'olivia-studio' ) . '</option><option value="hpv"' . selected( OYS_Settings::pay_provider(), 'hpv', false ) . '>' . esc_html__( 'Arovia Group LLC, through the HelloProVision CRM (Stripe + QuickBooks)', 'olivia-studio' ) . '</option></select>';
@@ -2010,6 +2021,9 @@ class OYS_Admin {
 		$clean['online_per_credit'] = max( 1, (int) ( $clean['online_per_credit'] ?? 4 ) );
 		if ( isset( $clean['live_rec_after'] ) && ! in_array( $clean['live_rec_after'], array( 'ask', 'drive', 'site' ), true ) ) {
 			$clean['live_rec_after'] = 'ask';
+		}
+		if ( isset( $clean['look'] ) && ! isset( OYS_Settings::LOOKS[ $clean['look'] ] ) ) {
+			$clean['look'] = '';
 		}
 		if ( isset( $clean['live_record'] ) && ! in_array( $clean['live_record'], array( 'group', 'all', 'none' ), true ) ) {
 			$clean['live_record'] = 'group';

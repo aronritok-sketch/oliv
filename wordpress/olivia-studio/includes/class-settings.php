@@ -11,6 +11,22 @@ class OYS_Settings {
 
 	const OPTION = 'oys_settings';
 
+	/** The looks a studio can choose (oys_look()): key => its colours, darkest first (the settings show them as swatches). */
+	const LOOKS = array(
+		''      => array( '#002E2C', '#DB2E5C', '#FFDF22', '#FFAC81', '#F0EDEE' ),
+		'sand'  => array( '#3B3129', '#9E5A3C', '#E6CFA7', '#D9B79A', '#F4EEE6' ),
+		'earth' => array( '#3A4430', '#A2502D', '#D9C27E', '#D7A77E', '#EEEBE3' ),
+	);
+
+	/** The looks' names and descriptions, translated. */
+	public static function look_names() {
+		return array(
+			''      => array( __( 'Vivid', 'olivia-studio' ), __( 'The site\'s own colours: evergreen, magenta, gold, tangerine.', 'olivia-studio' ) ),
+			'sand'  => array( __( 'Sand', 'olivia-studio' ), __( 'Calm and minimal: beige, espresso, terracotta, caramel.', 'olivia-studio' ) ),
+			'earth' => array( __( 'Earth', 'olivia-studio' ), __( 'Natural earth tones: olive, clay, ochre, stone.', 'olivia-studio' ) ),
+		);
+	}
+
 	public static function defaults() {
 		return array(
 			'pay_provider'            => 'stripe',
@@ -94,6 +110,7 @@ class OYS_Settings {
 			'live_keep_days'          => 30,
 			'live_record'             => 'group',
 			'live_rec_after'          => 'ask',
+			'look'                    => '',
 			'google_client_id'        => '',
 			'google_client_secret'    => '',
 			'live_replay_days'        => 7,

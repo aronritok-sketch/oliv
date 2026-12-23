@@ -94,10 +94,10 @@ add_action( 'wp_enqueue_scripts', function () {
 	// Olívia, 15 November: „az egész oldalon, mindenhol ahol quicksand betűtípus van, Cabint szeretnék helyette!” – the online site
 	$oy_text_font = oy_online_only() ? 'Cabin:ital,wght@0,400..700;1,400..700' : 'Quicksand:wght@400..700';
 	wp_enqueue_style( 'oy-fonts', 'https://fonts.googleapis.com/css2?family=Anton&family=' . $oy_text_font . '&display=swap', array(), null );
-	wp_enqueue_style( 'oy-site', get_template_directory_uri() . '/assets/site.css', array(), OY_VERSION );
-	wp_enqueue_style( 'oy-wp', get_template_directory_uri() . '/assets/wp.css', array( 'oy-site' ), OY_VERSION );
+	wp_enqueue_style( 'oy-site', oy_look_css( 'site' ), array(), OY_VERSION );
+	wp_enqueue_style( 'oy-wp', oy_look_css( 'wp' ), array( 'oy-site' ), OY_VERSION );
 	if ( oy_online_only() ) { // the look of oliviajoga.hu (Olivia, 11.12)
-		wp_enqueue_style( 'oy-online', get_template_directory_uri() . '/assets/online.css', array( 'oy-wp' ), OY_VERSION );
+		wp_enqueue_style( 'oy-online', oy_look_css( 'online' ), array( 'oy-wp' ), OY_VERSION );
 	}
 	wp_enqueue_script( 'oy-site', get_template_directory_uri() . '/assets/site.js', array(), OY_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 } );
@@ -279,6 +279,39 @@ function oy_page_aside( $slug ) {
 	}
 	return '';
 }
+
+/**
+ * The site's look (kérés a chatből, 2026-12-23: „Lehessen választani 1-2 féle arculatot a hathaflown belül az adminban is
+ * nekik! … Jógastúdióknál és oktatóknál inkább a bézs és minimalista földszínek jönnek be.”). The studio picks it in
+ * Studio → Settings → Look; '' is the site's own vivid palette, 'sand' (beige, espresso, terracotta) and 'earth' (olive,
+ * clay, ochre). Every stylesheet has a recoloured copy per look in assets/looks/ (dev/build-looks.py), so the layout is
+ * the same to the pixel. A platform can choose it per site (filter oy_look).
+ */
+function oy_look() {
+	if ( function_exists( 'oys_look' ) ) {
+		return oys_look();
+	}
+	$look = (string) apply_filters( 'oy_look', '' );
+	return in_array( $look, array( 'sand', 'earth' ), true ) ? $look : '';
+}
+
+/** A stylesheet of the theme in the site's look: assets/<name>.css, or its recoloured copy in assets/looks/. */
+function oy_look_css( $name ) {
+	$look = oy_look();
+	return get_template_directory_uri() . '/assets/' . ( '' === $look ? $name . '.css' : 'looks/' . $name . '-' . $look . '.css' );
+}
+
+/** The browser bar's colour: the darkest colour of the look. */
+function oy_theme_color() {
+	$dark = array( 'sand' => '#3B3129', 'earth' => '#3A4430' );
+	return $dark[ oy_look() ] ?? ( oy_online_only() ? '#002E2C' : '#2B5036' );
+}
+
+// The look sits on <html>, so the page's own background (and the overscroll area) takes it too.
+add_filter( 'language_attributes', function ( $output ) {
+	$look = is_admin() ? '' : oy_look();
+	return '' === $look ? $output : $output . ' data-look="' . esc_attr( $look ) . '"';
+} );
 
 // Journal posts illustrated with Olivia's own graphics show the whole image, not a crop.
 add_filter( 'body_class', function ( $classes ) {

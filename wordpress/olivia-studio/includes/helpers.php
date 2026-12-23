@@ -316,6 +316,54 @@ function oys_icon( $name ) {
 }
 
 /** Log to the PHP error log when WP_DEBUG is on. */
+/**
+ * The studio's look (kérés a chatből, 2026-12-23: „Lehessen választani 1-2 féle arculatot a hathaflown belül az adminban
+ * is nekik!”): '' = the site's own vivid palette, 'sand' (Homok: beige, espresso, terracotta) or 'earth' (Föld: olive,
+ * clay, ochre). Chosen in Studio → Settings → Look; a platform can set it per site (filter oy_look, the theme uses it too).
+ * Each stylesheet has a recoloured copy per look in assets/looks/ (dev/build-looks.py).
+ */
+function oys_look() {
+	$look = (string) apply_filters( 'oy_look', (string) OYS_Settings::get( 'look' ) );
+	return isset( OYS_Settings::LOOKS[ $look ] ) && '' !== $look ? $look : '';
+}
+
+/** A stylesheet of the plugin in the studio's look: assets/<name>.css, or its recoloured copy in assets/looks/. */
+function oys_look_css( $name ) {
+	$look = oys_look();
+	return OYS_URL . 'assets/' . ( '' === $look ? $name . '.css' : 'looks/' . $name . '-' . $look . '.css' );
+}
+
+/** A colour in the studio's look ('#DB2E5C' → '#9E5A3C' in Sand), from assets/looks/colours.json; others as they are. */
+function oys_look_hex( $hex, $look = null ) {
+	static $map = null;
+	$look = null === $look ? oys_look() : (string) $look;
+	if ( '' === $look ) {
+		return $hex;
+	}
+	if ( null === $map ) {
+		$map = json_decode( (string) @file_get_contents( OYS_DIR . 'assets/looks/colours.json' ), true ); // phpcs:ignore
+		$map = is_array( $map ) ? $map : array();
+	}
+	$h = strtoupper( ltrim( (string) $hex, '#' ) );
+	$h = 3 === strlen( $h ) ? $h[0] . $h[0] . $h[1] . $h[1] . $h[2] . $h[2] : $h;
+	return isset( $map[ $look ][ $h ] ) ? '#' . $map[ $look ][ $h ] : $hex;
+}
+
+/** Every colour in a piece of HTML or CSS (#hex, rgb()/rgba()) in the studio's look: the emails, the login page. */
+function oys_look_recolor( $text, $look = null ) {
+	$look = null === $look ? oys_look() : (string) $look;
+	if ( '' === $look ) {
+		return (string) $text;
+	}
+	$text = preg_replace_callback( '/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])/', fn( $m ) => oys_look_hex( '#' . $m[1], $look ), (string) $text );
+	return preg_replace_callback( '/rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?=[,)])/', function ( $m ) use ( $look ) {
+		$new = oys_look_hex( sprintf( '#%02X%02X%02X', $m[1], $m[2], $m[3] ), $look );
+		return '#' === $new[0] && 7 === strlen( $new ) && strtoupper( $new ) !== sprintf( '#%02X%02X%02X', $m[1], $m[2], $m[3] )
+			? substr( $m[0], 0, strpos( $m[0], '(' ) + 1 ) . hexdec( substr( $new, 1, 2 ) ) . ', ' . hexdec( substr( $new, 3, 2 ) ) . ', ' . hexdec( substr( $new, 5, 2 ) )
+			: $m[0];
+	}, $text );
+}
+
 function oys_log( $message, $context = array() ) {
 	if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 		error_log( '[olivia-studio] ' . $message . ( $context ? ' ' . wp_json_encode( $context ) : '' ) );

@@ -165,7 +165,8 @@ $wpdb->update( OYS_Live::table(), array( 'summary' => "Ma a csípő mozgékonys�
 
 // class chat of the finished class
 $chat = OYS_Live::table( 'live_chat' );
-if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $chat WHERE session_id = %d", $past ) ) ) {
+$wpdb->delete( $chat, array( 'session_id' => $past ) ); // written again each run, so its times are always the class's day
+{
 	$bk   = function ( $key ) use ( $ids, $past ) {
 		$b = OYS_Bookings::active_for( $ids[ $key ], $past );
 		return $b ? (int) ( is_object( $b ) ? $b->id : $b ) : 0;

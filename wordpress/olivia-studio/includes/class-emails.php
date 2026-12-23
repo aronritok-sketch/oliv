@@ -154,7 +154,7 @@ class OYS_Emails {
 			$map[ strtoupper( (string) $old ) ] = (string) $new;
 			$map[ strtolower( (string) $old ) ] = (string) $new;
 		}
-		return $map ? strtr( (string) $html, $map ) : (string) $html;
+		return oys_look_recolor( $map ? strtr( (string) $html, $map ) : (string) $html ); // and in the studio's look, if it chose one
 	}
 
 	private static function wrap( $heading, $body, $cta, $footer_extra = '', $preheader = '' ) {

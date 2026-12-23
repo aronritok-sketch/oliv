@@ -152,7 +152,7 @@ function oy_consent_bar() {
 	<p class="oy-consent__buttons"><button type="button" class="btn btn--orchid" data-consent="all">Elfogadom</button> <button type="button" class="btn btn--ghost" data-consent="denied">Csak a szükségesek</button><?php if ( $px ) : ?> <button type="button" class="btn btn--ghost oy-consent__more" data-consent="settings">Beállítások</button><button type="button" class="btn btn--ghost oy-consent__save" data-consent="save" hidden>Mentés</button><?php endif; ?></p>
 </div>
 <style>
-.oy-consent { position: fixed; z-index: 1000; left: 16px; right: 16px; bottom: 16px; max-width: 620px; margin: 0 auto; padding: 18px 20px; border-radius: 22px; background: var(--card, #FAF8F9); color: var(--text, #1E3432); box-shadow: 0 10px 40px rgba(7, 38, 36, .22); }
+.oy-consent { position: fixed; z-index: 1000; left: 16px; right: 16px; bottom: 16px; max-width: 620px; margin: 0 auto; padding: 18px 20px; border-radius: 22px; background: var(--card, #FAF8F9); color: var(--text, #1E3432); box-shadow: 0 10px 40px color-mix(in srgb, var(--ink, #072624) 22%, transparent); }
 .oy-consent[hidden], .oy-consent [hidden] { display: none; }
 .oy-consent__text { margin: 0 0 12px; font-size: .95rem; line-height: 1.55; }
 .oy-consent__text b { display: block; margin-bottom: 2px; font-size: 1.02rem; }

@@ -49,7 +49,7 @@ add_action( 'login_enqueue_scripts', function () {
 		. '.login .reset-pass-submit{display:grid;gap:10px}.login .reset-pass-submit .button{width:100%;margin:0}'
 		. '.login .pw-weak{margin-top:10px}.login .indicator-hint{color:' . $c['muted'] . '}'
 		. '#pass-strength-result{border-radius:12px}';
-	wp_add_inline_style( 'login', $css );
+	wp_add_inline_style( 'login', function_exists( 'oys_look_recolor' ) ? oys_look_recolor( $css ) : $css ); // the studio's look
 } );
 
 add_filter( 'login_headerurl', fn() => home_url( '/' ) );
