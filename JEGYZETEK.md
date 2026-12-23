@@ -3288,6 +3288,18 @@
     5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22, PHP 2491/0). Élőn `online.css?ver=3.12.109`; az élő oldalon is:
     `vivid.js` 908 kör OK, `tints.js` gép + telefon OK, `align.js` WebKit + Chromium OK; a Rólam oldalon ott a 5 pötty.
 
+- **2026-12-23 – GYIK: lenyitáskor nem ugrik a kérdés (oliviajoga.online 3.12.110).**
+  - Kérés (képernyőképpel): „gyiknél oldd meg a főoldalon, hogy ha lenyitom, ne ugorjon fel”.
+  - Ok: lenyitáskor a fölötte nyitott válasz becsukódik. Ezt a böngésző csinálta (közös `name` a kérdéseken), az oldal
+    a november 17-i javítással csak utána igazodott (`settle`, a következő képkockában). A kirajzolt végállapot jó
+    volt, de a köztes pillanat egyes böngészőkben látszott: Chromiumban valódi egérkattintásnál a kérdés egy képkockára
+    568 px-t (telefonon akár 1015 px-t) ugrott, aztán vissza.
+  - Most a `site.js` a kattintásnál maga csuk, nyit és igazít, egy lépésben (a GYIK-nél és minden közös nevű lenyílónál;
+    az asztali, rögzített árkártyákat békén hagyja), és a GYIK-nél ki van kapcsolva a böngésző saját görgetés-igazítása
+    (`.faq { overflow-anchor: none; }`), hogy ne igazodjon kétszer.
+  - Próba: `dev/qa/faq/faq.js` – főoldal és GYIK oldal, 1280 / 852 / iPhone, kattintás előttről mérve: 0–1 px (régi
+    kódon 210–1015 px); egyszerre egy nyitva, a nyitott becsukható, Enterrel nyílik, árkártyák rendben. Chromium + WebKit.
+
 ## Következő kör – nyitott pontok / ötletek
 - **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a
   felvételek az óra után 30 nappal törlődnek a szerverről. Olívia nagyon köszöni.

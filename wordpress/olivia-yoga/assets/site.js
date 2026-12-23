@@ -302,6 +302,18 @@
 		if (!s) return;
 		pinned = { el: s, top: s.getBoundingClientRect().top };
 		var mine = pinned;
+		/* 23 December: „gyiknél oldd meg a főoldalon, hogy ha lenyitom, ne ugorjon fel” – left to the browser, the open
+		   one closed first and the page was put right a moment later, and some browsers showed that moment. Now the
+		   questions (and anything sharing a name) open and close here, in one step with the correction: nothing is drawn
+		   in between, in any browser. */
+		var d = s.parentElement, list = d.parentElement;
+		if (list && (list.classList.contains('faq') || d.hasAttribute('name')) && !d.classList.contains('is-static') && !(e.target.closest('a, button, input, select, textarea') && s.contains(e.target.closest('a, button, input, select, textarea')))) {
+			e.preventDefault();
+			var name = d.getAttribute('name'), opening = !d.open;
+			if (opening) Array.prototype.forEach.call(list.children, function (o) { if (o !== d && o.tagName === 'DETAILS' && o.open && o.getAttribute('name') === name) o.open = false; });
+			d.open = opening;
+			settle();
+		}
 		// after the browser has opened it and closed the others (at once, or in the toggle events of older browsers)
 		setTimeout(settle, 0);
 		if (window.requestAnimationFrame) requestAnimationFrame(function () { settle(); requestAnimationFrame(settle); });
