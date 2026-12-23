@@ -323,8 +323,21 @@ function oys_icon( $name ) {
  * Each stylesheet has a recoloured copy per look in assets/looks/ (dev/build-looks.py).
  */
 function oys_look() {
+	if ( ! oys_looks_on() ) {
+		return '';
+	}
 	$look = (string) apply_filters( 'oy_look', (string) OYS_Settings::get( 'look' ) );
 	return isset( OYS_Settings::LOOKS[ $look ] ) && '' !== $look ? $look : '';
+}
+
+/**
+ * Can this site choose a look? Only the HathaFlow sites (kérés a chatből, 2026-12-23: „uristen de ne olivia oldalán
+ * módosíts színeket hanem majd a kész hathaflow oldalon ami magyaroknak szól”): the theme turns it on for its HathaFlow
+ * editions (filter oys_looks_on), a site can with OYS_LOOKS in wp-config.php. Off, the setting is not shown and the
+ * site keeps its own colours whatever is saved.
+ */
+function oys_looks_on() {
+	return (bool) apply_filters( 'oys_looks_on', defined( 'OYS_LOOKS' ) && OYS_LOOKS );
 }
 
 /** A stylesheet of the plugin in the studio's look: assets/<name>.css, or its recoloured copy in assets/looks/. */

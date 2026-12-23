@@ -1016,7 +1016,9 @@ class OYS_Admin {
 			: '<input type="' . $type . '" name="s[' . $k . ']" value="' . esc_attr( $s[ $k ] ) . '" class="' . $cls . '" ' . $extra . '>';
 		$hook = rest_url( 'oys/v1/stripe-webhook' );
 		echo self::form( 'save_settings' ); // phpcs:ignore
-		// The look (kérés a chatből, 2026-12-23: „Lehessen választani 1-2 féle arculatot … az adminban is nekik!”)
+		// The look (kérés a chatből, 2026-12-23: „Lehessen választani 1-2 féle arculatot … az adminban is nekik!”) – only
+		// on the HathaFlow sites, never on Olivia's own (oys_looks_on)
+		if ( oys_looks_on() ) :
 		echo '<h2 id="look">' . esc_html__( 'Look', 'olivia-studio' ) . '</h2><p class="description" style="max-width:760px">' . esc_html__( 'The colours of your site, the booking pages, the guests\' accounts and the Studio app. The pictures, the texts and the layout stay as they are.', 'olivia-studio' ) . '</p><div class="oys-looks">';
 		foreach ( OYS_Settings::look_names() as $key => $name ) {
 			$sw = '';
@@ -1026,6 +1028,7 @@ class OYS_Admin {
 			echo '<label class="oys-look"><input type="radio" name="s[look]" value="' . esc_attr( $key ) . '"' . checked( (string) $s['look'], (string) $key, false ) . '><span class="oys-look__sw" aria-hidden="true">' . $sw . '</span><b>' . esc_html( $name[0] ) . '</b><small>' . esc_html( $name[1] ) . '</small></label>'; // phpcs:ignore
 		}
 		echo '</div><p><a href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the site', 'olivia-studio' ) . ' ↗</a> <span class="description">' . esc_html__( '(after saving)', 'olivia-studio' ) . '</span></p>';
+		endif;
 		echo '<h2>' . esc_html__( 'Payments (Stripe)', 'olivia-studio' ) . '</h2><table class="form-table">';
 		// Who takes the card payments: the studio's own Stripe, or Arovia's through the HelloProVision CRM (class-hpv-pay.php)
 		$hpv = OYS_HPV_Pay::state();

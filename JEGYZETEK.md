@@ -3318,6 +3318,12 @@
     a böngészőben nyílik. Biztos új lap csak a bemutató webes (linkkel küldött) változatában lehet.
 
 ## Következő kör – nyitott pontok / ötletek
+- **ÁRON DÖNTÉSE KELL (kérés a chatből, 2026-12-23): a magyar HathaFlow.** „akkor kezdj el dolgozni rajta … a
+  stúdiókra is legyen jól optimalizálva, oktatókra lehessen jól szűrni … próbaidő, éves/sima havi díjazás, minden”,
+  „Legyen a már meglévő teszt verzió és a magyar külön.” A terv: `wordpress/dev/hathaflow-hu/TERV.md`. Áronra vár: a
+  külön fejlesztői oldal (`hpv-vps.py create hathaflow-hu` – ebben a munkamenetben nincs távirányító-kulcs), a
+  Stripe-fiók, a közös kereső alapja (a meglévő angol platform magyar példánya, vagy előbb stúdiónként külön oldal),
+  az árak. Próbaidő: alap 3 nap + 10 perc élő óra, a meghívottaknak 10 nap + 30 perc.
 - **ÁRON KÉRDÉSE (kérés a chatből, 2026-12-23): a felvételek Drive-mentése a HathaFlow-stúdióknak is.** „a felvételeket
   nem lehetne-e összekötni nekik is driveval hogy megmaradjon és le tudja tölteni/megtartani, felhasználni ha akarja
   később is”. A rendszerben megvan (olivia-studio 1.34.38): Stúdió → Beállítások → Élő online órák → Google Drive. A

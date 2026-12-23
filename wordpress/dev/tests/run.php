@@ -8274,7 +8274,14 @@ test( 'Kérés a chatből, 2026-12-23: „Lehessen választani 1-2 féle arculat
 	$set   = function ( $look ) use ( $saved ) {
 		update_option( 'oys_settings', array_merge( is_array( $saved ) ? $saved : array(), array( 'look' => $look ) ) );
 	};
-	eq( '', OYS_Settings::defaults()['look'], 'the default is the site\'s own vivid palette (oliviajoga.online stays as it is)' );
+	eq( '', OYS_Settings::defaults()['look'], 'the default is the site\'s own vivid palette' );
+	$set( 'sand' );
+	ob_start();
+	OYS_Admin::page_settings();
+	$off = ob_get_clean();
+	ok( ! oys_looks_on() && '' === oys_look() && '' === oy_look() && str_ends_with( oys_look_css( 'oys' ), 'assets/oys.css' ) && ! str_contains( $off, 'name="s[look]"' ), '„ne olivia oldalán módosíts színeket”: on Olivia\'s sites (and the English test site) there is no look to choose, and a saved one changes nothing' );
+	ok( ! str_contains( get_language_attributes(), 'data-look' ) && str_ends_with( oy_look_css( 'online' ), '/assets/online.css' ), '… her stylesheets as they are' );
+	add_filter( 'oys_looks_on', '__return_true' ); // the Hungarian HathaFlow (edition hathaflow-hu) turns it on
 	eq( array( '', 'sand', 'earth' ), array_keys( OYS_Settings::LOOKS ), 'three looks: Vivid, Sand, Earth' );
 	eq( array_keys( OYS_Settings::LOOKS ), array_keys( OYS_Settings::look_names() ), '… each with a name and a line about it' );
 	$set( '' );
@@ -8310,6 +8317,7 @@ test( 'Kérés a chatből, 2026-12-23: „Lehessen választani 1-2 féle arculat
 	ok( str_contains( $page, '<h2 id="look">' ) && 3 === substr_count( $page, 'name="s[look]"' ) && str_contains( $page, 'value="" checked' ) && str_contains( $page, '<i style="background:#3B3129"></i>' ), 'Studio → Settings: Look, three cards with their colours, the current one ticked' );
 	$admin = (string) file_get_contents( dirname( __DIR__, 2 ) . '/olivia-studio/includes/admin/class-admin.php' );
 	ok( str_contains( $admin, "if ( isset( \$clean['look'] ) && ! isset( OYS_Settings::LOOKS[ \$clean['look'] ] ) ) {" ), '… saving accepts only a known look' );
+	remove_filter( 'oys_looks_on', '__return_true' );
 	update_option( 'oys_settings', $saved );
 } );
 

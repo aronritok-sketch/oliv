@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OY_VERSION', '3.12.110' );
+define( 'OY_VERSION', '3.12.111' );
 
 require_once get_template_directory() . '/inc/edition.php';
 
@@ -291,9 +291,22 @@ function oy_look() {
 	if ( function_exists( 'oys_look' ) ) {
 		return oys_look();
 	}
+	if ( ! oy_is_hathaflow_hu() ) {
+		return '';
+	}
 	$look = (string) apply_filters( 'oy_look', '' );
 	return in_array( $look, array( 'sand', 'earth' ), true ) ? $look : '';
 }
+
+/**
+ * Only the Hungarian HathaFlow can choose a look (kérés a chatből, 2026-12-23: „ne olivia oldalán módosíts színeket hanem
+ * majd a kész hathaflow oldalon ami magyaroknak szól. Legyen a már meglévő teszt verzió és a magyar külön”): Olivia's
+ * sites and the English HathaFlow test site keep their own colours.
+ */
+function oy_is_hathaflow_hu() {
+	return 'hathaflow-hu' === oy_edition();
+}
+add_filter( 'oys_looks_on', fn( $on ) => $on || oy_is_hathaflow_hu() );
 
 /** A stylesheet of the theme in the site's look: assets/<name>.css, or its recoloured copy in assets/looks/. */
 function oy_look_css( $name ) {
