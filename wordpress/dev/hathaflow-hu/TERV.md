@@ -50,7 +50,25 @@ Olívia oldalán (`olivia-studio` bővítmény + `olivia-yoga` téma); a magyar 
 6. **Magyar számlázás** (számlázz.hu vagy Billingo) – Áron sürgős teendője, a PDF már ígéri.
 7. **Jogi oldalak**: ÁSZF, adatkezelés a magyar előfizetéshez – Áron (jogász).
 
+## Javaslat: a meglévő platform magyar példánya
+
+Az angol működő modell (hlprv `hathaflow/`, `claude/peaceful-bohr-7c7vok`, 0.97.0) már tudja, amit a kérés felsorol:
+órakereső szűrőkkel (jóga / tánc, stílus, hely, napszak, nyelv), tanárkereső, stúdiós arc (`/for-studios/`, csapattal
+dolgozó stúdióknak), közös tanulói fiók, stúdió-pult, négy választható „hang” a stúdió oldalán (Sea / Ink / Olive /
+Clay), események, tanfolyamok, videótár, értékelések, megosztás, import. A magyar HathaFlow ezért **ennek külön,
+magyar példánya** legyen (saját hálózat, saját dev-cím), nem az angol tesztoldal átírása:
+- magyar nyelv és forint, budapesti idő, magyar címek;
+- jutalék helyett havi / éves előfizetés a három csomaggal, próbaidővel (3 nap + 10 perc; meghívókóddal 10 nap + 30 perc);
+- tesztelői oldal visszajelzéssel;
+- az angol tesztverzió érintetlen marad.
+
+A platform kódja a hlprv-ben, a `claude/peaceful-bohr-7c7vok` ágon él; ebben a munkamenetben csak a
+`claude/nifty-ramanujan-3zifiu` ágra írhatok, és Áron 2026-11-20-i döntése szerint „a HathaFlow semmit nem ír Olívia
+repójába”. Kell tehát egy ág (vagy engedély a peaceful-bohr ágra) a magyar példánynak.
+
 ## Döntések Árontól
+
+- Melyik ágon épüljön a magyar példány (lásd fent), és mehet-e a fenti javaslat.
 
 - Az 1. pont (fejlesztői oldal) és a Stripe-fiók.
 - A közös kereső: a meglévő angol platform (multisite, közös vendégfiók) magyar példánya legyen az alap, vagy első
