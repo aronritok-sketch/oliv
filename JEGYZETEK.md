@@ -3318,6 +3318,16 @@
     a böngészőben nyílik. Biztos új lap csak a bemutató webes (linkkel küldött) változatában lehet.
 
 ## Következő kör – nyitott pontok / ötletek
+- **ÁRON KÉRDÉSE (kérés a chatből, 2026-12-23): a felvételek Drive-mentése a HathaFlow-stúdióknak is.** „a felvételeket
+  nem lehetne-e összekötni nekik is driveval hogy megmaradjon és le tudja tölteni/megtartani, felhasználni ha akarja
+  később is”. A rendszerben megvan (olivia-studio 1.34.38): Stúdió → Beállítások → Élő online órák → Google Drive. A
+  stúdió a saját Google-fiókját köti be, és minden felvétel a saját Drive-mappájába másolódik (ott addig marad, amíg ki
+  nem törli). A Hubban a tanár le is töltheti („Mentés a gépre”). Most a szerveren: a résztvevők `live_replay_days`
+  (alap 7) napig nézhetik vissza, a fájl `live_keep_days` (alap 30) nap után törlődik – mindkettő a beállításokban
+  állítható. Ami Áronra vár:
+  - Olívia oldalán a Google Cloud OAuth-kliens (a 2026-12-19-i teendő fent, „Publish app → In production”).
+  - A HathaFlow-platformon: egy közös Google-kliens minden stúdiónak (mindegyik oldal visszahívási címét fel kell venni),
+    vagy stúdiónként külön – Áron dönt; utána minden stúdió egy gombbal bekötheti a saját Drive-ját.
 - **ÁRON KÉRDÉSE (kérés a chatből, 2026-12-23): Spotify vagy YouTube az órai zenelejátszó mellé?** „Dobd fel Áronnak
   hogy nem lehetne-e összekötni a Spotify-jal vagy youtubebal a saját zene mellé. Nem nagyon szoktak saját mp3 fájlt
   használni órákon.” Ma a tanár saját zenefájljait játssza le a résztvevőknek (HathaFlow Live zenelejátszó). Amit

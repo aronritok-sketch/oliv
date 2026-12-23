@@ -161,7 +161,7 @@ if ( $row && ! OYS_Live::recordings( $row ) && ! empty( $argv[1] ) && is_file( $
 	OYS_Live::rec_stop( $sp, $rec, 5400 );
 }
 update_option( 'oys_live_ended_' . $past, $past_start + 5400 );
-$wpdb->update( OYS_Live::table(), array( 'summary' => "Ma a csípőnyitásra és a lélegzetre figyeltünk.\n\nCsúcsászana: galamb, előtte lassú napüdvözletek és harcos-sorozat. Otthonra: esténként 5 perc pillangóülés, hosszú kilégzéssel.\n\nJövő szerdán folytatjuk, hozz egy jógatéglát vagy egy vastag könyvet!", 'summary_status' => 'published' ), array( 'session_id' => $past ) );
+$wpdb->update( OYS_Live::table(), array( 'summary' => "Ma a csípő mozgékonyságára és a légzésre figyeltünk.\n\nAz óra fő része: lassú bemelegítés, egy erősítő sorozat, a végén hosszú nyújtás. Otthonra: esténként 5 perc nyújtás, hosszú kilégzéssel.\n\nJövő szerdán folytatjuk, hozz egy párnát vagy egy vastag könyvet!", 'summary_status' => 'published' ), array( 'session_id' => $past ) );
 
 // class chat of the finished class
 $chat = OYS_Live::table( 'live_chat' );
