@@ -3304,7 +3304,26 @@
     időzóna 22/22 + 22/22, PHP 2493/0; `faq.js`, `vivid.js`, `tints.js`, `align.js` OK). Élőn `site.js?ver=3.12.110`;
     a `faq.js` az élő oldalon is: Chromium és WebKit, főoldal és GYIK, 0–1 px.
 
+- **2026-12-23 – Eladási PDF: a számlázás funkcióként bekerült; Áronnak jelezve.**
+  - Kérés: „írd még bele a számlázást is mint funkció és jelezd Áronnak hogy integrálja bele amint tudja és
+    kiküldözgetném. azt is, hogy LEGYEN KURVAJÓ!”
+  - Bemutató (12 oldal): a borító szövege („…fizetnek, megkapják a számlát…”), a „Mit kapsz?” bevezető („…bankkártyás
+    fizetés, számlázás…”), a 4. oldal („Bérletek, fizetés, számla”; új pont: „Számlázás magától: minden fizetésről
+    elkészül a számla, a vendég e-mailben megkapja.”), a „Minden, amit tud” lista („Automatikus számla minden
+    fizetésről”). A 4. oldalon a laptopkép kicsit kisebb (110 mm), hogy kiférjen. Egyoldalas: az alcím és a „Neked”
+    lista.
+  - Áronnak: értesítés a telefonjára, és a teendő a nyitott pontok elején.
+  - A linkekről („A linkeket nyissa meg új lapon”): PDF-ben ezt nem lehet beállítani, a néző dönt. Kipróbálva: a Chrome
+    PDF-nézője ugyanabban a lapban nyitja meg; levelezőből, Acrobatból, Előnézetből és telefonon a link amúgy is külön,
+    a böngészőben nyílik. Biztos új lap csak a bemutató webes (linkkel küldött) változatában lehet.
+
 ## Következő kör – nyitott pontok / ötletek
+- **ÁRON TEENDŐJE (kérés a chatből, 2026-12-23): integráld a számlázást a HathaFlow-ba, amint tudod – „LEGYEN
+  KURVAJÓ!”** A bemutató PDF-ben (`wordpress/dev/sales/kesz/`) már funkcióként szerepel: „Számlázás magától: minden
+  fizetésről elkészül a számla, a vendég e-mailben megkapja” és „Automatikus számla minden fizetésről”. A PDF-et ki
+  szeretnék küldeni stúdióknak és oktatóknak, ezért ez a sürgős. Ma ez még nincs meg a rendszerben (a HathaFlow-doksi
+  is „hiányzik a magyar számlázó-bekötés”-ként tartja számon); a szolgáltató (számlázz.hu, Billingo vagy más) a te
+  döntésed.
 - **ÁRON TEENDŐJE (Olívia kéri, 2026-12-19): köss be egy Google Drive-fiókot az oliviajoga.online-on**, mert a
   felvételek az óra után 30 nappal törlődnek a szerverről. Olívia nagyon köszöni.
   1. Google Cloud Console: projekt → APIs & Services → Library → „Google Drive API” bekapcsolása.

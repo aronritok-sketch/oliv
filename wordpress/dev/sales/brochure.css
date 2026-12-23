@@ -42,6 +42,7 @@ figcaption { font-size: 8pt; color: var(--muted); margin-top: 2mm; text-align: c
 .laptop .base { height: 3mm; margin: 0 -6%; background: #C9CDCF; border-radius: 0 0 4mm 4mm; border-top: .6mm solid #B3B8BB; }
 .laptop.wide { width: 158mm; margin: 0 auto 9mm; }
 .laptop.wide.mid { width: 122mm; margin-bottom: 7mm; }
+.laptop.wide.mid.tight { width: 110mm; margin-bottom: 5mm; } /* the prices page, since the invoicing line (23 December) */
 .split.wideshots { grid-template-columns: 1fr 1.05fr; }
 .laptop.wide figcaption { margin-top: 2.4mm; }
 .window { background: #fff; border: .4mm solid var(--line); border-radius: 3mm; padding: 1.6mm; margin-top: 6mm; }
