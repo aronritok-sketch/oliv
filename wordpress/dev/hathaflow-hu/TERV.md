@@ -34,8 +34,9 @@ Olívia oldalán (`olivia-studio` bővítmény + `olivia-yoga` téma); a magyar 
    - stúdió-oldal: helyszínek, oktatók, órarend, árak;
    - (a platformon) közös kereső: város / online, óratípus, oktató, időpont – stúdiók és oktatók egy helyen.
 4. **Előfizetés és próbaidő**:
-   - csomagok: Flow (1 oktató), Pro (legfeljebb 3), Stúdió (legfeljebb 10), online órával vagy anélkül; helyszín
-     korlátlan; az árak Áron döntéséig javaslatok (`dontesek/4-ertekesites.md`, 2026-12-18);
+   - csomagok: Flow (1 oktató), Pro (legfeljebb 3), Stúdió (legfeljebb 10), online órával vagy anélkül; legfeljebb
+     10 helyszín; 10-nél több oktatóra vagy helyszínre egyéni ajánlatkérés (kérés a chatből, 2026-12-23); az árak
+     Áron döntéséig javaslatok (`dontesek/4-ertekesites.md`, 2026-12-18);
    - havi vagy éves fizetés (az éves olcsóbb), kártyás előfizetés (Stripe Billing – Áron fiókja, Áron dönt);
    - **próbaidő**: alapból 3 nap + 10 perc élő óra; meghívókóddal (a PDF címzettjei, „tesztelők”) 10 nap + 30 perc;
      emlékeztető a vége előtt, lemondás egy kattintással; a próbaidő végén az első díj (havi vagy éves).
