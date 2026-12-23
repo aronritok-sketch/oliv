@@ -3318,6 +3318,15 @@
     a böngészőben nyílik. Biztos új lap csak a bemutató webes (linkkel küldött) változatában lehet.
 
 ## Következő kör – nyitott pontok / ötletek
+- **ÁRON KÉRDÉSE (kérés a chatből, 2026-12-23): Spotify vagy YouTube az órai zenelejátszó mellé?** „Dobd fel Áronnak
+  hogy nem lehetne-e összekötni a Spotify-jal vagy youtubebal a saját zene mellé. Nem nagyon szoktak saját mp3 fájlt
+  használni órákon.” Ma a tanár saját zenefájljait játssza le a résztvevőknek (HathaFlow Live zenelejátszó). Amit
+  eldönteni kell, mielőtt bárki hozzányúl (ellenőrizetlen, Áron nézze meg):
+  - Műszaki oldal: a Spotify és a YouTube hangja másolásvédett, a terembe (LiveKit) nem lehet átküldeni. Ami szóba
+    jöhet: minden résztvevő a saját böngészőjében játssza le ugyanazt (Spotify: mindenkinek saját fiók kell, YouTube:
+    beágyazott lejátszó), a tanár pedig csak indítja és együtt léptetteti.
+  - Jogi oldal: a szolgáltatók felhasználási feltételei és a zene nyilvános felhasználása (jogdíj) – ezt Áronnak kell
+    megnéznie, mielőtt ígéret lesz belőle az eladási anyagban.
 - **ÁRON TEENDŐJE (kérés a chatből, 2026-12-23): integráld a számlázást a HathaFlow-ba, amint tudod – „LEGYEN
   KURVAJÓ!”** A bemutató PDF-ben (`wordpress/dev/sales/kesz/`) már funkcióként szerepel: „Számlázás magától: minden
   fizetésről elkészül a számla, a vendég e-mailben megkapja” és „Automatikus számla minden fizetésről”. A PDF-et ki
