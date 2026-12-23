@@ -72,6 +72,12 @@ figcaption { font-size: 8pt; color: var(--muted); margin-top: 2mm; text-align: c
 .c-peach .ico { background: var(--peach); color: var(--ink); }
 .c-ink .ico { background: var(--ink); color: var(--yellow); }
 .c-pink2 .ico { background: #FFE3EA; color: var(--pink); }
+/* eight cards: the icon beside the title, so four rows still fit with the „Kinek szól?” box */
+.cards.eight { gap: 4.5mm; }
+.cards.eight .card { display: grid; grid-template-columns: 10mm 1fr; column-gap: 4mm; align-content: start; padding: 5mm 5.5mm 5mm 5mm; }
+.cards.eight .ico { grid-row: 1 / span 2; width: 10mm; height: 10mm; margin: 0; }
+.cards.eight .ico svg { width: 5.4mm; height: 5.4mm; }
+.cards.eight h3 { margin-bottom: 1.5mm; align-self: center; }
 .who { margin-top: 7mm; background: var(--ink); color: var(--cream); border-radius: 5mm; padding: 6mm 7mm; display: grid; grid-template-columns: 34mm 1fr; gap: 5mm; align-items: center; }
 .who-t { font-family: 'Anton', sans-serif; text-transform: uppercase; font-size: 17pt; color: var(--yellow); line-height: 1.24; }
 .who p { font-size: 9.8pt; }

@@ -7827,7 +7827,7 @@ msgstr "online foglalható"
 
 #: Motibro passes held (OYS_Held)
 msgid "not in the newer export – check in Motibro"
-msgstr "nincs a frissebb exportban – nézd meg a Motibróban"
+msgstr "nincs a frissebb exportban – nézd meg a Motibroban"
 
 #: Motibro passes held (OYS_Held)
 msgid "expired there"
@@ -7882,7 +7882,7 @@ msgstr "Ezek az alkalmak online nem foglalhatók. Ha a vendég ír, váltsd be a
 
 #: Motibro passes held (OYS_Held)
 msgid "From Motibro (not bookable online)"
-msgstr "Motibróból (online nem foglalható)"
+msgstr "Motibroból (online nem foglalható)"
 
 #: Motibro passes held (OYS_Held)
 msgid "Passes: bookable online until"
@@ -7899,7 +7899,7 @@ msgstr "Online nem foglalható: a „Motibro bérletek” listába került."
 
 #: Motibro passes held (OYS_Held)
 msgid "From Motibro, to redeem"
-msgstr "Motibróból, beváltható"
+msgstr "Motibroból, beváltható"
 
 #: Motibro passes held (OYS_Held)
 #, php-format
@@ -8625,7 +8625,7 @@ msgid "Sessions from Motibro bookable online"
 msgstr "Motibro-alkalmak online foglalhatók"
 
 msgid "When you make a guest's sessions from Motibro bookable online and tick „email the guest” (or send it later from the same row); „Test to me” sends it to you first"
-msgstr "Amikor egy vendég Motibróból hozott alkalmait online foglalhatóvá teszed, és bepipálod az „e-mail a vendégnek” négyzetet (vagy később ugyanabból a sorból küldöd); a „Teszt magamnak” előbb neked küldi el"
+msgstr "Amikor egy vendég Motibroból hozott alkalmait online foglalhatóvá teszed, és bepipálod az „e-mail a vendégnek” négyzetet (vagy később ugyanabból a sorból küldöd); a „Teszt magamnak” előbb neked küldi el"
 
 msgid "Confirm your newsletter signup"
 msgstr "Erősítsd meg a feliratkozásodat"
@@ -8646,7 +8646,7 @@ msgid "Your sessions are waiting"
 msgstr "Várnak az alkalmaid"
 
 msgid "Hi {first_name}, the {sessions} left on your {pass} can now be used for the live online classes, until {until}."
-msgstr "Szia {first_name}! A Motibróban vett bérleteden ({pass}) maradt {sessions} mostantól az élő online órákon is felhasználható. Érvényes eddig: {until}."
+msgstr "Szia {first_name}! A Motibroban vett bérleteden ({pass}) maradt {sessions} mostantól az élő online órákon is felhasználható. Érvényes eddig: {until}."
 
 msgid "Log in with this email address and book from the timetable. First time on the new site? Click „Forgot your password?” on the login page and set one in a minute."
 msgstr "Lépj be ezzel az e-mail-címmel, és foglalj az órarendből. Először jársz az új oldalon? A belépésnél kattints az „Elfelejtetted a jelszavad?” linkre, és egy perc alatt beállíthatod a jelszavad."
@@ -8679,7 +8679,7 @@ msgid "online %d"
 msgstr "online %d"
 
 msgid "from Motibro %d, to redeem"
-msgstr "Motibróból %d, beváltásra vár"
+msgstr "Motibroból %d, beváltásra vár"
 
 msgid "newsletter (signup form)"
 msgstr "hírlevél (űrlapról)"
@@ -8694,7 +8694,7 @@ msgid "Who gets it?"
 msgstr "Kinek megy?"
 
 msgid "Tick the people this letter goes to. Ticked at first: everyone who asked for the newsletter. Next to each name: the sessions they have left (on online passes, and from Motibro still to redeem)."
-msgstr "Pipáld be, kiknek menjen ez a levél. Először azok vannak bepipálva, akik kérték a hírlevelet. A nevek mellett: hány alkalmuk van még (online bérleten, illetve Motibróból beváltásra várva)."
+msgstr "Pipáld be, kiknek menjen ez a levél. Először azok vannak bepipálva, akik kérték a hírlevelet. A nevek mellett: hány alkalmuk van még (online bérleten, illetve Motibroból beváltásra várva)."
 
 msgid "Someone without the newsletter tick did not ask for offers: send them only what concerns their pass or their bookings."
 msgstr "Aki nem kért hírlevelet, az ajánlatot sem kért: neki csak a bérletével vagy a foglalásaival kapcsolatos levelet küldj."
@@ -9545,10 +9545,10 @@ msgid "Create my account"
 msgstr "Létrehozom a fiókom"
 
 msgid "{password_button} on a line of its own = the „Set my password” button: each guest gets their own link – one tap, a password, and they are logged in (for guests from Motibro who have not logged in yet). In a test to your own address the button only says it is a preview; send the test to a guest test account to try the whole way in."
-msgstr "{password_button} (vagy {jelszo_gomb}) külön sorban = a „Jelszót állítok be” gomb: minden vendég a saját linkjét kapja – egy koppintás, egy jelszó, és már be is lépett (a Motibróból áthozott, még be nem lépett vendégeknek). A saját címedre küldött tesztben a gomb csak előnézet; az egész utat egy teszt-vendégfiókra küldött teszttel próbálhatod ki."
+msgstr "{password_button} (vagy {jelszo_gomb}) külön sorban = a „Jelszót állítok be” gomb: minden vendég a saját linkjét kapja – egy koppintás, egy jelszó, és már be is lépett (a Motibroból áthozott, még be nem lépett vendégeknek). A saját címedre küldött tesztben a gomb csak előnézet; az egész utat egy teszt-vendégfiókra küldött teszttel próbálhatod ki."
 
 msgid "from Motibro, no sessions left"
-msgstr "Motibróból, alkalom nélkül"
+msgstr "Motibroból, alkalom nélkül"
 
 msgid "Once"
 msgstr "Egyszer"
@@ -9708,8 +9708,8 @@ msgstr "lezárva"
 
 msgid "%d private class (60 min), from your Motibro pass"
 msgid_plural "%d private classes (60 min), from your Motibro pass"
-msgstr[0] "%d privát óra (60 perc) – a Motibrós bérletedből"
-msgstr[1] "%d privát óra (60 perc) – a Motibrós bérletedből"
+msgstr[0] "%d privát óra (60 perc) – a Motibros bérletedből"
+msgstr[1] "%d privát óra (60 perc) – a Motibros bérletedből"
 
 msgid "%1$d sessions → %2$s"
 msgstr "%1$d alkalom → %2$s"
@@ -9816,7 +9816,7 @@ msgid "Set a password: %s"
 msgstr "Jelszót állított be: %s"
 
 msgid "A guest from Motibro: the account is active now."
-msgstr "Motibrós vendég: a fiókja most már aktív."
+msgstr "Motibros vendég: a fiókja most már aktív."
 
 msgid "Can log in with the new password."
 msgstr "Az új jelszóval be tud lépni."
