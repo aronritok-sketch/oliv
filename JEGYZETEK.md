@@ -3318,6 +3318,13 @@
     a böngészőben nyílik. Biztos új lap csak a bemutató webes (linkkel küldött) változatában lehet.
 
 ## Következő kör – nyitott pontok / ötletek
+- **ÁRON TEENDŐJE (2026-12-23 21:06): a GitHub Actions nem indul.** A hlprv-ben 17:55 UTC óta minden futás
+  „startup_failure” (az „Ügyfél-témák kiadása” kézzel és ütemezve is, a „Tesztek” a great-gauss ágon is) – egy job sem
+  indul el, a workflow-fájl december 15. óta nem változott. Valószínűleg fiókszintű ok (az Actions-percek / a
+  költségkeret elfogyott, vagy az Actions le van tiltva); innen nem látható (a számlázás API-ja nem elérhető). Ezért a
+  3.12.111 / 1.34.40 nem ment ki élesre (oliviajoga.online marad 3.12.110-en; benne csak a „Motibro” rövid o-val és a
+  csak a magyar HathaFlow-n élő részek). Teendő: GitHub → Settings → Billing / Actions ellenőrzése; utána a kiadás
+  egy dispatch-csel megy (a hlprv 358fd1ea már fent van).
 - **ÁRON DÖNTÉSE KELL (kérés a chatből, 2026-12-23): a magyar HathaFlow.** „akkor kezdj el dolgozni rajta … a
   stúdiókra is legyen jól optimalizálva, oktatókra lehessen jól szűrni … próbaidő, éves/sima havi díjazás, minden”,
   „Legyen a már meglévő teszt verzió és a magyar külön.” A terv: `wordpress/dev/hathaflow-hu/TERV.md`. Áronra vár: a
