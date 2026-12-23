@@ -47,7 +47,11 @@ Olívia oldalán (`olivia-studio` bővítmény + `olivia-yoga` téma); a magyar 
    - visszajelzés egy helyen: funkciónként „kell / jó lenne / nem kell”, „mi hiányzik?”, 0–10 „mennyire ajánlanád?”,
      a stúdió típusa és mérete, név és elérhetőség (nem kötelező); a visszajelzés a HathaFlow adminjába kerül, értesítés
      a telefonra;
-   - a PDF-ben a link ide mutat, amint az oldal fent van (addig: „írd meg annak, akitől a meghívót kaptad”).
+   - **a bemutató PDF teljes tartalma ide kerül mobilbarát oldalként** (kérés a chatből: „ez az egész pdf majd kerülhet
+     egy landingre a "VIP" tesztelő oldalra bemutatónak, hogy az alanyoknak csak egy linket kelljen küldeni amit
+     telóról könnyedén meg tudnak nézni. De még azért átnézem, egy-két helyen majd magyarosítunk.”) – a végleges
+     szöveg után;
+   - a visszajelzés és a kérdések helyben, a Segítség gombbal (`TAMOGATAS.md`).
 6. **Magyar számlázás** (számlázz.hu vagy Billingo) – Áron sürgős teendője, a PDF már ígéri.
 7. **Jogi oldalak**: ÁSZF, adatkezelés a magyar előfizetéshez – Áron (jogász).
 
