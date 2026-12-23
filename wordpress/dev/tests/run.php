@@ -8321,6 +8321,93 @@ test( 'Kérés a chatből, 2026-12-23: „Lehessen választani 1-2 féle arculat
 	update_option( 'oys_settings', $saved );
 } );
 
+test( 'Kérés a chatből, 2026-12-23: „Legyen ott helyben majd az oldalon interaktívan, ahova írogathatja az észrevételeit” – the testers\' Help button', function () {
+	$prev  = get_current_user_id();
+	$mgr   = make_user( 'Tester' );
+	( new WP_User( $mgr ) )->set_role( 'oys_manager' );
+	$other = make_user( 'Teacher' );
+	( new WP_User( $other ) )->set_role( 'oys_teacher' );
+	$guest = make_user( 'Guest' );
+	$team  = make_user( 'Team' );
+	( new WP_User( $team ) )->set_role( 'administrator' );
+	$call  = function ( $method, $body = null ) {
+		$r = new WP_REST_Request( $method, '/oys/v1/feedback' );
+		if ( $body ) {
+			$r->set_header( 'Content-Type', 'application/json' );
+			$r->set_body( wp_json_encode( $body ) );
+		}
+		return rest_do_request( $r );
+	};
+	$sent = array();
+	$spy  = function ( $null, $atts ) use ( &$sent ) {
+		$sent[] = $atts;
+		return true;
+	};
+	$made = array();
+	try {
+		wp_set_current_user( $mgr );
+		ok( ! OYS_Feedback::on() && in_array( $call( 'POST', array( 'text' => 'x y' ) )->get_status(), array( 401, 403 ), true ), 'off by default: Olivia\'s sites (and every site not being tested) have no Help button, and the API answers no' );
+		$src = (string) file_get_contents( get_template_directory() . '/functions.php' );
+		ok( str_contains( $src, "add_filter( 'oys_feedback_on', fn( \$on ) => \$on || oy_is_hathaflow_hu() );" ) && ! oy_is_hathaflow_hu(), '… the theme turns it on only for the Hungarian HathaFlow' );
+		add_filter( 'oys_feedback_on', '__return_true' );
+		add_filter( 'pre_wp_mail', $spy, 10, 2 );
+		wp_set_current_user( $guest );
+		ok( ! OYS_Feedback::can() && in_array( $call( 'GET' )->get_status(), array( 401, 403 ), true ), 'the guests of a studio do not see it' );
+		wp_set_current_user( $mgr );
+		wp_dequeue_script( 'oys-live' ); // an earlier test drew the live room, where the button stays out
+		do_action( 'wp_enqueue_scripts' );
+		ok( wp_script_is( 'oys-feedback', 'enqueued' ) && wp_style_is( 'oys-feedback', 'enqueued' ), 'the studio\'s people get the button on the site (and in the admin, the Studio app)' );
+		$js = (string) file_get_contents( OYS_DIR . 'assets/feedback.js' );
+		ok( str_contains( $js, "panel.addEventListener('paste'" ) && str_contains( $js, "c.toDataURL('image/jpeg', 0.85)" ) && str_contains( $js, 'url: location.href, page: document.title' ), '… a screenshot from a file or pasted (made smaller first); the page and the device go along by themselves' );
+		ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-feedback.php' ), "wp_script_is( 'oys-live', 'enqueued' )" ), '… not in the live room (it has its own controls)' );
+		wp_dequeue_script( 'oys-feedback' );
+		wp_dequeue_style( 'oys-feedback' );
+		$png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+		$r   = $call( 'POST', array( 'kind' => 'bug', 'text' => 'A naptárban nem látom a hétfőt', 'url' => home_url( '/studio/' ), 'page' => 'Naptár', 'screen' => '390×844 @3', 'shot' => $png, 'call' => true, 'phone' => '+36 30 123 4567' ) );
+		$id  = (int) ( $r->get_data()['id'] ?? 0 );
+		$made[] = $id;
+		$i   = $id ? OYS_Feedback::item( get_post( $id ) ) : array();
+		ok( 200 === $r->get_status() && $id && 'bug' === $i['kind'] && 'new' === $i['status'] && 'Naptár' === $i['page'] && '390×844 @3' === $i['screen'] && '+36 30 123 4567' === $i['call'], 'sent: what it is, the text, the page, the screen and the call they asked for' );
+		$file = trailingslashit( wp_upload_dir()['basedir'] ) . (string) get_post_meta( $id, '_oys_fb_shot', true );
+		ok( str_contains( $i['shot'], '/oys-feedback/' ) && file_exists( $file ) && strlen( basename( $file ) ) > 30, '… the screenshot is kept under an address no one can guess' );
+		ok( 1 === count( $sent ) && get_option( 'admin_email' ) === $sent[0]['to'] && str_contains( $sent[0]['message'], 'A naptárban nem látom a hétfőt' ) && str_contains( $sent[0]['message'], '+36 30 123 4567' ) && str_contains( $sent[0]['message'], 'page=oys-feedback' ), 'the team gets it by email: who, what, the page, the call, the screenshot, the list' );
+		$mine = $call( 'GET' )->get_data()['mine'];
+		ok( 1 === count( $mine ) && 'new' === $mine[0]['status'] && ! isset( $mine[0]['agent'] ), '„Your notes”: what they sent and where it stands' );
+		eq( 400, $call( 'POST', array( 'text' => ' ' ) )->get_status(), 'nothing written: not sent' );
+		eq( 400, $call( 'POST', array( 'text' => 'képpel', 'shot' => 'data:image/png;base64,QUFBQQ==' ) )->get_status(), 'something that is not a picture: not saved' );
+		wp_set_current_user( $other );
+		ok( OYS_Feedback::can() && array() === $call( 'GET' )->get_data()['mine'], 'a teacher of the studio can send too, and sees only their own notes' );
+		wp_set_current_user( $mgr );
+		ok( ! OYS_Feedback::team(), 'the studio is not the team: no list of everyone\'s notes' );
+		wp_set_current_user( $team );
+		ob_start();
+		OYS_Feedback::page();
+		$page = ob_get_clean();
+		ok( OYS_Feedback::team() && str_contains( $page, 'A naptárban nem látom a hétfőt' ) && str_contains( $page, 'href="tel:+36301234567"' ) && str_contains( $page, 'oys-fbadmin__shot' ) && str_contains( $page, 'name="answer"' ), 'Studio → Help and feedback: every note with the screenshot, the call and a place to answer' );
+		$sent = array();
+		ok( OYS_Feedback::set_answer( $id, 'done', 'Javítottuk, köszönjük!' ) && 1 === count( $sent ) && get_userdata( $mgr )->user_email === $sent[0]['to'] && str_contains( $sent[0]['message'], 'Javítottuk, köszönjük!' ), 'the team answers: the tester gets it by email (and on the phone)' );
+		ok( ! OYS_Feedback::set_answer( $id, 'done', 'Javítottuk, köszönjük!' ) && 1 === count( $sent ), '… once' );
+		wp_set_current_user( $mgr );
+		$mine = $call( 'GET' )->get_data()['mine'];
+		ok( 'done' === $mine[0]['status'] && 'Javítottuk, köszönjük!' === $mine[0]['answer'], '… and in the panel: Done, with our answer' );
+		for ( $n = 1; $n < OYS_Feedback::HOURLY; $n++ ) {
+			$made[] = OYS_Feedback::add( $mgr, array( 'kind' => 'idea', 'text' => 'ötlet ' . $n ) );
+		}
+		eq( 429, $call( 'POST', array( 'text' => 'még egy' ) )->get_status(), 'at most ' . OYS_Feedback::HOURLY . ' notes an hour from one person' );
+	} finally {
+		remove_filter( 'oys_feedback_on', '__return_true' );
+		remove_filter( 'pre_wp_mail', $spy, 10 );
+		foreach ( array_filter( $made, 'is_int' ) as $p ) {
+			$rel = (string) get_post_meta( $p, '_oys_fb_shot', true );
+			if ( '' !== $rel ) {
+				wp_delete_file( trailingslashit( wp_upload_dir()['basedir'] ) . $rel );
+			}
+			wp_delete_post( $p, true );
+		}
+		wp_set_current_user( $prev );
+	}
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );

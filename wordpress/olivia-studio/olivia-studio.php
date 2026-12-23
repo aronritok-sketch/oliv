@@ -61,6 +61,7 @@ require_once OYS_DIR . 'includes/class-studio-app.php';
 require_once OYS_DIR . 'includes/class-hub-classes.php';
 require_once OYS_DIR . 'includes/class-hub-auto.php';
 require_once OYS_DIR . 'includes/class-reviews.php';
+require_once OYS_DIR . 'includes/class-feedback.php'; // the testers' Help button (kérés a chatből, 2026-12-23)
 require_once OYS_DIR . 'includes/class-testbench.php';
 require_once OYS_DIR . 'includes/class-security.php';
 require_once OYS_DIR . 'includes/class-cron.php';

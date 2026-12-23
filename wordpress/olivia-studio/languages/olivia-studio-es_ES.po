@@ -6344,3 +6344,109 @@ msgstr "Abrir el sitio"
 
 msgid "(after saving)"
 msgstr "(después de guardar)"
+
+msgid "Question, I need help"
+msgstr "Pregunta, necesito ayuda"
+
+msgid "Something is wrong"
+msgstr "Algo falla"
+
+msgid "Idea"
+msgstr "Idea"
+
+msgid "I like it"
+msgstr "Me gusta"
+
+msgid "Seen"
+msgstr "Visto"
+
+msgid "Help"
+msgstr "Ayuda"
+
+msgid "Help and feedback"
+msgstr "Ayuda y comentarios"
+
+msgid "Ask, or tell us what you saw – right from this page."
+msgstr "Pregunta o cuéntanos qué viste, desde esta misma página."
+
+msgid "I'd like a short call"
+msgstr "Quiero una llamada corta"
+
+msgid "Your phone number"
+msgstr "Tu teléfono"
+
+msgid "Asked for a call"
+msgstr "Pidió una llamada"
+
+msgid "What is it?"
+msgstr "¿Qué es?"
+
+msgid "What did you see? In your own words."
+msgstr "¿Qué viste? Con tus palabras."
+
+msgid "Add a screenshot"
+msgstr "Añadir una captura"
+
+msgid "or paste one (Ctrl+V)"
+msgstr "o pégala (Ctrl+V)"
+
+msgid "Remove the screenshot"
+msgstr "Quitar la captura"
+
+msgid "We add the page and your device ourselves."
+msgstr "Añadimos la página y tu dispositivo nosotros."
+
+msgid "Thank you! We have it."
+msgstr "¡Gracias! Lo tenemos."
+
+msgid "Your notes"
+msgstr "Tus mensajes"
+
+msgid "Nothing yet."
+msgstr "Nada todavía."
+
+msgid "Our answer"
+msgstr "Nuestra respuesta"
+
+msgid "Write a few words first."
+msgstr "Escribe unas palabras primero."
+
+msgid "Could not send it. Please try again."
+msgstr "No se pudo enviar. Inténtalo de nuevo."
+
+msgid "This picture is too big."
+msgstr "Esta imagen es demasiado grande."
+
+msgid "Page"
+msgstr "Página"
+
+msgid "Too many notes in an hour – try again a little later."
+msgstr "Demasiados mensajes en una hora; inténtalo más tarde."
+
+msgid "This is not a picture."
+msgstr "Esto no es una imagen."
+
+#, php-format
+msgid "Tester feedback (%1$s) – %2$s"
+msgstr "Comentario de prueba (%1$s) – %2$s"
+
+msgid "Screenshot"
+msgstr "Captura"
+
+msgid "Open the feedback"
+msgstr "Abrir los comentarios"
+
+msgid "Help and feedback from the studios"
+msgstr "Ayuda y comentarios de los estudios"
+
+msgid "No feedback yet."
+msgstr "Aún no hay comentarios."
+
+msgid "We answered your feedback"
+msgstr "Hemos respondido a tu comentario"
+
+msgid "Open the page"
+msgstr "Abrir la página"
+
+msgid "Sorry, you are not allowed to access this page."
+msgstr "Lo sentimos, no tienes acceso a esta página."
