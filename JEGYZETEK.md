@@ -3317,16 +3317,20 @@
     PDF-nézője ugyanabban a lapban nyitja meg; levelezőből, Acrobatból, Előnézetből és telefonon a link amúgy is külön,
     a böngészőben nyílik. Biztos új lap csak a bemutató webes (linkkel küldött) változatában lehet.
 
+- **2026-12-24 – Kiadás: oliviajoga.online 3.12.112 / olivia-studio 1.34.41.**
+  - A GitHub Actions 2026-12-23 17:55 UTC-től minden futásnál „startup_failure” volt (fiókszinten, egy job sem indult);
+    december 24-én reggelre (07:15 UTC) újra működött.
+  - Élesítve 2026-12-24 08:40 körül (Budapest, csütörtök reggel, óra nélkül; 3.12.110 → 3.12.112, a 3.12.111 nem ment
+    ki), a 2026-12-23-i teljes tesztsor után (Chromium 136/136, WebKit 159/159, failover 12/12, kapcsoló 21/21 + 19/19,
+    zene 17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22, PHP 2539/0; Segítség gomb QA Chromium 15/15, WebKit
+    15/15), és ellenőrizve, hogy a tesztelt commit (107e66f) óta nem változott a bővítmény, a téma és a dist.
+  - Élőn `site.css` / `online.css` / `wp.css?ver=3.12.112`, `oys.css?ver=1.34.41` (a téma a frissítés utáni első
+    kérésnél telepítette a csomagolt bővítményt); a főbb oldalak 200, hiba nélkül.
+  - Olívia oldalán ebből csak a „Motibro” (rövid o) szövegek és a stúdió-útmutató egy mondata látszik. Az arculatválasztó
+    és a Segítség gomb kikapcsolva marad (`data-look`, `feedback.js` nincs az oldalon, az `oys/v1/feedback` mindenkinek
+    elutasít); csak a magyar HathaFlow-n (`hathaflow-hu`) kapcsol be, ha az elkészül.
+
 ## Következő kör – nyitott pontok / ötletek
-- **ÁRON TEENDŐJE (2026-12-23 21:06): a GitHub Actions nem indul.** A hlprv-ben 17:55 UTC óta minden futás
-  „startup_failure” (az „Ügyfél-témák kiadása” kézzel és ütemezve is, a „Tesztek” a great-gauss ágon is) – egy job sem
-  indul el, a workflow-fájl december 15. óta nem változott. Valószínűleg fiókszintű ok (az Actions-percek / a
-  költségkeret elfogyott, vagy az Actions le van tiltva); innen nem látható (a számlázás API-ja nem elérhető). Ezért a
-  3.12.111 / 1.34.40 nem ment ki élesre (oliviajoga.online marad 3.12.110-en). Azóta kész a **3.12.112 / 1.34.41**
-  (benne a „Motibro” rövid o-val, és a csak a magyar HathaFlow-n élő részek: arculatválasztó, Segítség gomb), teljes
-  tesztsor zöld (PHP 2539/0, minden böngészős teszt; a Segítség gomb QA Chromium 15/15, WebKit 15/15), a hlprv-ben
-  fent. Teendő: GitHub → Settings → Billing / Actions ellenőrzése; utána a kiadás egy dispatch-csel megy, majd
-  `pin.sh 3.12.110 3.12.112`.
 - **ÁRON DÖNTÉSE KELL (kérés a chatből, 2026-12-23): a magyar HathaFlow.** „akkor kezdj el dolgozni rajta … a
   stúdiókra is legyen jól optimalizálva, oktatókra lehessen jól szűrni … próbaidő, éves/sima havi díjazás, minden”,
   „Legyen a már meglévő teszt verzió és a magyar külön.” A terv: `wordpress/dev/hathaflow-hu/TERV.md`. Áronra vár: a
