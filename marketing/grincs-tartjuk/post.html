@@ -14,8 +14,16 @@
   <p class="t w">Amikor az oktató<br>azt mondja:</p>
   <p class="t g">„pár légzés erejéig<br>még tartjuk.”</p>
   <svg width="1080" height="1350" viewBox="0 0 1080 1350" aria-hidden="true">
-    <path d="M736 372 C 792 380, 838 404, 846 440 C 852 466, 836 482, 812 494" fill="none" stroke="#FFDF22" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M832 476 L 808 497 L 838 503" fill="none" stroke="#FFDF22" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="arrow" d="M 646 364 C 700 378, 760 370, 792 346 C 818 326, 846 344, 836 372 C 826 398, 790 396, 794 372 C 798 348, 852 356, 846 408 C 842 446, 812 476, 784 500" fill="none" stroke="#FFDF22" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="head" d="" fill="none" stroke="#FFDF22" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
+  <script>
+    // the arrowhead follows the line's own direction at its end: two short strokes, a little uneven, like by hand
+    (function () {
+      var p = document.getElementById('arrow'), L = p.getTotalLength(), e = p.getPointAtLength(L), b = p.getPointAtLength(L - 14);
+      var a = Math.atan2(e.y - b.y, e.x - b.x), h = function (d, len) { return (e.x - len * Math.cos(a + d)).toFixed(1) + ' ' + (e.y - len * Math.sin(a + d)).toFixed(1); };
+      document.getElementById('head').setAttribute('d', 'M' + h(0.52, 30) + ' L' + e.x.toFixed(1) + ' ' + e.y.toFixed(1) + ' L' + h(-0.47, 27));
+    })();
+  </script>
 </div>
 </body></html>
