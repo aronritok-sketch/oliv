@@ -11,12 +11,14 @@ képnek adj hátteret, ne ez a kockás legyen.”
     az apró pöttyök javítása → `bgmask.npy`;
   - `kijelzo.py`: a szőrmeszegély kézzel védett sávja (a tetején a háttérhez ér, ugyanolyan színű), az új háttér, a
     kijelző pereme → `edited.png`;
-  - **3. kör** („kicsit felnagyítod a grincs fejet és a nyaka a képernyő aljáról induljon”): a kép a telefonon oldalra
-    fordítva látszott. `rect.py` kiegyenesíti a kijelzőt (a négy sarok: 1232,575 · 1541,629 · 1511,819 · 1198,764),
-    `screen2.py` kivágja a Grincset (a legnagyobb összefüggő darab, a kijelző lekerekített sarkai nélkül), álló helyzetbe
-    fordítja, 1,15×-re nagyítja úgy, hogy az álla 356 px-en, a nyaka a kijelző alján lép ki, arany háttérre teszi, és a
-    kijelző perspektívájával visszailleszti a fotóra. Tanulság: a háttér fényességét ott, ahol közel nincs háttérminta,
-    a tágabb környezetből kell venni (különben sötét folt marad).
+  - **3. kör** („kicsit felnagyítod a grincs fejet és a nyaka a képernyő aljáról induljon”, majd: „az iránya jó volt a
+    képnek, a lényeg hogy legyen olyan, mintha a háttérben lévő ember feje lenne”): a Grincs marad oldalt fordítva – ő
+    a telefon mögötti ember feje, a kijelző dőlése a test vonalát követi. `rect.py` kiegyenesíti a kijelzőt (a négy
+    sarok: 1232,575 · 1541,629 · 1511,819 · 1198,764), `screen2.py` kivágja a Grincset (a legnagyobb összefüggő darab, a
+    kijelző lekerekített sarkai nélkül), 1,15×-re nagyítja, a nyakát a kijelző bal szélén vezeti be (ott fut a váll és a
+    test a telefon mögé; a fej közepe a kiegyenesített kijelző 158. sorában), arany háttérre teszi, és a kijelző
+    perspektívájával visszailleszti. Tanulság: a háttér fényességét ott, ahol közel nincs háttérminta, a tágabb
+    környezetből kell venni (különben sötét folt marad); egy mém képét ne fordítsuk el – az irány a poén része.
   - `hatter.py`: 4:5-ös kivágás (törzs, kinyújtott kar, telefon), a felirat mögött enyhe árnyék → `post-bg.png`;
   - `post.html` + `render.js`: a felirat és a nyíl, Playwright-képernyőkép → `post.png`.
     A nyíl (2. kör, „a nyíl kicsit béna”, majd „jöhet az egyszerűbb”): egy sima, kézzel rajzolt ív; a feje a vonal saját irányát követi (a

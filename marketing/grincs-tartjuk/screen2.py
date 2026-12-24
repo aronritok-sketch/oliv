@@ -33,12 +33,16 @@ for _ in range(46):
 scr = scr * (1 - snow[..., None]) + 255 * snow[..., None]
 
 S = float(__import__('os').environ.get('GS', '1.15'))
-up = Image.open('sprite-up.png')
+# the Grinch stays as the photo showed him: sideways, his head where the woman's head is behind the phone, his neck
+# coming in from the screen's left edge, where her shoulder and body run behind it („mintha a háttérben lévő ember feje
+# lenne”)
+up = Image.open('sprite.png')
 up = up.resize((round(up.width * S), round(up.height * S)), Image.LANCZOS)
 a = np.asarray(up).astype(np.float64)[..., 3] / 255
 a = np.clip((a - 0.12) / 0.88, 0, 1) ** 1.3          # a hair tighter edge: less of the old blue around the strands
-CHIN = 400 * S                                          # the chin on the scaled, upright Grinch
-top = int(round(float(__import__('os').environ.get('GCHIN', '356')) - CHIN)); left = int(round(W * 0.5 - up.width / 2))
+import os
+CHIN = 160 * S                                          # where the neck fur meets the head (from the left end of the cut-out)
+left = int(round(float(os.environ.get('GCHIN', '96')) - CHIN)); top = int(round(float(os.environ.get('GMID', '158')) - up.height / 2))
 canvas = Image.fromarray(np.clip(scr, 0, 255).astype(np.uint8)).convert('RGBA')
 spr = np.asarray(up).copy(); spr[..., 3] = (a * 255).astype(np.uint8)
 canvas.alpha_composite(Image.fromarray(spr, 'RGBA'), (left, top))
