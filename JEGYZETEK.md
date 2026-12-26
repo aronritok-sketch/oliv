@@ -3331,6 +3331,12 @@
     elutasít); csak a magyar HathaFlow-n (`hathaflow-hu`) kapcsol be, ha az elkészül.
 
 ## Következő kör – nyitott pontok / ötletek
+- **ÁTADVA A HATHA CHATNEK (Áron, 2026-12-26): a magyar HathaFlow.** „amit kért Olivia a HathaFlow-ra, azt add át a
+  HathaFlow chatnek, és hogy csinálja meg.” Olívia összes HathaFlow-kérése (12 pont, a döntésekkel együtt):
+  `wordpress/dev/hathaflow-hu/ATADAS-HATHA.md`. A „Hatha” munkamenetbe (hlprv `claude/peaceful-bohr-7c7vok`)
+  egyszeri ütemezett üzenetként ment be 2026-12-26 01:49 UTC-kor, mert a közvetlen üzenet nem ér el egy felhőben futó
+  munkamenetet. Innentől ott folytatódik; ebben a munkamenetben a magyar HathaFlow-n nem dolgozunk tovább.
+  Az eredeti bejegyzés:
 - **ÁRON DÖNTÉSE KELL (kérés a chatből, 2026-12-23): a magyar HathaFlow.** „akkor kezdj el dolgozni rajta … a
   stúdiókra is legyen jól optimalizálva, oktatókra lehessen jól szűrni … próbaidő, éves/sima havi díjazás, minden”,
   „Legyen a már meglévő teszt verzió és a magyar külön.” A terv: `wordpress/dev/hathaflow-hu/TERV.md`. Áronra vár: a
