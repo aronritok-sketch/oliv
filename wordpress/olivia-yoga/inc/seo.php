@@ -318,11 +318,11 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
  * the structured data, as other names of the service (by the class's name inside; its own title is left out).
  */
 const OY_SEO_ALT_NAMES = array(
-	'hatha-flow'         => array( 'Csoportos online jóga', 'Csoportos flow jóga', 'Online flow jóga', 'Hatha flow jóga online' ),
-	'egyeni-online-joga' => array( 'Magán jógaóra', 'Magán jóga', 'Egyéni jógaóra', 'Egyéni online jóga', 'Privát jógaóra' ),
-	'kismamatorna'       => array( 'Online kismamatorna', 'Kismama jóga', 'Kismama torna', 'Egyéni kismamatorna', 'Terhestorna', 'Várandós torna' ),
-	'stretching'         => array( 'Online stretching', 'Online mobilizáció', 'Mobility edzés', 'Egyéni stretching és mobilizáció', 'Nyújtás és mobilizáció' ),
-	'relaxacio-legzes'   => array( 'Online relaxáció', 'Relaxációs óra', 'Légzőgyakorlatok', 'Relaxáció és légzőgyakorlatok', 'Privát relaxáció és légzés' ),
+	'hatha-flow'         => array( 'Csoportos online jóga', 'Csoportos online jóga élőben', 'Csoportos flow jóga', 'Online flow jóga', 'Hatha flow jóga online' ),
+	'egyeni-online-joga' => array( 'Magán jógaóra', 'Online magán jógaóra', 'Magán jóga', 'Egyéni jógaóra', 'Egyéni online jóga', 'Privát jógaóra' ),
+	'kismamatorna'       => array( 'Kismamatorna', 'Online kismamatorna', 'Kismama jóga', 'Kismama torna', 'Egyéni kismamatorna', 'Terhestorna', 'Várandós torna' ),
+	'stretching'         => array( 'Mobility edzés', 'Online mobility edzés', 'Stretching', 'Online stretching', 'Online mobilizáció', 'Egyéni stretching és mobilizáció', 'Nyújtás és mobilizáció' ),
+	'relaxacio-legzes'   => array( 'Relaxációs óra', 'Online relaxáció', 'Légzőgyakorlatok', 'Relaxáció és légzőgyakorlatok', 'Privát relaxáció és légzés' ),
 );
 
 /**

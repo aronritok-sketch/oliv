@@ -10697,3 +10697,44 @@ msgstr "Az oldal megnyitása"
 
 msgid "Sorry, you are not allowed to access this page."
 msgstr "Sajnáljuk, ehhez az oldalhoz nincs hozzáférésed."
+
+#: includes/class-email-templates.php
+#: includes/class-emails.php
+msgid "New booking"
+msgstr "Új foglalás"
+
+#: includes/class-email-templates.php
+msgid "Every booking: with a pass, a membership, by card, free, or from the waiting list (not when you add someone yourself)"
+msgstr "Minden foglalás: bérlettel, tagsággal, kártyával, ingyen vagy a várólistáról (ha te veszel fel valakit, akkor nem)"
+
+#: includes/class-emails.php
+msgid "Someone"
+msgstr "Valaki"
+
+#: includes/class-emails.php
+msgid "%d class left on it"
+msgid_plural "%d classes left on it"
+msgstr[0] "még %d alkalom van rajta"
+msgstr[1] "még %d alkalom van rajta"
+
+#: includes/class-emails.php
+msgid "Added guests to their booking."
+msgstr "Vendéget adott a foglalásához."
+
+#: includes/class-emails.php
+msgid "Booked with: %s"
+msgstr "Foglalás módja: %s"
+
+#: includes/class-emails.php
+msgid "%d place left"
+msgid_plural "%d places left"
+msgstr[0] "%d hely maradt"
+msgstr[1] "%d hely maradt"
+
+#: includes/class-emails.php
+msgid "New booking: %1$s – %2$s"
+msgstr "Új foglalás: %1$s – %2$s"
+
+#: includes/class-emails.php
+msgid "Open the customer"
+msgstr "Vendég megnyitása"

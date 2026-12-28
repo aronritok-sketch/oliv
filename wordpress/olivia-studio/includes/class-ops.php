@@ -197,6 +197,13 @@ class OYS_Ops {
 			// which emails have the studio's own texts (and in which language), and what the last theme update did
 			'emails'   => self::email_texts(),
 			'setup'    => get_option( 'oy_hpv_setup_log' ) ?: '',
+			// chat, 28 December 2026 („telefonra is jöjjön értesítés minden foglalásról és fizetésről és lemondásról”):
+			// whose phones get the pushes (no addresses, only how many devices each)
+			'push'     => class_exists( 'OYS_Studio_App' ) ? array(
+				'vapid'   => OYS_Studio_App::vapid() ? 'set' : 'missing',
+				'devices' => count( OYS_Studio_App::subs() ),
+				'people'  => array_map( fn( $u ) => ( get_userdata( $u ) ? get_userdata( $u )->display_name : '#' . $u ) . ': ' . OYS_Studio_App::devices( $u ) . ( user_can( $u, 'oys_manage' ) || user_can( $u, 'manage_options' ) ? ' (studio)' : '' ), OYS_Studio_App::subscribers() ),
+			) : null,
 		);
 	}
 

@@ -1695,5 +1695,19 @@
 				"prev_title": "Légzéssel bármit elérhetsz: légzés és idegrendszer"
 			}
 		}
+	},
+	"seo_1228": {
+		"classes": {
+			"stretching": {
+				"title": "Mobility edzés online: stretching privát órán, 60 perc",
+				"prev_title": "Online stretching és mobilizáció egyénileg, 60 perc",
+				"desc": "Privát, 60 perces online mobility edzés és stretching a merev csípőnek, vállnak és gerincnek, a te tempódban. Ülőmunka mellé és sport után is.",
+				"prev_desc": "Egyéni, 60 perces online nyújtás és mobilizáció a merev csípőnek, vállnak és gerincnek, a te tempódban. Ülőmunka mellé és sport után is."
+			},
+			"relaxacio-legzes": {
+				"title": "Relaxációs óra online: légzőgyakorlatok, 30 perc",
+				"prev_title": "Online relaxáció és légzőgyakorlatok, 30 perces egyéni óra"
+			}
+		}
 	}
 }

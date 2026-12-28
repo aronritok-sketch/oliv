@@ -339,6 +339,7 @@ class OYS_Bookings {
 		if ( $args['notify'] ) {
 			OYS_Emails::booking_confirmed( $host_id, $created );
 		}
+		OYS_Emails::studio_booking( $host_id, $created ); // every booking to the studio too (chat, 28 December 2026)
 		foreach ( $created as $id ) {
 			do_action( 'oys_booking_confirmed', $id );
 		}
@@ -503,6 +504,7 @@ class OYS_Bookings {
 		$host  = $first->guest_of ? (int) $first->guest_of : (int) $first->id;
 		self::leave_waitlist( $first->user_id, $first->session_id );
 		OYS_Emails::booking_confirmed( $host, $ids );
+		OYS_Emails::studio_booking( $host, $ids );
 		foreach ( $ids as $id ) {
 			do_action( 'oys_booking_confirmed', $id );
 		}

@@ -959,9 +959,40 @@ function oy_crumbs( array $trail ) {
  * @return array{0: string, 1: int} the classes (with a leading space) and the longest word's length
  */
 function oy_head_size( $h1 ) {
-	$text = trim( (string) $h1 );
-	$long = max( array_map( 'mb_strlen', preg_split( '/\s+/u', $text ) ?: array( '' ) ) );
-	return array( ( mb_strlen( $text ) > 34 ? ' page-head--long' : '' ) . ( $long >= 13 ? ' page-head--word' : '' ), max( 1, (int) $long ) );
+	$text = trim( oy_keep_words( (string) $h1 ) );
+	$long = max( array_map( 'mb_strlen', preg_split( '/[ \t\r\n]+/', $text ) ?: array( '' ) ) ); // a no-break space keeps its words together
+	$len  = mb_strlen( $text );
+	return array( ( $len > 34 ? ' page-head--long' : ( $len > 20 ? ' page-head--mid' : '' ) ) . ( $long >= 13 ? ' page-head--word' : '' ), max( 1, (int) $long ) );
+}
+
+/**
+ * Chat, 28 December 2026 (the class page's title broken as „ONLINE / KISMAMATORNA / ÉS KISMAMA / JÓGA”): „minden ilyet
+ * javíts, inkább legyen kisebb de a kismama jóga pl legyen egy sor, legyen fasza a tördelés” – the words of a title
+ * that belong together stay on one line, with a no-break space: a short word („és”, „a”, „az” …) with the next one, „is”
+ * with the one before, and the word before „jóga”, „jógaóra”, „edzés”, „óra”, „torna” with it („kismama jóga”, „magán
+ * jógaóra”, „mobility edzés”, „relaxációs óra”). Not after a comma. Works on text or HTML (only the text between tags).
+ */
+const OY_KEEP_NEXT = array( 'a', 'az', 'és', 's', 'egy', 'vagy', 'de', 'meg', 'ha', 'hogy', 'the', 'and', 'of', 'for', 'with', 'to', 'in', '&amp;', '&' );
+const OY_KEEP_HEAD = array( 'jóga', 'jógát', 'jógaóra', 'jógaórák', 'jógaórát', 'edzés', 'edzést', 'óra', 'órák', 'órát', 'torna', 'tornát', 'is', 'yoga', 'class', 'classes' );
+
+function oy_keep_words( $html ) {
+	$parts = preg_split( '/(<[^>]*>)/', (string) $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+	foreach ( $parts as $i => $part ) {
+		if ( '' === $part || '<' === $part[0] ) {
+			continue;
+		}
+		$words = explode( ' ', $part );
+		$out   = $words[0];
+		for ( $w = 1, $n = count( $words ); $w < $n; $w++ ) {
+			$prev = $words[ $w - 1 ];
+			$next = mb_strtolower( rtrim( $words[ $w ], ',.:;!?…)' ), 'UTF-8' );
+			$keep = '' !== $prev && '' !== $words[ $w ] && ! preg_match( '/[,;:.!?…]$/u', $prev )
+				&& ( in_array( mb_strtolower( $prev, 'UTF-8' ), OY_KEEP_NEXT, true ) || in_array( $next, OY_KEEP_HEAD, true ) );
+			$out .= ( $keep ? "\u{00A0}" : ' ' ) . $words[ $w ];
+		}
+		$parts[ $i ] = $out;
+	}
+	return implode( '', $parts );
 }
 
 /**
@@ -973,9 +1004,10 @@ function oy_head_fit( $html ) {
 	return (string) preg_replace_callback(
 		'~(<header class="page-head )([^"]*)("[^>]*>.*?<h1)((?:\s[^>]*)?)(>)(.*?)(</h1>)~s',
 		function ( $m ) {
+			$m[6]         = oy_keep_words( $m[6] );
 			$text         = trim( html_entity_decode( wp_strip_all_tags( $m[6] ), ENT_QUOTES, 'UTF-8' ) );
 			list( $size, $word ) = oy_head_size( $text );
-			$cls  = trim( (string) preg_replace( '/\s*\bpage-head--(?:long|word)\b/', '', $m[2] ) ) . $size;
+			$cls  = trim( (string) preg_replace( '/\s*\bpage-head--(?:long|mid|word)\b/', '', $m[2] ) ) . $size;
 			$attr = (string) preg_replace( '/\s*style="--oy-h1-word:\d+"/', '', $m[4] );
 			$attr = str_contains( $attr, 'style="' ) ? (string) preg_replace( '/style="/', 'style="--oy-h1-word:' . $word . ';', $attr, 1 ) : $attr . ' style="--oy-h1-word:' . $word . '"';
 			return $m[1] . $cls . $m[3] . $attr . $m[5] . $m[6] . $m[7];
@@ -989,7 +1021,7 @@ function oy_page_head( $h1, $lead, array $trail, $seed, $meta = '', $photo = '' 
 	$tone = oy_online_only() && isset( OY_ONLINE_HEAD_TONES[ $seed ] ) ? OY_ONLINE_HEAD_TONES[ $seed ] : oy_accent_for( $seed );
 	list( $size, $word ) = oy_head_size( $h1 );
 	$lead = $lead ? '<p class="lead">' . esc_html( $lead ) . '</p>' : '';
-	$text = '<div class="page-head__text">' . oy_crumbs( $trail ) . '<h1 style="--oy-h1-word:' . $word . '">' . esc_html( $h1 ) . '</h1>' . $lead . $meta . '</div>';
+	$text = '<div class="page-head__text">' . oy_crumbs( $trail ) . '<h1 style="--oy-h1-word:' . $word . '">' . oy_keep_words( esc_html( $h1 ) ) . '</h1>' . $lead . $meta . '</div>';
 	if ( $photo ) {
 		// the photo fills its tall frame (cropped), so it shows much wider than its column: ask for the large version,
 		// or the browser stretches a small one and it looks blurred (Olívia, 14 November: „miért esik így szét a minősége?”)

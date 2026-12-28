@@ -1407,15 +1407,17 @@ function oy_migrate_images_1218() {
  */
 /**
  * Chat, 28 December 2026 (with the class cards): „ezeknél is írd át amire kell, mindegyikben szerepeljen a lényeg, ahogy
- * keresnek” – the classes' names as people search them, the same words as the titles Olívia wrote on the class pages.
- * Only where her current name still stands; the address and the name inside stay.
+ * keresnek”, then: „a címeket te írd át, de úgy, hogy … jó legyen seo szempontból és designban is értelmes, szép, ne
+ * legyen folyton ismétlődés a szavakban hogy pl online meg egyéni” – the classes' names as people search them, short,
+ * each with its own words: „online” only once (the site, the page titles and the search titles say it), „egyéni” in
+ * none (the search titles carry it). Only where her current name still stands; the address and the name inside stay.
  */
 const OY_1228_CLASS_NAMES = array(
-	'hatha-flow'         => array( 'Csoportos flow jóga', 'Csoportos online jóga élőben' ),
-	'egyeni-online-joga' => array( 'Magán jóga', 'Online magán jógaóra' ),
-	'kismamatorna'       => array( 'Egyéni kismamatorna', 'Online kismamatorna és kismama jóga' ),
-	'stretching'         => array( 'Egyéni stretching és mobilizáció', 'Online mobility edzés és stretching' ),
-	'relaxacio-legzes'   => array( 'Privát relaxáció és légzés', 'Online relaxációs óra és légzőgyakorlatok' ),
+	'hatha-flow'         => array( 'Csoportos flow jóga', 'Csoportos online jóga' ),
+	'egyeni-online-joga' => array( 'Magán jóga', 'Magán jógaóra' ),
+	'kismamatorna'       => array( 'Egyéni kismamatorna', 'Kismama jóga és torna' ),
+	'stretching'         => array( 'Egyéni stretching és mobilizáció', 'Mobility edzés és stretching' ),
+	'relaxacio-legzes'   => array( 'Privát relaxáció és légzés', 'Relaxáció és légzőgyakorlatok' ),
 );
 
 function oy_migrate_class_names_1228() {
@@ -1436,6 +1438,23 @@ function oy_migrate_class_names_1228() {
 		$done[] = $names[1];
 	}
 	return $done ? array( 'class names as people search them: ' . implode( ', ', $done ) ) : array();
+}
+
+/**
+ * The same request: the search titles of the mobility and the relaxation class name what people search there („mobility
+ * edzés”, „privát”, „relaxációs óra”), each starting with its own words, so the five classes don't all read „Online …” in
+ * Google; the mobility class's description says „mobility edzés és stretching” too (content-hu-online.json seo_1228).
+ * Only where the 17 December one (or none) stands: hers stay. Once.
+ */
+function oy_migrate_seo_1228() {
+	$rev = '2026-12-28';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_seo_1228_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_seo_1228_rev', $rev );
+	$data = json_decode( (string) file_get_contents( oy_content_file() ), true );
+	$done = oy_seo_apply( (array) ( $data['seo_1228'] ?? array() ) );
+	return $done ? array( sprintf( '%d search titles and descriptions (28 December)', $done ) ) : array();
 }
 
 const OY_1217_NAMES = array(

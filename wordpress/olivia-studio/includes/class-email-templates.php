@@ -106,6 +106,7 @@ class OYS_Email_Templates {
 			// Studio notifications (on/off only)
 			'studio_message'      => array( __( 'New message', 'olivia-studio' ), 'studio', 'studio', __( 'When someone writes to you from their account (at most one email per conversation every 15 minutes, none while the Hub is open)', 'olivia-studio' ) ),
 			'studio_class_chat'   => array( __( 'Class chat', 'olivia-studio' ), 'studio', 'studio', __( 'When someone writes in a class chat outside the class (at most one email per class every 15 minutes, none while the Hub is open)', 'olivia-studio' ) ),
+			'studio_booking'      => array( __( 'New booking', 'olivia-studio' ), 'studio', 'studio', __( 'Every booking: with a pass, a membership, by card, free, or from the waiting list (not when you add someone yourself)', 'olivia-studio' ) ),
 			'studio_payment'      => array( __( 'New payment', 'olivia-studio' ), 'studio', 'studio', __( 'Every payment received', 'olivia-studio' ) ),
 			'studio_private'      => array( __( 'New private request', 'olivia-studio' ), 'studio', 'studio', __( 'Every private session request', 'olivia-studio' ) ),
 			'studio_cancellation' => array( __( 'Customer cancellations', 'olivia-studio' ), 'studio', 'studio', __( 'When a customer cancels', 'olivia-studio' ) ),

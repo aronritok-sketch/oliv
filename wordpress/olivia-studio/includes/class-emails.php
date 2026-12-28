@@ -774,6 +774,53 @@ class OYS_Emails {
 		return self::send( $t->email, sprintf( __( 'Your teacher login at %s', 'olivia-studio' ), $studio ), __( 'Welcome to the team', 'olivia-studio' ), $body, array(), array( __( 'Set your password', 'olivia-studio' ), $password_url ) );
 	}
 
+	/**
+	 * Chat, 28 December 2026: „nem kaptam e-mailt arról hogy 2 ember is bejelentkezett még meglévő kredittel. MINDEN
+	 * bejelentkezésről küldj emailt oliviának, ne csak a fizetésről!” – every booking to the studio's address: who, which
+	 * class, how (a pass credit and what is left of it, a membership, card, free …), guests, places left. Not when the
+	 * studio adds someone itself (it knows). On by default; Studio → Emails turns it off.
+	 *
+	 * @param int   $host_id the booker's own row (or the row the guests were added to)
+	 * @param int[] $ids     the rows confirmed now
+	 */
+	public static function studio_booking( $host_id, array $ids ) {
+		if ( ! OYS_Email_Templates::enabled( 'studio_booking' ) ) {
+			return false;
+		}
+		$ids = array_map( 'intval', $ids );
+		$b   = OYS_Bookings::get( (int) $host_id ) ?: OYS_Bookings::get( (int) ( $ids[0] ?? 0 ) );
+		$s   = $b ? OYS_Schedule::get( $b->session_id ) : null;
+		if ( ! $b || ! $s ) {
+			return false;
+		}
+		$me = get_current_user_id();
+		if ( $me && $me !== (int) $b->user_id && ( user_can( $me, 'oys_manage' ) || user_can( $me, 'manage_options' ) ) ) {
+			return false;
+		}
+		$u      = get_userdata( $b->user_id );
+		$name   = $u ? $u->display_name : __( 'Someone', 'olivia-studio' );
+		$own    = in_array( (int) $b->id, $ids, true );
+		$guests = count( $ids ) - ( $own ? 1 : 0 );
+		$labels = OYS_Bookings::paid_with_labels();
+		$how    = $labels[ (string) $b->paid_with ] ?? (string) $b->paid_with;
+		if ( 'credit' === $b->paid_with && $b->pass_id ) {
+			$pass = OYS_Passes::get( $b->pass_id );
+			$how .= $pass ? ' · ' . sprintf( _n( '%d class left on it', '%d classes left on it', (int) $pass->credits_left, 'olivia-studio' ), (int) $pass->credits_left ) : '';
+		}
+		$left  = OYS_Schedule::spots_left( OYS_Schedule::get( $s->id ) ?: $s, $b->mode );
+		$lines = array(
+			'<b>' . esc_html( $name ) . '</b>' . ( $u ? ' · ' . esc_html( $u->user_email ) : '' ),
+			$own ? '' : esc_html__( 'Added guests to their booking.', 'olivia-studio' ),
+			$guests > 0 ? esc_html( sprintf( _n( '+%d guest', '+%d guests', $guests, 'olivia-studio' ), $guests ) ) : '',
+			esc_html( sprintf( __( 'Booked with: %s', 'olivia-studio' ), $how ) ),
+			PHP_INT_MAX === $left ? '' : esc_html( sprintf( _n( '%d place left', '%d places left', $left, 'olivia-studio' ), $left ) ),
+		);
+		$subject = sprintf( __( 'New booking: %1$s – %2$s', 'olivia-studio' ), $name, oys_session_title( $s ) . ', ' . oys_date( $s->starts_at, 'M j, g:i a' ) );
+		return self::send( OYS_Settings::get( 'notify_email' ), '[Studio] ' . $subject, __( 'New booking', 'olivia-studio' ),
+			'<p>' . implode( '<br>', array_filter( $lines ) ) . '</p>' . self::session_block( $s ),
+			array(), array( __( 'Open the customer', 'olivia-studio' ), admin_url( 'admin.php?page=oys-customers&user=' . (int) $b->user_id ) ) );
+	}
+
 	public static function admin_new_order( $order_id ) {
 		if ( ! OYS_Email_Templates::enabled( 'studio_payment' ) ) {
 			return;

@@ -326,6 +326,9 @@ body .page-head h1, body .page-head .page-head__title, body .page-head--long h1,
 body .class-row__name, body .contrast__word, body .footer__motto, body .way h3, body .event__title, body .oj-path h3,
 body .namecard__name { line-height: 1.16; }
 body h1, body h2 { line-height: 1.16; }
+/* chat, 28 December 2026 („legyen fasza a tördelés”): the double accent of Ő and Ű under a letter of the line above
+   („RELAXÁCIÓS / ÉS LÉGZŐGYAKORLATOK”) nearly touched it at 1.16 – the page titles get a little more room */
+body .page-head h1 { line-height: 1.24; }
 body .hero__title { line-height: 1.02; }
 body .hero__title .hero__l3 { display: block; margin-top: .14em; }
 
@@ -539,8 +542,8 @@ a.oj-voucher:hover, a.oj-voucher:focus-visible { transform: rotate(0) translateY
 .faq-grid .section__head { position: static !important; }
 
 /* A title that is one long word („Ajándékutalvány”) stays beside the photo */
-.page-head--word h1 { max-width: none; font-size: clamp(2.4rem, 1rem + 4.2vw, 4.6rem); overflow-wrap: anywhere; }
-@supports (width: 1cqi) { .page-head--word h1 { font-size: min(clamp(2.4rem, 1rem + 4.2vw, 4.6rem), var(--oy-h1-fit)); overflow-wrap: normal; } } /* the whole word fits (site.css), so it never breaks mid-word */
+.page-head--word h1 { max-width: none; font-size: clamp(2.2rem, 1rem + 3.6vw, 4rem); overflow-wrap: anywhere; }
+@supports (width: 1cqi) { .page-head--word h1 { font-size: min(clamp(2.2rem, 1rem + 3.6vw, 4rem), var(--oy-h1-fit)); overflow-wrap: normal; } } /* the whole word fits (site.css), so it never breaks mid-word */
 
 /* The service boxes' pictures: a soft line on a peach patch with a pink curve („szebb, nőiesebb a vonal … ezzel a színnel
    fűszerezve”) */

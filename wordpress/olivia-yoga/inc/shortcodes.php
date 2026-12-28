@@ -82,7 +82,7 @@ function oy_classes_list( $exclude = '' ) {
 		foreach ( array( 'clock' => oy_class_meta( $c->ID, 'oy_duration' ), 'globe' => oy_online_only() ? '' : oy_class_meta( $c->ID, 'oy_lang' ) ) as $icon => $value ) {
 			$meta .= $value ? '<span>' . oy_icon( $icon ) . esc_html( $value ) . '</span>' : '';
 		}
-		$rows .= '<li class="class-row class-row--' . $tone . '"><a href="' . esc_url( oy_class_url( $c->post_name ) ) . '"><span class="class-row__name">' . esc_html( get_the_title( $c ) ) . '</span>'
+		$rows .= '<li class="class-row class-row--' . $tone . '"><a href="' . esc_url( oy_class_url( $c->post_name ) ) . '"><span class="class-row__name">' . oy_keep_words( esc_html( get_the_title( $c ) ) ) . '</span>'
 			. '<span class="class-row__desc">' . esc_html( get_the_excerpt( $c ) ) . '</span><span class="class-row__meta">' . $meta . '</span>'
 			. '<span class="class-row__thumb" aria-hidden="true">' . $thumb . '</span><span class="class-row__go" aria-hidden="true">' . oy_icon( 'arrow' ) . '</span></a></li>';
 	}
@@ -199,7 +199,7 @@ function oy_class_cards( $exclude = '' ) {
 		$len  = oy_class_meta( $c->ID, 'oy_duration' );
 		$out .= '<a class="oj-class-card oj-class-card--' . esc_attr( $tone ) . '" href="' . esc_url( oy_class_url( $c->post_name ) ) . '">'
 			. '<span class="oj-class-card__photo">' . oy_post_photo( $c->ID, '', $wide ? '(min-width: 960px) 50vw, 92vw' : '(min-width: 960px) 30vw, 92vw' ) . '</span>'
-			. '<span class="oj-class-card__body"><span class="oj-class-card__name">' . esc_html( get_the_title( $c ) ) . '</span>'
+			. '<span class="oj-class-card__body"><span class="oj-class-card__name">' . oy_keep_words( esc_html( get_the_title( $c ) ) ) . '</span>'
 			. '<span class="oj-class-card__desc">' . esc_html( get_the_excerpt( $c ) ) . '</span>'
 			. '<span class="oj-class-card__foot">' . ( $len ? '<span class="oj-class-card__len">' . oy_icon( 'clock' ) . esc_html( $len ) . '</span>' : '<span></span>' ) . '<span class="oj-class-card__go" aria-hidden="true">' . oy_icon( 'arrow' ) . '</span></span></span></a>';
 	}
