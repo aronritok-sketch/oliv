@@ -9,41 +9,25 @@
   naplemente); október: a weboldal két csoportképe; november: az oliviajoga.online főoldala telefonon, a mai szöveggel.
 - **Szöveg:** a pontos dátumok és a ponttal elválasztott címkék nélkül; a leírás az oldal betűjével (Cabin).
 
-## Posztszöveg (Instagram) – A: „nem kell teljesítményben mérned” (ajánlott)
+## Végleges posztszöveg (a chatből, beidőzítve, 2026-12-28)
 
-Kérés a chatből: „emlékeztető: nem kell teljesítményben mérned az éved, ez most egy mozgalmas év volt nagyon”.
+Az A változatból átírva, így ment ki:
 
-> Gördítsük fel 2026-ot. 🧘‍♀️
+> Egy kis emlékeztető: nem kell teljesítményben mérned az évedet.
 >
-> Egy kis emlékeztető, magamnak is: nem kell teljesítményben mérned az évedet.
+> Nem az számít, hány célt pipáltál ki, hányszor jutottál el a matracig, vagy sikerült-e a fejenállás.
+> Az én évem most nagyon mozgalmasra sikeredett.
+> Volt benne izgulás, búcsú és rengeteg öröm, de nekem sem mindig ilyen.
 >
-> Nem az számít, hány célt pipáltál ki, hányszor jutottál el a matracig, vagy sikerült-e végre a fejenállás. Van, hogy
-> egy év egyszerűen mozgalmas. Az enyém nagyon az volt: hangjóga a Pránában, új terem a Gellért-hegyen, handpan,
-> éjszakai jóga a csillagos ég alatt, két fesztivál, az első online órák, egy nagy bejelentés és egy új otthon.
->
-> Volt benne izgulás, búcsú és rengeteg öröm. És ez így pont elég.
->
-> Ha most visszanézel a saját évedre, ne azt számold, mi maradt el. Nézd meg inkább, mi mindent éltél meg, mi mindenen
-> mentél keresztül. Az is mozgás, csak nem mindig a matracon. 🙂
+> Ha most visszanézel a saját évedre, ne azt számold, mi maradt el, hanem nézd meg inkább, mi mindent éltél meg, mi
+> mindenen mentél keresztül. Az is mozgás, csak nem mindig a matracon ✨
 >
 > Köszönöm, hogy velem gyakoroltatok. 2027-ben folytatjuk: szerda esténként élőben, online, és magánórákon is.
-> 👉 (link a bioban)
+> 👉 www.oliviajoga.online
 >
-> #jóga #joga #yogalife #onlinejóga #onlinejoga #évösszefoglaló
+> Holnap viszont még találkozunk, készültem témával 🤗
+>
+> #jóga #joga #yogalife #onlinejóga #onlinejoga
 
-## Posztszöveg (Instagram) – B: rövid, hálás
-
-> Gördítsük fel 2026-ot.
->
-> Hangjóga a Pránában, új terem a Gellért-hegyen, élő handpan, éjszakai jóga a csillagos ég alatt, két fesztivál, az
-> első online órák, egy nagy bejelentés és egy új otthon. Lapozz végig velem az éven.
->
-> Hála. Ez a szó jut eszembe arról a melegségről, amit a szívemben érzek, ahogy összegeztem ezt az évet. Köszönöm,
-> hogy velem gyakoroltatok.
->
-> 2027-ben folytatjuk: szerda esténként élőben, online, és magánórákon is.
-> 👉 (link a bioban)
->
-> #jóga #joga #yogalife #onlinejóga #onlinejoga #évösszefoglaló
-
-Facebookra ugyanez, a „(link a bioban)” helyett: 👉 https://oliviajoga.online/
+Tanulság a következő posztokhoz: Olívia rövidebben, kevesebb felsorolással, a nyitó cím nélkül és a webcímmel zárt;
+a hónapok felsorolása kimaradt (a karusszel úgyis megmutatja).
