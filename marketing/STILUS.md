@@ -376,8 +376,8 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
 
 ## Változat: évösszefoglaló karusszel és videó, feltekeredő matraccal (kérés a chatből, 2026-12-28)
 
-- **Karusszel:** borító (teljes fotó, „2026 – egy év a matracon”), havonta egy kocka (keretezett fotó, Gloock
-  hónapnév, vonal + alcím, Quicksand címke és két mondat), lezárás. Alul halvány hónapsor, kiemelve az aktuális.
+- **Karusszel:** borító (teljes fotó, cím és „lapozz →”), havonta egy kocka (fotó, Gloock hónapnév, vonal + alcím,
+  egy-két mondat), lezárás. Alul halvány hónapsor, kiemelve az aktuális.
   - „számozás nem kell” – nincs „01 · 2026” felirat.
   - „jöhetnek inkább az élénkebb színek, ami az oldalon is van” – a háttér az oliviajoga.online színei, hónaponként
     váltva: sötétzöld `#002E2C`, orchidea `#DB2E5C`, napsárga `#FFDF22`, páfrány `#3E7C64`, mandarin `#FFAC81`,
@@ -388,7 +388,13 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
   - A szöveg: dátumok és ponttal elválasztott címkék nélkül; a leírás az oldal betűjével (Cabin); egy kiegészítő
     bekezdés elé kis „PLUSZ” címke (keretes, Montserrat 800); a link helyett „(link a bióban)”.
   - Borító: csak a cím („gördítsük fel 2026-ot.”) és egy jól látható „lapozz →”; felirat és név nélkül.
-- **Videó:** „amit küldtem videót hogy felgördül a matrac az tetszett nagyon, azt tartsuk meg”, majd: „ne másoljuk le
+  - „a képek körül ne ez az uncsi keret legyen, legyen kicsit extrás, eltolva” és „lehetnek nagyobbak is a képek, akár
+    le is lóghatnak … legyenek látványosak” – a fotó mögött eltolt színes blokk (a következő oldalszín), a másik
+    irányba eltolt vékony körvonal, kerek pötty a sarkon; a nagy fotók kilógnak a kocka szélén, párban az egyik balra,
+    a másik jobbra. A fotók nem lógnak a hónapsorba.
+- **Posztszöveg:** „emlékeztető: nem kell teljesítményben mérned az éved, ez most egy mozgalmas év volt nagyon” – nem
+  eredménylista, hanem megengedő, meleg hang; a hónapok csak felsorolva, egy mondatban.
+- **Videó:** végül nem kell („nem is kell videó, elég a carousel”); ha mégis kérik, ez a terv: „amit küldtem videót hogy felgördül a matrac az tetszett nagyon, azt tartsuk meg”, majd: „ne másoljuk le
   pontosan ugyanazt, csak legyen hasonló”. A minta egy vonalrajzos, oldalnézetű feltekeredés volt; nálunk a kockák
   maguk a matracok, felülről nézve: a borító legördül a padlóra, minden hónap feltekeredik (a tekercs hátoldala és két
   spirális vége látszik, közben a kamera kicsit hátralép), alóla jön a következő, a végén a köszönő kocka is
