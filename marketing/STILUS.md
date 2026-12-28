@@ -379,15 +379,17 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
 - **Karusszel:** borító (teljes fotó, „2026 – egy év a matracon”), havonta egy kocka (keretezett fotó, Gloock
   hónapnév, vonal + alcím, Quicksand címke és két mondat), lezárás. Alul halvány hónapsor, kiemelve az aktuális.
   - „számozás nem kell” – nincs „01 · 2026” felirat.
-  - „háttér legyen más színű” – minden hónap más, az évszakhoz illő, tompa „matracszín” (tél: mély kékeszöld és
-    szürkéskék; tavasz: moha, szilva, olíva; nyár: éjkék, terrakotta, borostyán; ősz: arany-barna, rozsda, palalila;
-    december: fenyőzöld). A krém betű mindegyiken legalább 5,4-es kontraszttal olvasható.
-- **Videó:** „amit küldtem videót hogy felgördül a matrac az tetszett nagyon, azt tartsuk meg”. A minta: egy krémszínű
-  vonal a matrac (oldalnézet), rajta a hónapok, és egy spirál feltekeri. Nálunk saját szöveggel: „Egy év a matracon.”,
-  a tekercsből „2026” feliratú kör lesz, a kör kitágul, és előjön alóla az első hónap. A hónapok között alul egy kis
-  matrac tekeri fel az elmúlt hónapokat. A videó 4:5, ~43 mp.
-- **Elkészítés:** a kockák HTML-ből (Playwright), a videó vásznon képkockánként rajzolva (Archimédeszi spirál, a
-  sugár √(r0² + vastagság·hossz/π)), ffmpeg-gel fűzve. A fotók és a kész fájlok nem kerülnek a repóba.
+  - „jöhetnek inkább az élénkebb színek, ami az oldalon is van” – a háttér az oliviajoga.online színei, hónaponként
+    váltva: sötétzöld `#002E2C`, orchidea `#DB2E5C`, napsárga `#FFDF22`, páfrány `#3E7C64`, mandarin `#FFAC81`,
+    homok-narancs `#F7934C`. Sötét háttéren krém vagy fehér betű, világoson sötétzöld (`#072624`) – mint az oldalon.
+  - „a főkép is lehet az élénk verzió, most fakítva van a kép” – a fotók eredeti színekkel, filmes fakítás nélkül.
+- **Videó:** „amit küldtem videót hogy felgördül a matrac az tetszett nagyon, azt tartsuk meg”, majd: „ne másoljuk le
+  pontosan ugyanazt, csak legyen hasonló”. A minta egy vonalrajzos, oldalnézetű feltekeredés volt; nálunk a kockák
+  maguk a matracok, felülről nézve: a borító legördül a padlóra, minden hónap feltekeredik (a tekercs hátoldala és két
+  spirális vége látszik, közben a kamera kicsit hátralép), alóla jön a következő, a végén a köszönő kocka is
+  feltekeredik, és „2027” marad. Alul egy kis matrac tekeri fel az elmúlt hónapokat. 4:5, ~47 mp.
+- **Elkészítés:** a kockák HTML-ből (Playwright), a videó vásznon képkockánként rajzolva, ffmpeg-gel fűzve. A fotók
+  és a kész fájlok nem kerülnek a repóba.
 
 # 5. stílus: meleg, körös info-poszt
 
