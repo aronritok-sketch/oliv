@@ -388,7 +388,7 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
   - A szöveg: dátumok és ponttal elválasztott címkék nélkül; a leírás az oldal betűjével (Cabin); egy kiegészítő
     bekezdés elé kis „PLUSZ” címke (keretes, Montserrat 800); a link helyett „(link a bióban)”.
   - Borító: csak a cím („gördítsük fel 2026-ot.”) és egy jól látható „lapozz →”; felirat és név nélkül. A cím a kép
-    tetején („a gördítsük fel szöveg inkább a kép tetején legyen”), fölötte sötétedő átmenet; a „lapozz →” lent.
+    tetején („a gördítsük fel szöveg inkább a kép tetején legyen”), fölötte sötétedő átmenet; a „lapozz →” jobb alul („a lapozz meg jobb alul legyen”).
   - „a képek körül ne ez az uncsi keret legyen, legyen kicsit extrás, eltolva” és „lehetnek nagyobbak is a képek, akár
     le is lóghatnak … legyenek látványosak” – a fotó mögött eltolt színes blokk (a következő oldalszín), a másik
     irányba eltolt vékony körvonal, kerek pötty a sarkon; a nagy fotók kilógnak a kocka szélén, párban az egyik balra,
