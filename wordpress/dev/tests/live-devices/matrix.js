@@ -56,6 +56,8 @@ const barInfo = p => p.evaluate(() => { const btns = [...document.querySelectorA
       const nb = await p.evaluate(() => { const c = document.querySelector('.oys-live__btn.is-chat .oys-live__count'); const t = document.querySelector('.oys-live__toast'); return { n: c && !c.hidden ? c.textContent : '', toast: !!t && !t.hidden && t.textContent.includes('Kiss Anna') }; });
       check(name, 'új üzenet: szám a Chat gombon és rövid előnézet', nb.n === '1' && nb.toast, JSON.stringify(nb));
       await p.click('.oys-live__btn.is-chat'); await p.waitForTimeout(350);
+      // on a phone the sheet slides up (animation oys-sheet, .22s): measure it where it stops, not mid-way on a busy machine
+      await p.waitForFunction(() => { const c = document.querySelector('.oys-live__chat'); return !c || c.getAnimations().every(a => a.playState !== 'running'); }, null, { timeout: 3000 }).catch(() => {});
       const ch = await p.evaluate(() => ({ open: document.querySelector('[data-oys-live]').classList.contains('chat-open'), badge: (document.querySelector('.oys-live__btn.is-chat .oys-live__count') || { hidden: true }).hidden }));
       const chIn = await inScreen(p, '.oys-live__chat');
       const chBtns = await barInfo(p);
