@@ -1,9 +1,15 @@
-# Olívia közösségi posztjai – a stílusok (Áron, 2026-12-17, 2026-12-18)
+# Olívia közösségi posztjai – a stílusok (Áron, 2026-12-17, 2026-12-18; kérés a chatből, 2026-12-28)
 
 - **1. stílus: fotós vágókép** (alább, a LOVE-reel vége): Olívia fotója, fehér betű, Reels és Story.
 - **2. stílus: retró hullám** (lent): tipográfiai posztok hullámzó színmezőkkel, pattogós retró betűvel.
 - **3. stílus: lapozós fotós poszt** (a végén): több kockás karusszel fotókra írt, vastag, lekerekített betűkkel, kézzel
   rajzolt hullámos nyilakkal. Olívia is szeret ilyet csinálni.
+- **4. stílus: analóg filmfotós karusszel** (elvonulás, esemény): szemcsés, meleg, fakó dokumentarista fotók, krém
+  színű, nagy kontrasztú szerif cím, apró címkék a fotón. Változata a tájképes borító, jobbra zárt címmel.
+- **5. stílus: meleg, körös info-poszt** (egyszeri esemény): elmosott helyszínfotó, középen fotókártya, krém körökben az
+  infó, a második kockán program-táblázat ikonokkal.
+- **6. stílus: minimalista szerkesztőségi hirdetés** (workshop, feliratkozás): törtfehér háttér, szoros nagybetűs
+  kérdés, dőlt szerif hasáb, két fakó fotó, pirula alakú gomb.
 
 Áron: „szuper, hasonló szerkesztéseket végezz legközelebb Oliviának social postokhoz. Jegyezd meg ezt a stílust, mint
 amilyen a vágókép!” A minta: a LOVE-reel vége (`love-vege/`, `final3.html`, kész videó: `LOVE-szeress-bele-v3.mp4`).
@@ -250,3 +256,182 @@ későbbiekre!”, majd: „ezek lapozós postok, Olívia is szeret ilyeneket cs
    - Reelsként nincs-e szöveg a felület alatt (az 1. stílus biztonságos zónája: lent kb. 400 px, jobbra kb. 130 px);
    - ékezet nem ér a fölötte lévő sorba;
    - egy szó nincs két sorba törve.
+
+---
+
+# 4–6. stílus: a 2026-12-28-i minták
+
+Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is postokhoz!”
+
+- **A minták:**
+  - egy 11 kockás elvonulás-karusszel („kāyaśānti – a test csendje”);
+  - egy „Yoga & Nature retreat” borító;
+  - egy kétkockás szaunás jógaesemény;
+  - egy Facebook-hirdetés (ingyenes online workshop).
+- **Amit átveszünk:** a szerkezetet, a betű és a szín jellegét, a hangot. Képet és szöveget nem másolunk: mindig Olívia
+  fotóival és szövegével készül.
+- **A képernyőképek nincsenek a repóban,** mert emberek arca és profilképek vannak rajtuk. A stílust ez a leírás és a
+  betűpróba őrzi (`betuproba/stilus-4-6.png`, `betuproba/stilus-4-6-iast.png`).
+
+## Ami a hármat összeköti
+
+- **Földszínek:** krém, homok, terrakotta, rozsda, barna, olíva. Jól illik Olívia földszínes irányához (és a HathaFlow
+  Homok / Föld arculatához).
+- **Betűk:** egy kockán legfeljebb két betűtípus.
+- **Ékezetek:** a magyar ékezetek és a szanszkrit átírás (IAST) is helyesen szerepeljen.
+- **A betűpróba eredménye** (ő, ű, ā, ś, ṇ, ṣ, ṛ, ṃ):
+
+  | Betű | Eredmény | Mire jó |
+  |---|---|---|
+  | Gloock | jó: ā, ī, ū, ś, ñ, ő, ű | szerif cím. Az alápontozott betűket (ṛ ṃ ṣ ṇ ṭ ḍ ḥ) nem tudja: ezeket vékonyabb tartalékbetűvel rajzolja ki. |
+  | Playfair Display 600 | mindent tud | szanszkrit szó alápontozott betűvel (prāṇāyāma, Kṛṣṇa) |
+  | Fraunces, Young Serif | **nem jó:** az ā-t és a ś-t elcsúsztatja, illetve oda nem való pontokat tesz | – |
+  | Instrument Serif | mindent tud, keskeny | dőlt kis szöveg (6. stílus) |
+  | Quicksand 500 | jó | kis címkék |
+  | Montserrat 800 | jó | dátum, hely |
+  | Domine 600 | jó | szauna-jellegű nagybetűs cím |
+  | Inter Tight 800 / 500 | jó | szoros nagybetűs kérdés |
+
+  Magyaros átírással („pránájáma”) a Gloock is mindig jó.
+- **Menet:** ugyanaz, mint a 3. stílusnál.
+  1. HTML-vázlat 1080 px szélesen.
+  2. Playwright-kép.
+  3. Telefonméretes ellenőrzés: ékezet nem ér a fölötte lévő sorba, egy szó nincs két sorba törve.
+
+  A filmszemcse SVG `feTurbulence` zajjal készül a vázlatban, vagy Pythonnal a fotón.
+
+---
+
+# 4. stílus: analóg filmfotós karusszel – elvonulás, esemény
+
+- **Mikor:**
+  - elvonulás, nyári tábor, workshop, kirándulós jóga, bármi, aminek helye, napja és hangulata van;
+  - egy szanszkrit fogalomra épülő gondolat-poszt is (mint az abhyasa & vairagya).
+- **Formátum:** karusszel, 8–11 kocka, 1080×1350.
+
+## Kép
+
+- **Dokumentarista fotók:** valódiak, nem beállítottak. Gyakorlás közben, a közös asztalnál, a konyhában, a kertben,
+  ablakon kinézve. Az emberek félprofilból, háttal vagy mozgásban látszanak.
+- **Analóg filmhatás:**
+  - finom szemcse;
+  - kissé alulexponált kép;
+  - meleg, fakó színek (rozsda, olíva, homok);
+  - a csúcsfény krémes, a fekete nem tiszta fekete.
+- **Nincs doboz vagy keret** a szöveg mögött.
+
+## Betű és szín
+
+- **Cím:** nagy kontrasztú, puha display-szerif, kisbetűs vagy csak az első betű nagy. Példák a mintából: „kāyaśānti”,
+  „Ami rád vár:”, „Részletek”, „Akik vendégül látnak”.
+  - Betűtípus: Gloock, vagy alápontozott szanszkrit betűnél Playfair Display 600 (lásd a táblázatot).
+- **Alcím:** ugyanazzal a betűvel, kisebben. A cím és az alcím között egy rövid, vékony vízszintes vonal van: szanszkrit
+  cím – vonal – magyar jelentés („a test csendje”).
+- **Címkék:**
+  - kicsi, vékony, kerek talpatlan betű (Quicksand 500), kisbetűvel;
+  - a fotón a hozzájuk tartozó dolog mellett: „ászana gyakorlás” a gyakorlók fölött, „szakács” a szakács mellett;
+  - csoportosítani kapcsos zárójellel lehet: hatha / yin / gerinc } jóga.
+- **Nevek:** a címbetűvel, kicsiben, az ember mellett. Alatta vagy mellette a szerepe, a címkebetűvel (jógaoktató,
+  szakács).
+- **Dátum és hely:** csak a borítón, lent jobbra. Montserrat 800, nagybetűs, kicsi, két sorban.
+- **Szín:** egyetlen betűszín, a meleg krém. A mintán `#FEFCDA` körüli; Olívia színeivel `#FFF4C2`.
+
+## Szerkezet (a minta sorrendje)
+
+1. **Borító:** szanszkrit cím ékezetekkel, vonal, a magyar jelentés; lent jobbra a dátum és a helyszín.
+2. **Szakaszcím:** „Ami rád vár:” egy tág, világos fotón, mellette egy kis címkesor („étkezések és időtlen
+   beszélgetések, a szabad ég alatt”).
+3. **Élmények (3–6. kocka):** kockánként egy, címkékkel a fotón:
+   - a gyakorlás (ászana, pránájáma, filozófia, a stílusok);
+   - a közösség („elfogadó közösség”);
+   - a jelenlét („tudatos jelenlét a mozgásban”, „… a megállásban”).
+4. **„Részletek”:** fotó helyett szemcsés, meleg színátmenet, rajta középre zárt szöveg.
+   - A színátmenet bal fentről jobb lentre: homok `#DEB496` → terrakotta `#C77D55` → rozsda `#A75F47` → mélybarna
+     `#783D2E`.
+   - A szöveg: mettől meddig tart, mit tartalmaz az ár, az ár (korai jelentkezéssel), hogyan lehet jelentkezni.
+   - Árat csak akkor írunk ide, ha Olívia megadja.
+5. **Szakaszcím:** „Akik vendégül látnak”.
+6. **A vendéglátók:** kockánként egy-két ember, keresztnévvel és szereppel.
+7. **Lezárás, jelentkezés:** link a bióban, a webcím.
+
+- **Hang:** halk, lassú, érzéki. Rövid névszói szerkezetek („tudatos jelenlét a megállásban”), kevés ige, felkiáltójel
+  nélkül.
+
+## Változat: tájképes borító, jobbra zárt cím (a „Yoga & Nature retreat” minta)
+
+- **Kép:** egyetlen tájkép (hegy, tó, ház), kissé fakó, ködös, hidegszürke éggel.
+- **Cím:**
+  - óriási, ugyanaz a nagy kontrasztú szerif, krémben, árnyék nélkül;
+  - három sorban, jobbra zárva, a kép közepén-jobbján;
+  - nagyon szoros sorközzel (kb. 0,8): a sorok majdnem egymásba érnek;
+  - a „&” cirádás.
+- **Fölötte jobbra:** rövid vékony vonal, mellette kicsi, félkövér nagybetűs ország vagy hely („AUSZTRIA”).
+- **Alatta jobbra:** a dátum („05.28–06.01”) félkövér talpatlan betűvel.
+
+---
+
+# 5. stílus: meleg, körös info-poszt
+
+- **A minta:** egy szaunás jógaesemény kétkockás posztja.
+- **Mikor:** egyszeri esemény, nyitónap, közös program mással (jóga és szauna, jóga és hangfürdő). Ilyenkor a mikor, a
+  hol és a mi a fontos.
+- **Formátum:** 1080×1080 vagy 1080×1350, két kocka: borító és program.
+
+## 1. kocka: borító
+
+- **Háttér:** a helyszín erősen elmosott fotója: meleg fa, borostyán és narancs fények (a mintán `#A3470C` körül).
+- **Középen fotókártya:** éles fotó lekerekített sarkokkal, vastag krém keretben (`#FFE9D2` körül). Rajta az oktató
+  mozgásban.
+- **Körök:**
+  - nagy krém körök lógnak be a szélekről és a kártya sarkairól, félig a kártyára fedve;
+  - bennük az infó, sötétbarna szerif betűvel (`#602D0F` körül): a hely neve, „nyitónap”, a nap és az idő, a cím;
+  - Olívia oldalának díszítő körei miatt ez nála különösen jól illik.
+- **Cím:**
+  - nagybetűs, fehér, talpas (Domine 600 jellegű), a kártya fölött és mellett;
+  - a második sor („& SZAUNA”) jobbra tolva, a kártyára lógva;
+  - a „&” dőlt.
+
+## 2. kocka: program
+
+- **Fejléc:** fotós kártyán (fa textúra) „MIKOR? —— MIT?”.
+- **Sorok:** alatta 2–4 sor, mindegyikben az idő, egy kis vonalrajz-ikon, és hogy mi lesz és ki tartja (@név).
+- **Ikonok:** vékony vonalasak, egyszínűek. Például hullám (jóga), hanghullám (zene), napkorong (szauna).
+- **Lent:** vékony vonal, alatta balra „Foglalás”, jobbra a webcím.
+- **Háttér:** a kártya mögött krém foltok és körök.
+
+- **Hang:** tömör, tényszerű, hívogató. Egy sorban egy információ.
+
+---
+
+# 6. stílus: minimalista szerkesztőségi hirdetés
+
+- **A minta:** egy Facebook-hirdetés (ingyenes, 3 estés online workshop).
+- **Mikor:** fizetett hirdetés, ingyenes workshop vagy kurzus, hírlevél-feliratkozás, vagy egy gondolatébresztő kérdésre
+  épülő poszt.
+- **Formátum:** 1080×1350 (Facebook- és Instagram-hirdetés).
+
+## Kép
+
+- **Háttér:** törtfehér, kőszürke, papírszerű, finom szemcsével (`#E9EAE5` körül).
+- **Felső harmad – a kérdés:**
+  - óriási, szoros, nagybetűs groteszk betű: Inter Tight 800, betűköz −0,06em, sorköz kb. 0,85;
+  - majdnem fekete (`#181816` körül), balra zárva;
+  - a kérdés második fele ugyanakkora, de vékonyabb (Inter Tight 500).
+- **Jobb oldali hasáb:**
+  - kicsi, dőlt, keskeny szerif nagybetű (Instrument Serif dőlt), jobbra zárva, sűrűn;
+  - tartalma: hány alkalom, az ígéret („hirtelen fellángolás helyett tartós szokások”), „ingyenes online workshop”.
+- **Alsó kétharmad – két fotó** egymás mellett, keskeny réssel:
+  - egy test háttal vagy mozdulatban, arc nélkül;
+  - egy tárgy, ami a témát jelképezi (a mintán agyagból gyúrt, összegabalyodott lánc: a régi szokások).
+  - Tónusuk semleges, fakó bézs-szürke, élénk szín nélkül.
+- **Gomb:** fehér, lekerekített pirula a két fotó határán, kis nagybetűvel („REGISZTRÁLJ INGYENESEN”).
+
+## Szöveg
+
+- **A képen:** egy kétrészes kérdés, ellentéttel („Miért olyan vonzó az új…, és olyan megnyugtató a régi?”).
+- **A posztszöveg:**
+  - egy másik, személyes kérdéssel nyit („Vajon mit veszítenél, ha végre sikerülne változtatnod?”);
+  - utána rögtön elismeri, hogy furcsa a kérdés („Elsőre talán furcsának tűnik…”), és ez a csavar tartja meg az
+    olvasót.
+- **Olívia témáihoz:** szokások, rendszeres gyakorlás, a „nincs időm jógázni”, az újévi fogadalom. Januárban különösen
+  aktuális.
