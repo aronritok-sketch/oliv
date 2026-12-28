@@ -3331,7 +3331,10 @@
     elutasít); csak a magyar HathaFlow-n (`hathaflow-hu`) kapcsol be, ha az elkészül.
 
 - **2026-12-28 késő este – oliviajoga.online 3.12.116 (a bővítmény marad 1.34.43): ugyanazok a nevek mindenhol, beszédes
-  címek, Google-címek és leírások, picit nagyobb H1-ek.**
+  címek, Google-címek és leírások, picit nagyobb H1-ek.** Élesítve 2026-12-28 21:55 UTC körül (teljes tesztsor zöld,
+  PHP 2646/0); élesen ellenőrizve: az új címek 200, a régiek 301, a nevek, a Google-címek és a H1-ek rendben.
+  - **Nyitott:** a „Jógáról” (blog gyűjtőoldal) Google-címe maradt „Jógáról | Olívia Jóga”: a gyűjtőoldal nem az oldal
+    saját SEO-címét használja (`pre_get_document_title` csak `is_singular`-nál) – a következő körben.
   - Kérések a chatből: „itt is írjuk át kismama jóga és tornára, mobility edzésre, vezetett relaxáció és
     légzőgyakorlatokra” (a „Melyik órát válasszam?” és a Rólam dobozai), „az url slugokat, oldalcímeket és meta
     leírásokat is írd át! szerepeljen benne mindenhol az, amire keresnek!”, „egy picikét lehetnek nagyobbak a h1-ek”.
