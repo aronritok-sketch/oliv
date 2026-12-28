@@ -4,8 +4,10 @@
   és egy kis szöveg”. A hónapok szövegét Olívia adta, a pontos dátumok és címkék nélkül. A stílus leírása:
   `../STILUS.md` → 4. stílus, „Változat: évösszefoglaló”.
 - **Fájlok:** 14 kocka (1080×1350) és egy 47 mp-es videó (4:5). Nincsenek a repóban, mert Olívia fotói vannak rajtuk.
-- **Fotók:** az oliviajoga.hu eseményoldaláról; szeptember (Google Meet) és december (tengerpart) Olíviától; október: a
-  weboldal két csoportképe.
+- **Fotók:** az oliviajoga.hu eseményoldaláról; Olíviától: február (a továbbképzés az Almásy Mozgásakadémián, a
+  „Plusz” bekezdés mellé), március (a napfényes terem), szeptember (Google Meet), december (tengerpart); október: a
+  weboldal két csoportképe; november: az oliviajoga.online főoldala telefonon, a mai szöveggel.
+- **Szöveg:** a pontos dátumok és a ponttal elválasztott címkék nélkül; a leírás az oldal betűjével (Cabin).
 
 ## Posztszöveg (Instagram)
 
