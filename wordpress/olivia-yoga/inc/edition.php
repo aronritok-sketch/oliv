@@ -50,6 +50,17 @@ const OY_ONLINE_MOVED = array(
 	'orarend-es-arak'               => array( 'page', 'schedule-pricing' ),
 	'online-jogaorak'               => array( 'page', 'yoga-classes' ),
 	'gyik'                          => array( 'page', 'faq' ),
+	// SEO round, 28 December 2026: short addresses people type or the old site used, which ended on a 404 (/arak/) or on
+	// WordPress's guess, a random article (/joga/ → „Jóga és pozitív gondolkodás”)
+	'arak'                          => array( 'page', 'schedule-pricing' ),
+	'orarend'                       => array( 'page', 'schedule-pricing' ),
+	'joga'                          => array( 'page', 'journal' ),
+	'blog'                          => array( 'page', 'journal' ),
+	'cikkek'                        => array( 'page', 'journal' ),
+	'magan-joga'                    => array( 'class', 'egyeni-online-joga' ),
+	'magan-jogaora'                 => array( 'class', 'egyeni-online-joga' ),
+	'kismama-joga'                  => array( 'class', 'kismamatorna' ),
+	'mobility'                      => array( 'class', 'stretching' ),
 );
 
 /**
@@ -245,7 +256,7 @@ add_action( 'template_redirect', function () {
 		wp_safe_redirect( '' === $qs || str_contains( $url, '?' ) ? $url : $url . '?' . $qs, 301 );
 		exit;
 	}
-} );
+}, 9 ); // before WordPress's own guess for a missing address (redirect_canonical, 10): the list wins over a random match
 
 function oy_edition() {
 	$edition = defined( 'OY_EDITION' ) ? (string) OY_EDITION : (string) get_option( 'oy_edition', 'fort-myers' );

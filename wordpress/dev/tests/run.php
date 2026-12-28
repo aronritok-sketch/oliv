@@ -4656,7 +4656,7 @@ test( 'Olívia\'s doc of 14 November, past midnight: the price cards look the sa
 		wp_delete_post( $tp, true );
 	}
 	$fn = (string) file_get_contents( get_template_directory() . '/functions.php' );
-	ok( str_contains( $fn, "oy_online_only() ? 'Cabin:ital,wght@0,400..700;1,400..700' : 'Quicksand:wght@400..700'" ) && str_contains( $oc2, ':root { --f-text: "Cabin",' ), 'the online site\'s text in Cabin instead of Quicksand („mindenhol ahol quicksand betűtípus van, Cabint szeretnék helyette”); the other sites keep Quicksand' );
+	ok( str_contains( $fn, "return oy_online_only() ? array( 'Anton', 'Cabin' ) : array( 'Anton', 'Quicksand' );" ) && str_contains( $oc2, ':root { --f-text: "Cabin",' ), 'the online site\'s text in Cabin instead of Quicksand („mindenhol ahol quicksand betűtípus van, Cabint szeretnék helyette”); the other sites keep Quicksand' );
 	$sj2 = (string) file_get_contents( get_template_directory() . '/assets/site.js' );
 	ok( str_contains( $sj2, '(function foldPrices() {' ) && str_contains( $sj2, "list.classList.add('oys-pricing--fold')" ) && str_contains( $oc2, '.oys-pricing--fold .price-group:not(.is-open) > :not(.price-group__head) { display: none; }' ), 'prices: each service folds under its title, on desktop and phone, one open at a time („az árak … legyen lenyitható, külön szolgáltatásokra. Egyszerre csak 1”)' );
 	ok( str_contains( $fr, 'nem kell semmit letöltened' ) || str_contains( $fr, esc_html__( 'Your own link comes by email and is waiting in your account. It opens in your browser, there is nothing to download.', 'olivia-yoga' ) ), 'the link step says there is nothing to download („írjuk oda, hogy nem kell semmit letöltenie”)' );
@@ -8279,14 +8279,14 @@ test( 'Kérés a chatből, 2026-12-23: „Lehessen választani 1-2 féle arculat
 	ob_start();
 	OYS_Admin::page_settings();
 	$off = ob_get_clean();
-	ok( ! oys_looks_on() && '' === oys_look() && '' === oy_look() && str_ends_with( oys_look_css( 'oys' ), 'assets/oys.css' ) && ! str_contains( $off, 'name="s[look]"' ), '„ne olivia oldalán módosíts színeket”: on Olivia\'s sites (and the English test site) there is no look to choose, and a saved one changes nothing' );
-	ok( ! str_contains( get_language_attributes(), 'data-look' ) && str_ends_with( oy_look_css( 'online' ), '/assets/online.css' ), '… her stylesheets as they are' );
+	ok( ! oys_looks_on() && '' === oys_look() && '' === oy_look() && str_ends_with( oys_look_css( 'oys' ), 'assets/oys.min.css' ) && ! str_contains( $off, 'name="s[look]"' ), '„ne olivia oldalán módosíts színeket”: on Olivia\'s sites (and the English test site) there is no look to choose, and a saved one changes nothing' );
+	ok( ! str_contains( get_language_attributes(), 'data-look' ) && str_ends_with( oy_look_css( 'online' ), '/assets/online.min.css' ), '… her stylesheets as they are (minified)' );
 	add_filter( 'oys_looks_on', '__return_true' ); // the Hungarian HathaFlow (edition hathaflow-hu) turns it on
 	eq( array( '', 'sand', 'earth' ), array_keys( OYS_Settings::LOOKS ), 'three looks: Vivid, Sand, Earth' );
 	eq( array_keys( OYS_Settings::LOOKS ), array_keys( OYS_Settings::look_names() ), '… each with a name and a line about it' );
 	$set( '' );
-	ok( '' === oys_look() && str_ends_with( oys_look_css( 'oys' ), 'assets/oys.css' ) && str_ends_with( oys_look_css( 'hub' ), 'assets/hub.css' ), 'Vivid: the plugin\'s own stylesheets' );
-	ok( str_ends_with( oy_look_css( 'site' ), '/assets/site.css' ) && str_ends_with( oy_look_css( 'online' ), '/assets/online.css' ) && '#002E2C' === OYS_Studio_App::theme_color(), '… the theme\'s too, and the app bar stays Evergreen' );
+	ok( '' === oys_look() && str_ends_with( oys_look_css( 'oys' ), 'assets/oys.min.css' ) && str_ends_with( oys_look_css( 'hub' ), 'assets/hub.css' ), 'Vivid: the plugin\'s own stylesheets' );
+	ok( str_ends_with( oy_look_css( 'site' ), '/assets/site.min.css' ) && str_ends_with( oy_look_css( 'online' ), '/assets/online.min.css' ) && '#002E2C' === OYS_Studio_App::theme_color(), '… the theme\'s too, and the app bar stays Evergreen' );
 	ok( ! str_contains( get_language_attributes(), 'data-look' ), '… no data-look on <html>' );
 	$set( 'sand' );
 	ok( 'sand' === oys_look() && 'sand' === oy_look() && str_ends_with( oys_look_css( 'oys' ), 'assets/looks/oys-sand.css' ) && str_ends_with( oys_look_css( 'hub' ), 'assets/looks/hub-sand.css' ), 'Sand: the booking pages and the Studio app load the recoloured copies' );
@@ -8405,6 +8405,87 @@ test( 'Kérés a chatből, 2026-12-23: „Legyen ott helyben majd az oldalon int
 			wp_delete_post( $p, true );
 		}
 		wp_set_current_user( $prev );
+	}
+} );
+
+test( 'SEO round (28 December 2026): the theme\'s own fonts, minified stylesheets, short addresses', function () {
+	// the fonts from the theme's folder, no Google Fonts request before the first text
+	$dir   = get_template_directory() . '/assets/fonts/';
+	$fonts = json_decode( (string) file_get_contents( $dir . 'fonts.json' ), true );
+	$files = array();
+	foreach ( (array) $fonts as $faces ) {
+		foreach ( (array) $faces as $f ) {
+			$files[] = (string) $f['file'];
+		}
+	}
+	$real = array_filter( $files, fn( $f ) => is_readable( $dir . $f ) && filesize( $dir . $f ) > 5000 && 'wOF2' === substr( (string) file_get_contents( $dir . $f ), 0, 4 ) );
+	ok( array( 'Anton', 'Cabin', 'Quicksand' ) === array_keys( (array) $fonts ) && 8 === count( $files ) && count( $real ) === count( $files ), 'the fonts: Anton, Cabin (normal and italic) and Quicksand, latin and latin-ext, every file a real woff2 in the theme' );
+	ok( 3 === substr_count( (string) file_get_contents( $dir . 'OFL.txt' ), 'SIL OPEN FONT LICENSE' ), '… with their licence (OFL)' );
+	$css = oy_font_faces( array( 'Anton', 'Cabin' ) );
+	$uri = get_template_directory_uri() . '/assets/fonts/';
+	ok( 6 === substr_count( $css, '@font-face{' ) && str_contains( $css, "@font-face{font-family:'Cabin';font-style:italic;font-weight:400 700;font-display:swap;src:url(" . $uri . "cabin-italic-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA" ) && str_contains( $css, "font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url(" . $uri . 'anton-normal-latin.woff2)' ) && ! str_contains( $css, 'Quicksand' ), 'the @font-face rules: swap, the local files, the unicode ranges (ő and ű in latin-ext)' );
+	ok( str_contains( oy_font_faces( array( 'Anton', 'Quicksand' ) ), "font-family:'Quicksand'" ) && '' === oy_font_faces( array( 'Nope' ) ), '… Quicksand for the other sites; an unknown family adds nothing' );
+	ob_start();
+	do_action( 'wp_head' );
+	$head = (string) ob_get_clean();
+	$text = oy_online_only() ? 'cabin' : 'quicksand';
+	ok( ! str_contains( $head, 'fonts.googleapis.com' ) && ! str_contains( $head, 'fonts.gstatic.com' ), 'the head asks nothing from Google Fonts (no stylesheet, no preconnect)' );
+	ok( str_contains( $head, '<link rel="preload" href="' . $uri . 'anton-normal-latin.woff2" as="font" type="font/woff2" crossorigin>' ) && str_contains( $head, '<link rel="preload" href="' . $uri . $text . '-normal-latin.woff2" as="font" type="font/woff2" crossorigin>' ) && 2 === substr_count( $head, 'as="font"' ), '… the two fonts of the first screen preloaded' );
+	$at = strpos( $head, '<style id="oy-fonts">@font-face{' );
+	$st = strpos( $head, "rel='stylesheet'" ); // the stylesheets may have been printed by an earlier test already
+	$fn = (string) file_get_contents( get_template_directory() . '/functions.php' );
+	ok( false !== $at && ( false === $st || $at < $st ) && str_contains( substr( $fn, (int) strpos( $fn, '<style id="oy-fonts">' ), 300 ), "\n}, 1 );" ), '… their rules inline, early in the head (priority 1, the stylesheets print at 8)' );
+	$login = (string) file_get_contents( get_template_directory() . '/inc/login.php' );
+	ok( str_contains( $login, "oy_font_faces( array( 'Anton', \$text ) )" ) && ! str_contains( $login, 'fonts.googleapis' ), 'the password screens: the same local fonts' );
+	$google = array();
+	foreach ( array_merge( glob( get_template_directory() . '/*.php' ), glob( get_template_directory() . '/inc/*.php' ) ) as $php ) {
+		foreach ( file( $php ) as $n => $line ) {
+			if ( str_contains( $line, 'fonts.googleapis.com' ) && ! str_contains( $line, "'css'     =>" ) ) {
+				$google[] = basename( $php ) . ':' . ( $n + 1 );
+			}
+		}
+	}
+	eq( array(), $google, 'Google Fonts only in the newsletter, for mail apps (not on the site)' );
+	// the minified stylesheets, in step with their sources
+	foreach ( array( get_template_directory() . '/assets/site.css', get_template_directory() . '/assets/wp.css', get_template_directory() . '/assets/online.css', OYS_DIR . 'assets/oys.css' ) as $src ) {
+		$min  = substr( $src, 0, -4 ) . '.min.css';
+		$body = is_readable( $min ) ? (string) file_get_contents( $min ) : '';
+		$head = '/*! oy-min sha1:' . sha1_file( $src ) . ' */';
+		ok( str_starts_with( $body, $head . "\n" ), basename( $min ) . ' matches ' . basename( $src ) . ' (else: python3 wordpress/dev/build-min.py)' );
+		$rest = substr( $body, strlen( $head ) );
+		ok( strlen( $body ) < filesize( $src ) && substr_count( $rest, '{' ) === substr_count( $rest, '}' ) && substr_count( $rest, '{' ) > 50 && ! str_contains( $rest, '/*' ), '… smaller, whole (every block closed), without comments' );
+	}
+	ok( str_ends_with( oy_look_css( 'site' ), '/assets/site.min.css' ) && str_ends_with( oy_look_css( 'wp' ), '/assets/wp.min.css' ) && str_ends_with( oys_look_css( 'oys' ), '/assets/oys.min.css' ) && str_ends_with( oys_look_css( 'hub' ), '/assets/hub.css' ), 'the pages load the minified copies; a stylesheet without one stays as it is' );
+	// short addresses: a list, before WordPress's guess
+	foreach ( array( 'arak' => array( 'page', 'schedule-pricing' ), 'orarend' => array( 'page', 'schedule-pricing' ), 'joga' => array( 'page', 'journal' ), 'blog' => array( 'page', 'journal' ), 'magan-jogaora' => array( 'class', 'egyeni-online-joga' ), 'kismama-joga' => array( 'class', 'kismamatorna' ), 'mobility' => array( 'class', 'stretching' ) ) as $from => $to ) {
+		eq( $to, OY_ONLINE_MOVED[ $from ] ?? null, '/' . $from . '/ leads to its page' );
+	}
+	$ed = (string) file_get_contents( get_template_directory() . '/inc/edition.php' );
+	ok( str_contains( $ed, "}, 9 ); // before WordPress's own guess for a missing address (redirect_canonical, 10)" ), '… before WordPress\'s own guess (/joga/ went to a random article)' );
+	if ( oy_online_only() ) {
+		global $wp_query;
+		$prev_uri = $_SERVER['REQUEST_URI'] ?? '';
+		$to       = '';
+		$f        = function ( $loc ) use ( &$to ) { $to = $loc; throw new RuntimeException( 'redirect' ); };
+		$level    = ob_get_level();
+		add_filter( 'wp_redirect', $f, 1 );
+		foreach ( array( '/arak/' => oy_page_link( 'schedule-pricing' ), '/joga/' => oy_page_link( 'journal' ) ) as $path => $want ) {
+			$to                     = '';
+			$_SERVER['REQUEST_URI'] = $path;
+			$wp_query->set_404();
+			try {
+				do_action( 'template_redirect' );
+			} catch ( RuntimeException $e ) {
+				unset( $e );
+			}
+			eq( $want, $to, $path . ' → 301 to its page' );
+		}
+		remove_filter( 'wp_redirect', $f, 1 );
+		while ( ob_get_level() > $level ) { // a later handler's output buffer, had the redirect not come
+			ob_end_clean();
+		}
+		$_SERVER['REQUEST_URI'] = $prev_uri;
+		$wp_query->init();
 	}
 } );
 

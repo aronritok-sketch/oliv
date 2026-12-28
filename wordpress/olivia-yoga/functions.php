@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OY_VERSION', '3.12.112' );
+define( 'OY_VERSION', '3.12.113' );
 
 require_once get_template_directory() . '/inc/edition.php';
 
@@ -90,10 +90,49 @@ add_action( 'after_setup_theme', function () {
 	add_image_size( 'oy-card', 900, 560, true );
 } );
 
+/**
+ * The fonts: Anton for the titles, and Olívia, 15 November: „az egész oldalon, mindenhol ahol quicksand betűtípus van,
+ * Cabint szeretnék helyette!” – Cabin on the online site, Quicksand elsewhere.
+ */
+function oy_font_families() {
+	return oy_online_only() ? array( 'Anton', 'Cabin' ) : array( 'Anton', 'Quicksand' );
+}
+
+/**
+ * The fonts' @font-face rules from the theme's own folder (SEO round, 28 December 2026): the page no longer waits for
+ * Google Fonts' two servers – two extra connections before the first text on a phone – and the visitors' addresses no
+ * longer go to Google. The files and their unicode ranges: assets/fonts/fonts.json (wordpress/dev/build-fonts.py).
+ */
+function oy_font_faces( $families = null ) {
+	static $all = null;
+	if ( null === $all ) {
+		$file = get_template_directory() . '/assets/fonts/fonts.json';
+		$all  = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : array();
+		$all  = is_array( $all ) ? $all : array();
+	}
+	$base = get_template_directory_uri() . '/assets/fonts/';
+	$css  = '';
+	foreach ( (array) ( null === $families ? oy_font_families() : $families ) as $fam ) {
+		foreach ( (array) ( $all[ $fam ] ?? array() ) as $f ) {
+			$css .= '@font-face{font-family:\'' . preg_replace( '/[^A-Za-z ]/', '', (string) $fam ) . '\';font-style:' . preg_replace( '/[^a-z]/', '', (string) $f['style'] )
+				. ';font-weight:' . preg_replace( '/[^0-9 ]/', '', (string) $f['weight'] ) . ';font-display:swap;src:url(' . esc_url( $base . $f['file'] ) . ") format('woff2');unicode-range:"
+				. preg_replace( '/[^0-9A-Fa-fU+, -]/', '', (string) $f['range'] ) . '}';
+		}
+	}
+	return $css;
+}
+
+// Early in the head, before the stylesheets: the two fonts of the first screen preloaded (their basic Latin files; ő and ű
+// come from the latin-ext file when a text needs them), and the rules themselves inline – no extra request.
+add_action( 'wp_head', function () {
+	$base = get_template_directory_uri() . '/assets/fonts/';
+	foreach ( oy_font_families() as $fam ) {
+		echo '<link rel="preload" href="' . esc_url( $base . strtolower( $fam ) . '-normal-latin.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+	}
+	echo '<style id="oy-fonts">' . oy_font_faces() . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from the theme's own fonts.json, every part filtered
+}, 1 );
+
 add_action( 'wp_enqueue_scripts', function () {
-	// Olívia, 15 November: „az egész oldalon, mindenhol ahol quicksand betűtípus van, Cabint szeretnék helyette!” – the online site
-	$oy_text_font = oy_online_only() ? 'Cabin:ital,wght@0,400..700;1,400..700' : 'Quicksand:wght@400..700';
-	wp_enqueue_style( 'oy-fonts', 'https://fonts.googleapis.com/css2?family=Anton&family=' . $oy_text_font . '&display=swap', array(), null );
 	wp_enqueue_style( 'oy-site', oy_look_css( 'site' ), array(), OY_VERSION );
 	wp_enqueue_style( 'oy-wp', oy_look_css( 'wp' ), array( 'oy-site' ), OY_VERSION );
 	if ( oy_online_only() ) { // the look of oliviajoga.hu (Olivia, 11.12)
@@ -101,13 +140,6 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 	wp_enqueue_script( 'oy-site', get_template_directory_uri() . '/assets/site.js', array(), OY_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 } );
-
-add_filter( 'wp_resource_hints', function ( $urls, $type ) {
-	if ( 'preconnect' === $type ) {
-		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' );
-	}
-	return $urls;
-}, 10, 2 );
 
 add_filter( 'excerpt_length', fn() => 28 );
 add_filter( 'excerpt_more', fn() => '…' );
@@ -312,7 +344,13 @@ add_filter( 'oys_feedback_on', fn( $on ) => $on || oy_is_hathaflow_hu() ); // th
 /** A stylesheet of the theme in the site's look: assets/<name>.css, or its recoloured copy in assets/looks/. */
 function oy_look_css( $name ) {
 	$look = oy_look();
-	return get_template_directory_uri() . '/assets/' . ( '' === $look ? $name . '.css' : 'looks/' . $name . '-' . $look . '.css' );
+	if ( '' !== $look ) {
+		return get_template_directory_uri() . '/assets/looks/' . $name . '-' . $look . '.css';
+	}
+	// the minified copy when there is one (wordpress/dev/build-min.py; the tests keep it in step with the source), the
+	// readable file with SCRIPT_DEBUG
+	$min = ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) && is_readable( get_template_directory() . '/assets/' . $name . '.min.css' );
+	return get_template_directory_uri() . '/assets/' . $name . ( $min ? '.min' : '' ) . '.css';
 }
 
 /** The browser bar's colour: the darkest colour of the look. */

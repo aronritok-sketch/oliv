@@ -19,14 +19,13 @@ function oy_login_guest_screen() {
 
 add_action( 'login_enqueue_scripts', function () {
 	$online = oy_online_only();
-	$font   = $online ? 'Cabin:wght@400..700' : 'Quicksand:wght@400..700';
-	wp_enqueue_style( 'oy-login-fonts', 'https://fonts.googleapis.com/css2?family=Anton&family=' . $font . '&display=swap', array(), null );
 	$c = $online
 		? array( 'bg' => '#F0EDEE', 'card' => '#FAF8F9', 'ink' => '#072624', 'text' => '#1E3432', 'muted' => '#4D5F5D', 'accent' => '#E63462', 'accent2' => '#B5214A', 'btn' => '#002E2C', 'sun' => '#FFDF22', 'soft' => '#FFF4C2' )
 		: array( 'bg' => '#F3F2EC', 'card' => '#FBFBF8', 'ink' => '#12231A', 'text' => '#26352B', 'muted' => '#53635A', 'accent' => '#EE3F9A', 'accent2' => '#B8306F', 'btn' => '#2B5036', 'sun' => '#F2C14E', 'soft' => '#F8EBC8' );
 	$text = $online ? 'Cabin' : 'Quicksand';
 	$logo = $online ? 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( get_template_directory() . '/assets/img/logo-online.svg' ) ) : '';
-	$css  = 'body.login{background:' . $c['bg'] . ';color:' . $c['text'] . ';font-family:"' . $text . '",system-ui,sans-serif;font-size:16px}'
+	$css  = oy_font_faces( array( 'Anton', $text ) ) // the theme's own font files (SEO round, 28 December 2026)
+		. 'body.login{background:' . $c['bg'] . ';color:' . $c['text'] . ';font-family:"' . $text . '",system-ui,sans-serif;font-size:16px}'
 		. '#login{width:min(400px,calc(100vw - 32px));box-sizing:border-box;padding:6vh 0 32px;margin:0 auto}.login form p,.login .user-pass-wrap{margin-bottom:14px}'
 		. '.login h1 a{background:' . ( $logo ? 'url(' . $logo . ') center/contain no-repeat' : 'none' ) . ';width:220px;height:' . ( $logo ? '84px' : 'auto' ) . ';margin:0 auto 20px;' . ( $logo ? 'text-indent:-9999px;' : 'text-indent:0;font:400 28px/1 Anton,Impact,sans-serif;text-transform:uppercase;color:' . $c['ink'] . ';text-decoration:none;' ) . 'outline:0}'
 		. '.login form{background:' . $c['card'] . ';border:0;border-radius:22px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px rgba(7,38,36,.07);padding:26px 22px 28px;margin:16px 0 0;width:auto;box-sizing:border-box}'

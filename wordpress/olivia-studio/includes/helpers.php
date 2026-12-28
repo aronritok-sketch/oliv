@@ -343,7 +343,13 @@ function oys_looks_on() {
 /** A stylesheet of the plugin in the studio's look: assets/<name>.css, or its recoloured copy in assets/looks/. */
 function oys_look_css( $name ) {
 	$look = oys_look();
-	return OYS_URL . 'assets/' . ( '' === $look ? $name . '.css' : 'looks/' . $name . '-' . $look . '.css' );
+	if ( '' !== $look ) {
+		return OYS_URL . 'assets/looks/' . $name . '-' . $look . '.css';
+	}
+	// the minified copy when there is one (wordpress/dev/build-min.py; the tests keep it in step with the source), the
+	// readable file with SCRIPT_DEBUG
+	$min = ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) && is_readable( OYS_DIR . 'assets/' . $name . '.min.css' );
+	return OYS_URL . 'assets/' . $name . ( $min ? '.min' : '' ) . '.css';
 }
 
 /** A colour in the studio's look ('#DB2E5C' → '#9E5A3C' in Sand), from assets/looks/colours.json; others as they are. */
