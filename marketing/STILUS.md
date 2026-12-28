@@ -386,7 +386,8 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
   - „a színes háttereknek legyen egy kis textúrája. A sötétzöldben tetszik hogy van egy kis fény” – minden színen
     fény bal fent (fehér sugaras átmenet), finom felhős papírtextúra (SVG zaj, soft-light), szemcse.
   - A szöveg: dátumok és ponttal elválasztott címkék nélkül; a leírás az oldal betűjével (Cabin); egy kiegészítő
-    bekezdés elé kis „PLUSZ” címke (keretes, Montserrat 800); a link helyett „(link a bióban)”.
+    bekezdés elé „+ plusz” matrica („a plusz legyen valahogy máshogy”): napsárga kitöltött kapszula, sötétzöld Gloock
+    betű, vastag „+”, kicsit megdöntve, finom árnyékkal; a link helyett „(link a bióban)”.
   - Borító: csak a cím („gördítsük fel 2026-ot.”) és egy jól látható „lapozz →”; felirat és név nélkül. A cím a kép
     tetején („a gördítsük fel szöveg inkább a kép tetején legyen”), fölötte sötétedő átmenet; a „lapozz →” jobb alul („a lapozz meg jobb alul legyen”).
   - „a képek körül ne ez az uncsi keret legyen, legyen kicsit extrás, eltolva” és „lehetnek nagyobbak is a képek, akár
