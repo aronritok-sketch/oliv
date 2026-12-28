@@ -284,7 +284,7 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
   | Betű | Eredmény | Mire jó |
   |---|---|---|
   | Gloock | jó: ā, ī, ū, ś, ñ, ő, ű | szerif cím. Az alápontozott betűket (ṛ ṃ ṣ ṇ ṭ ḍ ḥ) nem tudja: ezeket vékonyabb tartalékbetűvel rajzolja ki. |
-  | Playfair Display 600 | mindent tud | szanszkrit szó alápontozott betűvel (prāṇāyāma, Kṛṣṇa) |
+  | Playfair Display 600 | mindent tud | csak tartalék, ha mégis alápontozott szanszkrit betű kell (prāṇāyāma, Kṛṣṇa) |
   | Fraunces, Young Serif | **nem jó:** az ā-t és a ś-t elcsúsztatja, illetve oda nem való pontokat tesz | – |
   | Instrument Serif | mindent tud, keskeny | dőlt kis szöveg (6. stílus) |
   | Quicksand 500 | jó | kis címkék |
@@ -293,6 +293,9 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
   | Inter Tight 800 / 500 | jó | szoros nagybetűs kérdés |
 
   Magyaros átírással („pránájáma”) a Gloock is mindig jó.
+- **Döntés (kérés a chatből, 2026-12-28):** „nem sok szanksztir szót fogok írni szóval jöhet a szebb betűtípus”.
+  A cím betűje tehát a **Gloock**. Szanszkrit szót magyarosan írunk, vagy csak ā, ī, ū, ś, ñ betűvel (ezeket a Gloock
+  tudja). A Playfair Display csak akkor jön, ha egy alápontozott betű (ṛ ṃ ṣ ṇ ṭ ḍ ḥ) mégsem kerülhető el.
 - **Menet:** ugyanaz, mint a 3. stílusnál.
   1. HTML-vázlat 1080 px szélesen.
   2. Playwright-kép.
@@ -324,7 +327,8 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
 
 - **Cím:** nagy kontrasztú, puha display-szerif, kisbetűs vagy csak az első betű nagy. Példák a mintából: „kāyaśānti”,
   „Ami rád vár:”, „Részletek”, „Akik vendégül látnak”.
-  - Betűtípus: Gloock, vagy alápontozott szanszkrit betűnél Playfair Display 600 (lásd a táblázatot).
+  - Betűtípus: **Gloock** (döntés, 2026-12-28). Szanszkrit szó magyarosan vagy alápontozott betű nélkül; ha az mégsem
+    kerülhető el, Playfair Display 600.
 - **Alcím:** ugyanazzal a betűvel, kisebben. A cím és az alcím között egy rövid, vékony vízszintes vonal van: szanszkrit
   cím – vonal – magyar jelentés („a test csendje”).
 - **Címkék:**
