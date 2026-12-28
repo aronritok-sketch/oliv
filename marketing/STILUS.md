@@ -374,6 +374,21 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
 
 ---
 
+## Változat: évösszefoglaló karusszel és videó, feltekeredő matraccal (kérés a chatből, 2026-12-28)
+
+- **Karusszel:** borító (teljes fotó, „2026 – egy év a matracon”), havonta egy kocka (keretezett fotó, Gloock
+  hónapnév, vonal + alcím, Quicksand címke és két mondat), lezárás. Alul halvány hónapsor, kiemelve az aktuális.
+  - „számozás nem kell” – nincs „01 · 2026” felirat.
+  - „háttér legyen más színű” – minden hónap más, az évszakhoz illő, tompa „matracszín” (tél: mély kékeszöld és
+    szürkéskék; tavasz: moha, szilva, olíva; nyár: éjkék, terrakotta, borostyán; ősz: arany-barna, rozsda, palalila;
+    december: fenyőzöld). A krém betű mindegyiken legalább 5,4-es kontraszttal olvasható.
+- **Videó:** „amit küldtem videót hogy felgördül a matrac az tetszett nagyon, azt tartsuk meg”. A minta: egy krémszínű
+  vonal a matrac (oldalnézet), rajta a hónapok, és egy spirál feltekeri. Nálunk saját szöveggel: „Egy év a matracon.”,
+  a tekercsből „2026” feliratú kör lesz, a kör kitágul, és előjön alóla az első hónap. A hónapok között alul egy kis
+  matrac tekeri fel az elmúlt hónapokat. A videó 4:5, ~43 mp.
+- **Elkészítés:** a kockák HTML-ből (Playwright), a videó vásznon képkockánként rajzolva (Archimédeszi spirál, a
+  sugár √(r0² + vastagság·hossz/π)), ffmpeg-gel fűzve. A fotók és a kész fájlok nem kerülnek a repóba.
+
 # 5. stílus: meleg, körös info-poszt
 
 - **A minta:** egy szaunás jógaesemény kétkockás posztja.
