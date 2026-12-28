@@ -3330,6 +3330,26 @@
     és a Segítség gomb kikapcsolva marad (`data-look`, `feedback.js` nincs az oldalon, az `oys/v1/feedback` mindenkinek
     elutasít); csak a magyar HathaFlow-n (`hathaflow-hu`) kapcsol be, ha az elkészül.
 
+- **2026-12-28 este – élesítve: oliviajoga.online 3.12.115, olivia-studio 1.34.43** (a 3.12.113 és 3.12.114 nem ment
+  ki külön, ez tartalmazza őket: saját betűk, tömörített CSS, rövid címek, a címek mérete a hasábhoz).
+  - Óranevek (kérés a chatből: „ne legyen folyton ismétlődés a szavakban hogy pl online meg egyéni”): Csoportos online
+    jóga, Magán jógaóra, Kismama jóga és torna, Mobility edzés és stretching, Relaxáció és légzőgyakorlatok
+    (`oy_migrate_class_names_1228`, csak a régi pontos névnél, a cím marad). Keresőcímek (`seo_1228`): „Mobility edzés
+    online: stretching privát órán, 60 perc”, „Relaxációs óra online: légzőgyakorlatok, 30 perc”.
+  - Címtördelés („a kismama jóga pl legyen egy sor”): `oy_keep_words()` nem törő szóközzel köti össze az összetartozó
+    szavakat (és + a következő; a szó a jóga/jógaóra/edzés/óra/torna előtt), az oldalcímben és a kártyákon; 21–34 betűs
+    cím max. 4,4rem, hosszabb max. 4rem; sorköz 1,24 (az Ő/Ű dupla ékezete ne érjen a fölötte lévő betűhöz).
+  - Foglalási levél („MINDEN bejelentkezésről küldj emailt oliviának”): `OYS_Emails::studio_booking()` – minden
+    foglalásról „Új foglalás” levél a stúdió címére (ki, melyik óra, mivel: bérlet + maradék alkalom, tagság, kártya,
+    ingyen, várólista; szabad helyek). A stúdió saját felvételéről nem. Stúdió → E-mailek → „Új foglalás” kikapcsolja.
+  - Telefonos értesítés („telefonra is jöjjön értesítés minden foglalásról és fizetésről és lemondásról”): a push már
+    megvolt (foglalás, lemondás, várólista: `OYS_Hub_Auto`; fizetés: `OYS_Activity` „paid”), alapból bekapcsolva –
+    Olívia telefonján kell bekapcsolni: oliviajoga.online/studio/ → (iPhone: Megosztás → Főképernyőhöz adás, onnan
+    megnyitva) → „Értesítések bekapcsolása”. Az állapotjelentés (`oys/v1/status` → `push`) mutatja, kinek hány eszköze
+    kap értesítést.
+  - Tesztek: PHP 2611/0, böngészők rendben (a WebKit zene-teszt a leállt tesztszerver miatt bukott, friss szerverrel
+    2×5/5), a tömörített és a forrás CSS 10 párban pixelre azonos.
+
 - **2026-12-28 – SEO-kör: a decemberi visszaesés okai, gyorsítás, rövid címek (oliviajoga.online 3.12.113, olivia-studio
   1.34.42).**
   - Kérés a chatből: „az oliviajoga.online nem áll jól SEO-val, decemberben nagyon visszaesett a teljesítmény. Nézz utána mi
