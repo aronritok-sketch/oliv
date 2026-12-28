@@ -29,3 +29,7 @@ A „Jógáról” oldal „Összes írás” rácsa (`.cards`, `minmax(280px, 1
 1. `01-abhyasa-es-vairagya.md` (2026-12-18)
 2. `02-karacsony-elvarasok.md` (2026-12-24) – a „pár légzés erejéig még tartjuk” poszt szövege
 3. `03-mobility-edzes.md` (2026-12-28) – „Mi az a mobility edzés?”, kérésre írva Olívia hangján (ő nézze át)
+4. `04-kismama-joga-torna.md` (2026-12-28) – „Kismama jóga és torna: mikor kezdhetsz, és mire figyelj?”, kérésre
+   írva Olívia hangján (ő nézze át)
+
+Megvan a 4: Olívia átnézése és Áron jóváhagyása után mehet fel egyszerre a teljes új sor.
