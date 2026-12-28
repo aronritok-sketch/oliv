@@ -3330,7 +3330,42 @@
     és a Segítség gomb kikapcsolva marad (`data-look`, `feedback.js` nincs az oldalon, az `oys/v1/feedback` mindenkinek
     elutasít); csak a magyar HathaFlow-n (`hathaflow-hu`) kapcsol be, ha az elkészül.
 
+- **2026-12-28 – SEO-kör: a decemberi visszaesés okai, gyorsítás, rövid címek (oliviajoga.online 3.12.113, olivia-studio
+  1.34.42).**
+  - Kérés a chatből: „az oliviajoga.online nem áll jól SEO-val, decemberben nagyon visszaesett a teljesítmény. Nézz utána mi
+    lehet a gond és javíts … Ha on page kéne bármit módosítani írd meg az ajánlásokat. ha technikailag, akkor javítsd,
+    fejleszd! Van ötleted linképítésre?”
+  - Jelentés (Claude Docs, ajánlásokkal, Cégprofil, linképítés, teendők): https://claude.ai/artifact/UUSAV3xeWzPHuqffEQarAC
+  - Mérés: a Google URL-vizsgálata (CRM `pm/gsc-diag`) szerint a 12 fő oldal indexelt, a canonical egyezik; a sitemap 44
+    címe 200. A kattintás/megjelenés görbéje innen nem kérhető le (a CRM csak URL-vizsgálatot enged), és Olívia
+    ügyfélkartonján a GSC-tulajdon `sc-domain:oliviajoga.hu`, így az SEO OS 23-as (.online) projektje kulcsszót nem lát.
+  - Valószínű okok: a Google decemberi alapfrissítése (12.02–12.18) és spamfrissítése (12.08–09); a fiatal domain (november
+    közepe); a saját decemberi változások (címek 12.03/07/17, a magánóra új URL-je 12.17, nevek, képfájlnevek 12.18);
+    ünnepi szezon; a .hu helyi keresései a termes órák vége (11.25) után.
+  - Technikai javítások:
+    - saját betűfájlok (Anton, Cabin, Quicksand; latin + latin-ext woff2, OFL; `dev/build-fonts.py`,
+      `assets/fonts/fonts.json`), inline `@font-face` + két preload a `<head>` elején (`oy_font_faces()`), a Google
+      Fonts és a gstatic-preconnect kikerült (a jelszóoldalon is; a hírlevél levelei maradnak a Google-nál);
+    - tömörített CSS (`dev/build-min.py`, rcssmin): site/wp/online/oys `.min.css`, a forrás SHA-1-ével az első sorban;
+      `oy_look_css` / `oys_look_css` a minifikáltat adja (SCRIPT_DEBUG-gal a forrást), a teszt bukik, ha egy másolat
+      elavult; gzip 89 → 60 KB; Chromiumban 11 oldal × asztali és telefon pixelre azonos;
+    - rövid címek 301-gyel (`OY_ONLINE_MOVED`): /arak/, /orarend/ → árak; /joga/, /blog/, /cikkek/ → Jógáról;
+      /magan-joga/, /magan-jogaora/, /kismama-joga/, /mobility/ → az óra; a kezelő 9-es prioritással a WordPress
+      saját találgatása előtt (a /joga/ eddig véletlen cikkre vitt).
+  - Teszt-robusztusság: a készülékmátrix a telefonos chatpanelt a beúszó animáció (0,22 mp) vége után méri (egy terhelt
+    futásban 158/159 volt emiatt).
+  - On-page ajánlások (Olívia dönt): H1-ek a keresett szavakkal, „mobility edzés” a stretching-oldal címében, új óratípus
+    az egyéni/privát edzésre és a szülés utáni tornára (ha vállalja), 6–8 hét stabil címek, 4 új cikk.
+
 ## Következő kör – nyitott pontok / ötletek
+- **ÁRON ÉS OLÍVIA DÖNTÉSE KELL (kérés a chatből, 2026-12-28): Google Cégprofil Olíviának.** „valahogy meg kell oldani a
+  google business profilt, találj ki rá valamit. a helloprovision hogy van? az is online.” A Google csak személyes
+  kapcsolatra ad profilt (helyszín, ahová a vendég elmegy, vagy kiszállás a vendéghez); csak online működésre nem. A
+  HelloProVision kiszállásos profil (Fort Myers-i alap, rejtett cím, Lee és Collier megye), mert a csapat személyesen is
+  találkozik az ügyfelekkel; csak Zoommal nem lenne jogosult (hlprv `helloprovision-com/research/decisions-price-reply-gbp.md`).
+  Olíviának: A) kiszállásos profil ott, ahol él, ha vállal személyes órát a vendégnél/cégnél (terület ≤ 20, ~2 óra autóút,
+  cím rejtve, online órák szolgáltatásként, a weboldalon is a személyes óra); B) floridai profil, ha ott él és ott tart
+  órát; C) csak online: nincs profil. Kérdés: hol él most Olívia, és vállal-e személyes órát?
 - **ÁTADVA A HATHA CHATNEK (Áron, 2026-12-26): a magyar HathaFlow.** „amit kért Olivia a HathaFlow-ra, azt add át a
   HathaFlow chatnek, és hogy csinálja meg.” Olívia összes HathaFlow-kérése (12 pont, a döntésekkel együtt):
   `wordpress/dev/hathaflow-hu/ATADAS-HATHA.md`. A „Hatha” munkamenetbe (hlprv `claude/peaceful-bohr-7c7vok`)
