@@ -82,6 +82,7 @@ add_action( 'hpv_child_setup', function ( $from, $to, $slug ) {
 	$log = array_merge( $log, oy_migrate_products_1217() ); // the one-to-one yoga's products: „Online magán jóga, 60 perc” … (once; a name she gave stays)
 	$log = array_merge( $log, oy_migrate_images_1218() ); // the one-to-one yoga's photos: „magán jógaóra” in their texts and file names, the old addresses lead to the new (once)
 	$log = array_merge( $log, oy_migrate_names_1217() ); // the one-to-one services and boxes: Magán jóga, Egyéni kismamatorna; the About box: Magán jógaóra (once; only the old names)
+	$log = array_merge( $log, oy_migrate_class_names_1228() ); // the class names as people search them, the words of her page titles (once; only her current names)
 	kses_remove_filters();
 	$log = array_merge( $log, oy_import_all( false ) );
 	kses_init_filters();

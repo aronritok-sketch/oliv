@@ -951,13 +951,45 @@ function oy_crumbs( array $trail ) {
 	return '<nav class="crumbs" aria-label="' . esc_attr__( 'Breadcrumb', 'olivia-yoga' ) . '"><ol>' . $items . '</ol></nav>';
 }
 
+/**
+ * The size of a page head's title from its words: a long title (> 34 letters) is smaller; one long word („Ajándékutalvány”)
+ * cannot break, so it is smaller too and never runs into the photo (Olívia, 14 November). The longest word's length also
+ * goes to the CSS (--oy-h1-word), which keeps the title no wider than its column on every screen.
+ *
+ * @return array{0: string, 1: int} the classes (with a leading space) and the longest word's length
+ */
+function oy_head_size( $h1 ) {
+	$text = trim( (string) $h1 );
+	$long = max( array_map( 'mb_strlen', preg_split( '/\s+/u', $text ) ?: array( '' ) ) );
+	return array( ( mb_strlen( $text ) > 34 ? ' page-head--long' : '' ) . ( $long >= 13 ? ' page-head--word' : '' ), max( 1, (int) $long ) );
+}
+
+/**
+ * Size the page head's title by the words really shown (SEO round, 28 December 2026: Olívia rewrote the class titles in
+ * the page editor – „Online relaxációs óra és légzőgyakorlatok” – which lays her words over the page after oy_page_head()
+ * sized it from the class's own, shorter name; the title came out at full size and „LÉGZŐGYAKORLATOK” ran into the photo).
+ */
+function oy_head_fit( $html ) {
+	return (string) preg_replace_callback(
+		'~(<header class="page-head )([^"]*)("[^>]*>.*?<h1)((?:\s[^>]*)?)(>)(.*?)(</h1>)~s',
+		function ( $m ) {
+			$text         = trim( html_entity_decode( wp_strip_all_tags( $m[6] ), ENT_QUOTES, 'UTF-8' ) );
+			list( $size, $word ) = oy_head_size( $text );
+			$cls  = trim( (string) preg_replace( '/\s*\bpage-head--(?:long|word)\b/', '', $m[2] ) ) . $size;
+			$attr = (string) preg_replace( '/\s*style="--oy-h1-word:\d+"/', '', $m[4] );
+			$attr = str_contains( $attr, 'style="' ) ? (string) preg_replace( '/style="/', 'style="--oy-h1-word:' . $word . ';', $attr, 1 ) : $attr . ' style="--oy-h1-word:' . $word . '"';
+			return $m[1] . $cls . $m[3] . $attr . $m[5] . $m[6] . $m[7];
+		},
+		$html,
+		1
+	);
+}
+
 function oy_page_head( $h1, $lead, array $trail, $seed, $meta = '', $photo = '' ) {
 	$tone = oy_online_only() && isset( OY_ONLINE_HEAD_TONES[ $seed ] ) ? OY_ONLINE_HEAD_TONES[ $seed ] : oy_accent_for( $seed );
-	$size = mb_strlen( $h1 ) > 34 ? ' page-head--long' : '';
-	// one long word („Ajándékutalvány”) cannot break: smaller, so it never runs into the photo (Olívia, 14 November)
-	$size .= max( array_map( 'mb_strlen', preg_split( '/\s+/u', $h1 ) ?: array( '' ) ) ) >= 13 ? ' page-head--word' : '';
+	list( $size, $word ) = oy_head_size( $h1 );
 	$lead = $lead ? '<p class="lead">' . esc_html( $lead ) . '</p>' : '';
-	$text = '<div class="page-head__text">' . oy_crumbs( $trail ) . '<h1>' . esc_html( $h1 ) . '</h1>' . $lead . $meta . '</div>';
+	$text = '<div class="page-head__text">' . oy_crumbs( $trail ) . '<h1 style="--oy-h1-word:' . $word . '">' . esc_html( $h1 ) . '</h1>' . $lead . $meta . '</div>';
 	if ( $photo ) {
 		// the photo fills its tall frame (cropped), so it shows much wider than its column: ask for the large version,
 		// or the browser stretches a small one and it looks blurred (Olívia, 14 November: „miért esik így szét a minősége?”)

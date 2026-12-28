@@ -669,6 +669,14 @@ abbr[title] { text-decoration: none; }
 .page-head--sage { --tone: var(--sage); }
 .page-head h1 { max-width: 14ch; margin-bottom: .35em; font-size: clamp(3rem, 1.6rem + 6vw, 7rem); line-height: .9; }
 .page-head--long h1 { max-width: 20ch; font-size: clamp(2.4rem, 1.5rem + 3.4vw, 4.6rem); line-height: .94; }
+/* 28 December 2026: the title is never wider than its column, on any screen – its longest word (--oy-h1-word, from the
+   words really shown, page editor included) sets a ceiling; an Anton capital is about .44–.50em wide, .52 leaves room.
+   Browsers without container units keep the sizes above. */
+@supports (width: 1cqi) {
+	.page-head__text { container-type: inline-size; }
+	.page-head h1 { --oy-h1-fit: calc(100cqi / (var(--oy-h1-word, 6) * .52)); font-size: min(clamp(3rem, 1.6rem + 6vw, 7rem), var(--oy-h1-fit)); }
+	.page-head--long h1 { font-size: min(clamp(2.4rem, 1.5rem + 3.4vw, 4.6rem), var(--oy-h1-fit)); }
+}
 .page-head .lead { margin: 0; color: var(--ink); }
 .page-head__meta { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; margin-top: 1.5rem; font-size: .94rem; color: var(--ink); font-weight: 600; }
 .page-head__meta span { display: inline-flex; align-items: center; gap: .4rem; }

@@ -247,6 +247,7 @@ function oye_filter_page( $html ) {
 	}
 	$inner = substr( $html, $open + 1, $b - $open - 1 );
 	$out   = substr( $html, 0, $open + 1 ) . oye_pass( $inner ) . substr( $html, $b );
+	$out   = function_exists( 'oy_head_fit' ) ? oy_head_fit( $out ) : $out; // her title's words set its size, not the name it replaced
 	if ( oye_editing() ) {
 		$reg  = oye_registry();
 		$cfg  = array(

@@ -1405,6 +1405,39 @@ function oy_migrate_images_1218() {
  * the classes page; and on the About page („Amiben ma segítek”): „itt írd át magán jógaórára”. Only where the old name
  * stands (on the page, and in the page editor's saved text, if she saved that box there). Once.
  */
+/**
+ * Chat, 28 December 2026 (with the class cards): „ezeknél is írd át amire kell, mindegyikben szerepeljen a lényeg, ahogy
+ * keresnek” – the classes' names as people search them, the same words as the titles Olívia wrote on the class pages.
+ * Only where her current name still stands; the address and the name inside stay.
+ */
+const OY_1228_CLASS_NAMES = array(
+	'hatha-flow'         => array( 'Csoportos flow jóga', 'Csoportos online jóga élőben' ),
+	'egyeni-online-joga' => array( 'Magán jóga', 'Online magán jógaóra' ),
+	'kismamatorna'       => array( 'Egyéni kismamatorna', 'Online kismamatorna és kismama jóga' ),
+	'stretching'         => array( 'Egyéni stretching és mobilizáció', 'Online mobility edzés és stretching' ),
+	'relaxacio-legzes'   => array( 'Privát relaxáció és légzés', 'Online relaxációs óra és légzőgyakorlatok' ),
+);
+
+function oy_migrate_class_names_1228() {
+	$rev = '2026-12-28';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_class_names_1228_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_class_names_1228_rev', $rev );
+	$done = array();
+	foreach ( OY_1228_CLASS_NAMES as $slug => $names ) {
+		$post = get_page_by_path( $slug, OBJECT, 'oy_class' );
+		if ( ! $post || $names[0] !== $post->post_title ) {
+			continue;
+		}
+		$GLOBALS['oy_class_rename_ok'] = true; // only the name changes, never the address
+		wp_update_post( wp_slash( array( 'ID' => $post->ID, 'post_title' => $names[1] ) ) );
+		unset( $GLOBALS['oy_class_rename_ok'] );
+		$done[] = $names[1];
+	}
+	return $done ? array( 'class names as people search them: ' . implode( ', ', $done ) ) : array();
+}
+
 const OY_1217_NAMES = array(
 	'Egyéni jóga'         => 'Magán jóga',
 	'Privát kismamatorna' => 'Egyéni kismamatorna',

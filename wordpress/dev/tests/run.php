@@ -8489,6 +8489,47 @@ test( 'SEO round (28 December 2026): the theme\'s own fonts, minified stylesheet
 	}
 } );
 
+test( 'Page head titles sized by the words shown; the class names as people search them (28 December 2026)', function () {
+	eq( array( ' page-head--long page-head--word', 16 ), oy_head_size( 'Online relaxációs óra és légzőgyakorlatok' ), 'a long title with a 16-letter word: smaller, and the word goes to the CSS' );
+	eq( array( '', 9 ), oy_head_size( 'Privát relaxáció és légzés' ), '… a short one keeps the full size' );
+	$page = '<main><header class="page-head page-head--cream"><div class="container page-head__grid"><div class="page-head__text"><nav>x</nav><h1 style="--oy-h1-word:9">Online relaxációs óra és&nbsp;légzőgyakorlatok</h1><p class="lead">l</p></div></div></header><h1>other</h1></main>';
+	$fit  = oy_head_fit( $page );
+	ok( str_contains( $fit, '<header class="page-head page-head--cream page-head--long page-head--word">' ) && str_contains( $fit, '<h1 style="--oy-h1-word:16">Online relaxációs óra és&nbsp;légzőgyakorlatok</h1>' ) && str_contains( $fit, '<h1>other</h1>' ), 'her words in the page editor set the size after the fact: the classes and the longest word follow the title really shown (only the page head\'s)' );
+	eq( $fit, oy_head_fit( $fit ), '… and doing it again changes nothing' );
+	$back = oy_head_fit( str_replace( 'Online relaxációs óra és&nbsp;légzőgyakorlatok', 'Relaxáció', $fit ) );
+	ok( str_contains( $back, '<header class="page-head page-head--cream">' ) && str_contains( $back, '<h1 style="--oy-h1-word:9">Relaxáció</h1>' ), '… a short title back to the full size' );
+	ok( str_contains( oy_head_fit( '<header class="page-head page-head--one"><div><h1 class="x" style="color:red">Magán jógaóra</h1>' ), '<h1 class="x" style="--oy-h1-word:7;color:red">' ), '… a title with its own style keeps it' );
+	ok( str_contains( oy_page_head( 'Ajándékutalvány', '', array(), 'gift' ), '<h1 style="--oy-h1-word:15">Ajándékutalvány</h1>' ) && str_contains( oy_page_head( 'Ajándékutalvány', '', array(), 'gift' ), ' page-head--word"' ), 'oy_page_head() itself sets the longest word too' );
+	ok( str_contains( (string) file_get_contents( get_template_directory() . '/inc/page-editor.php' ), "\$out   = function_exists( 'oy_head_fit' ) ? oy_head_fit( \$out ) : \$out;" ), 'the page editor\'s pass ends with it (her edits included)' );
+	$css = (string) file_get_contents( get_template_directory() . '/assets/site.css' );
+	ok( str_contains( $css, '@supports (width: 1cqi) {' ) && str_contains( $css, '.page-head__text { container-type: inline-size; }' ) && str_contains( $css, '--oy-h1-fit: calc(100cqi / (var(--oy-h1-word, 6) * .52)); font-size: min(clamp(3rem, 1.6rem + 6vw, 7rem), var(--oy-h1-fit));' ) && str_contains( (string) file_get_contents( get_template_directory() . '/assets/online.css' ), '.page-head--word h1 { font-size: min(clamp(2.4rem, 1rem + 4.2vw, 4.6rem), var(--oy-h1-fit)); overflow-wrap: normal; }' ), 'CSS: the title never wider than its column (longest word × .52em), browsers without container units keep the old sizes' );
+	// the class names, once, only where her current name stands, the address stays
+	require_once get_template_directory() . '/inc/demo-import.php';
+	$prev_ed = get_option( 'oy_edition' );
+	update_option( 'oy_edition', 'hu-online' );
+	delete_option( 'oy_class_names_1228_rev' );
+	$ids = array();
+	foreach ( OY_1228_CLASS_NAMES as $slug => $names ) {
+		$post = get_page_by_path( $slug, OBJECT, 'oy_class' );
+		$ids[ $slug ] = $post ? $post->ID : wp_insert_post( array( 'post_type' => 'oy_class', 'post_status' => 'publish', 'post_title' => $names[0], 'post_name' => $slug ) );
+		wp_update_post( array( 'ID' => $ids[ $slug ], 'post_title' => $names[0] ) );
+	}
+	wp_update_post( array( 'ID' => $ids['stretching'], 'post_title' => 'Olívia saját neve' ) );
+	$links = array_map( 'get_permalink', $ids );
+	$log   = oy_migrate_class_names_1228();
+	eq( 'Csoportos online jóga élőben', get_the_title( $ids['hatha-flow'] ), 'Csoportos flow jóga → Csoportos online jóga élőben' );
+	eq( 'Online magán jógaóra', get_the_title( $ids['egyeni-online-joga'] ), 'Magán jóga → Online magán jógaóra' );
+	eq( 'Online kismamatorna és kismama jóga', get_the_title( $ids['kismamatorna'] ), 'Egyéni kismamatorna → Online kismamatorna és kismama jóga' );
+	eq( 'Online relaxációs óra és légzőgyakorlatok', get_the_title( $ids['relaxacio-legzes'] ), 'Privát relaxáció és légzés → Online relaxációs óra és légzőgyakorlatok' );
+	eq( 'Olívia saját neve', get_the_title( $ids['stretching'] ), 'a name she gave herself stays' );
+	eq( $links, array_map( 'get_permalink', $ids ), 'every class keeps its address' );
+	ok( 1 === count( $log ) && array() === oy_migrate_class_names_1228(), '… once' );
+	update_option( 'oy_edition', $prev_ed );
+	ok( str_contains( (string) file_get_contents( dirname( __DIR__, 2 ) . '/hpv/hpv.php' ), '$log = array_merge( $log, oy_migrate_class_names_1228() );' ), 'it runs with the update (hpv.php)' );
+	$alt = OY_SEO_ALT_NAMES;
+	ok( in_array( 'Csoportos flow jóga', $alt['hatha-flow'], true ) && in_array( 'Egyéni stretching és mobilizáció', $alt['stretching'], true ) && in_array( 'Mobility edzés', $alt['stretching'], true ) && in_array( 'Privát relaxáció és légzés', $alt['relaxacio-legzes'], true ), 'the old names stay as other names in the structured data' );
+} );
+
 $t = $GLOBALS['oys_t'];
 echo "\n{$t['pass']} assertions passed, {$t['fail']} failed\n";
 exit( $t['fail'] ? 1 : 0 );
