@@ -27,7 +27,7 @@ Kérés a chatből: „emlékeztető: nem kell teljesítményben mérned az éve
 > mentél keresztül. Az is mozgás, csak nem mindig a matracon. 🙂
 >
 > Köszönöm, hogy velem gyakoroltatok. 2027-ben folytatjuk: szerda esténként élőben, online, és magánórákon is.
-> 👉 (link a bióban)
+> 👉 (link a bioban)
 >
 > #jóga #joga #yogalife #onlinejóga #onlinejoga #évösszefoglaló
 
@@ -42,8 +42,8 @@ Kérés a chatből: „emlékeztető: nem kell teljesítményben mérned az éve
 > hogy velem gyakoroltatok.
 >
 > 2027-ben folytatjuk: szerda esténként élőben, online, és magánórákon is.
-> 👉 (link a bióban)
+> 👉 (link a bioban)
 >
 > #jóga #joga #yogalife #onlinejóga #onlinejoga #évösszefoglaló
 
-Facebookra ugyanez, a „(link a bióban)” helyett: 👉 https://oliviajoga.online/
+Facebookra ugyanez, a „(link a bioban)” helyett: 👉 https://oliviajoga.online/

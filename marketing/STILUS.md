@@ -70,7 +70,8 @@ amilyen a vágókép!” A minta: a LOVE-reel vége (`love-vege/`, `final3.html`
   - legfeljebb egy felkiáltójel.
 - **Hashtagek:** magyarul és angolul, ékezettel és anélkül is: `#yogalife #privateyoga #jóga #joga` + egy
   „privát jóga” címke.
-- **Instagram:** a link nem kattintható, ott „link a bióban”.
+- **Instagram:** a link nem kattintható, ott „link a bioban”. **Mindig rövid o-val: „bioban”**, soha nem „bióban”
+  („úgy írd: link a bioban, rövid o-val. Mindig így írd” – kérés a chatből, 2026-12-28).
 
 A végleges szöveg:
 
@@ -204,7 +205,7 @@ későbbiekre!”, majd: „ezek lapozós postok, Olívia is szeret ilyeneket cs
 - **Karusszel (lapozós poszt):** 4–9 kocka, IG 1080×1350 (4:5). Ugyanez Reelsként is mehet (1080×1920) zenével, kockánként
   2–3 mp.
 - **Az első kocka a horog:** közeli, személyes fotó vagy egy erős mondat. Erről dönt az olvasó, hogy lapoz-e.
-- **Az utolsó kocka a lezárás:** dátum, hely, „Foglalás: link a bióban”, a webcím, vagy egy gondolat.
+- **Az utolsó kocka a lezárás:** dátum, hely, „Foglalás: link a bioban”, a webcím, vagy egy gondolat.
 
 ## Kép
 - **Fotó teljes kockán**, természetes fényben: otthon, a teremben, óra közben, kellékekkel (henger, takaró, blokk).
@@ -241,7 +242,7 @@ későbbiekre!”, majd: „ezek lapozós postok, Olívia is szeret ilyeneket cs
      mondat, alatta a színes „Régen… / Most…” pár.
 2. **Esemény vagy elvonulás:**
    - címkés kockák: „A hely”, „A tér”, „A gyakorlás”, „A játék”, „A vezető”;
-   - az utolsó kockán nagy kézírásos cím, alatta a dátum | hely, „Foglalás a bióban” és a webcím.
+   - az utolsó kockán nagy kézírásos cím, alatta a dátum | hely, „Foglalás a bioban” és a webcím.
 
 - **Hang:** Olívia, egyes szám első vagy harmadik személyben, rövid, őszinte mondatokkal, egy kis humorral (áthúzás,
   „régen/most”).
@@ -356,7 +357,7 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
    - Árat csak akkor írunk ide, ha Olívia megadja.
 5. **Szakaszcím:** „Akik vendégül látnak”.
 6. **A vendéglátók:** kockánként egy-két ember, keresztnévvel és szereppel.
-7. **Lezárás, jelentkezés:** link a bióban, a webcím.
+7. **Lezárás, jelentkezés:** link a bioban, a webcím.
 
 - **Hang:** halk, lassú, érzéki. Rövid névszói szerkezetek („tudatos jelenlét a megállásban”), kevés ige, felkiáltójel
   nélkül.
@@ -387,7 +388,7 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
     fény bal fent (fehér sugaras átmenet), finom felhős papírtextúra (SVG zaj, soft-light), szemcse.
   - A szöveg: dátumok és ponttal elválasztott címkék nélkül; a leírás az oldal betűjével (Cabin); egy kiegészítő
     bekezdés elé „+ plusz” matrica („a plusz legyen valahogy máshogy”): napsárga kitöltött kapszula, sötétzöld Gloock
-    betű, vastag „+”, kicsit megdöntve, finom árnyékkal; a link helyett „(link a bióban)”.
+    betű, vastag „+”, kicsit megdöntve, finom árnyékkal; a link helyett „(link a bioban)”.
   - Borító: csak a cím („gördítsük fel 2026-ot.”) és egy jól látható „lapozz →”; felirat és név nélkül. A cím a kép
     tetején („a gördítsük fel szöveg inkább a kép tetején legyen”), fölötte sötétedő átmenet; a „lapozz →” jobb alul („a lapozz meg jobb alul legyen”).
   - „a képek körül ne ez az uncsi keret legyen, legyen kicsit extrás, eltolva” és „lehetnek nagyobbak is a képek, akár
