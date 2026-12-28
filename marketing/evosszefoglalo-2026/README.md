@@ -20,8 +20,8 @@
 > hogy velem gyakoroltatok.
 >
 > 2027-ben folytatjuk: szerda esténként élőben, online, és magánórákon is.
-> 👉 link a bióban
+> 👉 (link a bióban)
 >
 > #jóga #joga #yogalife #onlinejóga #onlinejoga #évösszefoglaló
 
-Facebookra ugyanez, a „link a bióban” helyett: 👉 https://oliviajoga.online/
+Facebookra ugyanez, a „(link a bióban)” helyett: 👉 https://oliviajoga.online/

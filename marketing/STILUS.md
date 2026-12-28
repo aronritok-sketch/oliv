@@ -383,6 +383,11 @@ Kérés a chatből (14 képernyőkép): „Jegyezd meg ezeknek a stilusat is pos
     váltva: sötétzöld `#002E2C`, orchidea `#DB2E5C`, napsárga `#FFDF22`, páfrány `#3E7C64`, mandarin `#FFAC81`,
     homok-narancs `#F7934C`. Sötét háttéren krém vagy fehér betű, világoson sötétzöld (`#072624`) – mint az oldalon.
   - „a főkép is lehet az élénk verzió, most fakítva van a kép” – a fotók eredeti színekkel, filmes fakítás nélkül.
+  - „a színes háttereknek legyen egy kis textúrája. A sötétzöldben tetszik hogy van egy kis fény” – minden színen
+    fény bal fent (fehér sugaras átmenet), finom felhős papírtextúra (SVG zaj, soft-light), szemcse.
+  - A szöveg: dátumok és ponttal elválasztott címkék nélkül; a leírás az oldal betűjével (Cabin); egy kiegészítő
+    bekezdés elé kis „PLUSZ” címke (keretes, Montserrat 800); a link helyett „(link a bióban)”.
+  - Borító: csak a cím („gördítsük fel 2026-ot.”) és egy jól látható „lapozz →”; felirat és név nélkül.
 - **Videó:** „amit küldtem videót hogy felgördül a matrac az tetszett nagyon, azt tartsuk meg”, majd: „ne másoljuk le
   pontosan ugyanazt, csak legyen hasonló”. A minta egy vonalrajzos, oldalnézetű feltekeredés volt; nálunk a kockák
   maguk a matracok, felülről nézve: a borító legördül a padlóra, minden hónap feltekeredik (a tekercs hátoldala és két
