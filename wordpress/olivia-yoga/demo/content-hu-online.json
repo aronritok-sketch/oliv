@@ -1709,5 +1709,57 @@
 				"prev_title": "Online relaxáció és légzőgyakorlatok, 30 perces egyéni óra"
 			}
 		}
+	},
+	"seo_1228b": {
+		"_note": "Chat, 2026-12-28: „az url slugokat, oldalcímeket és meta leírásokat is írd át! szerepeljen benne mindenhol az, amire keresnek!”",
+		"pages": {
+			"online-orak": {
+				"desc": "Csoportos online jóga szerdánként, magán jógaóra, online kismamatorna és kismama jóga, mobility edzés és vezetett relaxáció, élőben Kovács Olíviával.",
+				"prev_desc": "Csoportos online jóga szerdánként, magán jógaóra négyszemközt, egyéni online kismamatorna, stretching és relaxáció, élőben Kovács Olíviával."
+			},
+			"rolam": {
+				"title": "Kovács Olívia online jógaoktató, pre- és postnatális tréner",
+				"prev_title": "Kovács Olívia jógaoktató és pre- és postnatális tréner",
+				"desc": "Ismerd meg Kovács Olíviát: hatha flow jógaoktató, pre- és postnatális tréner, korábban személyi edző. Online jóga és kismamatorna élőben, otthonról.",
+				"prev_desc": "Ismerd meg Kovács Olíviát: hatha flow jógaoktató, pre- és postnatális tréner, korábban személyi edző. Élő online órák otthonról, kezdőknek is."
+			},
+			"gyakori-kerdesek": {
+				"title": "Online jóga és kismamatorna: gyakori kérdések | Olívia Jóga",
+				"prev_title": "Gyakori kérdések az online jógáról | Olívia Jóga"
+			},
+			"kapcsolat": {
+				"title": "Kapcsolat: online jóga, kismamatorna, magánóra | Olívia Jóga",
+				"prev_title": "Kapcsolat | Olívia Jóga",
+				"desc": "Kérdezz az élő online jógaórákról, a magán jógaóráról, a kismama jógáról és tornáról, vagy kérj segítséget, melyik órával kezdj.",
+				"prev_desc": "Kérdezz az élő online jógaórákról, az egyéni online órákról vagy a kismamatornáról, vagy kérj segítséget, melyik órával kezdj."
+			},
+			"ajandekutalvany": {
+				"title": "Jóga ajándékutalvány: online jógaóra ajándékba | Olívia Jóga",
+				"prev_title": "Jóga ajándékutalvány | Olívia Jóga",
+				"desc": "Ajándékozz élő online jógát: utalvány csoportos online jógára, magán jógaórára, kismama jógára és tornára, mobility edzésre vagy relaxációra.",
+				"prev_desc": "Ajándékozz élő online jógát: utalvány csoportos flow jógára, egyéni online jógaórára, online kismamatornára, stretchingre vagy relaxációra."
+			},
+			"foglalas": {
+				"title": "Online jógaóra foglalás | Olívia Jóga",
+				"prev_title": "Foglalás | Olívia Jóga",
+				"desc": "Foglalj élő online jógaórát: csoportos online jóga szerdánként, magán jógaóra, kismama jóga és torna, mobility edzés, vezetett relaxáció."
+			},
+			"jogarol": {
+				"title": "Jógáról: hatha jóga, légzés, meditáció | Olívia Jóga",
+				"prev_title": "Jógáról | Olívia Jóga"
+			}
+		},
+		"classes": {
+			"kismamatorna": {
+				"desc": "Online kismamatorna és kismama jóga otthonról, a trimeszteredhez igazítva: légzőtorna, gátizomtorna, erősítés, mobilizáció, relaxáció. Barátnőddel is.",
+				"prev_desc": "Egyéni online kismamatorna otthonról, a trimeszteredhez igazítva: légzőtorna, gátizomtorna, erősítés, mobilizáció, jóga, relaxáció. A barátnőddel is jöhetsz."
+			},
+			"relaxacio-legzes": {
+				"title": "Relaxációs óra online: vezetett relaxáció, légzőgyakorlatok",
+				"prev_title": "Relaxációs óra online: légzőgyakorlatok, 30 perc",
+				"desc": "Egyéni, 30 perces online relaxációs óra a túlpörgött idegrendszernek: légzőgyakorlatok és vezetett relaxáció egy hosszú nap végén, otthonról.",
+				"prev_desc": "Egyéni, 30 perces online óra a túlpörgött idegrendszernek: légzőgyakorlatok és vezetett relaxáció, akár egy hosszú nap végén, otthonról."
+			}
+		}
 	}
 }

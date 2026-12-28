@@ -4194,7 +4194,7 @@ test( 'Olívia\'s doc of 14 November, evening: class types as tags in the kit an
 	update_option( 'oy_edition', 'hu-online' );
 	try {
 		$html = oy_faq_tags( "<p>Jóga: jógaszőnyeg.</p>\n<p>Kismamatorna: labda.</p>\n<p>Ha: Nap ☼</p>" );
-		ok( str_contains( $html, '<span class="oj-faq-tag oj-faq-tag--lilac">Jóga</span>jógaszőnyeg.' ) && str_contains( $html, 'oj-faq-tag--sage">Kismamatorna</span>' ), 'the kit answer: each class type as a tag in its colour' );
+		ok( str_contains( $html, '<span class="oj-faq-tag oj-faq-tag--lilac">Jóga</span>jógaszőnyeg.' ) && str_contains( $html, 'oj-faq-tag--sage">Kismama jóga és torna</span>' ), 'the kit answer: each class type as a tag in its colour (with today\'s name, 28 December)' );
 		ok( str_contains( $html, '<p>Ha: Nap' ), '… other answers untouched' );
 		ok( str_contains( oy_page_head( 'Ajándékutalvány', '', array(), 'gifts' ), 'page-head--word' ) && ! str_contains( oy_page_head( 'Rólam', '', array(), 'about' ), 'page-head--word' ), 'one long word in a title: smaller, beside the photo' );
 		eq( 'About me', oy_brand( 'about' ), 'footer: „Rólam”' );
@@ -4625,7 +4625,7 @@ test( 'Olívia\'s doc of 14 November, past midnight: the price cards look the sa
 	$hupo = (string) file_get_contents( get_template_directory() . '/languages/hu_HU.po' );
 	ok( str_contains( $pd2, '<span>book ahead</span>' ) && str_contains( $pd2, '<span>starts with at least 3 people</span>' ) && str_contains( $pd2, '<span>beginners welcome</span>' ) && str_contains( $hupo, "msgid \"book ahead\"\nmsgstr \"foglalj előre\"" ) && str_contains( $hupo, "msgstr \"legalább 3 fővel indul\"" ) && str_contains( $hupo, "msgstr \"kezdőket is szeretettel várok\"" ), 'prices page: the note under the timetable as chips next to „a kamera nem kötelező” („ezek az infók is jöhetnek ide”)' );
 	ok( str_contains( $pd2, '</h2><div class="oj-gift"><span class="oj-gift__icon" aria-hidden="true">' ) && str_contains( $pd2, '<p>Ajándékozz jógát.</p><p class="btn-row">' ) && str_contains( $pd2, '</a></p></div></div><h2>Jó tudni</h2>' ), '… the gift vouchers as a card of their own, her words and the button inside („szebben feltüntetve”)' );
-	ok( str_starts_with( $fah, '<div class="oj-faq-answer">' ) && str_contains( $fah, 'oj-faq-tag--lilac">Jóga</span>' ) && str_contains( $fah, 'oj-faq-tag--sage">Kismamatorna</span>' ), '… „Amire szükséged lesz”: the FAQ answer itself, by class, as on the FAQ page („pontosan ugyanazt, amit a gyiknél, külön szedve”)' );
+	ok( str_starts_with( $fah, '<div class="oj-faq-answer">' ) && str_contains( $fah, 'oj-faq-tag--lilac">Jóga</span>' ) && str_contains( $fah, 'oj-faq-tag--sage">Kismama jóga és torna</span>' ), '… „Amire szükséged lesz”: the FAQ answer itself, by class, as on the FAQ page („pontosan ugyanazt, amit a gyiknél, külön szedve”)' );
 	ok( str_starts_with( $ln, '<div class="oj-lines oj-lines--lilac"><p>Egy.</p><p>Kettő.</p></div><div class="oj-note"><p>A.<br>B.</p></div><p class="btn-row">x<br>y</p><p>Csak egy.</p><div class="oj-lines oj-lines--pink"><p>Három.</p><p>Négy.</p></div>' ), 'her sentences on lines of their own: a soft box per paragraph, the colour changing; inside a designed box or a button row they stay („Szépítsd ezeket, akár új boxxal”)' );
 	ok( str_contains( $fl, '<h2>Hogyan működik?</h2><ol class="oj-flow oj-flow--n3"><li><span class="oj-flow__n" aria-hidden="true">1</span><p>Kérj időpontot.</p></li>' ) && str_contains( $fl, '<p>Az óra élő.</p></li></ol><p class="btn-row">gomb</p>' ) && str_contains( $fl, '<p>Átmelegítéssel kezdünk</p></li><li><span class="oj-flow__n" aria-hidden="true">2</span><p>Utána nyújtunk</p></li><li><span class="oj-flow__n" aria-hidden="true">3</span><p>Végül relaxáció.</p></li></ol><p class="oj-flow__note">Minden alkalom az előzőre épít.</p>' ) && str_contains( $fl, 'oj-flow--n3"><li><span class="oj-flow__n" aria-hidden="true">1</span><p>Megérkezünk.</p>' ) && str_contains( $fl, '<p>Lelassulunk.</p></li></ol><h2>Mire lesz szükséged?</h2>' ) && str_contains( $fl, '<h2>Hogyan zajlik egy élő online óra?</h2><ol class="oj-flow oj-flow--n5">' ) && 5 === substr_count( substr( $fl, (int) strpos( $fl, 'Hogyan zajlik' ) ), '<li>' ), '… „Hogyan működik?”, „Mit csinálunk…”, „Mi történik…”: numbered steps from her lines or sentences („folyamatábra vagy lépésről lépésre ábra az összes aloldalra”)' );
 	ok( str_contains( $an, '<p>A tapasztalataim alapján is:</p><ul class="oj-dashes"><li>alvászavarok</li><li>túlgondolás</li></ul>' ) && str_contains( $an, '<p>Előbb az orvos.</p><p>Aztán szólj.</p>' ), '… in the FAQ answers the dashed lines are a list, the other lines paragraphs' );
@@ -8515,9 +8515,9 @@ test( 'Page head titles sized by the words shown; the class names as people sear
 	ok( str_contains( oy_page_head( 'Ajándékutalvány', '', array(), 'gift' ), '<h1 style="--oy-h1-word:15">Ajándékutalvány</h1>' ) && str_contains( oy_page_head( 'Ajándékutalvány', '', array(), 'gift' ), ' page-head--word"' ), 'oy_page_head() itself sets the longest word too' );
 	ok( str_contains( (string) file_get_contents( get_template_directory() . '/inc/page-editor.php' ), "\$out   = function_exists( 'oy_head_fit' ) ? oy_head_fit( \$out ) : \$out;" ), 'the page editor\'s pass ends with it (her edits included)' );
 	$css = (string) file_get_contents( get_template_directory() . '/assets/site.css' );
-	ok( str_contains( $css, '@supports (width: 1cqi) {' ) && str_contains( $css, '.page-head__text { container-type: inline-size; }' ) && str_contains( $css, '--oy-h1-fit: calc(100cqi / (var(--oy-h1-word, 6) * .52)); font-size: min(clamp(3rem, 1.6rem + 6vw, 7rem), var(--oy-h1-fit));' ) && str_contains( (string) file_get_contents( get_template_directory() . '/assets/online.css' ), '.page-head--word h1 { font-size: min(clamp(2.2rem, 1rem + 3.6vw, 4rem), var(--oy-h1-fit)); overflow-wrap: normal; }' ), 'CSS: the title never wider than its column (longest part × .52em), browsers without container units keep the old sizes' );
+	ok( str_contains( $css, '@supports (width: 1cqi) {' ) && str_contains( $css, '.page-head__text { container-type: inline-size; }' ) && str_contains( $css, '--oy-h1-fit: calc(100cqi / (var(--oy-h1-word, 6) * .48)); font-size: min(clamp(3rem, 1.6rem + 6vw, 7rem), var(--oy-h1-fit));' ) && str_contains( (string) file_get_contents( get_template_directory() . '/assets/online.css' ), '.page-head--word h1 { font-size: min(clamp(2.4rem, 1.1rem + 3.9vw, 4.4rem), var(--oy-h1-fit)); overflow-wrap: normal; }' ), 'CSS: the title never wider than its column (longest part × .48em), browsers without container units keep the old sizes' );
 	ok( str_contains( (string) file_get_contents( get_template_directory() . '/assets/online.css' ), "body .page-head h1 { line-height: 1.24; }" ), '… with room between the lines for the double accents (Ő, Ű) under a letter of the line above' );
-	ok( str_contains( $css, '.page-head--mid h1 { font-size: min(clamp(2.4rem, 1.3rem + 3.6vw, 4.4rem), var(--oy-h1-fit)); }' ) && str_contains( $css, '.page-head--long h1 { font-size: min(clamp(2.2rem, 1.3rem + 3vw, 4rem), var(--oy-h1-fit)); }' ), '… and a step smaller: 21–34 letters up to 4.4rem, longer ones up to 4rem' );
+	ok( str_contains( $css, '.page-head--mid h1 { font-size: min(clamp(2.6rem, 1.4rem + 4vw, 4.8rem), var(--oy-h1-fit)); }' ) && str_contains( $css, '.page-head--long h1 { font-size: min(clamp(2.4rem, 1.4rem + 3.3vw, 4.4rem), var(--oy-h1-fit)); }' ), '… and a step smaller: 21–34 letters up to 4.8rem, longer ones up to 4.4rem (a little bigger again, the same day: „egy picikét lehetnek nagyobbak a h1-ek”)' );
 	// the class names, once, only where her current name stands, the address stays
 	require_once get_template_directory() . '/inc/demo-import.php';
 	$prev_ed = get_option( 'oy_edition' );
@@ -8566,6 +8566,121 @@ test( 'Page head titles sized by the words shown; the class names as people sear
 	$alt = OY_SEO_ALT_NAMES;
 	ok( in_array( 'Csoportos flow jóga', $alt['hatha-flow'], true ) && in_array( 'Egyéni stretching és mobilizáció', $alt['stretching'], true ) && in_array( 'Mobility edzés', $alt['stretching'], true ) && in_array( 'Privát relaxáció és légzés', $alt['relaxacio-legzes'], true ), 'the old names stay as other names in the structured data' );
 	ok( in_array( 'Kismamatorna', $alt['kismamatorna'], true ) && in_array( 'Online magán jógaóra', $alt['egyeni-online-joga'], true ) && in_array( 'Stretching', $alt['stretching'], true ), '… with the words the short names leave out („Kismamatorna”, „Online magán jógaóra”, „Stretching”)' );
+} );
+
+test( 'The same names everywhere, class addresses and search titles with what people search (28 December 2026, later)', function () {
+	require_once get_template_directory() . '/inc/demo-import.php';
+	$prev_ed = get_option( 'oy_edition' );
+	update_option( 'oy_edition', 'hu-online' );
+	// the relaxation class, the one-to-one services, the products, the boxes
+	$rel = get_page_by_path( 'relaxacio-legzes', OBJECT, 'oy_class' );
+	$rid = $rel ? $rel->ID : wp_insert_post( array( 'post_type' => 'oy_class', 'post_status' => 'publish', 'post_title' => 'x', 'post_name' => 'relaxacio-legzes' ) );
+	$link = get_permalink( $rid );
+	wp_update_post( array( 'ID' => $rid, 'post_title' => 'Relaxáció és légzőgyakorlatok' ) );
+	$sv_was = get_option( OYS_Services::OPTION, null );
+	$pr_was = get_option( OYS_Products::OPTION, null );
+	$sv = is_array( $sv_was ) ? $sv_was : array();
+	foreach ( OY_1228B_SERVICES as $key => $was ) {
+		$sv[ $key ] = array_merge( (array) ( $sv[ $key ] ?? array() ), array( 'label' => $was ) );
+	}
+	$sv['egyeni-joga']['label'] = 'Olívia saját neve';
+	update_option( OYS_Services::OPTION, $sv );
+	$pr = is_array( $pr_was ) ? $pr_was : array();
+	foreach ( OY_1228B_PRODUCTS as $id => $names ) {
+		$pr[ $id ] = array_merge( (array) ( $pr[ $id ] ?? array() ), array( 'name' => $names[0] ) );
+	}
+	update_option( OYS_Products::OPTION, $pr );
+	$cls = get_page_by_path( oy_page_slug( 'yoga-classes' ) );
+	$abt = get_page_by_path( oy_page_slug( 'about' ) );
+	$c_was = $cls ? $cls->post_content : '';
+	$a_was = $abt ? $abt->post_content : '';
+	if ( $cls ) {
+		wp_update_post( wp_slash( array( 'ID' => $cls->ID, 'post_content' => $c_was . '<span class="oj-guide__name">Egyéni stretching és&nbsp;mobilizáció</span><span class="oj-guide__name">Privát relaxáció és légzés</span><span class="oj-guide__name">Egyéni kismamatorna</span>' ) ) );
+	}
+	if ( $abt ) {
+		wp_update_post( wp_slash( array( 'ID' => $abt->ID, 'post_content' => $a_was . '<h3><a href="#">Kismamatorna</a></h3><h3><a href="#">Stretching és mobilizáció</a></h3><h3><a href="#">Relaxáció és légzés</a></h3>' ) ) );
+	}
+	delete_option( 'oy_names_1228b_rev' );
+	$log = oy_migrate_names_1228b();
+	eq( 'Vezetett relaxáció és légzőgyakorlatok', get_the_title( $rid ), 'the relaxation class: „Vezetett relaxáció és légzőgyakorlatok”, as in her page title' );
+	eq( $link, get_permalink( $rid ), '… its address stays (the address change below is its own step)' );
+	$sv = get_option( OYS_Services::OPTION );
+	ok( 'Kismama jóga és torna' === $sv['prenatal']['label'] && 'Mobility edzés és stretching' === $sv['stretching']['label'] && 'Vezetett relaxáció és légzőgyakorlatok' === $sv['relax']['label'], 'the one-to-one services (box, price lists, gift cards, emails) have the new names' );
+	eq( 'Olívia saját neve', $sv['egyeni-joga']['label'], '… a name she gave herself stays' );
+	$pr = get_option( OYS_Products::OPTION );
+	ok( 'Kismama jóga és torna, 60 perc' === $pr['kismama-1']['name'] && 'Mobility edzés és stretching párban, 60 perc' === $pr['stretching-duo-1']['name'] && 'Vezetett relaxáció és légzőgyakorlatok, 30 perc' === $pr['relax-1']['name'], '… and their products' );
+	if ( $cls ) {
+		$c = get_post( $cls->ID )->post_content;
+		ok( str_contains( $c, '<span class="oj-guide__name">Mobility edzés és stretching</span>' ) && str_contains( $c, '<span class="oj-guide__name">Vezetett relaxáció és légzőgyakorlatok</span>' ) && str_contains( $c, '<span class="oj-guide__name">Kismama jóga és torna</span>' ) && ! str_contains( $c, 'Egyéni kismamatorna' ), 'the „Melyik órát válasszam?” boxes (a no-break space in the old name too)' );
+	}
+	if ( $abt ) {
+		$a = get_post( $abt->ID )->post_content;
+		ok( str_contains( $a, '<a href="#">Kismama jóga és torna</a></h3>' ) && str_contains( $a, '<a href="#">Mobility edzés és stretching</a></h3>' ) && str_contains( $a, '<a href="#">Vezetett relaxáció és légzőgyakorlatok</a></h3>' ), 'the About page boxes' );
+	}
+	ok( 'Vezetett relaxáció és légzőgyakorlatok' === OY_1228B_NAMES['Relaxáció és légzőgyakorlatok'] && 'Vezetett relaxáció és légzőgyakorlatok' === OY_1228B_NAMES['vezetett Relaxáció és légzőgyakorlatok'], '… her saved page-editor boxes and title too („Relaxáció és légzőgyakorlatok”, „vezetett Relaxáció és légzőgyakorlatok”)' );
+	ok( array() !== $log && array() === oy_migrate_names_1228b(), '… once' );
+	// the class addresses: what people search; the old ones lead there
+	$old_paths = get_option( 'oy_class_paths', null );
+	$old_hist  = get_option( 'oy_class_paths_old', null );
+	$made = array();
+	foreach ( array_keys( OY_1228_CLASS_PATHS + array( 'egyeni-online-joga' => 1 ) ) as $name ) { // the online edition's classes, where the test site lacks them
+		if ( ! get_page_by_path( $name, OBJECT, 'oy_class' ) ) {
+			$made[] = wp_insert_post( array( 'post_type' => 'oy_class', 'post_status' => 'publish', 'post_title' => $name, 'post_name' => $name ) );
+		}
+	}
+	update_option( 'oy_class_paths', array( 'hatha-flow' => 'hatha-flow-joga-online', 'stretching' => 'stretching-mobility' ) );
+	delete_option( 'oy_class_paths_old' );
+	delete_option( 'oy_class_paths_1228_rev' );
+	$plog  = oy_migrate_class_paths_1228();
+	$paths = oy_class_paths();
+	$hist  = get_option( 'oy_class_paths_old' );
+	ok( 'csoportos-online-joga' === $paths['hatha-flow'] && 'mobility-edzes-stretching' === $paths['stretching'] && 'relaxacio-legzogyakorlatok' === $paths['relaxacio-legzes'] && 'magan-jogaora' === $paths['egyeni-online-joga'], 'the class addresses say what people search (csoportos-online-joga, mobility-edzes-stretching, relaxacio-legzogyakorlatok; magan-jogaora stays)' );
+	ok( in_array( 'hatha-flow-joga-online', (array) $hist['hatha-flow'], true ) && in_array( 'stretching-mobility', (array) $hist['stretching'], true ) && in_array( 'relaxacio-es-legzes', (array) $hist['relaxacio-legzes'], true ), '… the old ones are kept, so they lead to the new (301) and the links in the texts follow' );
+	eq( 'relaxacio-legzes', oy_class_key_for_path( 'relaxacio-es-legzes' ), '… the old address still finds its class' );
+	ok( array() !== $plog && array() === oy_migrate_class_paths_1228(), '… once' );
+	foreach ( OY_1228_CLASS_PATHS as $want ) {
+		ok( (bool) preg_match( '/^[a-z0-9-]+$/', $want ) && strlen( $want ) <= 40, 'a plain address: ' . $want );
+	}
+	foreach ( $made as $id ) {
+		wp_delete_post( $id, true );
+	}
+	null === $old_paths ? delete_option( 'oy_class_paths' ) : update_option( 'oy_class_paths', $old_paths );
+	null === $old_hist ? delete_option( 'oy_class_paths_old' ) : update_option( 'oy_class_paths_old', $old_hist );
+	// search titles and descriptions
+	$seo = (array) ( json_decode( (string) file_get_contents( oy_content_file() ), true )['seo_1228b'] ?? array() );
+	$all = array_merge( (array) ( $seo['pages'] ?? array() ), (array) ( $seo['classes'] ?? array() ) );
+	ok( count( $all ) >= 9, 'search titles and descriptions for the pages and the classes' );
+	foreach ( $all as $k => $x ) {
+		ok( mb_strlen( (string) ( $x['title'] ?? '' ) ) <= 60 && mb_strlen( (string) ( $x['desc'] ?? '' ) ) <= 158, 'at most 60 / 158 letters: ' . $k );
+	}
+	$words = implode( ' ', array_map( fn( $x ) => mb_strtolower( ( $x['title'] ?? '' ) . ' ' . ( $x['desc'] ?? '' ) ), $all ) );
+	foreach ( array( 'online jóga', 'kismamatorna', 'kismama jóga', 'magán jógaóra', 'mobility edzés', 'relaxáció', 'légzőgyakorlat' ) as $w ) {
+		ok( str_contains( $words, $w ), '… with what people search: ' . $w );
+	}
+	$page = get_page_by_path( 'kapcsolat' );
+	if ( $page ) {
+		$t_was = get_post_meta( $page->ID, 'oy_seo_title', true );
+		update_post_meta( $page->ID, 'oy_seo_title', '' );
+		delete_option( 'oy_seo_1228b_rev' );
+		oy_migrate_seo_1228b();
+		eq( 'Kapcsolat: online jóga, kismamatorna, magánóra | Olívia Jóga', get_post_meta( $page->ID, 'oy_seo_title', true ), 'the contact page gets its new search title' );
+		update_post_meta( $page->ID, 'oy_seo_title', $t_was );
+	}
+	ok( 1 === substr_count( (string) file_get_contents( dirname( __DIR__, 2 ) . '/olivia-yoga/languages/hu_HU.po' ), 'msgstr "Élő online jóga, kismamatorna, magán jógaóra | Olívia Jóga"' ), 'the home page\'s search title (the theme\'s text)' );
+	$tags = oy_faq_tags( '<p>Kismamatorna: labda</p><p>Stretching és mobilizáció: heveder</p><p>Relaxáció és légzés: pléd</p><p>Jóga: matrac</p>' );
+	ok( str_contains( $tags, 'oj-faq-tag--sage">Kismama jóga és torna</span>labda' ) && str_contains( $tags, 'oj-faq-tag--sun">Mobility edzés és stretching</span>heveder' ) && str_contains( $tags, 'oj-faq-tag--pink">Vezetett relaxáció és légzőgyakorlatok</span>pléd' ) && str_contains( $tags, 'oj-faq-tag--lilac">Jóga</span>matrac' ), 'the FAQ\'s class tags show today\'s names (her old words still work)' );
+	$hpv = (string) file_get_contents( dirname( __DIR__, 2 ) . '/hpv/hpv.php' );
+	ok( str_contains( $hpv, '$log = array_merge( $log, oy_migrate_names_1228b() );' ) && str_contains( $hpv, '$log = array_merge( $log, oy_migrate_class_paths_1228() );' ) && str_contains( $hpv, '$log = array_merge( $log, oy_migrate_seo_1228b() );' ), 'they run with the update (hpv.php)' );
+	// back as it was
+	if ( $cls ) {
+		wp_update_post( wp_slash( array( 'ID' => $cls->ID, 'post_content' => $c_was ) ) );
+	}
+	if ( $abt ) {
+		wp_update_post( wp_slash( array( 'ID' => $abt->ID, 'post_content' => $a_was ) ) );
+	}
+	null === $sv_was ? delete_option( OYS_Services::OPTION ) : update_option( OYS_Services::OPTION, $sv_was );
+	null === $pr_was ? delete_option( OYS_Products::OPTION ) : update_option( OYS_Products::OPTION, $pr_was );
+	update_option( 'oy_edition', $prev_ed );
 } );
 
 test( 'Every booking to the studio by email, not only the payments (chat, 28 December 2026)', function () {

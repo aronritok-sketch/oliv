@@ -3330,6 +3330,25 @@
     és a Segítség gomb kikapcsolva marad (`data-look`, `feedback.js` nincs az oldalon, az `oys/v1/feedback` mindenkinek
     elutasít); csak a magyar HathaFlow-n (`hathaflow-hu`) kapcsol be, ha az elkészül.
 
+- **2026-12-28 késő este – oliviajoga.online 3.12.116 (a bővítmény marad 1.34.43): ugyanazok a nevek mindenhol, beszédes
+  címek, Google-címek és leírások, picit nagyobb H1-ek.**
+  - Kérések a chatből: „itt is írjuk át kismama jóga és tornára, mobility edzésre, vezetett relaxáció és
+    légzőgyakorlatokra” (a „Melyik órát válasszam?” és a Rólam dobozai), „az url slugokat, oldalcímeket és meta
+    leírásokat is írd át! szerepeljen benne mindenhol az, amire keresnek!”, „egy picikét lehetnek nagyobbak a h1-ek”.
+  - Nevek (`oy_migrate_names_1228b`, csak a pontos régi névnél): a relaxációs óra „Vezetett relaxáció és
+    légzőgyakorlatok” (az ő oldalcíme alapján); a magánórák szolgáltatásai (doboz, árlista, ajándékutalvány, levelek):
+    Magán jógaóra, Kismama jóga és torna, Mobility edzés és stretching, Vezetett relaxáció és légzőgyakorlatok; a 12
+    termék neve ugyanígy; a két oldal dobozai; az oldalszerkesztőben elmentett, csak régi névből álló szövegei. A GYIK
+    eszközlistájának címkéi a mai nevet mutatják (a régi előtag is működik).
+  - Címek (`oy_migrate_class_paths_1228`): /online-orak/csoportos-online-joga/, /online-kismamatorna-kismama-joga/,
+    /mobility-edzes-stretching/, /relaxacio-legzogyakorlatok/ (a magan-jogaora marad); a régiek 301-gyel vezetnek az
+    újra, a szövegekben lévő linkek is az újra mutatnak (`oy_class_paths_old`).
+  - Google-címek és -leírások (`seo_1228b`): Rólam, GYIK, Kapcsolat, Ajándékutalvány, Foglalás, Jógáról, Online órák,
+    kismama és relaxáció; a főoldal a fordításban („Élő online jóga, kismamatorna, magán jógaóra | Olívia Jóga”).
+  - H1: a hasábhoz igazítás szorzója .52 → .48, a 21–34 betűs cím max. 4,8rem, a hosszabb 4,4rem.
+  - Nem változott: a lábléc mottója („Jóga • Kismamatorna • Mobilizáció • Relaxáció és légzés”), a kapcsolati űrlap
+    témái, a GYIK szövege; az oliviajoga.hu linkjei a régi címekre mutatnak (301-gyel jó, a .hu külön kiadás lenne).
+
 - **2026-12-28 este – élesítve: oliviajoga.online 3.12.115, olivia-studio 1.34.43** (a 3.12.113 és 3.12.114 nem ment
   ki külön, ez tartalmazza őket: saját betűk, tömörített CSS, rövid címek, a címek mérete a hasábhoz).
   - Óranevek (kérés a chatből: „ne legyen folyton ismétlődés a szavakban hogy pl online meg egyéni”): Csoportos online

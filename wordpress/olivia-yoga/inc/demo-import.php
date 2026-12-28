@@ -1441,6 +1441,185 @@ function oy_migrate_class_names_1228() {
 }
 
 /**
+ * Chat, 28 December 2026, later („vezetett Relaxáció és légzőgyakorlatok” in her page title; with the „Melyik órát
+ * válasszam?” boxes and the About boxes: „itt is írjuk át kismama jóga és tornára, mobility edzésre, vezetett relaxáció
+ * és légzőgyakorlatokra … és itt is”) – the same names everywhere the old ones still stand: the relaxation class itself,
+ * the one-to-one services (the box of private sessions, the price lists, the gift cards, the emails), their products,
+ * the boxes of the classes page and the About page, and her saved page-editor texts that are only an old name. Only the
+ * exact old names; once.
+ */
+const OY_1228B_CLASS_NAMES = array( 'relaxacio-legzes' => array( 'Relaxáció és légzőgyakorlatok', 'Vezetett relaxáció és légzőgyakorlatok' ) );
+const OY_1228B_NAMES = array(
+	'Csoportos flow jóga'              => 'Csoportos online jóga',
+	'Csoportos online flow jóga'       => 'Csoportos online jóga',
+	'Magán jóga'                       => 'Magán jógaóra',
+	'Egyéni kismamatorna'              => 'Kismama jóga és torna',
+	'Kismamatorna'                     => 'Kismama jóga és torna',
+	'Egyéni stretching és mobilizáció' => 'Mobility edzés és stretching',
+	'Stretching és mobilizáció'        => 'Mobility edzés és stretching',
+	'Privát relaxáció és légzés'       => 'Vezetett relaxáció és légzőgyakorlatok',
+	'Relaxáció és légzés'              => 'Vezetett relaxáció és légzőgyakorlatok',
+	'vezetett Relaxáció és légzőgyakorlatok' => 'Vezetett relaxáció és légzőgyakorlatok',
+	'Relaxáció és légzőgyakorlatok'          => 'Vezetett relaxáció és légzőgyakorlatok', // her home page box (page editor)
+);
+const OY_1228B_SERVICES = array( 'egyeni-joga' => 'Magán jóga', 'prenatal' => 'Egyéni kismamatorna', 'stretching' => 'Egyéni stretching és mobilizáció', 'relax' => 'Privát relaxáció és légzés' );
+const OY_1228B_PRODUCTS = array(
+	'kismama-1'        => array( 'Online kismamatorna, 60 perc', 'Kismama jóga és torna, 60 perc' ),
+	'kismama-5'        => array( '5 alkalmas online kismamatorna-bérlet', '5 alkalmas kismama jóga és torna bérlet' ),
+	'kismama-duo-1'    => array( 'Online kismamatorna barátnővel, 60 perc', 'Kismama jóga és torna barátnővel, 60 perc' ),
+	'kismama-duo-5'    => array( '5 alkalmas online kismamatorna-bérlet barátnővel', '5 alkalmas kismama jóga és torna bérlet barátnővel' ),
+	'stretching-1'     => array( 'Online stretching és mobilizáció, 60 perc', 'Mobility edzés és stretching, 60 perc' ),
+	'stretching-5'     => array( '5 alkalmas stretching-bérlet', '5 alkalmas mobility edzés bérlet' ),
+	'stretching-duo-1' => array( 'Online stretching és mobilizáció párban, 60 perc', 'Mobility edzés és stretching párban, 60 perc' ),
+	'stretching-duo-5' => array( '5 alkalmas páros stretching-bérlet', '5 alkalmas páros mobility edzés bérlet' ),
+	'relax-1'          => array( 'Relaxáció és légzés, 30 perc', 'Vezetett relaxáció és légzőgyakorlatok, 30 perc' ),
+	'relax-5'          => array( '5 alkalmas relaxáció- és légzés-bérlet', '5 alkalmas relaxáció- és légzőgyakorlat-bérlet' ),
+	'relax-duo-1'      => array( 'Relaxáció és légzés párban, 30 perc', 'Vezetett relaxáció és légzőgyakorlatok párban, 30 perc' ),
+	'relax-duo-5'      => array( '5 alkalmas páros relaxáció- és légzés-bérlet', '5 alkalmas páros relaxáció- és légzőgyakorlat-bérlet' ),
+);
+
+function oy_migrate_names_1228b() {
+	$rev = '2026-12-28b';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_names_1228b_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_names_1228b_rev', $rev );
+	$log = array();
+	foreach ( OY_1228B_CLASS_NAMES as $slug => $names ) {
+		$post = get_page_by_path( $slug, OBJECT, 'oy_class' );
+		if ( $post && $names[0] === $post->post_title ) {
+			$GLOBALS['oy_class_rename_ok'] = true;
+			wp_update_post( wp_slash( array( 'ID' => $post->ID, 'post_title' => $names[1] ) ) );
+			unset( $GLOBALS['oy_class_rename_ok'] );
+			$log[] = 'class name: ' . $names[1];
+		}
+	}
+	if ( class_exists( 'OYS_Services' ) ) {
+		$sv = get_option( OYS_Services::OPTION, array() );
+		$sv = is_array( $sv ) ? $sv : array();
+		$n  = 0;
+		foreach ( OY_1228B_SERVICES as $key => $was ) {
+			if ( isset( $sv[ $key ] ) && $was === ( $sv[ $key ]['label'] ?? '' ) ) {
+				$sv[ $key ]['label'] = OY_1228B_NAMES[ $was ];
+				++$n;
+			}
+		}
+		if ( $n ) {
+			update_option( OYS_Services::OPTION, $sv );
+			$log[] = sprintf( '%d one-to-one services renamed', $n );
+		}
+	}
+	if ( class_exists( 'OYS_Products' ) ) {
+		$all = get_option( OYS_Products::OPTION, array() );
+		$all = is_array( $all ) ? $all : array();
+		$n   = 0;
+		foreach ( $all as $i => $p ) {
+			$id = (string) ( $p['id'] ?? $p['key'] ?? ( is_string( $i ) ? $i : '' ) );
+			if ( isset( OY_1228B_PRODUCTS[ $id ] ) && OY_1228B_PRODUCTS[ $id ][0] === ( $p['name'] ?? '' ) ) {
+				$all[ $i ]['name'] = OY_1228B_PRODUCTS[ $id ][1];
+				++$n;
+			}
+		}
+		if ( $n ) {
+			update_option( OYS_Products::OPTION, $all );
+			$log[] = sprintf( '%d products renamed', $n );
+		}
+	}
+	// the boxes: „Melyik órát válasszam?” on the classes page, „Amiben ma segítek” on the About page
+	$guide = array();
+	$about = array();
+	foreach ( OY_1228B_NAMES as $was => $now ) {
+		foreach ( array_unique( array( $was, str_replace( ' és ', ' és&nbsp;', $was ), str_replace( ' és ', " és\u{00A0}", $was ) ) ) as $w ) {
+			$guide[ '<span class="oj-guide__name">' . $w . '</span>' ] = '<span class="oj-guide__name">' . $now . '</span>';
+			$about[ '">' . $w . '</a></h3>' ] = '">' . $now . '</a></h3>';
+		}
+	}
+	foreach ( array( oy_page_slug( 'yoga-classes' ) => $guide, oy_page_slug( 'about' ) => $about ) as $slug => $swap ) {
+		$page = get_page_by_path( $slug );
+		if ( ! $page ) {
+			continue;
+		}
+		$now = strtr( (string) $page->post_content, $swap );
+		if ( $now !== $page->post_content ) {
+			kses_remove_filters();
+			wp_update_post( wp_slash( array( 'ID' => $page->ID, 'post_content' => $now ) ) );
+			kses_init_filters();
+			$log[] = $slug . ': the boxes with the new names';
+		}
+	}
+	if ( function_exists( 'oye_edits' ) ) { // a box or a title she saved in the page editor that is only an old name
+		$e     = oye_edits();
+		$fixed = 0;
+		foreach ( (array) ( $e['t'] ?? array() ) as $k => $v ) {
+			$plain = trim( preg_replace( '/\s+/u', ' ', str_replace( array( '&nbsp;', '&#160;', "\xC2\xA0" ), ' ', (string) $v ) ) );
+			if ( isset( OY_1228B_NAMES[ $plain ] ) ) {
+				$e['t'][ $k ] = OY_1228B_NAMES[ $plain ];
+				++$fixed;
+			}
+		}
+		if ( $fixed ) {
+			update_option( 'oye_edits', $e, true );
+			$log[] = sprintf( 'page editor: %d saved text(s) with the new names', $fixed );
+		}
+	}
+	return $log;
+}
+
+/**
+ * Chat, 28 December 2026: „az url slugokat, oldalcímeket és meta leírásokat is írd át! szerepeljen benne mindenhol az,
+ * amire keresnek!” – the class pages' addresses say what people search; the old ones lead to the new (301) and the
+ * links in the texts follow (oy_class_paths_old). Once.
+ */
+const OY_1228_CLASS_PATHS = array(
+	'hatha-flow'         => 'csoportos-online-joga',
+	'kismamatorna'       => 'online-kismamatorna-kismama-joga',
+	'stretching'         => 'mobility-edzes-stretching',
+	'relaxacio-legzes'   => 'relaxacio-legzogyakorlatok',
+);
+
+function oy_migrate_class_paths_1228() {
+	$rev = '2026-12-28';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_class_paths_1228_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_class_paths_1228_rev', $rev );
+	$paths = get_option( 'oy_class_paths', array() );
+	$paths = is_array( $paths ) ? $paths : array();
+	$hist  = get_option( 'oy_class_paths_old', array() );
+	$hist  = is_array( $hist ) ? $hist : array();
+	$done  = array();
+	foreach ( OY_1228_CLASS_PATHS as $name => $want ) {
+		if ( ! get_page_by_path( $name, OBJECT, 'oy_class' ) ) {
+			continue;
+		}
+		$now = oy_class_paths()[ $name ] ?? $name;
+		if ( $now === $want ) {
+			continue;
+		}
+		$hist[ $name ]  = array_values( array_unique( array_merge( (array) ( $hist[ $name ] ?? array() ), array( $now ) ) ) );
+		$paths[ $name ] = $want;
+		$done[]         = $now . ' → ' . $want;
+	}
+	if ( $done ) {
+		update_option( 'oy_class_paths_old', $hist, false );
+		update_option( 'oy_class_paths', $paths, true );
+	}
+	return $done ? array( 'class addresses: ' . implode( ', ', $done ) ) : array();
+}
+
+/** The same request: the search titles and descriptions of the pages and the classes (content-hu-online.json seo_1228b). Only where the current one stands; once. */
+function oy_migrate_seo_1228b() {
+	$rev = '2026-12-28b';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_seo_1228b_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_seo_1228b_rev', $rev );
+	$data = json_decode( (string) file_get_contents( oy_content_file() ), true );
+	$done = oy_seo_apply( (array) ( $data['seo_1228b'] ?? array() ) );
+	return $done ? array( sprintf( '%d search titles and descriptions (28 December, everything people search)', $done ) ) : array();
+}
+
+/**
  * The same request: the search titles of the mobility and the relaxation class name what people search there („mobility
  * edzés”, „privát”, „relaxációs óra”), each starting with its own words, so the five classes don't all read „Online …” in
  * Google; the mobility class's description says „mobility edzés és stretching” too (content-hu-online.json seo_1228).

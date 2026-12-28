@@ -668,16 +668,16 @@ abbr[title] { text-decoration: none; }
 .page-head--sun { --tone: var(--sun); }
 .page-head--sage { --tone: var(--sage); }
 .page-head h1 { max-width: 14ch; margin-bottom: .35em; font-size: clamp(3rem, 1.6rem + 6vw, 7rem); line-height: .9; }
-.page-head--mid h1 { max-width: 18ch; font-size: clamp(2.4rem, 1.3rem + 3.6vw, 4.4rem); line-height: .92; }
-.page-head--long h1 { max-width: 20ch; font-size: clamp(2.2rem, 1.3rem + 3vw, 4rem); line-height: .94; }
+.page-head--mid h1 { max-width: 18ch; font-size: clamp(2.6rem, 1.4rem + 4vw, 4.8rem); line-height: .92; }
+.page-head--long h1 { max-width: 20ch; font-size: clamp(2.4rem, 1.4rem + 3.3vw, 4.4rem); line-height: .94; }
 /* 28 December 2026: the title is never wider than its column, on any screen – its longest word (--oy-h1-word, from the
-   words really shown, page editor included) sets a ceiling; an Anton capital is about .44–.50em wide, .52 leaves room.
+   words really shown, page editor included) sets a ceiling; an Anton capital is about .44–.47em wide, .48 still leaves room (a little bigger: chat, 28 December).
    Browsers without container units keep the sizes above. */
 @supports (width: 1cqi) {
 	.page-head__text { container-type: inline-size; }
-	.page-head h1 { --oy-h1-fit: calc(100cqi / (var(--oy-h1-word, 6) * .52)); font-size: min(clamp(3rem, 1.6rem + 6vw, 7rem), var(--oy-h1-fit)); }
-	.page-head--mid h1 { font-size: min(clamp(2.4rem, 1.3rem + 3.6vw, 4.4rem), var(--oy-h1-fit)); }
-	.page-head--long h1 { font-size: min(clamp(2.2rem, 1.3rem + 3vw, 4rem), var(--oy-h1-fit)); }
+	.page-head h1 { --oy-h1-fit: calc(100cqi / (var(--oy-h1-word, 6) * .48)); font-size: min(clamp(3rem, 1.6rem + 6vw, 7rem), var(--oy-h1-fit)); }
+	.page-head--mid h1 { font-size: min(clamp(2.6rem, 1.4rem + 4vw, 4.8rem), var(--oy-h1-fit)); }
+	.page-head--long h1 { font-size: min(clamp(2.4rem, 1.4rem + 3.3vw, 4.4rem), var(--oy-h1-fit)); }
 }
 /* chat, 28 December 2026: „inkább legyen kisebb de a kismama jóga pl legyen egy sor, legyen fasza a tördelés” – a title of
    21–34 letters (--mid) and a long one are smaller; the words that belong together are joined by a no-break space

@@ -58,10 +58,19 @@ function oy_faq_tags( $html ) {
 		return $html;
 	}
 	$html = oy_faq_private_link( $html );
-	$tones = array( 'Jóga' => 'lilac', 'Kismamatorna' => 'sage', 'Stretching és mobilizáció' => 'sun', 'Relaxáció és légzés' => 'pink' );
+	// the tag shows the class's name of today (chat, 28 December 2026: the same names everywhere); her old words still work
+	$tones = array(
+		'Jóga'                                   => array( 'lilac', 'Jóga' ),
+		'Kismama jóga és torna'                  => array( 'sage', 'Kismama jóga és torna' ),
+		'Kismamatorna'                           => array( 'sage', 'Kismama jóga és torna' ),
+		'Mobility edzés és stretching'           => array( 'sun', 'Mobility edzés és stretching' ),
+		'Stretching és mobilizáció'              => array( 'sun', 'Mobility edzés és stretching' ),
+		'Vezetett relaxáció és légzőgyakorlatok' => array( 'pink', 'Vezetett relaxáció és légzőgyakorlatok' ),
+		'Relaxáció és légzés'                    => array( 'pink', 'Vezetett relaxáció és légzőgyakorlatok' ),
+	);
 	return (string) preg_replace_callback(
 		'~<p>(' . implode( '|', array_map( fn( $k ) => preg_quote( $k, '~' ), array_keys( $tones ) ) ) . '):\s*~u',
-		fn( $m ) => '<p class="oj-typed"><span class="oj-faq-tag oj-faq-tag--' . $tones[ $m[1] ] . '">' . esc_html( $m[1] ) . '</span>',
+		fn( $m ) => '<p class="oj-typed"><span class="oj-faq-tag oj-faq-tag--' . $tones[ $m[1] ][0] . '">' . esc_html( $tones[ $m[1] ][1] ) . '</span>',
 		$html
 	);
 }
