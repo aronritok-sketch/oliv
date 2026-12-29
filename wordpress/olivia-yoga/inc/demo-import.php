@@ -1721,7 +1721,8 @@ function oy_migrate_irasok_1229() {
  * The mobility cover: of the eight she was shown, thread-the-needle, a move from the article („legyen a c”, 29 December), in
  * place of the sunset lunge that went up first, and its one-line summary as a formula („ez legyen szebben kiemelve”); the
  * pregnancy article's lead with „Egy pre- és postnatális tréner tanácsai.” on its own line, set off („új sorban”); the
- * abhyasa graphic drawn wide, across the column after the lead („ez is itt nézzen ki jobban asztalin”); rev
+ * abhyasa graphic drawn wide, across the column after the lead („ez is itt nézzen ki jobban asztalin”), and a group-class
+ * photo on top of it („valami olyat, ami csoportos órán készült”, from her group-classes folder: „az E legyen”); rev
  * „c” runs it again for these (what is already done is found done and left as it is).
  */
 const OY_1229B_EDITS = array(
@@ -1742,7 +1743,8 @@ const OY_1229B_EDITS = array(
 		),
 	),
 	'abhyasa-es-vairagya'          => array( // the graphic across the column after the lead („ez is itt nézzen ki jobban asztalin”: beside the text it left a gap); the one beside the text out where it went up
-		'swap' => array(
+		'photo' => array( array( 'olivia-mandala-lunge' ), 'csoportos-jogaora-galamb-poz-abhyasa-kitarto-gyakorlas' ), // a group class on top („valami olyat, ami csoportos órán készült” – „az E legyen”)
+		'swap'  => array(
 			"<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n[oy_figure photo=\"abhyasa-vairagya-a-joga-ket-alappillere\" class=\"oj-float\"]\n" => "<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n",
 			"</p>\n<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n" => "</p>\n[oy_figure photo=\"abhyasa-es-vairagya-a-joga-ket-alappillere\" class=\"oj-figure--wide\"]\n<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n",
 		),

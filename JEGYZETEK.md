@@ -3336,6 +3336,9 @@
 
 - **2026-12-29 – oliviajoga.online 3.12.119 (bővítmény marad 1.34.44): Írások friss cikkekkel elöl, a 8 ág lenyitható; mobility
   fejléc cérnafűzés; kiemelések.**
+  - Tesztek: Chromium 136/136, WebKit 159/159 (a teljes futásban kétszer a belépésnél időtúllépett, a kód nem érinti;
+    külön futtatva zöld), failover 12/12, toggle 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 +
+    22/22, PHP 2819/0.
   - Kérések a chatből: „mutass kép alternatívákat ide” (a mobility fejléc; 8 változat a valódi oldalon, gépen és telefonon)
     → „legyen a c”; „ezekre figyelj hogy ne legyen ilyen szar minőségű” (a kismama fejléc); „a jóga 8 ága írásai legyenek
     lenyithatóak, ne azzal indítsunk hanem látszanak mindig a friss cikkek”; „ez legyen szebben kiemelve” (Röviden:
@@ -3347,8 +3350,17 @@
     `.lead__tag`-ként teszi ki, ha a bevezetőben sortörés van).
   - Írások (csak az online kiadásban): „Friss írások” elöl (a 8 ág nélkül, legújabb elöl), alattuk „A jóga 8 ága · 8 írás”
     lenyitható dobozban (`<details>`, zárva; a `#a-joga-8-aga` link kinyitja). A többi kiadás változatlan.
-  - Élő cikkek: az `oy_migrate_article_photos_1229b` rev „c”-vel még egyszer lefut (borító A → C, a képlet, a kismama
-    bevezető; a már kész változásokat késznek találja).
+  - Abhyasa cikk: „az abhyasa cikkhez is szeretnék uj képet … valami olyat, ami csoportos órán készült” → „más
+    képverziók? nem a csoportképek hanem a group classes mappából” → „az E legyen”: kiemelt kép a Drive Classes ›
+    Csoportos mappájából (instasize_240425124527: két résztvevő galamb póz változatban,
+    `csoportos-jogaora-galamb-poz-abhyasa-kitarto-gyakorlas`, 1200×1200). A grafika fekvő változatban (3:2,
+    `abhyasa-es-vairagya-a-joga-ket-alappillere`, `marketing/abhyasa-vairagya/kep-szeles.html`) a bevezető után, a
+    teljes szövegszélességben („ez is itt nézzen ki jobban asztalin”: a szöveg mellett üres hely maradt alatta).
+  - Képválasztásnál a „még nem használt” ellenőrzés: a dHash a szűrős/vágott régi képeket nem mindig találja meg
+    (IMG_2211, IMG_1830, IMG_4407, IMG_4910, IMG_3266, IMG_0524 már fent volt, past-event-*); SIFT-egyezés
+    (OpenCV, /usr/local/bin/python3.13) és szemrevételezés kell.
+  - Élő cikkek: az `oy_migrate_article_photos_1229b` rev „c”-vel még egyszer lefut (mobility borító A → C, a képlet,
+    a kismama bevezető, az abhyasa borító és fekvő grafika; a már kész változásokat késznek találja).
   - Képminőség-ellenőrzés élesben (414 kép, az összes cikk és az Írások, gép és telefon, 2x): egyetlen felnagyított kép
     van, a kismama labdás fotója (`prenatal-ball-training`, 500×750): a fejlécben 0,78 px/CSS-px, a kártyákon 1,26. A
     többi 1200 px-es, éles. Az eredetije valószínűleg a Drive „Prenatal training/IMG_9679.jpg” (14,5 MB): a Drive-kapcsolat

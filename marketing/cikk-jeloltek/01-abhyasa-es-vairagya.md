@@ -5,6 +5,9 @@
 - **Fent 2026-12-29 (3.12.118):** kiemelt kép a mandalás kitörés, a fókusz lejjebb (50% 88%), hogy Olívia látsszon
   („itt el van csúszva a kép, javítsd”); a sötétzöld grafika az abhyasa részben, a szöveg mellett
   (`abhyasa-vairagya-a-joga-ket-alappillere`).
+- **3.12.119:** kiemelt kép csoportos óráról, a Drive Classes › Csoportos mappájából („az E legyen”):
+  `csoportos-jogaora-galamb-poz-abhyasa-kitarto-gyakorlas`. A grafika fekvő változatban a bevezető után, a teljes
+  szövegszélességben (`abhyasa-es-vairagya-a-joga-ket-alappillere`).
 - **Javasolt kategória:** Élet és elme (vagy Gyakorlás).
 - **Elírások feltöltéskor:**
   - „VARIAGYA” → „VAIRAGYA”;

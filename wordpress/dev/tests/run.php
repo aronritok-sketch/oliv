@@ -8825,7 +8825,7 @@ test( 'The December articles get new photos of hers, named for search, and none 
 	$raw  = (string) file_get_contents( oy_content_file( 'hu-online' ) );
 	$imgs = oy_images();
 	$dir  = get_template_directory() . '/assets/img/';
-	$new  = array( 'kovacs-olivia-cernafuzes-vallcsavaras-mobility-edzes', 'kovacs-olivia-magas-kitores-otthon-mobilizacio', 'kovacs-olivia-tengerparton-naplementekor-karacsony', 'karacsonyi-fenyekkel-diszitett-banyanfa', 'abhyasa-es-vairagya-a-joga-ket-alappillere' );
+	$new  = array( 'kovacs-olivia-cernafuzes-vallcsavaras-mobility-edzes', 'kovacs-olivia-magas-kitores-otthon-mobilizacio', 'kovacs-olivia-tengerparton-naplementekor-karacsony', 'karacsonyi-fenyekkel-diszitett-banyanfa', 'abhyasa-es-vairagya-a-joga-ket-alappillere', 'csoportos-jogaora-galamb-poz-abhyasa-kitarto-gyakorlas' );
 	foreach ( $new as $key ) {
 		$m = $imgs[ $key ] ?? array();
 		ok( ! empty( $m ), 'the theme has the photo: ' . $key );
@@ -8851,6 +8851,7 @@ test( 'The December articles get new photos of hers, named for search, and none 
 	ok( str_contains( $data['posts']['abhyasa-es-vairagya']['content'], "Segítségükkel elérhető a mély meditációs állapot.</p>\n[oy_figure photo=\"abhyasa-es-vairagya-a-joga-ket-alappillere\" class=\"oj-figure--wide\"]\n<h2>Abhyasa:" ), 'abhyasa: the graphic in the article, across the column after the lead (beside the text it left a gap on a computer: „ez is itt nézzen ki jobban asztalin”)' );
 	eq( 2 / 3, $imgs['abhyasa-es-vairagya-a-joga-ket-alappillere']['h'] / $imgs['abhyasa-es-vairagya-a-joga-ket-alappillere']['w'], '… drawn 3:2 like the wide frame, so none of its words is cut off' );
 	ok( ! isset( $imgs['abhyasa-vairagya-a-joga-ket-alappillere'] ) && ! file_exists( $dir . 'abhyasa-vairagya-a-joga-ket-alappillere-1200.jpg' ), '… the tall one is not left in the theme' );
+	eq( 'csoportos-jogaora-galamb-poz-abhyasa-kitarto-gyakorlas', $data['posts']['abhyasa-es-vairagya']['photo'], 'abhyasa: on top a photo from a group class, from her group-classes folder („az E legyen”)' );
 	ok( ! str_contains( $raw, 'online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores' ), 'pregnancy article: the blurry living-room photo is out („ilyenek ne legyenek már”)' );
 	ok( '50% 88%' === $imgs['olivia-mandala-lunge']['pos'] && '50% 55%' === $imgs['olivia-mandala-lunge']['pos_prev'], 'the mandala photo: the focus lower, on her, not the wall above' );
 	// the browser takes the big file for a photo across the column
@@ -8885,6 +8886,7 @@ test( 'The December articles get new photos of hers, named for search, and none 
 	$man  = self_test_photo( 'kovacs-olivia-kitores-holdsarlo-poz-mandala-1229b.jpg', 600, 900 );
 	update_post_meta( $man, 'oy_key', 'olivia-mandala-lunge' );
 	update_post_meta( $man, 'oy_pos', '50% 55%' );
+	set_post_thumbnail( $posts['abhyasa-es-vairagya'], $man ); // as live: the mandala photo the theme put there
 	$man2 = self_test_photo( 'kovacs-olivia-mandala-sajat-1229b.jpg', 600, 900 );
 	update_post_meta( $man2, 'oy_key', 'olivia-mandala-lunge' );
 	update_post_meta( $man2, 'oy_pos', '30% 20%' );
@@ -8898,6 +8900,8 @@ test( 'The December articles get new photos of hers, named for search, and none 
 	ok( str_contains( $c( 'mi-az-a-mobility-edzes' ), '<div class="oj-formula"><p><span class="oj-formula__label">Röviden:</span> <b class="oj-formula__sum">mobilitás</b>' ) && ! str_contains( $c( 'mi-az-a-mobility-edzes' ), '<p>Röviden: mobilitás' ), '… its summary as a formula („ez legyen szebben kiemelve”)' );
 	ok( str_contains( (string) get_post_field( 'post_excerpt', $posts['kismama-joga-es-kismamatorna'] ), "várandósan?\nEgy pre- és postnatális tréner tanácsai." ) && 'Saját bevezető.' === get_post_field( 'post_excerpt', $posts['abhyasa-es-vairagya'] ), 'pregnancy article: the trainer\'s line on its own in the lead; another lead stays' );
 	eq( $hers, (int) get_post_thumbnail_id( $posts['karacsony-palmafak-kozott'] ), 'a cover she chose herself stays' );
+	$abh = (int) get_post_thumbnail_id( $posts['abhyasa-es-vairagya'] );
+	ok( 'csoportos-jogaora-galamb-poz-abhyasa-kitarto-gyakorlas' === get_post_meta( $abh, 'oy_key', true ) && str_contains( (string) get_post_meta( $abh, '_wp_attachment_image_alt', true ), 'Csoportos jógaóra' ), 'abhyasa: the group-class photo on top, with its search name and alt text in place of the mandala photo the theme put there' );
 	ok( 1 === substr_count( $c( 'karacsony-palmafak-kozott' ), 'karacsonyi-fenyekkel-diszitett-banyanfa' ) && 1 === substr_count( $c( 'abhyasa-es-vairagya' ), '[oy_figure photo="abhyasa-es-vairagya-a-joga-ket-alappillere" class="oj-figure--wide"]' ) && ! str_contains( $c( 'abhyasa-es-vairagya' ), 'oj-float' ), 'the banyan tree goes in; the abhyasa graphic across the column, the one beside the text out' );
 	ok( ! str_contains( $c( 'kismama-joga-es-kismamatorna' ), 'online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores' ) && str_contains( $c( 'kismama-joga-es-kismamatorna' ), '<p>Vége.</p>' ), 'the blurry one out of the pregnancy article, the text stays' );
 	ok( '50% 88%' === get_post_meta( $man, 'oy_pos', true ) && '30% 20%' === get_post_meta( $man2, 'oy_pos', true ), 'the mandala photo\'s focus lower; one she set herself stays' );
@@ -8915,7 +8919,7 @@ test( 'The December articles get new photos of hers, named for search, and none 
 	foreach ( $posts as $id ) {
 		wp_delete_post( $id, true );
 	}
-	foreach ( array( $was, $hers, $man, $man2, $cover ) as $id ) {
+	foreach ( array( $was, $hers, $man, $man2, $cover, $abh ) as $id ) {
 		wp_delete_attachment( $id, true );
 	}
 	foreach ( $park as $id => $name ) {
