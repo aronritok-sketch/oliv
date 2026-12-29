@@ -14,15 +14,15 @@ global $wp_query;
 <?php $lists = oy_journal_lists( $wp_query->posts, $limbs ); // the list, taken before anything else renders ?>
 <?php $limbs_title = $limbs ? get_term_by( 'slug', OY_LIMBS_CATEGORY, 'category' )->name : ''; ?>
 <div class="container"><div class="layout">
-	<?php if ( oy_online_only() ) : // the newest articles first, the eight limbs fold under their title below them (29 December) ?>
-	<h2 class="oj-all-title"><?php esc_html_e( 'Latest articles', 'olivia-yoga' ); ?></h2>
-	<?php get_template_part( 'template-parts/cards', null, array( 'posts' => $lists['fresh'] ) ); ?>
+	<?php if ( oy_online_only() ) : // the eight limbs as one closed fold on top, then the newest articles (29 December: „így kerülhet felülre”) ?>
 		<?php if ( $limbs ) : ?>
 	<details class="oj-limbs oj-limbs--fold" id="<?php echo esc_attr( OY_LIMBS_CATEGORY ); ?>">
 		<summary class="oj-limbs__head"><h2><?php echo esc_html( $limbs_title ); ?></h2><span class="oj-limbs__count"><?php echo esc_html( sprintf( __( '%d articles', 'olivia-yoga' ), count( $limbs ) ) ); ?></span><span class="oj-fold__icon" aria-hidden="true"></span></summary>
 		<?php get_template_part( 'template-parts/cards', null, array( 'posts' => $limbs ) ); ?>
 	</details>
 		<?php endif; ?>
+	<h2 class="oj-all-title"><?php esc_html_e( 'Latest articles', 'olivia-yoga' ); ?></h2>
+	<?php get_template_part( 'template-parts/cards', null, array( 'posts' => $lists['fresh'] ) ); ?>
 	<?php else : ?>
 		<?php if ( $limbs ) : ?>
 	<section class="oj-limbs" id="<?php echo esc_attr( OY_LIMBS_CATEGORY ); ?>" aria-labelledby="limbs-title">

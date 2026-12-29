@@ -1724,7 +1724,7 @@ function oy_migrate_irasok_1229() {
  * abhyasa graphic drawn wide, across the column after the lead („ez is itt nézzen ki jobban asztalin”), and a group-class
  * photo on top of it („valami olyat, ami csoportos órán készült”, from her group-classes folder: „az E legyen”); the
  * banyan tree across the column too („ez is most szarul néz ki”), the pregnancy article's ball photo sharp (the copy on
- * the page was 500 px: „ezekre figyelj hogy ne legyen ilyen szar minőségű”). Each later rev („c”, „d”) runs it again
+ * the page was 500 px: „ezekre figyelj hogy ne legyen ilyen szar minőségű”) and its focus higher. Each later rev runs it again
  * for what was added (what is already done is found done and left as it is).
  */
 const OY_1229B_EDITS = array(
@@ -1735,6 +1735,7 @@ const OY_1229B_EDITS = array(
 			"[oy_figure photo=\"olivia-garland-deck\" class=\"oj-figure--wide\"]\n" => '',
 			"[oy_figure photo=\"olivia-childs-pose\" class=\"oj-figure--wide\"]\n"  => '',
 			'[oy_figure photo="deck-down-dog" class="oj-figure--wide"]'           => '[oy_figure photo="kovacs-olivia-magas-kitores-otthon-mobilizacio" class="oj-figure--wide"]',
+			'<p>Egy példa: ha ülve, kézzel a mellkasodhoz húzod a térded, az a hajlékonyságod. Ha állva, kéz nélkül ugyanolyan magasra emeled és ott is tartod, az a mobilitásod. A kettő között sokszor meglepően nagy a különbség, és a mobility edzés pont ezt a rést szűkíti.</p>' => '<div class="oj-example"><p class="oj-example__label">Egy példa</p><div class="oj-example__pair"><p><b>Hajlékonyság</b>Ülve, kézzel a mellkasodhoz húzod a térded.</p><p><b>Mobilitás</b>Állva, kéz nélkül ugyanolyan magasra emeled, és ott is tartod.</p></div><p>A kettő között sokszor meglepően nagy a különbség, és a mobility edzés pont ezt a rést szűkíti.</p></div>', // the example as two cards (29 December: „a példa is legyen kicsit másképp kiemelve”)
 			'<p>Röviden: mobilitás = hajlékonyság + erő + kontroll.</p>' => '<div class="oj-formula"><p><span class="oj-formula__label">Röviden:</span> <b class="oj-formula__sum">mobilitás</b> <span class="oj-formula__op">=</span> <span class="oj-formula__term">hajlékonyság</span> <span class="oj-formula__op">+</span> <span class="oj-formula__term">erő</span> <span class="oj-formula__op">+</span> <span class="oj-formula__term">kontroll</span></p></div>',
 		),
 	),
@@ -1762,7 +1763,7 @@ const OY_1229B_EDITS = array(
 );
 
 function oy_migrate_article_photos_1229b() {
-	$rev = '2026-12-29d';
+	$rev = '2026-12-29f';
 	if ( 'hu-online' !== oy_edition() || get_option( 'oy_article_photos_1229b_rev' ) === $rev ) {
 		return array();
 	}
@@ -1802,12 +1803,16 @@ function oy_migrate_article_photos_1229b() {
 			}
 		}
 	}
-	$img = oy_images()['olivia-mandala-lunge'] ?? array();
-	$att = get_posts( array( 'post_type' => 'attachment', 'meta_key' => 'oy_key', 'meta_value' => 'olivia-mandala-lunge', 'numberposts' => -1, 'fields' => 'ids' ) );
-	foreach ( $att as $id ) {
-		if ( ! empty( $img['pos_prev'] ) && get_post_meta( $id, 'oy_pos', true ) === $img['pos_prev'] ) {
-			update_post_meta( $id, 'oy_pos', $img['pos'] );
-			$log[] = 'mandala photo: focus ' . $img['pos'];
+	// the focus of a photo, where it is still the theme's earlier one: the mandala photo lower (her, not the wall), the ball
+	// photo higher (on a phone the wave covered her head: „Ezt javitsd”)
+	foreach ( array( 'olivia-mandala-lunge', 'kismamatorna-fitneszlabdaval-kovacs-olivia-kismama-trener' ) as $key ) {
+		$img = oy_images()[ $key ] ?? array();
+		$att = get_posts( array( 'post_type' => 'attachment', 'meta_key' => 'oy_key', 'meta_value' => $key, 'numberposts' => -1, 'fields' => 'ids' ) );
+		foreach ( $att as $id ) {
+			if ( ! empty( $img['pos_prev'] ) && get_post_meta( $id, 'oy_pos', true ) === $img['pos_prev'] ) {
+				update_post_meta( $id, 'oy_pos', $img['pos'] );
+				$log[] = $key . ': focus ' . $img['pos'];
+			}
 		}
 	}
 	return $log;

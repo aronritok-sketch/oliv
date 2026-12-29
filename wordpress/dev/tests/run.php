@@ -4647,6 +4647,7 @@ test( 'Olívia\'s doc of 14 November, past midnight: the price cards look the sa
 	$tail = substr( $oc2, (int) strpos( $oc2, '„ezek a hullámok az egész rólamban bénák, módosíts”' ) );
 	$tail = (string) preg_replace( '/[^}]*oj-flow--wave[^}]*\}/', '', $tail ); // the flow class's wave (asked for later) is a line on purpose
 	$tail = (string) preg_replace( '/\.oj-ways p:nth-child\(4\)::before \{[^}]*\}/', '', $tail ); // 19 Dec: the fourth About icon redrawn in white for its Evergreen circle – the same icon, not a wave
+	$tail = (string) preg_replace( '/\.entry \.oj-note(?::nth-of-type\([^)]*\))? \{[^}]*--ico: url\([^}]*\}/', '', $tail ); // 29 Dec: the „Tudtad?” stickers – drawn icons (a bulb, a face, sparkles, a bubble), not waves
 	ok( str_contains( $tail, '.entry .oj-chapter::after { content: none; }' ) && str_contains( $tail, '-webkit-mask: none; mask: none; }' ) && ! preg_match( '/stroke=|M2 9C7 3/', $tail ), 'About: round marks instead of the small waves – before the chapters, around the statement, in the lists („ezek a hullámok az egész rólamban bénák”)' );
 	$old = get_page_by_path( 'teachers' );
 	$tp  = $old ? (int) $old->ID : wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Teachers', 'post_name' => 'teachers' ) );
@@ -8702,7 +8703,7 @@ test( 'The four new articles go up together, „Írások” everywhere instead o
 		ok( isset( oy_images()[ $p['photo'] ] ), '… its photo is one the theme has (the media library\'s copy is used where it is there): ' . $p['photo'] );
 		ok( mb_strlen( $p['seo_title'] ) <= 60 && mb_strlen( $p['seo_desc'] ) <= 158 && mb_strlen( $p['seo_desc'] ) > 90, '… a search title and description that fit: ' . $slug );
 		ok( ! preg_match( '/\[Kép|\*\*|^#|\n#|●|VARIAGYA|Valószínlű|kiegésztő|vártunk\.\. |  pont|kb 50/u', $p['content'] ), '… no markdown, placeholders or the typos the notes listed: ' . $slug );
-		ok( substr_count( $p['content'], '<div' ) === substr_count( $p['content'], '</div>' ) && substr_count( $p['content'], '<ul>' ) === substr_count( $p['content'], '</ul>' ) && substr_count( $p['content'], '<ol>' ) === substr_count( $p['content'], '</ol>' ) && substr_count( $p['content'], '<p>' ) === substr_count( $p['content'], '</p>' ), '… whole markup: ' . $slug );
+		ok( substr_count( $p['content'], '<div' ) === substr_count( $p['content'], '</div>' ) && substr_count( $p['content'], '<ul>' ) === substr_count( $p['content'], '</ul>' ) && substr_count( $p['content'], '<ol>' ) === substr_count( $p['content'], '</ol>' ) && preg_match_all( '/<p[\s>]/', $p['content'] ) === substr_count( $p['content'], '</p>' ), '… whole markup: ' . $slug );
 		preg_match_all( '/\[oy_figure photo="([a-z0-9-]+)" class="(?:oj-figure--wide|oj-float)"\]/', $p['content'], $f );
 		ok( substr_count( $p['content'], '[oy_figure' ) === count( $f[1] ), '… its photos in the wide frame or beside the text (the tall one across the column is too big in an article): ' . $slug );
 		foreach ( $f[1] as $key ) {
@@ -8906,6 +8907,7 @@ test( 'The December articles get new photos of hers, named for search, and none 
 	$cover = (int) get_post_thumbnail_id( $posts['mi-az-a-mobility-edzes'] );
 	ok( 'kovacs-olivia-cernafuzes-vallcsavaras-mobility-edzes' === get_post_meta( $cover, 'oy_key', true ) && str_contains( (string) get_attached_file( $cover ), 'kovacs-olivia-cernafuzes-vallcsavaras-mobility-edzes' ) && str_contains( (string) get_post_meta( $cover, '_wp_attachment_image_alt', true ), 'cérnafűzés' ), '… its cover: thread-the-needle in place of the sunset lunge that went up first („legyen a c”), in the media library with its search name and alt text' );
 	ok( str_contains( $c( 'mi-az-a-mobility-edzes' ), '<div class="oj-formula"><p><span class="oj-formula__label">Röviden:</span> <b class="oj-formula__sum">mobilitás</b>' ) && ! str_contains( $c( 'mi-az-a-mobility-edzes' ), '<p>Röviden: mobilitás' ), '… its summary as a formula („ez legyen szebben kiemelve”)' );
+	ok( str_contains( $c( 'mi-az-a-mobility-edzes' ), '<div class="oj-example"><p class="oj-example__label">Egy példa</p><div class="oj-example__pair"><p><b>Hajlékonyság</b>Ülve, kézzel a mellkasodhoz húzod a térded.</p><p><b>Mobilitás</b>Állva, kéz nélkül ugyanolyan magasra emeled, és ott is tartod.</p></div>' ) && ! str_contains( $c( 'mi-az-a-mobility-edzes' ), '<p>Egy példa: ha ülve' ), '… its example in a box of its own, two cards side by side („a példa is legyen kicsit másképp kiemelve”)' );
 	ok( str_contains( (string) get_post_field( 'post_excerpt', $posts['kismama-joga-es-kismamatorna'] ), "várandósan?\nEgy pre- és postnatális tréner tanácsai." ) && 'Saját bevezető.' === get_post_field( 'post_excerpt', $posts['abhyasa-es-vairagya'] ), 'pregnancy article: the trainer\'s line on its own in the lead; another lead stays' );
 	eq( $hers, (int) get_post_thumbnail_id( $posts['karacsony-palmafak-kozott'] ), 'a cover she chose herself stays' );
 	$abh = (int) get_post_thumbnail_id( $posts['abhyasa-es-vairagya'] );
@@ -8917,6 +8919,12 @@ test( 'The December articles get new photos of hers, named for search, and none 
 	ok( ! str_contains( $c( 'kismama-joga-es-kismamatorna' ), 'online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores' ) && str_contains( $c( 'kismama-joga-es-kismamatorna' ), '<p>Vége.</p>' ), 'the blurry one out of the pregnancy article, the text stays' );
 	ok( '50% 88%' === get_post_meta( $man, 'oy_pos', true ) && '30% 20%' === get_post_meta( $man2, 'oy_pos', true ), 'the mandala photo\'s focus lower; one she set herself stays' );
 	ok( array() !== $log && array() === oy_migrate_article_photos_1229b(), '… once' );
+	$kfoc = self_test_photo( 'kismamatorna-fitneszlabdaval-1229e.jpg', 600, 900 ); // the ball photo as it went up in 3.12.120
+	update_post_meta( $kfoc, 'oy_key', 'kismamatorna-fitneszlabdaval-kovacs-olivia-kismama-trener' );
+	update_post_meta( $kfoc, 'oy_pos', '50% 62%' );
+	delete_option( 'oy_article_photos_1229b_rev' );
+	oy_migrate_article_photos_1229b();
+	ok( '50% 40%' === get_post_meta( $kfoc, 'oy_pos', true ) && '50% 40%' === get_post_meta( $kis, 'oy_pos', true ), 'the ball photo\'s focus higher, so on a phone the wave does not cover her head („Ezt javitsd”)' );
 	wp_update_post( array( 'ID' => $posts['abhyasa-es-vairagya'], 'post_content' => "<p>Bevezető.</p>\n<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n<p>Szöveg.</p>" ) );
 	delete_option( 'oy_article_photos_1229b_rev' );
 	oy_migrate_article_photos_1229b();
@@ -8930,14 +8938,14 @@ test( 'The December articles get new photos of hers, named for search, and none 
 	foreach ( $posts as $id ) {
 		wp_delete_post( $id, true );
 	}
-	foreach ( array( $was, $hers, $man, $man2, $cover, $abh, $ball, $kis ) as $id ) {
+	foreach ( array( $was, $hers, $man, $man2, $cover, $abh, $ball, $kis, $kfoc ) as $id ) {
 		wp_delete_attachment( $id, true );
 	}
 	foreach ( $park as $id => $name ) {
 		wp_update_post( array( 'ID' => $id, 'post_name' => $name ) );
 	}
 	update_option( 'oy_edition', $prev_ed );
-	update_option( 'oy_article_photos_1229b_rev', '2026-12-29d' );
+	update_option( 'oy_article_photos_1229b_rev', '2026-12-29f' );
 	ok( str_contains( (string) file_get_contents( dirname( __DIR__, 2 ) . '/hpv/hpv.php' ), '$log = array_merge( $log, oy_migrate_article_photos_1229b() );' ), 'it runs with the update (hpv.php)' );
 } );
 
@@ -8953,7 +8961,7 @@ test( 'Írások: the newest articles first, the eight limbs in a fold; the mobil
 	eq( array( 1, 2, 3, 4 ), wp_list_pluck( oy_journal_lists( $all, array() )['fresh'], 'ID' ), '… on a later page (no fold) every article' );
 	$home = (string) file_get_contents( get_template_directory() . '/home.php' );
 	$fold = strpos( $home, '<details class="oj-limbs oj-limbs--fold"' );
-	ok( false !== $fold && strpos( $home, "esc_html_e( 'Latest articles'" ) < $fold && ! preg_match( '/<details[^>]*\sopen/', $home ), 'the page: „Friss írások” first, the eight limbs below, closed' );
+	ok( false !== $fold && $fold < strpos( $home, "esc_html_e( 'Latest articles'" ) && ! preg_match( '/<details[^>]*\sopen/', $home ), 'the page: the eight limbs on top as one closed fold, then „Friss írások” („így kerülhet felülre”)' );
 	ok( str_contains( $home, 'id="<?php echo esc_attr( OY_LIMBS_CATEGORY ); ?>"' ) && str_contains( (string) file_get_contents( get_template_directory() . '/assets/site.js' ), "if (el && el.tagName === 'DETAILS') el.open = true;" ), '… a link to the eight limbs (under each limb article) opens the fold' );
 	ok( str_contains( $home, "<section class=\"oj-limbs\"" ) && str_contains( $home, "esc_html_e( 'All articles'" ), '… the other sites as before (the eight limbs on top, then every article)' );
 	update_option( 'oy_edition', 'fort-myers' );
@@ -8963,12 +8971,30 @@ test( 'Írások: the newest articles first, the eight limbs in a fold; the mobil
 	ok( str_contains( $po, "msgid \"Latest articles\"\nmsgstr \"Friss írások\"" ) && str_contains( $po, "msgid \"%d articles\"\nmsgstr \"%d írás\"" ), '… in Hungarian: „Friss írások”, „8 írás”' );
 	$css = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
 	ok( str_contains( $css, '.oj-limbs--fold > summary { display: flex;' ) && str_contains( $css, '.oj-limbs--fold[open] .oj-fold__icon { transform: rotate(45deg);' ), '… the fold\'s styles: its title as the button, the round plus' );
+	ok( str_contains( $css, '.oj-limbs--fold { margin: 0 0 -1rem;' ) && str_contains( $css, '.layout > .oj-all-title { margin-bottom: -2rem; }' ), '… no big gaps: 40px from the fold to the title, 24px to the cards (the page\'s grid gap is 56px)' );
+	// the example in a box of its own
+	$mob = (string) ( json_decode( (string) file_get_contents( oy_content_file( 'hu-online' ) ), true )['posts']['mi-az-a-mobility-edzes']['content'] ?? '' );
+	ok( str_contains( $mob, '<p class="oj-example__label">Egy példa</p>' ) && ! str_contains( $mob, '<p>Egy példa:' ), 'mobility: the example in a box, two cards side by side („a példa is legyen kicsit másképp kiemelve”)' );
+	eq( 'Egy példa Hajlékonyság Ülve, kézzel a mellkasodhoz húzod a térded. Mobilitás Állva, kéz nélkül ugyanolyan magasra emeled, és ott is tartod. A kettő között sokszor meglepően nagy a különbség, és a mobility edzés pont ezt a rést szűkíti.', trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( str_replace( array( '</p>', '</b>' ), array( '</p> ', '</b> ' ), (string) strstr( (string) strstr( $mob, '<div class="oj-example">' ), '<div class="oj-formula">', true ) ) ) ) ), '… the same words, her sentence in two halves' );
+	ok( str_contains( $css, '.entry .oj-example__pair { display: grid; grid-template-columns: 1fr 1fr;' ) && str_contains( $css, '@media (max-width: 599px) { .entry .oj-example__pair { grid-template-columns: 1fr;' ), '… side by side on a computer, under each other on a phone' );
+	// „Tudtad?” notes with a playful sticker out of the corner
+	ok( str_contains( $css, '.entry .oj-note::before, .entry .oj-note::after { content: ""; position: absolute; left: auto; top: -26px; right: 20px;' ) && 4 === preg_match_all( '/--ico: url\("data:image\/svg\+xml,/', $css ) && str_contains( $css, '.entry .oj-note:nth-of-type(4n) {' ), '„Tudtad?”: a playful sticker hangs out of the top corner, four different ones in turn („bohókás ikonokkal … lógjon ki a keretből”)' );
+	ok( str_contains( $css, 'padding: 2.15rem 1.75rem 1.6rem;' ) && str_contains( $css, '.entry .oj-note { margin-top: 2.4rem; padding: 1.95rem 1.2rem 1.3rem; }' ), '… the text below it, never under it; the old dot\'s indent gone, so the text is wider on a phone' );
+	ok( str_contains( $css, '-webkit-mask: var(--ico) center / 34px no-repeat; mask: var(--ico) center / 34px no-repeat;' ) && str_contains( $css, '@media (prefers-reduced-motion: reduce) { .entry .oj-note::before, .entry .oj-note::after { transition: none; } }' ), '… the icon in the look\'s colours (a mask), no motion for those who turn it off' );
+	$wp = (string) file_get_contents( get_template_directory() . '/assets/wp.css' );
+	ok( str_contains( $wp, '.entry ol:not([class]) li::before { content: "0" counter(o); position: absolute; left: 0; top: 0; font-family: var(--f-display); color: var(--orchid); font-size: 1.6rem; line-height: 1.75rem; }' ), 'a numbered list: the number on the first line of its text („Nincsenek a szamok egy sorban a szoveggel”)' );
+	ok( str_contains( $wp, '.single-post .entry a:not([class]) { color: var(--orchid-dark); font-weight: 600; text-decoration: underline;' ) && str_contains( $wp, '.single-post .entry a:not([class]):hover { color: var(--orchid);' ), 'a link in an article in its own colour, underlined („legyenek más színűek, hogy egyértelmű legyen, hogy kattintható”); buttons (with a class) as they are' );
+	foreach ( array( 'online-sand', 'online-earth' ) as $look ) {
+		ok( str_contains( (string) file_get_contents( get_template_directory() . "/assets/looks/$look.css" ), '.entry .oj-example__pair' ), "… in the $look look too" );
+	}
+	ok( str_contains( (string) file_get_contents( get_template_directory() . '/assets/online.min.css' ), '.oj-example__pair' ) && str_contains( (string) file_get_contents( get_template_directory() . '/assets/wp.min.css' ), '.single-post .entry a:not([class])' ), '… and in the minified files the site loads' );
 	// the mobility summary as a formula
 	$data = json_decode( (string) file_get_contents( oy_content_file( 'hu-online' ) ), true );
 	$mob  = $data['posts']['mi-az-a-mobility-edzes']['content'];
 	ok( str_contains( $mob, '<div class="oj-formula"><p><span class="oj-formula__label">Röviden:</span> <b class="oj-formula__sum">mobilitás</b> <span class="oj-formula__op">=</span> <span class="oj-formula__term">hajlékonyság</span> <span class="oj-formula__op">+</span> <span class="oj-formula__term">erő</span> <span class="oj-formula__op">+</span> <span class="oj-formula__term">kontroll</span></p></div>' ) && ! str_contains( $mob, '<p>Röviden:' ), 'mobility: „Röviden: mobilitás = hajlékonyság + erő + kontroll” set off, each part a chip („ez legyen szebben kiemelve”)' );
 	eq( 'Röviden: mobilitás = hajlékonyság + erő + kontroll', trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( '<div class="oj-formula"><p><span class="oj-formula__label">Röviden:</span> <b class="oj-formula__sum">mobilitás</b> <span class="oj-formula__op">=</span> <span class="oj-formula__term">hajlékonyság</span> <span class="oj-formula__op">+</span> <span class="oj-formula__term">erő</span> <span class="oj-formula__op">+</span> <span class="oj-formula__term">kontroll</span></p></div>' ) ) ), '… as text (search, a screen reader) the same sentence' );
 	ok( str_contains( $css, '.entry .oj-formula p { display: flex;' ) && str_contains( $css, '.oj-formula__term { padding:' ), '… its styles' );
+	ok( str_contains( $css, '.entry .oj-formula p > .oj-formula__sum + .oj-formula__op { order: 2; }' ) && str_contains( $css, '.entry .oj-formula p::after { content: ""; order: 3; flex-basis: 100%; height: 0;' ), '… on a phone MOBILITÁS = on its line, the three parts together on the next („Ezek telon legyenek uj sorban es a 3 egy sorban”)' );
 	// the pregnancy article's lead: the trainer's line on its own
 	$lead = $data['posts']['kismama-joga-es-kismamatorna']['excerpt'];
 	ok( str_ends_with( $lead, "várandósan?\nEgy pre- és postnatális tréner tanácsai." ), 'pregnancy article: „Egy pre- és postnatális tréner tanácsai.” on a line of its own („új sorban”)' );

@@ -17,7 +17,10 @@
 .entry ul:not([class]) li:not([class])::before { content: ""; position: absolute; left: .1rem; top: .78em; width: 12px; height: 1.5px; background: var(--orchid); border-radius: 2px; }
 .entry ol:not([class]) { counter-reset: o; }
 .entry ol:not([class]) li { counter-increment: o; position: relative; padding-left: 3rem; margin: 1rem 0; }
-.entry ol:not([class]) li::before { content: "0" counter(o); position: absolute; left: 0; top: -.15em; font-family: var(--f-display); color: var(--orchid); font-size: 1.6rem; line-height: 1; }
+.entry ol:not([class]) li::before { content: "0" counter(o); position: absolute; left: 0; top: 0; font-family: var(--f-display); color: var(--orchid); font-size: 1.6rem; line-height: 1.75rem; } /* centred on the first text line (29 December: „nincsenek a számok egy sorban a szöveggel”) */
+/* links in an article stand out as links (29 December: „legyenek más színűek, hogy egyértelmű legyen, hogy kattintható”) */
+.single-post .entry a:not([class]) { color: var(--orchid-dark); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--orchid) 50%, transparent); text-decoration-thickness: 2px; text-underline-offset: .2em; transition: color .2s, text-decoration-color .2s; }
+.single-post .entry a:not([class]):hover { color: var(--orchid); text-decoration-color: currentColor; }
 .entry blockquote { margin: 2.4rem 0; padding: 1.75rem 2rem; background: var(--lilac-soft); border-left: 3px solid var(--orchid); border-radius: 0 var(--radius) var(--radius) 0; font-family: var(--f-display); text-transform: uppercase; font-size: var(--step-2); line-height: 1.12; color: var(--ink); }
 .entry blockquote p { margin: 0; }
 .entry strong { color: var(--ink); }

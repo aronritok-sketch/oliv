@@ -192,6 +192,7 @@ h1, h2, h3, h4, .kicker { text-wrap: balance; }
 .oj-limbs { scroll-margin-top: calc(var(--header-h) + 24px); margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 .oj-limbs .section__head { margin-bottom: 1.5rem; }
 .oj-all-title { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem); margin: 0 0 1.5rem; }
+.layout > .oj-all-title { margin-bottom: -2rem; } /* the grid gap would leave 80px above the cards (29 December) */
 /* price list: the switches sit under the service's name */
 .price-group__head .oys-switches { margin-top: 1.1rem; }
 @media (min-width: 1000px) { .price-group__head .oys-switches { flex-direction: column; align-items: flex-start; } }
@@ -1970,7 +1971,7 @@ body .oys-pair:not(:has(input:checked)) { background: var(--tangerine); }
 
 /* Írások (chat, 29 December: „a jóga 8 ága írásai legyenek lenyithatóak, ne azzal indítsunk hanem látszanak mindig a friss
    cikkek”): the newest articles first, the eight limbs under their title in a soft box that opens, with the round plus */
-.oj-limbs--fold { margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0 clamp(1rem, 3vw, 1.8rem); border-radius: 24px; background: var(--sage-soft); }
+.oj-limbs--fold { margin: 0 0 -1rem; padding: 0 clamp(1rem, 3vw, 1.8rem); border-radius: 24px; background: var(--sage-soft); }
 .oj-limbs--fold[open] { padding-bottom: clamp(1.2rem, 3vw, 1.8rem); }
 .oj-limbs--fold > summary { display: flex; align-items: center; gap: .9rem; min-height: 44px; padding: clamp(1.1rem, 2.5vw, 1.5rem) 0; list-style: none; cursor: pointer; }
 .oj-limbs--fold > summary::-webkit-details-marker { display: none; }
@@ -1990,6 +1991,45 @@ body .oys-pair:not(:has(input:checked)) { background: var(--tangerine); }
 .oj-formula__sum { margin-right: .1rem; font-family: var(--f-display); font-weight: 400; text-transform: uppercase; font-size: clamp(1.45rem, 1.15rem + 1vw, 1.95rem); line-height: 1; color: var(--ink); }
 .oj-formula__op { font-weight: 800; font-size: clamp(1.45rem, 1.2rem + .9vw, 1.9rem); line-height: 1; color: var(--orchid); }
 .oj-formula__term { padding: .45rem .95rem; border-radius: 999px; background: var(--card); font-weight: 700; font-size: 1.02rem; line-height: 1.2; color: var(--ink); box-shadow: 0 6px 16px -12px rgba(58, 68, 48, .5); }
+/* on a phone (29 December: „Ezek telon legyenek uj sorban es a 3 egy sorban”): MOBILITÁS = on its line, the three parts
+   together on the next; the empty ::after is the line break (flex order puts it between them) */
+@media (max-width: 599px) {
+	.entry .oj-formula p { gap: .45rem .3rem; }
+	.entry .oj-formula p > * { order: 4; }
+	.entry .oj-formula p > .oj-formula__label { order: 0; }
+	.entry .oj-formula p > .oj-formula__sum { order: 1; }
+	.entry .oj-formula p > .oj-formula__sum + .oj-formula__op { order: 2; }
+	.entry .oj-formula p::after { content: ""; order: 3; flex-basis: 100%; height: 0; margin-bottom: -.45rem; }
+	.oj-formula__term { padding: .38rem .62rem; font-size: .92rem; }
+	.oj-formula__op { font-size: 1.3rem; }
+}
 
 /* an article's lead with a last line of its own (29 December: „legyen szebben kiemelve új sorban”) */
 .page-head .lead__tag { display: table; margin-top: .85rem; padding: .4rem .95rem .42rem; border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 700; font-size: .92em; line-height: 1.35; box-shadow: 0 6px 16px -12px rgba(58, 68, 48, .5); }
+
+/* „Tudtad?” notes: a playful sticker hangs out of the top corner, a different one note by note (29 December: „bohókás ikonokkal … lógjon ki a keretből”) */
+.entry .oj-note { --st: var(--orchid); --ic: #fff; --rot: -9deg; --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 6.5a7.5 7.5 0 0 0-4.6 13.4c.8.6 1.3 1.6 1.3 2.6v.5h6.6v-.5c0-1 .5-2 1.3-2.6A7.5 7.5 0 0 0 16 6.5z'/%3E%3Cpath d='M13 26.5h6M14.2 29.5h3.6M16 1.5v1.6M5.6 5.6l1.2 1.2M26.4 5.6l-1.2 1.2M2 14h1.7M28.3 14H30'/%3E%3Ccircle cx='13.5' cy='13' r='.7' fill='black'/%3E%3Ccircle cx='18.5' cy='13' r='.7' fill='black'/%3E%3Cpath d='M13.4 16.1c1.5 1.5 3.7 1.5 5.2 0'/%3E%3C/svg%3E"); margin-top: 2.7rem; padding: 2.15rem 1.75rem 1.6rem; }
+.entry .oj-note--sun { --st: var(--forest); --ic: var(--sun); }
+.entry .oj-note:nth-of-type(4n+2) { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='16' cy='16' r='12.5'/%3E%3Cpath d='M9.8 10.6c1-1 2.6-1.3 3.9-.7M22.2 10.6c-1-1-2.6-1.3-3.9-.7'/%3E%3Ccircle cx='12.2' cy='14.6' r='1.1' fill='black'/%3E%3Ccircle cx='19.8' cy='14.6' r='1.1' fill='black'/%3E%3Ccircle cx='16' cy='21.4' r='2.5'/%3E%3C/svg%3E"); --rot: 8deg; }
+.entry .oj-note:nth-of-type(4n+3) { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 4l2.2 6.3 6.3 2.2-6.3 2.2L13 21l-2.2-6.3-6.3-2.2 6.3-2.2z'/%3E%3Cpath d='M24 17.5l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1zM25 3.5v4M23 5.5h4'/%3E%3C/svg%3E"); --rot: -6deg; }
+.entry .oj-note:nth-of-type(4n) { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4.5h20a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H14l-6 5v-5H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z'/%3E%3Cpath d='M16 8.5v6.2M16 18v.1'/%3E%3C/svg%3E"); --rot: 10deg; }
+.entry .oj-note::before, .entry .oj-note::after { content: ""; position: absolute; left: auto; top: -26px; right: 20px; width: 58px; height: 58px; transform: rotate(var(--rot)); transition: transform .45s var(--ease); pointer-events: none; }
+.entry .oj-note::before { border-radius: 50%; background: var(--st); box-shadow: 0 0 0 4px var(--paper), 0 12px 22px -12px rgba(0, 0, 0, .5); }
+.entry .oj-note::after { background: var(--ic); -webkit-mask: var(--ico) center / 34px no-repeat; mask: var(--ico) center / 34px no-repeat; }
+.entry .oj-note:hover::before, .entry .oj-note:hover::after { transform: rotate(calc(var(--rot) * -1.4)) scale(1.07); }
+@media (max-width: 599px) {
+	.entry .oj-note { margin-top: 2.4rem; padding: 1.95rem 1.2rem 1.3rem; }
+	.entry .oj-note::before, .entry .oj-note::after { top: -22px; right: 14px; width: 50px; height: 50px; }
+	.entry .oj-note::after { -webkit-mask-size: 29px; mask-size: 29px; }
+}
+@media (prefers-reduced-motion: reduce) { .entry .oj-note::before, .entry .oj-note::after { transition: none; } }
+
+/* an example in its own box, two cards side by side, so it reads differently from the text (29 December: „a példa is legyen kicsit másképp kiemelve”) */
+.entry .oj-example { clear: both; margin: 2rem 0; padding: clamp(1.15rem, 3vw, 1.6rem) clamp(1rem, 3vw, 1.7rem); border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 2px var(--pink); }
+.entry .oj-example > p { margin: 0; }
+.entry .oj-example > .oj-example__label { display: inline-block; margin: 0 0 1rem; padding: .34rem .85rem; border-radius: 999px; background: var(--orchid); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; line-height: 1.2; }
+.entry .oj-example__pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: 0 0 1rem; }
+.entry .oj-example__pair p { margin: 0; padding: .95rem 1.05rem 1.05rem; border-radius: 16px; background: var(--sage-soft); font-size: 1rem; line-height: 1.5; color: var(--ink); }
+.entry .oj-example__pair p + p { background: var(--pink-soft); }
+.entry .oj-example__pair b { display: block; margin-bottom: .3rem; font-family: var(--f-display); font-weight: 400; text-transform: uppercase; font-size: 1.3rem; line-height: 1.1; color: var(--ink); }
+@media (max-width: 599px) { .entry .oj-example__pair { grid-template-columns: 1fr; gap: .6rem; } }
