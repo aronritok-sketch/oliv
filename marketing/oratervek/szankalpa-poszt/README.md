@@ -49,3 +49,4 @@
   alatta dőlt, barackszínű „online / évzáró óra”; a webcím lekerült.
 - A kép (`szankalpa-szandek-B2.png`) Olívia fotójával készül, ezért nincs a repóban; újrarenderelés:
   `v2/post.html?v=B`.
+- **Jóváhagyva:** Olívia: „A B király.” A végleges kép a finomított B (`szankalpa-B-finomitott-v2.png`, a fotó miatt nincs a repóban).
