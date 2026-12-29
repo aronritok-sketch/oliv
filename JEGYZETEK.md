@@ -3330,6 +3330,22 @@
     és a Segítség gomb kikapcsolva marad (`data-look`, `feedback.js` nincs az oldalon, az `oys/v1/feedback` mindenkinek
     elutasít); csak a magyar HathaFlow-n (`hathaflow-hu`) kapcsol be, ha az elkészül.
 
+- **2026-12-29 – oliviajoga.online 3.12.117, olivia-studio 1.34.44: négy új cikk, „Írások” a „Jógáról” helyett.**
+  - Kérések a chatből: „mindkét cikkhez használj képeket a meglévő tárból egyelőre, majd fogok csinálni hozzá. Töltsd fel
+    a 4 cikket és ebből a 2-ből írj meg előre postokat is.”; „egyen akkor írások az elnevezés mindenhol”.
+  - Cikkek (`content-hu-online.json` posts, a következő beállításkor jönnek létre, ha még nincsenek): Abhyasa és
+    vairagya (12-18), Karácsony pálmafák között (12-24), Mi az a mobility edzés? (12-28), Kismama jóga és torna (12-28);
+    a saját dátumukkal (`date`, új: `oy_import_post_date`), Google-címmel és -leírással (`seo_desc` is betöltődik).
+    A „Tudtad?” részek `oj-note` dobozban, a képek a cikkben széles keretben (`oj-figure--wide`).
+  - Képek a meglévő tárból: a téma képei, és a médiatárban lévő két saját fotó (Fitmummy továbbképzés, kitörés a
+    nappaliban) a fájlnevük alapján: `[oy_figure photo="…"]` a médiatárat is nézi (`oy_media_by_name`).
+  - „Írások” (`oy_migrate_irasok_1229`, egyszer, csak a téma korábbi szavai): /jogarol/ → /irasok/ (a régi cím és ami
+    alatta volt 301-gyel vezet át), cím, menüfelirat, a cím alatti mondat, Google-cím és -leírás, az oldalszerkesztőben
+    csak „Jógáról”-ként elmentett szöveg; lábléc, főoldali felirat („Írások” / „Jógáról, mozgásról, nyugalomról”), a
+    strukturált adatok és a Stúdió súgója. A gyűjtőoldal most a saját Google-címét mutatja (a 3.12.116 nyitott pontja).
+  - A karácsonyi cikk végéről kimaradt az „és ezzel az együttérző képpel”, mert a cikkben nem a poszt Grincses képe van.
+  - Posztszövegek a két cikkhez: `marketing/cikk-posztok/mobility-es-kismama.md`.
+
 - **2026-12-28 késő este – oliviajoga.online 3.12.116 (a bővítmény marad 1.34.43): ugyanazok a nevek mindenhol, beszédes
   címek, Google-címek és leírások, picit nagyobb H1-ek.** Élesítve 2026-12-28 21:55 UTC körül (teljes tesztsor zöld,
   PHP 2646/0); élesen ellenőrizve: az új címek 200, a régiek 301, a nevek, a Google-címek és a H1-ek rendben.

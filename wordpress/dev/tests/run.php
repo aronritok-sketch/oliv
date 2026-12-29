@@ -2822,7 +2822,10 @@ test( 'online edition: Hungarian addresses and its own copy', function () {
 	ok( is_array( $data ) && ! str_contains( $text, '—' ), 'online copy: valid, no em dash' );
 	// the seller is Arovia Group LLC in Fort Myers, Florida (Áron, 11.13): its address belongs in the legal pages and the privacy notice
 	// (the descriptions of Olívia's own photos say what is in them: a sand dune in Hungary is sand)
-	$copy = wp_json_encode( array_diff_key( $data, array_flip( array( 'legal', 'privacy', 'uploads' ) ) ), JSON_UNESCAPED_UNICODE );
+	// (and Olívia's own Christmas article of 24 December, „Karácsony pálmafák között”: she tells where she spends it)
+	$own  = $data;
+	unset( $own['posts']['karacsony-palmafak-kozott'] );
+	$copy = wp_json_encode( array_diff_key( $own, array_flip( array( 'legal', 'privacy', 'uploads' ) ) ), JSON_UNESCAPED_UNICODE );
 	ok( ! preg_match( '/Fort Myers|Florid|lanai|tenger|strand|homok|pickleball|tenisz|golf|klubház/iu', $copy ), 'online copy: written for Hungary (no Fort Myers, sea, beach, tennis, golf …)' );
 	ok( str_contains( wp_json_encode( $data['legal'], JSON_UNESCAPED_UNICODE ), 'Arovia Group LLC' ) && str_contains( $data['privacy']['content'], 'Arovia Group LLC' ), 'the seller and controller is Arovia' );
 	// Áron, 2026-11-14: „Nincs áfa. Mehet minden bele.” – the prices are final, the Arovia's EIN in the ÁSZF and Impresszum
@@ -2864,12 +2867,12 @@ test( 'online edition: Hungarian addresses and its own copy', function () {
 		ok( empty( $p['service'] ) || isset( $data['setup']['services'][ $p['service'] ] ), "product $id: its service exists" );
 	}
 	ok( ! preg_match( '/slow flow|slow-flow|zoom/iu', wp_json_encode( array_diff_key( $data, array( '_note' => 1 ) ), JSON_UNESCAPED_UNICODE ) ), 'online copy: no slow flow, no Zoom' );
-	eq( 'Jógáról', $data['menu']['journal'], 'the journal is „Jógáról”' );
+	eq( 'Írások', $data['menu']['journal'], 'the journal is „Írások” (29 December; was „Jógáról”)' );
 	// first day live (2026-11-12): Hungarian post addresses, the old ones redirect; a privacy notice
 	foreach ( array_keys( $data['posts'] ) as $slug ) {
 		ok( ! preg_match( '/^(eight-limbs|hatha-class-elements|the-|what-|which-|yoga-|you-|music-|stop-|world-|do-you|meditation$)/', $slug ), "post address in Hungarian: $slug" );
 	}
-	eq( array_values( OY_ONLINE_POST_SLUGS ), array_keys( $data['posts'] ), 'every old post address has its new one, in order' );
+	eq( array_values( OY_ONLINE_POST_SLUGS ), array_slice( array_keys( $data['posts'] ), 0, count( OY_ONLINE_POST_SLUGS ) ), 'every old post address has its new one, in order (the articles written since have only Hungarian ones)' );
 	ok( ! empty( $data['privacy']['content'] ) && str_contains( $data['privacy']['content'], '{email}' ) && 'adatvedelem' === $data['privacy']['slug'], 'a privacy notice, with the contact address' );
 	ok( ! preg_match( '/\b(Kft|Bt|adószám|cégjegyzék)\b/u', $data['privacy']['content'] ), 'the notice invents no company data' );
 	eq( '2026-12-16', $data['sessions'][0]['valid_from'], 'the Wednesday class starts on 16 December' );
@@ -8680,6 +8683,139 @@ test( 'The same names everywhere, class addresses and search titles with what pe
 	}
 	null === $sv_was ? delete_option( OYS_Services::OPTION ) : update_option( OYS_Services::OPTION, $sv_was );
 	null === $pr_was ? delete_option( OYS_Products::OPTION ) : update_option( OYS_Products::OPTION, $pr_was );
+	update_option( 'oy_edition', $prev_ed );
+} );
+
+test( 'The four new articles go up together, „Írások” everywhere instead of „Jógáról” (chat, 29 December 2026)', function () {
+	require_once get_template_directory() . '/inc/demo-import.php';
+	$data  = json_decode( (string) file_get_contents( oy_content_file( 'hu-online' ) ), true );
+	$cats  = array_unique( array_merge( ...array_values( array_map( fn( $p ) => (array) $p['category'], array_diff_key( $data['posts'], array_flip( array( 'abhyasa-es-vairagya', 'karacsony-palmafak-kozott', 'mi-az-a-mobility-edzes', 'kismama-joga-es-kismamatorna' ) ) ) ) ) ) );
+	$dates = array();
+	foreach ( array( 'abhyasa-es-vairagya', 'karacsony-palmafak-kozott', 'mi-az-a-mobility-edzes', 'kismama-joga-es-kismamatorna' ) as $slug ) {
+		$p = $data['posts'][ $slug ] ?? null;
+		ok( is_array( $p ), 'the article is in the content: ' . $slug );
+		if ( ! $p ) {
+			continue;
+		}
+		ok( '' !== trim( $p['title'] ) && '' !== trim( $p['excerpt'] ) && mb_strlen( $p['content'] ) > 1500, '… with a title, a lead and its text: ' . $slug );
+		ok( in_array( $p['category'][0], $cats, true ), '… in one of the categories there are: ' . $slug . ' → ' . $p['category'][0] );
+		ok( isset( oy_images()[ $p['photo'] ] ), '… its photo is one the theme has (the media library\'s copy is used where it is there): ' . $p['photo'] );
+		ok( mb_strlen( $p['seo_title'] ) <= 60 && mb_strlen( $p['seo_desc'] ) <= 158 && mb_strlen( $p['seo_desc'] ) > 90, '… a search title and description that fit: ' . $slug );
+		ok( ! preg_match( '/\[Kép|\*\*|^#|\n#|●|VARIAGYA|Valószínlű|kiegésztő|vártunk\.\. |  pont|kb 50/u', $p['content'] ), '… no markdown, placeholders or the typos the notes listed: ' . $slug );
+		ok( substr_count( $p['content'], '<div' ) === substr_count( $p['content'], '</div>' ) && substr_count( $p['content'], '<ul>' ) === substr_count( $p['content'], '</ul>' ) && substr_count( $p['content'], '<ol>' ) === substr_count( $p['content'], '</ol>' ) && substr_count( $p['content'], '<p>' ) === substr_count( $p['content'], '</p>' ), '… whole markup: ' . $slug );
+		preg_match_all( '/\[oy_figure photo="([a-z0-9-]+)" class="oj-figure--wide"\]/', $p['content'], $f );
+		ok( substr_count( $p['content'], '[oy_figure' ) === count( $f[1] ), '… its photos in the wide frame (the tall one is too big in an article): ' . $slug );
+		foreach ( $f[1] as $key ) {
+			ok( isset( oy_images()[ $key ] ) || in_array( $key, array( 'fitmummy-pre-es-postnatalis-trenerkepzes-kovacs-olivia', 'online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores' ), true ), '… a photo in the text the site has: ' . $key );
+		}
+		$date = oy_import_post_date( $p );
+		ok( strtotime( $date ) < time(), '… dated in the past, so it is published at once, not scheduled: ' . $date );
+		$dates[ $slug ] = $date;
+	}
+	ok( $dates['abhyasa-es-vairagya'] < $dates['karacsony-palmafak-kozott'] && $dates['karacsony-palmafak-kozott'] < $dates['mi-az-a-mobility-edzes'] && $dates['mi-az-a-mobility-edzes'] < $dates['kismama-joga-es-kismamatorna'], 'in their order: abhyasa (18 December), karácsony (24), mobility, kismama (28)' );
+	eq( '2026-12-18 09:00:00', oy_import_post_date( array( 'date' => '2026-12-18', 'days_ago' => 3 ) ), 'a date of its own wins; a day gets 9 o\'clock' );
+	eq( wp_date( 'Y-m-d 09:00:00', time() - 2 * DAY_IN_SECONDS ), oy_import_post_date( array( 'days_ago' => 2 ) ), '… the others are dated back as before' );
+	$id = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'x', 'post_date' => oy_import_post_date( $data['posts']['kismama-joga-es-kismamatorna'] ) ) );
+	eq( 'publish', get_post_status( $id ), '… WordPress publishes it (a date in the future would schedule it)' );
+	wp_delete_post( $id, true );
+	$k = $data['posts']['kismama-joga-es-kismamatorna']['content'];
+	ok( str_contains( $k, '{{class:kismamatorna}}' ) && str_contains( $data['posts']['mi-az-a-mobility-edzes']['content'], '{{class:stretching}}' ) && str_contains( $data['posts']['mi-az-a-mobility-edzes']['content'], '{{class:hatha-flow}}' ) && str_contains( $data['posts']['mi-az-a-mobility-edzes']['content'], 'href="/abhyasa-es-vairagya/"' ), 'the articles link their class pages and each other' );
+	ok( 5 === substr_count( $k, 'class="oj-note' ) && 5 === substr_count( $data['posts']['mi-az-a-mobility-edzes']['content'], 'class="oj-note' ), '… the „Tudtad?” parts in the site\'s boxes' );
+	$imp = (string) file_get_contents( get_template_directory() . '/inc/demo-import.php' );
+	ok( str_contains( $imp, "update_post_meta( \$id, 'oy_seo_desc', \$p['seo_desc'] );" ), '… their search descriptions go in with them' );
+	// a photo of hers from the media library in the text, by its file name
+	$att = wp_insert_post( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'post_mime_type' => 'image/jpeg', 'post_title' => 'teszt' ) );
+	update_post_meta( $att, '_wp_attached_file', '2026/11/teszt-kep-1229-scaled.jpg' );
+	eq( $att, oy_media_by_name( 'teszt-kep-1229' ), 'a photo from the media library by its name (its „-scaled” copy too)' );
+	ok( str_contains( oy_figure( 'teszt-kep-1229' ), '<figure class="oj-figure' ), '… [oy_figure] shows it' );
+	eq( '', oy_figure( 'nincs-ilyen-kep-1229' ), '… a name there is none of: nothing, no broken image' );
+	ok( str_contains( oy_figure( 'journal-05' ), 'journal-05' ), '… the theme\'s photos as before' );
+	wp_delete_post( $att, true );
+	// „Írások”: the posts page, its menu label, lead, search texts and the page editor's saved word; the old address leads there
+	$prev_ed  = get_option( 'oy_edition' );
+	$prev_pfp = get_option( 'page_for_posts' );
+	$prev_oye = get_option( 'oye_edits', null );
+	update_option( 'oy_edition', 'hu-online' );
+	eq( 'irasok', oy_page_slug( 'journal' ), 'the posts page\'s address: /irasok/' );
+	eq( array( 'page', 'journal' ), OY_ONLINE_MOVED['jogarol'] ?? null, '… /jogarol/ leads there' );
+	$made = array();
+	foreach ( array( 'irasok', 'jogarol' ) as $s ) {
+		$old = get_page_by_path( $s );
+		if ( $old ) {
+			$made[] = array( 'park', $old->ID, $old->post_name );
+			wp_update_post( array( 'ID' => $old->ID, 'post_name' => $s . '-park-1229' ) );
+		}
+	}
+	$pg = wp_insert_post( wp_slash( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Jógáról', 'post_name' => 'jogarol', 'post_excerpt' => OY_1229_OLD_EXCERPTS[0] ) ) );
+	update_post_meta( $pg, 'oy_seo_title', 'Jógáról: hatha jóga, légzés, meditáció | Olívia Jóga' );
+	update_post_meta( $pg, 'oy_seo_desc', '' );
+	update_option( 'page_for_posts', $pg );
+	$menu = wp_create_nav_menu( 'Teszt 1229' );
+	$item = wp_update_nav_menu_item( $menu, 0, array( 'menu-item-title' => 'Jógáról', 'menu-item-object' => 'page', 'menu-item-object-id' => $pg, 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish' ) );
+	$same = wp_update_nav_menu_item( $menu, 0, array( 'menu-item-title' => '', 'menu-item-object' => 'page', 'menu-item-object-id' => $pg, 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish' ) );
+	wp_update_post( array( 'ID' => $item, 'post_title' => 'Jógáról' ) ); // a label of its own (WordPress keeps none when it is the page's title)
+	update_option( 'oye_edits', array( 't' => array( 'a1' => 'Jógáról', 'a2' => 'Jógáról és mozgásról' ), 'i' => array() ) );
+	delete_option( 'oy_irasok_1229_rev' );
+	$log = oy_migrate_irasok_1229();
+	$p   = get_post( $pg );
+	ok( 'irasok' === $p->post_name && 'Írások' === $p->post_title, 'the page: „Írások” at /irasok/ (was „Jógáról”, /jogarol/)' );
+	ok( str_contains( $p->post_excerpt, 'a mozgásról' ), '… its lead says not only yoga' );
+	eq( $data['pages']['journal']['seo_title'], get_post_meta( $pg, 'oy_seo_title', true ), '… its search title' );
+	eq( $data['pages']['journal']['seo_desc'], get_post_meta( $pg, 'oy_seo_desc', true ), '… and description' );
+	ok( mb_strlen( $data['pages']['journal']['seo_title'] ) <= 60 && mb_strlen( $data['pages']['journal']['seo_desc'] ) <= 158 && str_contains( $data['pages']['journal']['seo_title'], 'mobility' ) && str_contains( $data['pages']['journal']['seo_title'], 'kismama' ), '… with what people search, in size' );
+	eq( 'Írások', get_post_field( 'post_title', $item ), 'the menu label' );
+	ok( 'Írások' === wp_setup_nav_menu_item( get_post( $item ) )->title && 'Írások' === wp_setup_nav_menu_item( get_post( $same ) )->title, '… shown, and one without a label of its own follows the page\'s new title' );
+	$e = get_option( 'oye_edits' );
+	ok( 'Írások' === $e['t']['a1'] && 'Jógáról és mozgásról' === $e['t']['a2'], 'a page-editor text that is only „Jógáról” follows; a sentence of hers stays' );
+	ok( array() !== $log && array() === oy_migrate_irasok_1229(), '… once' );
+	eq( $pg, oy_import_target( 'irasok', 'page' ), 'the import finds the page at its new address' );
+	wp_update_post( array( 'ID' => $pg, 'post_name' => 'jogarol', 'post_title' => 'Blog' ) );
+	eq( $pg, oy_import_target( 'irasok', 'page' ), '… and at the old one until it moves (never a second page)' );
+	update_post_meta( $pg, 'oy_seo_title', 'Olívia saját címe' );
+	delete_option( 'oy_irasok_1229_rev' );
+	oy_migrate_irasok_1229();
+	ok( 'Blog' === get_the_title( $pg ) && 'Olívia saját címe' === get_post_meta( $pg, 'oy_seo_title', true ), 'a title she gave stays' );
+	wp_update_post( array( 'ID' => $pg, 'post_name' => 'irasok' ) );
+	global $wp_query;
+	$prev_uri = $_SERVER['REQUEST_URI'] ?? '';
+	$to       = '';
+	$f        = function ( $loc ) use ( &$to ) { $to = $loc; throw new RuntimeException( 'redirect' ); };
+	$level    = ob_get_level();
+	add_filter( 'wp_redirect', $f, 1 );
+	foreach ( array( '/jogarol/' => get_permalink( $pg ), '/naplo/' => get_permalink( $pg ) ) as $path => $want ) {
+		$to                     = '';
+		$_SERVER['REQUEST_URI'] = $path;
+		$wp_query->set_404();
+		try {
+			do_action( 'template_redirect' );
+		} catch ( RuntimeException $ex ) {
+			unset( $ex );
+		}
+		eq( $want, $to, $path . ' → 301 to „Írások”' );
+	}
+	remove_filter( 'wp_redirect', $f, 1 );
+	while ( ob_get_level() > $level ) {
+		ob_end_clean();
+	}
+	$_SERVER['REQUEST_URI'] = $prev_uri;
+	$ed = (string) file_get_contents( get_template_directory() . '/inc/edition.php' );
+	ok( str_contains( $ed, "str_starts_with( \$path, 'jogarol/' )" ), '… and what was under /jogarol/' );
+	$seo = (string) file_get_contents( get_template_directory() . '/inc/seo.php' );
+	ok( str_contains( $seo, "is_home() && (int) get_option( 'page_for_posts' ) && ! is_paged()" ) && ! str_contains( $seo, "'name' => 'Jógáról'" ), 'the posts page shows its own search title; the breadcrumb data says its name' );
+	$po = (string) file_get_contents( dirname( __DIR__, 2 ) . '/olivia-yoga/languages/hu_HU.po' );
+	ok( str_contains( $po, "msgid \"About yoga\"\nmsgstr \"Írások\"" ), 'the footer, the menu without one and the home page\'s label: „Írások”' );
+	$guide = (string) file_get_contents( dirname( __DIR__, 2 ) . '/olivia-studio/includes/views/studio-guide-hu.php' );
+	ok( str_contains( $guide, '(Írások)' ) && ! str_contains( $guide, 'Jógáról' ), 'the Studio guide too' );
+	$hpv = (string) file_get_contents( dirname( __DIR__, 2 ) . '/hpv/hpv.php' );
+	ok( str_contains( $hpv, '$log = array_merge( $log, oy_migrate_irasok_1229() );' ), 'it runs with the update (hpv.php)' );
+	// back as it was
+	wp_delete_nav_menu( $menu );
+	wp_delete_post( $pg, true );
+	foreach ( $made as $m ) {
+		wp_update_post( array( 'ID' => $m[1], 'post_name' => $m[2] ) );
+	}
+	update_option( 'page_for_posts', $prev_pfp );
+	null === $prev_oye ? delete_option( 'oye_edits' ) : update_option( 'oye_edits', $prev_oye );
 	update_option( 'oy_edition', $prev_ed );
 } );
 

@@ -1269,7 +1269,7 @@ msgid "Individual online sessions"
 msgstr "Egyéni online órák"
 
 msgid "About yoga"
-msgstr "Jógáról"
+msgstr "Írások"
 
 msgid "Individual"
 msgstr "Egyéni"
@@ -1348,7 +1348,7 @@ msgid "Breathwork, strength, stretching, balance, a real flow state and a long r
 msgstr "Légzés, erősítés, nyújtás, egyensúly, igazi flow élmény és hosszú relaxáció, élőben, magyarul. Gyere a szerdai csoportba, vagy kérj egyéni órát."
 
 msgid "Read more about yoga"
-msgstr "Olvass a jógáról"
+msgstr "Jógáról, mozgásról, nyugalomról"
 
 msgid "Join a live online class, ask for a one-to-one session, or just send a question. Beginners very welcome."
 msgstr "Gyere el egy élő online órára, kérj egyéni órát, vagy csak küldd el a kérdésed. Kezdőket is szeretettel várok."

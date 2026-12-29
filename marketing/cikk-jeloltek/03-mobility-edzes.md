@@ -19,15 +19,16 @@
   - a hosszú statikus nyújtás közvetlenül robbanékony mozgás előtt kicsit ronthatja a teljesítményt, ezért előtte
     dinamikus mobilizálás.
 - **Javasolt kategória:** Gyakorlás.
-- **Képek (Olívia készíti; a cikkben `[Kép: …]` jelöli a helyüket, feltöltéskor ezek helyére kerülnek):**
-  1. Kiemelt kép: Olívia mozgás közben, például a „kerék pózból lábat emel egy réten, alkonyatkor” kép. Az
-     állóspárgás kép már a mobility óra oldalán van, azt nem ismételjük.
-  2. Hajlékonyság és mobilitás: két kép egymás mellett, ülve kézzel a mellkashoz húzott térd, és állva, kéz nélkül
-     ugyanolyan magasra emelt térd.
-  3. Mély guggolás (malászana), sarokkal a földön.
-  4. Egy flow átmenet két-három fázisa: lefelé néző kutya → láb előre a kezek közé → kitörés (sorozat vagy kollázs).
-  5. A három mozdulat: macska–tehén (két fázis), csípőkörzés négykézláb, nyitott könyv.
-- **A „Tudtad?” részek** feltöltéskor kiemelt dobozba (idézetblokk) kerülnek, hogy a szövegből kilógjanak.
+- **Képek egyelőre a meglévő tárból** („mindkét cikkhez használj képeket a meglévő tárból egyelőre, majd fogok csinálni
+  hozzá”, 2026-12-29; a cikkben `[Kép: …]` jelöli a helyüket, a feltöltött cikkben `[oy_figure]`):
+  1. Kiemelt kép: Olívia oldalsó hátrahajlásban naplementekor (`olivia-golden-backbend`).
+  2. Hajlékonyság és mobilitás: álló előrehajlás (`olivia-forward-fold`). Olívia saját képe később: ülve húzott térd és
+     állva, kéz nélkül emelt térd, egymás mellett.
+  3. Mély guggolás: malászana a teraszon (`olivia-garland-deck`).
+  4. Flow átmenet: lefelé néző kutya, csoport (`deck-down-dog`). Később: egy átmenet fázisai, kollázsként.
+  5. A három mozdulat: cérnafűzés, a hát felső részének csavarása (`olivia-childs-pose`). Később: macska–tehén,
+     csípőkörzés, nyitott könyv.
+- **A „Tudtad?” részek** az oldal kiemelt dobozában (`oj-note`), hogy a szövegből kilógjanak.
 - **Javaslat a feltöltéshez (Olívia, Áron jóváhagyásával):**
   - Cím (H1): „Mi az a mobility edzés? (És miért kiáltanak érte az ízületeid?)”
   - Cím az oldalon: `/mi-az-a-mobility-edzes/`

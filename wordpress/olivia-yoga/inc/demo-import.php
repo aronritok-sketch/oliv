@@ -124,7 +124,22 @@ function oy_import_target( $slug, $type ) {
 	if ( ! $post && 'oy_class' === $type && function_exists( 'oy_class_paths' ) && isset( oy_class_paths()[ $slug ] ) ) {
 		$post = get_page_by_path( oy_class_paths()[ $slug ], OBJECT, $type );
 	}
+	// the posts page before it became „Írások” (29 December): still that page, never a second one
+	if ( ! $post && 'page' === $type && 'irasok' === $slug ) {
+		$post = get_page_by_path( 'jogarol' );
+	}
 	return $post ? (int) $post->ID : 0;
+}
+
+/**
+ * An article's date: one of its own (the day Olívia wrote it; 29 December: the four new ones go up together, in their
+ * order, „Y-m-d” or „Y-m-d H:i:s”), or dated back from the import by its days_ago.
+ */
+function oy_import_post_date( array $p ) {
+	if ( ! empty( $p['date'] ) ) {
+		return 10 === strlen( (string) $p['date'] ) ? $p['date'] . ' 09:00:00' : (string) $p['date'];
+	}
+	return wp_date( 'Y-m-d 09:00:00', time() - (int) ( $p['days_ago'] ?? 0 ) * DAY_IN_SECONDS );
 }
 
 function oy_import_category( array $names ) {
@@ -304,7 +319,7 @@ function oy_import_all( $refresh = false ) {
 			'post_name'     => $slug,
 			'post_excerpt'  => $p['excerpt'],
 			'post_content'  => oy_resolve_tokens( $p['content'] ),
-			'post_date'     => wp_date( 'Y-m-d 09:00:00', time() - (int) $p['days_ago'] * DAY_IN_SECONDS ),
+			'post_date'     => oy_import_post_date( $p ),
 			'post_category' => array( oy_import_category( $p['category'] ) ),
 		);
 		if ( $id ) {
@@ -320,6 +335,9 @@ function oy_import_all( $refresh = false ) {
 		update_post_meta( $id, 'oy_art', $p['art'] ?? '' );
 		if ( ! empty( $p['seo_title'] ) ) { // a shorter title for the search results (≤ 60 characters), the page keeps its own
 			update_post_meta( $id, 'oy_seo_title', $p['seo_title'] );
+		}
+		if ( ! empty( $p['seo_desc'] ) ) { // … and its description (≤ 158 characters)
+			update_post_meta( $id, 'oy_seo_desc', $p['seo_desc'] );
 		}
 		oy_import_translations( $id, $p, array( 'title' => 'title', 'excerpt' => 'excerpt', 'content' => 'content' ), true );
 		$posts++;
@@ -1617,6 +1635,81 @@ function oy_migrate_seo_1228b() {
 	$data = json_decode( (string) file_get_contents( oy_content_file() ), true );
 	$done = oy_seo_apply( (array) ( $data['seo_1228b'] ?? array() ) );
 	return $done ? array( sprintf( '%d search titles and descriptions (28 December, everything people search)', $done ) ) : array();
+}
+
+/**
+ * 29 December, the chat: „mi az ötleted a jógáról aloldal elnevezésére? hisz nem csak a jógáról lesz így írás itt” –
+ * „egyen akkor írások az elnevezés mindenhol”. The posts page: /jogarol/ → /irasok/ (the old address leads to the new,
+ * OY_ONLINE_MOVED), its title, menu label, lead and search title and description; a text she saved in the page editor
+ * that is only „Jógáról”. Only the theme's earlier words change: a name or a text she gave it stays. Once.
+ */
+const OY_1229_OLD_TITLES   = array( 'Jógáról', 'Napló' );
+const OY_1229_OLD_EXCERPTS = array( 'Írások a gyakorlásról, a légzésről, a jóga nyolc ágáról és az életről a matracon.' );
+const OY_1229_OLD_SEO      = array(
+	'title' => array( 'Jógáról | Írások a gyakorlásról | Olívia Jóga – Online', 'Jógáról – Olívia Jóga – Online', 'Jógáról | Olívia Jóga', 'Írások a jógáról: hatha jóga, légzés, meditáció | Olívia Jóga', 'Jógáról: hatha jóga, légzés, meditáció | Olívia Jóga' ),
+	'desc'  => array( 'Írások a hatha jóga gyakorlásáról, a légzésről, a meditációról, a jóga nyolc ágáról és az életről a matracon és azon túl, Kovács Olíviától.', 'Kovács Olívia írásai a hatha jógáról, a légzésről, a meditációról és a jóga 8 ágáról: tanácsok és gondolatok kezdőknek és haladóknak.' ),
+);
+
+function oy_migrate_irasok_1229() {
+	$rev = '2026-12-29';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_irasok_1229_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_irasok_1229_rev', $rev );
+	$data = json_decode( (string) file_get_contents( oy_content_file() ), true );
+	$want = (array) ( $data['pages']['journal'] ?? array() );
+	$pid  = (int) get_option( 'page_for_posts' );
+	$page = $pid ? get_post( $pid ) : get_page_by_path( 'jogarol' );
+	if ( ! $page || 'page' !== $page->post_type ) {
+		return array();
+	}
+	$log  = array();
+	$args = array( 'ID' => $page->ID );
+	if ( 'jogarol' === $page->post_name && ! get_page_by_path( 'irasok' ) ) {
+		$args['post_name'] = 'irasok';
+	}
+	if ( in_array( trim( $page->post_title ), OY_1229_OLD_TITLES, true ) && ! empty( $want['title'] ) ) {
+		$args['post_title'] = $want['title'];
+	}
+	if ( in_array( trim( $page->post_excerpt ), OY_1229_OLD_EXCERPTS, true ) && ! empty( $want['excerpt'] ) ) {
+		$args['post_excerpt'] = $want['excerpt'];
+	}
+	if ( count( $args ) > 1 ) {
+		wp_update_post( wp_slash( $args ) );
+		$log[] = 'posts page: ' . implode( ', ', array_keys( array_diff_key( $args, array( 'ID' => 0 ) ) ) ) . ' → Írások';
+	}
+	foreach ( array( 'title' => 'oy_seo_title', 'desc' => 'oy_seo_desc' ) as $field => $meta ) {
+		$have = trim( (string) get_post_meta( $page->ID, $meta, true ) );
+		if ( ! empty( $want[ 'seo_' . $field ] ) && ( '' === $have || in_array( $have, OY_1229_OLD_SEO[ $field ], true ) ) ) {
+			update_post_meta( $page->ID, $meta, (string) $want[ 'seo_' . $field ] );
+			$log[] = 'posts page: search ' . $field;
+		}
+	}
+	$label = (string) ( $data['menu']['journal'] ?? 'Írások' );
+	foreach ( wp_get_nav_menus() as $menu ) { // a menu entry with the old label (an empty label follows the page's title)
+		foreach ( (array) wp_get_nav_menu_items( $menu->term_id ) as $item ) {
+			if ( (int) $item->object_id === (int) $page->ID && 'post_type' === $item->type && in_array( trim( (string) get_post_field( 'post_title', $item->ID ) ), OY_1229_OLD_TITLES, true ) ) {
+				wp_update_post( array( 'ID' => $item->ID, 'post_title' => $label ) );
+				$log[] = 'menu: ' . $label;
+			}
+		}
+	}
+	if ( function_exists( 'oye_edits' ) ) { // a title or a menu text she saved in the page editor that is only the old name
+		$e     = oye_edits();
+		$fixed = 0;
+		foreach ( (array) ( $e['t'] ?? array() ) as $k => $v ) {
+			$plain = trim( preg_replace( '/\s+/u', ' ', str_replace( array( '&nbsp;', '&#160;', "\xC2\xA0" ), ' ', (string) $v ) ) );
+			if ( 'Jógáról' === $plain ) {
+				$e['t'][ $k ] = $label;
+				++$fixed;
+			}
+		}
+		if ( $fixed ) {
+			update_option( 'oye_edits', $e, true );
+			$log[] = sprintf( 'page editor: %d saved text(s) → %s', $fixed, $label );
+		}
+	}
+	return $log;
 }
 
 /**

@@ -260,7 +260,7 @@ $groups = array(
 		<p>Az adminba az <b>oliviajoga.online/wp-admin</b> címen (vagy a saját linkeden) lépsz be. Bal oldalt (telefonon a bal felső ☰ gombbal) a menü. Neked ezek a fontosak:</p>
 		<ul>
 			<li><b>Stúdió</b> – minden, ami az órákról, vendégekről és fizetésről szól: Hub, Áttekintés, Naptár, Névsorok és lista, Egyéni óra kérések, Vendégek, Tagságok, Fizetések, Ajándékutalványok, Árak és bérletek, Helyszínek, Hírlevél, Kuponok és jutalmak, E-mailek és emlékeztetők, Beállítások, Oktatók. A „Stúdió” mellett a szám azt mutatja, hány dolog vár rád.</li>
-			<li><b>Bejegyzések</b> – a cikkek (Jógáról).</li>
+			<li><b>Bejegyzések</b> – a cikkek (Írások).</li>
 			<li><b>Média</b> – a feltöltött képek.</li>
 			<li><b>Oldalak</b> – a weboldal oldalai.</li>
 			<li><b>Óratípusok</b>, <b>GYIK</b>, <b>Korábbi események</b> – az óraoldalak, a kérdések és az események szövegei.</li>
@@ -437,7 +437,7 @@ $groups = array(
 			<li><b>Óratípusok:</b> az óraoldalak (csoportos flow jóga, egyéni, kismamatorna, stretching, relaxáció) szövegei és képei.</li>
 			<li><b>GYIK:</b> a gyakori kérdések; újat a <b>„Kérdés hozzáadása”</b> gombbal írhatsz.</li>
 			<li><b>Korábbi események:</b> a régi események képei és leírása.</li>
-			<li><b>Bejegyzések:</b> a cikkek (Jógáról). Új cikk: <b>„Bejegyzés hozzáadása”</b>; a kategória dönti el, melyik téma alá kerül (és milyen színű).</li>
+			<li><b>Bejegyzések:</b> a cikkek (Írások). Új cikk: <b>„Bejegyzés hozzáadása”</b>; a kategória dönti el, melyik téma alá kerül (és milyen színű).</li>
 			<li><b>Oldalak</b> és <b>Média:</b> az oldalak és a feltöltött képek. Képet ide is feltölthetsz.</li>
 			<li><b>Megjelenés → Menük:</b> a weboldal menüje.</li>
 		</ul>

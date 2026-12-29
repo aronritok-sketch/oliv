@@ -17,6 +17,8 @@
     3. az „Ezeket a képeket, például…” elé: „A belső kép és a hiányérzet”
     4. a „Talán érdemes néha megengedni…” elé: „Egy kis hely a másképpnek”
   - Az emojik a cikkben maradhatnak, ahogy Olívia írta (ha nem, a szöveg nélkülük is megáll).
+- **Feltöltve 2026-12-29:** a kép a meglévő tárból (Olívia egy teraszon naplementekor); a záró mondatból kimaradt
+  az „és ezzel az együttérző képpel”, mert a cikkben nem a poszt Grincses képe van.
 - **Elírások feltöltéskor (a posztszövegben is):**
   - „vártunk.. de” → „vártunk… de”;
   - „amit viszont  pont” → egy szóköz;

@@ -34,7 +34,7 @@ const OY_ONLINE_SLUGS = array(
 	'schedule-pricing' => 'bejelentkezes-es-arak',
 	'faq'              => 'gyakori-kerdesek', // Olívia, 15 November: „aloldal urleket ellenőrizd mindenhol” – after its title
 	'contact'          => 'kapcsolat',
-	'journal'          => 'jogarol', // „Jógáról” (Olivia, 11.12; was „Napló”)
+	'journal'          => 'irasok', // „Írások” (29 December: „egyen akkor írások az elnevezés mindenhol”, not only yoga any more; was „Jógáról”, before that „Napló”)
 );
 
 /**
@@ -43,6 +43,7 @@ const OY_ONLINE_SLUGS = array(
  */
 const OY_ONLINE_MOVED = array(
 	'naplo'                         => array( 'page', 'journal' ),
+	'jogarol'                       => array( 'page', 'journal' ), // the posts page's address until 29 December („Jógáról”)
 	'online-maganora'               => array( 'anchor', 'egyeni-orak' ),
 	'online-jogaorak/slow-flow'     => array( 'page', 'yoga-classes' ),
 	'online-jogaorak/private-yoga'  => array( 'class', 'egyeni-online-joga' ),
@@ -244,7 +245,10 @@ add_action( 'template_redirect', function () {
 		$to = array( 'path', OY_ONLINE_POST_MOVED[ $path ] );
 	}
 	if ( ! $to && str_starts_with( $path, 'naplo/' ) ) {
-		$to = array( 'path', 'jogarol/' . substr( $path, 6 ) );
+		$to = array( 'path', oy_page_slug( 'journal' ) . '/' . substr( $path, 6 ) );
+	}
+	if ( ! $to && str_starts_with( $path, 'jogarol/' ) ) {
+		$to = array( 'path', oy_page_slug( 'journal' ) . '/' . substr( $path, 8 ) );
 	}
 	if ( ! $to && str_starts_with( $path, 'online-jogaorak/' ) ) { // the class pages: /online-jogaorak/{class}/ → /online-orak/{class}/
 		$cls = substr( $path, 16 );

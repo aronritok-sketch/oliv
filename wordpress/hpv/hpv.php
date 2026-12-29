@@ -87,6 +87,7 @@ add_action( 'hpv_child_setup', function ( $from, $to, $slug ) {
 	$log = array_merge( $log, oy_migrate_names_1228b() ); // the same names everywhere: services, products, the boxes, „Vezetett relaxáció és légzőgyakorlatok” (once; only the old names)
 	$log = array_merge( $log, oy_migrate_class_paths_1228() ); // the class addresses say what people search, the old ones lead there (once)
 	$log = array_merge( $log, oy_migrate_seo_1228b() ); // search titles and descriptions of every page with what people search (once; only where the current one stands)
+	$log = array_merge( $log, oy_migrate_irasok_1229() ); // the posts page: „Írások” at /irasok/ (the old /jogarol/ leads there), its menu label, lead and search texts (once; only the theme's earlier words)
 	kses_remove_filters();
 	$log = array_merge( $log, oy_import_all( false ) );
 	kses_init_filters();

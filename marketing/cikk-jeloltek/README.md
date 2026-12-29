@@ -1,10 +1,10 @@
-# Cikkjelöltek – Olívia posztjaiból (oliviajoga.online, „Jógáról”)
+# Cikkjelöltek – Olívia posztjaiból (oliviajoga.online, „Írások”)
 
 Áron, 2026-12-18 (az abhyasa–vairagya poszt szövegével): „Ha majd még írok, be lehet tenni cikként az oldalra, amikor
 lesz annyi egy új sorban, hogy jól nézzen ki gépről és telefonról is.”
 
 ## Mikor kerülnek fel
-A „Jógáról” oldal „Összes írás” rácsa (`.cards`, `minmax(280px, 1fr)`) az élő oldalon mérve:
+Az „Írások” (régen „Jógáról”) oldal „Összes írás” rácsa (`.cards`, `minmax(280px, 1fr)`) az élő oldalon mérve:
 
 | Kijelző | Oszlop |
 |---|---|
@@ -13,7 +13,7 @@ A „Jógáról” oldal „Összes írás” rácsa (`.cards`, `minmax(280px, 1
 | tablet, 768–900 px | 2 |
 | telefon | 1 |
 
-- Most 24 írás van, ezért minden méreten teli sorok vannak.
+- 2026-12-29-től 28 írás van (24 + 4): gépen teli sorok.
 - **4 új cikk** egy teljes új sor gépen, és két teli sor tableten. Telefonon mindig jó.
 - Ennyi összegyűlve kerülnek fel, egyszerre, a dátumuk sorrendjében.
 - 4 új cikknél a kis laptopon (3 oszlop) az utolsó sorban egy kártya áll. Teli sor mindenhol 12 új cikknél lenne.
@@ -32,4 +32,5 @@ A „Jógáról” oldal „Összes írás” rácsa (`.cards`, `minmax(280px, 1
 4. `04-kismama-joga-torna.md` (2026-12-28) – „Kismama jóga és torna: mikor kezdhetsz, és mire figyelj?”, kérésre
    írva Olívia hangján (ő nézze át)
 
-Megvan a 4: Olívia átnézése és Áron jóváhagyása után mehet fel egyszerre a teljes új sor.
+Felkerültek mind a négyen 2026-12-29-én (olivia-yoga 3.12.117), a saját dátumukkal; a képek egyelőre a meglévő
+tárból, Olívia később cseréli a sajátjaira. A következő négy jelölt innen indul (5–8.).

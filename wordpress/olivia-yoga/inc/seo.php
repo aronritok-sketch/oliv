@@ -29,7 +29,7 @@ function oy_meta_description() {
 		}
 		return oy_online_only() ? oy_desc_fit( wp_strip_all_tags( $desc ) ) : wp_strip_all_tags( $desc );
 	}
-	if ( oy_online_only() && is_home() && get_option( 'page_for_posts' ) ) { // „Jógáról”, the posts page
+	if ( oy_online_only() && is_home() && get_option( 'page_for_posts' ) ) { // „Írások”, the posts page
 		$id = (int) get_option( 'page_for_posts' );
 		return oy_desc_fit( wp_strip_all_tags( get_post_meta( $id, 'oy_seo_desc', true ) ?: get_the_excerpt( $id ) ) ?: get_bloginfo( 'description' ) );
 	}
@@ -130,6 +130,13 @@ add_filter( 'pre_get_document_title', function ( $title ) {
 			return $custom;
 		}
 	}
+	// the posts page („Írások”) is not singular: its own search title was never shown (the 28 December SEO round's open item)
+	if ( oy_online_only() && is_home() && (int) get_option( 'page_for_posts' ) && ! is_paged() ) {
+		$custom = (string) get_post_meta( (int) get_option( 'page_for_posts' ), 'oy_seo_title', true );
+		if ( '' !== $custom ) {
+			return $custom;
+		}
+	}
 	return $title;
 } );
 
@@ -150,7 +157,7 @@ add_action( 'wp_head', function () {
 		$og = get_template_directory_uri() . '/assets/img/og-online.jpg';
 		echo '<meta property="og:image" content="' . esc_url( $og ) . '"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="' . esc_url( $og ) . '">';
 	}
-	// WordPress writes a canonical only on single pages; the posts page („Jógáról”) and the categories get theirs here (the
+	// WordPress writes a canonical only on single pages; the posts page („Írások”) and the categories get theirs here (the
 	// sitemap check of 16 November: 5 of its 44 addresses had none)
 	if ( ! is_singular() && ! is_front_page() && ( is_home() || is_category() ) ) {
 		$canon = is_home() ? get_permalink( (int) get_option( 'page_for_posts' ) ) : get_category_link( get_queried_object_id() );
@@ -227,7 +234,7 @@ add_action( 'wp_head', function () {
 			'@type'           => 'BreadcrumbList',
 			'itemListElement' => array(
 				array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Főoldal', 'item' => $site ),
-				array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Jógáról', 'item' => get_permalink( (int) get_option( 'page_for_posts' ) ) ),
+				array( '@type' => 'ListItem', 'position' => 2, 'name' => get_the_title( (int) get_option( 'page_for_posts' ) ), 'item' => get_permalink( (int) get_option( 'page_for_posts' ) ) ),
 				array( '@type' => 'ListItem', 'position' => 3, 'name' => get_the_title(), 'item' => get_permalink() ),
 			),
 		);

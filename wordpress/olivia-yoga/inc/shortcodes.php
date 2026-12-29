@@ -9,9 +9,40 @@ const OY_AREAS = array( 'Downtown Fort Myers & the River District', 'McGregor Bo
 
 /** A bundled photo inside a page's text, framed; „oj-float” puts it beside the text on a wide screen. */
 function oy_figure( $key, $cls = '' ) {
-	$img = '' !== $key ? oy_photo( $key, '(min-width: 960px) 300px, 92vw' ) : '';
+	$src = $key;
+	if ( '' !== $key && empty( oy_images()[ $key ] ) ) { // not one of the theme's photos: one of hers in the media library
+		$src = oy_media_by_name( $key );
+	}
+	$img = $src ? oy_photo( $src, '(min-width: 960px) 300px, 92vw' ) : '';
 	$cls = implode( ' ', array_map( 'sanitize_html_class', preg_split( '/\s+/', trim( $cls ) ) ) );
 	return '' === $img ? '' : '<figure class="oj-figure ' . esc_attr( $cls ) . '"><div class="frame">' . $img . '</div></figure>';
+}
+
+/**
+ * A photo in the media library by its file name without the extension („fitmummy-pre-es-postnatalis-trenerkepzes-kovacs-
+ * olivia”, also its „-scaled” copy): [oy_figure photo="…"] can show a photo Olívia uploaded herself, not only the theme's
+ * (29 December: „mindkét cikkhez használj képeket a meglévő tárból egyelőre”). 0 if there is none.
+ */
+function oy_media_by_name( $name ) {
+	static $seen = array();
+	$name = sanitize_file_name( (string) $name );
+	if ( '' === $name ) {
+		return 0;
+	}
+	if ( ! isset( $seen[ $name ] ) ) {
+		global $wpdb;
+		$base          = '%/' . $wpdb->esc_like( $name );
+		$seen[ $name ] = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_wp_attached_file'
+			WHERE p.post_type = 'attachment' AND ( m.meta_value LIKE %s OR m.meta_value LIKE %s OR m.meta_value LIKE %s OR m.meta_value LIKE %s )
+			ORDER BY p.ID DESC LIMIT 1",
+			$base . '.%',
+			$base . '-scaled.%',
+			$wpdb->esc_like( $name ) . '.%',
+			$wpdb->esc_like( $name ) . '-scaled.%'
+		) );
+	}
+	return $seen[ $name ];
 }
 
 /**

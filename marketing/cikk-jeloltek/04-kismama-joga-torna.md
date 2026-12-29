@@ -32,7 +32,7 @@
      a nappaliban).
   - A kismama óra oldalán lévő csoportos gyermekpózos képet (`gyermekpoz-relaxacio-legzes-jogaora.jpg`) nem
     ismételjük.
-- **A „Tudtad?” részek** feltöltéskor kiemelt dobozba (idézetblokk) kerülnek, mint a mobility cikkben.
+- **A „Tudtad?” részek** az oldal kiemelt dobozában (`oj-note`), mint a mobility cikkben.
 - **Javaslat a feltöltéshez (Olívia, Áron jóváhagyásával):**
   - Cím (H1): „Kismama jóga és torna: mikor kezdheted, és mire figyelj?”
   - Cím az oldalon: `/kismama-joga-es-kismamatorna/`
