@@ -9,15 +9,17 @@
   naplemente); október: a weboldal két csoportképe; november: az oliviajoga.online főoldala telefonon, a mai szöveggel.
 - **Szöveg:** a pontos dátumok és a ponttal elválasztott címkék nélkül; a leírás az oldal betűjével (Cabin).
 
-## Végleges posztszöveg (a chatből, beidőzítve, 2026-12-28)
+## Végleges posztszöveg (a chatből, 2026-12-29, így ment ki)
 
-Az A változatból átírva, így ment ki:
-
-> Egy kis emlékeztető: nem kell teljesítményben mérned az évedet.
+> Közben a hagyományos jógaórák mellett kipróbáltam egy csomó, számomra új jógatípust, és én is töltekeztem más
+> oktatóknál: női kör, transzlégzés, női jóga, danceflow jóga, kakaó ceremóniával összekötött yin jóga, óceánparti jóga
+> olyan magas páratartalomban, amit előtte még sosem érzett a testem, a mostani sláger pedig az infrapaneles jóga.
+>
+> Egy kis emlékeztető: az én évem most nagyon mozgalmasra sikeredett, de nekem sem mindig ilyen.
+> Volt benne izgulás, búcsú és rengeteg öröm.
+> Viszont nem kell teljesítményben mérned az évedet!
 >
 > Nem az számít, hány célt pipáltál ki, hányszor jutottál el a matracig, vagy sikerült-e a fejenállás.
-> Az én évem most nagyon mozgalmasra sikeredett.
-> Volt benne izgulás, búcsú és rengeteg öröm, de nekem sem mindig ilyen.
 >
 > Ha most visszanézel a saját évedre, ne azt számold, mi maradt el, hanem nézd meg inkább, mi mindent éltél meg, mi
 > mindenen mentél keresztül. Az is mozgás, csak nem mindig a matracon ✨
@@ -29,5 +31,8 @@ Az A változatból átírva, így ment ki:
 >
 > #jóga #joga #yogalife #onlinejóga #onlinejoga
 
-Tanulság a következő posztokhoz: Olívia rövidebben, kevesebb felsorolással, a nyitó cím nélkül és a webcímmel zárt;
-a hónapok felsorolása kimaradt (a karusszel úgyis megmutatja).
+Tanulságok a következő posztokhoz:
+- Olívia rövidebben, kevesebb felsorolással, a nyitó cím nélkül és a webcímmel zárt; a hónapok felsorolása kimaradt (a
+  karusszel úgyis megmutatja).
+- A kipróbált jógatípusok bekezdését először a záró kockára kértük, de túl zsúfolt lett („á ez így szar, inkább a post
+  szövegébe írom”): a hosszabb személyes felsorolás a posztszövegbe megy, a kockán marad a rövid hálás szöveg.

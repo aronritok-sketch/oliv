@@ -3330,6 +3330,10 @@
     és a Segítség gomb kikapcsolva marad (`data-look`, `feedback.js` nincs az oldalon, az `oys/v1/feedback` mindenkinek
     elutasít); csak a magyar HathaFlow-n (`hathaflow-hu`) kapcsol be, ha az elkészül.
 
+- **2026-12-29 – Google Cégprofil: elengedve.** Kérés a chatből: „a business paget akkor engedjük el. fotókat majd
+  csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
+  Olívia később fotóz, addig a meglévő képek maradnak.
+
 - **2026-12-29 – oliviajoga.online 3.12.117, olivia-studio 1.34.44: négy új cikk, „Írások” a „Jógáról” helyett.**
   - **Élesítve 2026-12-29 01:5x Budapest** (teljes tesztsor zöld: Chromium 136/136, WebKit 159/159 – az első WebKit-futás
     a belépésnél időtúllépett, a kód változatlan, újrafuttatva zöld –, failover 12/12, toggle 21/21 + 19/19, zene 17/17 +
