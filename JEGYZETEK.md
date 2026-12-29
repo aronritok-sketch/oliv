@@ -3345,6 +3345,8 @@
   - Karácsony: a banyanfa széles képként a „Nyilván egy pillanatig se panaszkodunk” után, az alcím előtt.
   - Élő cikkek: `oy_migrate_article_photos_1229b` rev „d” (a kismama borító, ha a régi labdás kép van rajta; a fa
     áthelyezése; a kész változásokat késznek találja).
+  - **Élesítve 2026-12-29 04:3x Budapest** (nem volt óra). Élesen: 3.12.120; a kismama cikk, a kártyák és a főoldal
+    az éles labdás fotót mutatják, a banyanfa széles; 382 kép, egy sem törött, egy sincs felnagyítva.
   - Tesztek: Chromium 136/136 (a teljes futásban a belépésnél időtúllépett, amíg a demószerver is futott; külön
     futtatva zöld), WebKit 159/159, failover 12/12, toggle 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12,
     időzóna 22/22 + 22/22, PHP 2830/0.
