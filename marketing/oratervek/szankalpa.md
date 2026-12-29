@@ -44,6 +44,40 @@
    - Mondat a pózban: „Nem az számít, milyen magasra emeled a lábad. Az számít, hogy itt vagy, és tartod az irányt.”
    - Mindkét oldalon kétszer; közben egy-két légzésre visszaérkezés hegypózba.
    - Könnyebb csúcspóz, ha sok a kezdő: fa póz csukott szemmel, karok az ég felé, vagy harcos III a falnál.
+
+### Más csúcspóz, mert a táncos az előző órán volt (kérés a chatből, 2026-12-29)
+
+A felépítés (4. pont) mindegyiknél a kitörésekre és az egyensúlyra épül, a pózhoz illő két-három előkészítővel.
+
+1. **Félhold (ardha csandrászana) – ezt ajánlom.**
+   - Miért: a félhold még nem telihold, mégis világít. Nem kell „késznek” lenned ahhoz, hogy fény legyél, és ez pont az
+     évösszefoglaló gondolata. Egyensúly, oldalnyitás, csípőnyitás; teljesen más, mint a táncos (nincs hátrahajlás).
+   - Felépítés: harcos II → fordított harcos → oldalsó szögpóz → háromszög; háromszögből érkezünk félholdba.
+   - Variációk: kéz téglán vagy a falon, háttal a falnak; a felső kéz a csípőn; tekintet lefelé.
+   - Mondat a pózban: „Nem kell teljesnek lenned ahhoz, hogy fény legyél.”
+2. **Varjú (bakászana) – ha játékosabb órát szeretnél.**
+   - Miért: a varjú akkor emelkedik fel, ha mer előredőlni. Az esés is a gyakorlás része; a szankalpa sem teljesítmény.
+   - Felépítés: malászana (guggolás), csaturanga, macska-tehén domborítással (a has behúzása), plank térdhúzással.
+   - Variációk: tégla a talp alatt; egyszerre csak az egyik láb emelkedik; párna a fej elé, hogy ne legyen félelem.
+   - Mondat a pózban: „Csak dőlj előre, a többit a tested megtanulja.”
+3. **Harcos III (vírabhadrászana III) – az irány pózza.**
+   - Miért: az egész test egy egyenes vonal, ami előre mutat, a gyökér pedig lefelé. Szándék és stabilitás egyszerre.
+   - Felépítés: magas kitörés → kitörésből előredőlés, karok hátra („repülő”) → állva spárga előkészítő.
+   - Variációk: kéz téglán vagy a falon; a hátsó láb a falnak támasztva; karok a szív előtt.
+   - Mondat a pózban: „A szándékod előre mutat, a gyökered tart.”
+4. **Teve (usztrászana) – a szív felől.**
+   - Miért: a szankalpa „szívből jövő” elhatározás; a teve a szív nyitása, térdelve, biztonságban. (Ez is hátrahajlás,
+     de egyensúly nélkül, más érzés, mint a táncos.)
+   - Felépítés: alacsony kitörés karokkal fel, kobra, szfinx, híd.
+   - Variációk: kezek a derékon; lábujjak behajlítva; téglák a sarok mellett. Utána gyermekpóz.
+   - Mondat a pózban: „Engedd, hogy a szíved vezessen.”
+5. **Ülő előrehajlás (pascsimottanászana) – csendes, befelé forduló csúcs.**
+   - Miért: a relaxáció képéhez illik (a mag a föld alatt pihen): nem kifelé, hanem befelé „csúcsosodik” az óra. Jó egy
+     hosszú, mozgalmas év végére.
+   - Felépítés: álló előrehajlás, piramis póz (parsvottanászana), fél előrehajlás ülve egy lábbal.
+   - Variációk: párna a fenék alá, hajlított térd, heveder a talpon; hosszan kitartva, légzéssel.
+   - Mondat a pózban: „Nem a mélység számít, hanem hogy megérkezel.”
+
 6. **Levezetés.** Állva előrehajlás, gyermekpóz, fekvő csavar, boldog baba.
 7. **Relaxáció szankalpával** (szöveg lent), utána felülés, és egy utolsó, közös légzés kézzel a szív előtt.
 

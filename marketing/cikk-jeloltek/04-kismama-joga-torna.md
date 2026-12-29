@@ -76,7 +76,7 @@ vérnyomásod, vagy ikreket vársz). Ő ismeri a te helyzeted, én pedig ehhez i
 
 > **Tudtad?** A várandósság második felében a babád már hallja a hangokat: a szívverésedet, a hasad kis
 > morgásait és a hangodat is. Úgyhogy amikor egy óra végén nyugodtan, mélyen lélegzel, ő is ott van veled ebben a
-> csendes ritmusban. 💛
+> csendes ritmusban.
 
 És hogy a szülés után? A gyermekágyas időszak és az orvosi kontroll után, fokozatosan. Ez egy külön, szép fejezet,
 amiről majd egy másik írásban mesélek 😊
@@ -115,7 +115,7 @@ magad.
 
 > **Tudtad?** A rekeszizom és a gátizmok párban dolgoznak, mint egy dugattyú: belégzéskor mindkettő finoman lefelé
 > mozdul, kilégzéskor együtt emelkednek. Ezért tanuljuk a gátizmok érzékelését és elengedését a légzéssel együtt, és
-> ezért olyan sokat számít a nyugodt, mély légzés a szülésnél is.
+> ezért számít olyan sokat a nyugodt, mély légzés a szülésnél is.
 
 És a legfontosabb: **a tested a főnök.** Ha valami nem esik jól, abbahagyjuk vagy átalakítjuk. Ha pedig bármi
 szokatlant érzel (vérzés, szédülés, fájdalom, rendszeres összehúzódás, folyadékszivárgás, légszomj), azonnal hagyd
@@ -125,7 +125,7 @@ abba, és hívd az orvosodat.
 
 ### Igaz vagy tévhit?
 
-Kismamaként rengeteg jó tanácsot kapsz. Néhányat érdemes egy kis mosollyal fogadni. 😄
+Kismamaként rengeteg jó tanácsot kapsz. Néhányat érdemes egy kis mosollyal fogadni 😄
 
 - **„Nem szabad a kezed a fejed fölé emelni, mert a köldökzsinór a baba nyaka köré tekeredik.”** Tévhit! A karod
   mozgása és a köldökzsinór helyzete között nincs összefüggés. Nyújtózz csak nyugodtan, az egyik legjobb érzés. (Ha
