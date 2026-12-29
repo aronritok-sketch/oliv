@@ -2029,6 +2029,8 @@ body .oys-pair:not(:has(input:checked)) { background: var(--tangerine); }
 .entry .oj-note::before, .entry .oj-note::after { content: ""; position: absolute; left: auto; top: -26px; right: 20px; width: 58px; height: 58px; transform: rotate(var(--rot)); transition: transform .45s var(--ease); pointer-events: none; }
 .entry .oj-note::before { border-radius: 50%; background: var(--st); box-shadow: 0 0 0 4px var(--paper), 0 12px 22px -12px rgba(0, 0, 0, .5); }
 .entry .oj-note::after { background: var(--ic); -webkit-mask: var(--ico) center / 34px no-repeat; mask: var(--ico) center / 34px no-repeat; }
+/* „Tudtad?” a label of its own in the sticker's colours, like „Egy példa” (29 December: „a Tudtad feliratokat az Egy példához hasonlóan még emeld ki kicsit”) */
+.entry .oj-note .oj-note__tag { display: table; margin: 0 0 .85rem; padding: .34rem .85rem; border-radius: 999px; background: var(--st); color: var(--ic); font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; line-height: 1.2; }
 .entry .oj-note:hover::before, .entry .oj-note:hover::after { transform: rotate(calc(var(--rot) * -1.4)) scale(1.07); }
 @media (max-width: 599px) {
 	.entry .oj-note { margin-top: 2.4rem; padding: 1.95rem 1.2rem 1.3rem; }

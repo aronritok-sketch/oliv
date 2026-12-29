@@ -9005,7 +9005,11 @@ test( 'Írások: the newest articles first, the eight limbs in a fold; the mobil
 	foreach ( array_keys( OY_NOTE_ICONS ) as $icon ) {
 		ok( str_contains( $css, '.entry .oj-note.oj-note--i-' . $icon . ' { --ico: url("data:image/svg+xml,' ), '… its drawing: ' . $icon );
 	}
-	eq( '<div class="oj-note oj-note--sun oj-note--i-ketchup"><p><strong>Tudtad?</strong> Olyan, mint a&nbsp;ketchup.</p></div>', oy_note_icons( '<div class="oj-note oj-note--sun"><p><strong>Tudtad?</strong> Olyan, mint a&nbsp;ketchup.</p></div>' ), '… the yellow ones too, whatever the spaces' );
+	eq( '<div class="oj-note oj-note--sun oj-note--i-ketchup"><p><strong class="oj-note__tag">Tudtad?</strong> Olyan, mint a&nbsp;ketchup.</p></div>', oy_note_icons( '<div class="oj-note oj-note--sun"><p><strong>Tudtad?</strong> Olyan, mint a&nbsp;ketchup.</p></div>' ), '… the yellow ones too, whatever the spaces' );
+	eq( '<div class="oj-note"><p><strong class="oj-note__tag">Tudtad?</strong> Valami más.</p></div>', oy_note_icons( '<div class="oj-note"><p><strong>Tudtad?</strong> Valami más.</p></div>' ), '„Tudtad?” a label of its own, like „Egy példa”, also where no drawing fits („a Tudtad feliratokat az Egy példához hasonlóan még emeld ki kicsit”)' );
+	$easy = '<div class="oj-note"><p><strong>Ilyen egyszerű:</strong> lehet, hogy csak 5 perced van.</p></div>';
+	eq( $easy, oy_note_icons( $easy ), '… a bold opening that runs on in its sentence („Ilyen egyszerű:”) stays as it is' );
+	ok( str_contains( $css, '.entry .oj-note .oj-note__tag { display: table; margin: 0 0 .85rem; padding: .34rem .85rem; border-radius: 999px; background: var(--st); color: var(--ic);' ) && str_contains( $css, '.entry .oj-example > .oj-example__label { display: inline-block; margin: 0 0 1rem; padding: .34rem .85rem; border-radius: 999px;' ), '… the same pill as „Egy példa”, in its sticker\'s colours, on a line of its own' );
 	$plain = '<div class="oj-note"><p>Ilyen egyszerű: lehet, hogy csak 5 perced van.</p></div>';
 	eq( $plain, oy_note_icons( $plain ), '… a note about something else keeps a playful one, as before' );
 	ok( 20 === has_filter( 'the_content', 'oy_note_icons' ), '… on every article' );

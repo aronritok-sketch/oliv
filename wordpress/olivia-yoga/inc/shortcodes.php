@@ -749,7 +749,7 @@ add_filter( 'the_content', 'oy_private_callout', 20 );
 /**
  * „Tudtad?” notes: the sticker in the corner is a drawing of what the note says (29 December: „Az ikonok elhelyezése jó,
  * de kapcsolódjon a mondanivalóhoz, pl. ketchupos flakon”). One word of the note picks it; a note with none of them keeps
- * the playful ones in turn (online.css).
+ * the playful ones in turn (online.css). Its „Tudtad?” becomes a label (.oj-note__tag).
  */
 const OY_NOTE_ICONS = array(
 	'ketchup'  => 'ketchup',     // the joint fluid is like ketchup
@@ -779,8 +779,11 @@ function oy_note_icons( $html ) {
 		return $html;
 	}
 	return preg_replace_callback( '~<div class="(oj-note(?: oj-note--sun)?)">(.*?)</div>~su', function ( $m ) {
-		$icon = oy_note_icon_for( $m[2] );
-		return '' === $icon ? $m[0] : '<div class="' . $m[1] . ' oj-note--i-' . $icon . '">' . $m[2] . '</div>';
+		$icon  = oy_note_icon_for( $m[2] );
+		// „Tudtad?” a label of its own, like „Egy példa” (29 December: „a Tudtad feliratokat az Egy példához hasonlóan még
+		// emeld ki kicsit”); another opening word in bold („Ilyen egyszerű:”) runs on in its sentence, as it is
+		$inner = preg_replace( '~^(\s*<p>)<strong>(Tudtad\?)</strong>~u', '$1<strong class="oj-note__tag">$2</strong>', $m[2], 1 );
+		return '<div class="' . $m[1] . ( '' === $icon ? '' : ' oj-note--i-' . $icon ) . '">' . $inner . '</div>';
 	}, $html );
 }
 add_filter( 'the_content', 'oy_note_icons', 20 );
