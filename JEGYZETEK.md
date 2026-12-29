@@ -3336,6 +3336,10 @@
 
 - **2026-12-29 – oliviajoga.online 3.12.119 (bővítmény marad 1.34.44): Írások friss cikkekkel elöl, a 8 ág lenyitható; mobility
   fejléc cérnafűzés; kiemelések.**
+  - **Élesítve 2026-12-29 03:3x Budapest** (nem volt óra). Élesen ellenőrizve: 3.12.119; a halasztott beállítás a cron
+    után lefutott; Írások: „Friss írások” elöl, „A jóga 8 ága · 8 írás” zárt dobozban; mobility borító cérnafűzés és a
+    képlet; abhyasa borító a csoportos órás kép, a fekvő grafika a bevezető után; kismama bevezető kiemelt zárósorral;
+    382 kép, egy sem törött; felnagyított csak a kismama labdás fotója (nyitva, eredetire vár).
   - Tesztek: Chromium 136/136, WebKit 159/159 (a teljes futásban kétszer a belépésnél időtúllépett, a kód nem érinti;
     külön futtatva zöld), failover 12/12, toggle 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, időzóna 22/22 +
     22/22, PHP 2819/0.
