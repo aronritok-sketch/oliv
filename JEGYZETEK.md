@@ -3334,6 +3334,21 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-29 – oliviajoga.online 3.12.120 (bővítmény marad 1.34.44): éles kismama-fotó, széles banyanfa.**
+  - Kérések a chatből: a labdás kismama fotó nagy felbontásban (képként, 1333×2000); „ez is most szarul néz ki” (a
+    banyanfa a szöveg mellett, alatta üres hely).
+  - Kismama: új témakép `kismamatorna-fitneszlabdaval-kovacs-olivia-kismama-trener` (1200×1800, fókusz 50% 62%) a cikk
+    borítóján, a kismama óra adatában és a főoldal kismama blokkjában; a régi `prenatal-ball-training` (500×750) marad az
+    images.json-ban (élő mellékletek kulcsa), de semmi nem használja. Ok: Olívia az oldalszerkesztőben a saját 500 px-es
+    képére cserélte (`oye_edits` i:prenatal-ball-training), és a cikk fejléce ezt mutatta; az új kulcsra ez a csere nem
+    vonatkozik. A kismama óra oldalán Olívia nagy feltöltése (a255, „…-nagy”) marad.
+  - Karácsony: a banyanfa széles képként a „Nyilván egy pillanatig se panaszkodunk” után, az alcím előtt.
+  - Élő cikkek: `oy_migrate_article_photos_1229b` rev „d” (a kismama borító, ha a régi labdás kép van rajta; a fa
+    áthelyezése; a kész változásokat késznek találja).
+  - Tesztek: Chromium 136/136 (a teljes futásban a belépésnél időtúllépett, amíg a demószerver is futott; külön
+    futtatva zöld), WebKit 159/159, failover 12/12, toggle 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12,
+    időzóna 22/22 + 22/22, PHP 2830/0.
+
 - **2026-12-29 – oliviajoga.online 3.12.119 (bővítmény marad 1.34.44): Írások friss cikkekkel elöl, a 8 ág lenyitható; mobility
   fejléc cérnafűzés; kiemelések.**
   - **Élesítve 2026-12-29 03:3x Budapest** (nem volt óra). Élesen ellenőrizve: 3.12.119; a halasztott beállítás a cron

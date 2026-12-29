@@ -1722,8 +1722,10 @@ function oy_migrate_irasok_1229() {
  * place of the sunset lunge that went up first, and its one-line summary as a formula („ez legyen szebben kiemelve”); the
  * pregnancy article's lead with „Egy pre- és postnatális tréner tanácsai.” on its own line, set off („új sorban”); the
  * abhyasa graphic drawn wide, across the column after the lead („ez is itt nézzen ki jobban asztalin”), and a group-class
- * photo on top of it („valami olyat, ami csoportos órán készült”, from her group-classes folder: „az E legyen”); rev
- * „c” runs it again for these (what is already done is found done and left as it is).
+ * photo on top of it („valami olyat, ami csoportos órán készült”, from her group-classes folder: „az E legyen”); the
+ * banyan tree across the column too („ez is most szarul néz ki”), the pregnancy article's ball photo sharp (the copy on
+ * the page was 500 px: „ezekre figyelj hogy ne legyen ilyen szar minőségű”). Each later rev („c”, „d”) runs it again
+ * for what was added (what is already done is found done and left as it is).
  */
 const OY_1229B_EDITS = array(
 	'mi-az-a-mobility-edzes'       => array(
@@ -1738,8 +1740,9 @@ const OY_1229B_EDITS = array(
 	),
 	'karacsony-palmafak-kozott'    => array(
 		'photo' => array( array( 'olivia-terrace-profile' ), 'kovacs-olivia-tengerparton-naplementekor-karacsony' ),
-		'swap'  => array(
-			"<h2>Milyennek kell lennie a karácsonynak?</h2>\n" => "<h2>Milyennek kell lennie a karácsonynak?</h2>\n[oy_figure photo=\"karacsonyi-fenyekkel-diszitett-banyanfa\" class=\"oj-float\"]\n",
+		'swap'  => array( // the tree across the column before the heading: beside the text it left a gap („ez is most szarul néz ki”); the one beside the text out where it went up
+			"<h2>Milyennek kell lennie a karácsonynak?</h2>\n[oy_figure photo=\"karacsonyi-fenyekkel-diszitett-banyanfa\" class=\"oj-float\"]\n" => "<h2>Milyennek kell lennie a karácsonynak?</h2>\n",
+			"</p>\n<h2>Milyennek kell lennie a karácsonynak?</h2>\n" => "</p>\n[oy_figure photo=\"karacsonyi-fenyekkel-diszitett-banyanfa\" class=\"oj-figure--wide\"]\n<h2>Milyennek kell lennie a karácsonynak?</h2>\n",
 		),
 	),
 	'abhyasa-es-vairagya'          => array( // the graphic across the column after the lead („ez is itt nézzen ki jobban asztalin”: beside the text it left a gap); the one beside the text out where it went up
@@ -1750,6 +1753,7 @@ const OY_1229B_EDITS = array(
 		),
 	),
 	'kismama-joga-es-kismamatorna' => array(
+		'photo' => array( array( 'prenatal-ball-training' ), 'kismamatorna-fitneszlabdaval-kovacs-olivia-kismama-trener' ), // the ball photo sharp: the 500 px copy was blurry in the head („ezekre figyelj hogy ne legyen ilyen szar minőségű”)
 		'lead' => array( 'Mikor kezdhetsz kismama jógát vagy kismamatornát, mire figyelj trimeszterenként, és mit ad a mozgás várandósan? Egy pre- és postnatális tréner tanácsai.', "Mikor kezdhetsz kismama jógát vagy kismamatornát, mire figyelj trimeszterenként, és mit ad a mozgás várandósan?\nEgy pre- és postnatális tréner tanácsai." ),
 		'swap' => array(
 			"\n[oy_figure photo=\"online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores\" class=\"oj-figure--wide\"]" => '',
@@ -1758,7 +1762,7 @@ const OY_1229B_EDITS = array(
 );
 
 function oy_migrate_article_photos_1229b() {
-	$rev = '2026-12-29c';
+	$rev = '2026-12-29d';
 	if ( 'hu-online' !== oy_edition() || get_option( 'oy_article_photos_1229b_rev' ) === $rev ) {
 		return array();
 	}
