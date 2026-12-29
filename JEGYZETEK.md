@@ -3335,6 +3335,13 @@
   Olívia később fotóz, addig a meglévő képek maradnak.
 
 - **2026-12-29 – oliviajoga.online 3.12.118 (bővítmény marad 1.34.44): a decemberi cikkek új képei, nincs homályos kép.**
+  - **Élesítve 2026-12-29 02:3x Budapest** („most élesítsd azonnal”; nem volt óra). Teljes tesztsor zöld: Chromium 136/136,
+    WebKit 159/159, failover 12/12, toggle 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, PHP 2788/0; az
+    időzóna-teszt az első futásban a belépésnél időtúllépett (a kód nem érinti), újrafuttatva 22/22 + 22/22.
+    Élesen ellenőrizve (gép és telefon, 2x képsűrűség): 3.12.118; a halasztott beállítás a cron után lefutott; a mobility
+    cikk borítója és szövegképe az új, a karácsonyié a tengerpart és a banyanfa, az abhyasa grafika a szövegben, a
+    mandalás fotó fókusza 50% 88%, a kismama cikkből kikerült a homályos kép; nincs törött kép, nincs vízszintes görgetés,
+    minden kép a megjelenített méreténél nagyobb fájlból töltődik.
   - Kérések a chatből: „itt el van csúszva a kép, javítsd. illetve a cikkbe berakhatod amit a múltkor készítettél az
     abhyasaról és a vairagyaról”; „Karácsonyoshoz johet ez a kep meg a cikkbe a fas”; „Használj már újakat, ne ez
     legyen ehhez a cikkhez”; „ilyenek ne legyenek már”; „köredzésesek ne legyenek ezeknél”; „alt texteket … és a képek
