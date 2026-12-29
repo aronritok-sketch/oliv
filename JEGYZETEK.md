@@ -3334,6 +3334,11 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-29 – Bing városoldal (Phoenix): lezárva.** Olívia kérdése (képernyőkép a Bing phoenixi oldaláról): a
+  Facebook-oldala és az eseményei jelenjenek meg ott. Válasz: ez a Bing saját összegyűjtött oldala; a cégadatokat a Bing
+  Places kezeli, eseményt nincs hova beküldeni. Olívia: „Nem tartok Phoenixben … értem, akkor ez Binggel van összekötve.
+  Lezárhatjuk a témát.” Teendő nincs.
+
 - **2026-12-29 – oliviajoga.online 3.12.121 (bővítmény marad 1.34.44): kismama fókusz, képlet telón, lista-számok,
   link-szín, a 8 ág fölül, példa-doboz, „Tudtad?”-matricák.**
   - Kérések a chatből (telefonos képernyőképekkel): „Ezt javitsd” (a kismama fejlécen a hullám takarta Olívia fejét);
