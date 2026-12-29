@@ -3334,6 +3334,26 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-29 – oliviajoga.online 3.12.123 (bővítmény marad 1.34.44): „Tudtad?” kapszula-címke, gyakorlatok dobozban.**
+  - Olívia a chatben: „A Tudtad feliratokat az Egy példához hasonlóan még emeld ki kicsit”; „Ezt az egészet kiemelheted
+    egy boxba” (képernyőkép: „Három mozdulat, amit már ma kipróbálhatsz”), „Meg a másik cikknél is”.
+  - „Tudtad?”: `oy_note_icons` a `<strong>Tudtad?</strong>`-ra `oj-note__tag` osztályt tesz; kapszula a matrica
+    színeivel (`--st`/`--ic`), mint az „Egy példa”. Az abhyasa cikk „Ilyen egyszerű:” kezdetű doboza marad (ott a
+    mondat folytatódik).
+  - Gyakorlatok: `<div class="oj-try">` a „Három mozdulat / gyakorlat, amit már ma kipróbálhatsz” cím, a bevezető sor
+    és a lista köré, halványzöld (`--sage-soft`) dobozban; a migráció (rev „h”) regexszel teszi dobozba, egyszer, a szöveg
+    változatlan.
+  - **Élesítve 2026-12-29 06:3x Budapest** (nem volt óra). Élesen ellenőrizve telefonon: 3.12.123; mindkét cikkben a
+    doboz és az öt „TUDTAD?” címke.
+  - Tesztek: PHP 2871/0, Chromium 136/136, failover 12/12, toggle Chromium 21/21, zene 17/17 + 5/5, nevek 9/9, chat
+    12/12, időzóna 22/22 + 22/22. A WebKit mátrix és a toggle a teljes futásban a belépésnél időtúllépett
+    (`waitForNavigation` 30 s); egyenként futtatva a toggle 19/19, a mátrix másodszorra is elakadt, harmadszorra 159/159.
+    Közben egy külön WebKit-belépés 1,4 s alatt lefutott: a belépés jó, a teszt futás közben akad el (valószínűleg az
+    egyszálú `php -S` tesztszervert egy korábbi lépés foglalja). Ha újra előjön: a `PHP_CLI_SERVER_WORKERS` beállítása
+    a teljes futás tesztszerverén.
+  - A nap végén Olívia: „Király dolgokat csináltunk ma. Jegyezz meg mindent a későbbiekre!” – az eszköztár a
+    hlprv skillben (`references/projektek/olivia-yoga.md` → „Cikkek eszköztára”) és a DONTESEK-ben.
+
 - **2026-12-29 – oliviajoga.online 3.12.122 (bővítmény marad 1.34.44): „Tudtad?”-matricák a tartalomhoz, kitöréses
   fotó közelebb, számozás 1, 2, 3.**
   - Olívia a chatben (telefonos képernyőképekkel): „Az ikonok elhelyezése jó, de kapcsolódjon a mondanivalóhoz, pl.
