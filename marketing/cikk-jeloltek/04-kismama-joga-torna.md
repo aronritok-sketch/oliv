@@ -5,6 +5,8 @@
 - **2026-12-29, kérés a chatből:** „ezt is picit átírtam de legyen hosszabb, egészítsd ki hogy izgalmas legyen.
   Képeket keress hozzá a meglévőkből.” Az átírt szöveg maradt, ahogy Olívia írta (csak elírásjavítás); új: öt
   „Tudtad?” rész, egy „Igaz vagy tévhit?” alcím, egy „Mire lesz szükséged otthon?” alcím, és a képek a meglévőkből.
+- **2026-12-29 (3.12.119):** a bevezetőben az „Egy pre- és postnatális tréner tanácsai.” saját sorban, kiemelve.
+  A fejléc labdás fotója csak 500 px-es (homályos); az eredetire vár (Drive „Prenatal training/IMG_9679.jpg”).
 - **2026-12-29 (3.12.118):** a cikk végéről kikerült a médiatárbeli nappalis kitörés („ilyenek ne legyenek már”: kis
   felbontású, homályos volt); a többi kép most a nagy fájlból töltődik, éles.
 - **Olívia nézze át, mielőtt felkerül.** Az ő hangján írt szöveg. Ami benne róla szól, az a Rólam oldalról és a

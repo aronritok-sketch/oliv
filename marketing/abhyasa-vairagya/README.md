@@ -8,3 +8,5 @@ egyszerű, minimalista képet a témához! Ne Olíviáról legyen rajta kép, cs
   - A nyitott kör: az elengedés (vairagya).
   - Nincs középre rendezve: a két szó átlósan, balra fent és jobbra lent.
 - `render.js`: `node render.js .` → `abhyasa-vairagya-vilagos.png` és `abhyasa-vairagya-sotet.png`.
+- `kep-szeles.html`: fekvő változat a cikkbe (1500×1000, 3:2, a cikk széles képkeretéhez; chat, 2026-12-29: „ez is itt
+  nézzen ki jobban asztalin”) → `abhyasa-vairagya-szeles-sotet.png`; a témában `abhyasa-es-vairagya-a-joga-ket-alappillere`.

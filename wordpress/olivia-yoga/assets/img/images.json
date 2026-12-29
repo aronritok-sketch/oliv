@@ -947,16 +947,6 @@
    "alt": "Csoportos flow jógaóra egy tóparti teraszon Kovács Olívia vezetésével"
   }
  },
- "kovacs-olivia-kitores-naplementeben-mobility-edzes": {
-  "alt": "Olivia Kovacs in a low lunge reaching up into the sunset light – mobility training for the hips and shoulders",
-  "pos": "50% 38%",
-  "w": 1200,
-  "h": 1504,
-  "hu": {
-   "file": "kovacs-olivia-kitores-naplementeben-mobility-edzes",
-   "alt": "Kovács Olívia kitörésben, felnyújtott karral a naplementében – mobility edzés a csípőnek és a vállnak"
-  }
- },
  "kovacs-olivia-magas-kitores-otthon-mobilizacio": {
   "alt": "Olivia Kovacs in a high lunge with her arms raised at home on a yoga mat – mobilization in flow yoga",
   "pos": "42% 50%",
@@ -987,13 +977,23 @@
    "alt": "Karácsonyi fényekkel és világító gömbökkel díszített banyanfa este – karácsony pálmafák között"
   }
  },
- "abhyasa-vairagya-a-joga-ket-alappillere": {
+ "kovacs-olivia-cernafuzes-vallcsavaras-mobility-edzes": {
+  "alt": "Olivia Kovacs in thread-the-needle on a yoga mat – a shoulder and upper-back twist for mobility",
+  "pos": "58% 62%",
+  "w": 1200,
+  "h": 900,
+  "hu": {
+   "file": "kovacs-olivia-cernafuzes-vallcsavaras-mobility-edzes",
+   "alt": "Kovács Olívia cérnafűzés gyakorlatban a jógaszőnyegen – vállcsavarás, a hát felső részének mobilizálása, mobility edzés"
+  }
+ },
+ "abhyasa-es-vairagya-a-joga-ket-alappillere": {
   "alt": "Abhyasa and vairagya, the two pillars of yoga: steady practice and letting go of the result",
   "pos": "50% 50%",
   "w": 1200,
-  "h": 1500,
+  "h": 800,
   "hu": {
-   "file": "abhyasa-vairagya-a-joga-ket-alappillere",
+   "file": "abhyasa-es-vairagya-a-joga-ket-alappillere",
    "alt": "Abhyasa és vairagya, a jóga két alappillére: kitartó gyakorlás és az eredmény elengedése"
   }
  }

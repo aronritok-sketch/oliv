@@ -1718,29 +1718,37 @@ function oy_migrate_irasok_1229() {
  * abhyasa–vairagya graphic in its article, the blurry living-room photo out of the pregnancy one („ilyenek ne legyenek már”),
  * and the mandala photo's focus lower, so the hero and the card show her and not the wall. Files and alt texts are named for
  * search („a képek fáljneveit mindenképp seozd”). Once; each change only where the article still has what the theme put there.
+ * The mobility cover: of the eight she was shown, thread-the-needle, a move from the article („legyen a c”, 29 December), in
+ * place of the sunset lunge that went up first, and its one-line summary as a formula („ez legyen szebben kiemelve”); the
+ * pregnancy article's lead with „Egy pre- és postnatális tréner tanácsai.” on its own line, set off („új sorban”); the
+ * abhyasa graphic drawn wide, across the column after the lead („ez is itt nézzen ki jobban asztalin”); rev
+ * „c” runs it again for these (what is already done is found done and left as it is).
  */
 const OY_1229B_EDITS = array(
 	'mi-az-a-mobility-edzes'       => array(
-		'photo' => array( 'olivia-golden-backbend', 'kovacs-olivia-kitores-naplementeben-mobility-edzes' ),
+		'photo' => array( array( 'olivia-golden-backbend', 'kovacs-olivia-kitores-naplementeben-mobility-edzes' ), 'kovacs-olivia-cernafuzes-vallcsavaras-mobility-edzes' ),
 		'swap'  => array(
 			"[oy_figure photo=\"olivia-forward-fold\" class=\"oj-figure--wide\"]\n" => '',
 			"[oy_figure photo=\"olivia-garland-deck\" class=\"oj-figure--wide\"]\n" => '',
 			"[oy_figure photo=\"olivia-childs-pose\" class=\"oj-figure--wide\"]\n"  => '',
 			'[oy_figure photo="deck-down-dog" class="oj-figure--wide"]'           => '[oy_figure photo="kovacs-olivia-magas-kitores-otthon-mobilizacio" class="oj-figure--wide"]',
+			'<p>Röviden: mobilitás = hajlékonyság + erő + kontroll.</p>' => '<div class="oj-formula"><p><span class="oj-formula__label">Röviden:</span> <b class="oj-formula__sum">mobilitás</b> <span class="oj-formula__op">=</span> <span class="oj-formula__term">hajlékonyság</span> <span class="oj-formula__op">+</span> <span class="oj-formula__term">erő</span> <span class="oj-formula__op">+</span> <span class="oj-formula__term">kontroll</span></p></div>',
 		),
 	),
 	'karacsony-palmafak-kozott'    => array(
-		'photo' => array( 'olivia-terrace-profile', 'kovacs-olivia-tengerparton-naplementekor-karacsony' ),
+		'photo' => array( array( 'olivia-terrace-profile' ), 'kovacs-olivia-tengerparton-naplementekor-karacsony' ),
 		'swap'  => array(
 			"<h2>Milyennek kell lennie a karácsonynak?</h2>\n" => "<h2>Milyennek kell lennie a karácsonynak?</h2>\n[oy_figure photo=\"karacsonyi-fenyekkel-diszitett-banyanfa\" class=\"oj-float\"]\n",
 		),
 	),
-	'abhyasa-es-vairagya'          => array(
+	'abhyasa-es-vairagya'          => array( // the graphic across the column after the lead („ez is itt nézzen ki jobban asztalin”: beside the text it left a gap); the one beside the text out where it went up
 		'swap' => array(
-			"<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n" => "<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n[oy_figure photo=\"abhyasa-vairagya-a-joga-ket-alappillere\" class=\"oj-float\"]\n",
+			"<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n[oy_figure photo=\"abhyasa-vairagya-a-joga-ket-alappillere\" class=\"oj-float\"]\n" => "<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n",
+			"</p>\n<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n" => "</p>\n[oy_figure photo=\"abhyasa-es-vairagya-a-joga-ket-alappillere\" class=\"oj-figure--wide\"]\n<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n",
 		),
 	),
 	'kismama-joga-es-kismamatorna' => array(
+		'lead' => array( 'Mikor kezdhetsz kismama jógát vagy kismamatornát, mire figyelj trimeszterenként, és mit ad a mozgás várandósan? Egy pre- és postnatális tréner tanácsai.', "Mikor kezdhetsz kismama jógát vagy kismamatornát, mire figyelj trimeszterenként, és mit ad a mozgás várandósan?\nEgy pre- és postnatális tréner tanácsai." ),
 		'swap' => array(
 			"\n[oy_figure photo=\"online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores\" class=\"oj-figure--wide\"]" => '',
 		),
@@ -1748,7 +1756,7 @@ const OY_1229B_EDITS = array(
 );
 
 function oy_migrate_article_photos_1229b() {
-	$rev = '2026-12-29b';
+	$rev = '2026-12-29c';
 	if ( 'hu-online' !== oy_edition() || get_option( 'oy_article_photos_1229b_rev' ) === $rev ) {
 		return array();
 	}
@@ -1772,10 +1780,14 @@ function oy_migrate_article_photos_1229b() {
 			wp_update_post( wp_slash( array( 'ID' => $post->ID, 'post_content' => $text ) ) );
 			$log[] = sprintf( '%s: %d picture change(s)', $slug, $done );
 		}
-		if ( ! empty( $edit['photo'] ) ) { // the cover: only if it is still the theme's earlier photo (or none)
+		if ( ! empty( $edit['lead'] ) && $edit['lead'][0] === trim( (string) $post->post_excerpt ) ) { // its lead, if it is still the theme's
+			wp_update_post( wp_slash( array( 'ID' => $post->ID, 'post_excerpt' => $edit['lead'][1] ) ) );
+			$log[] = $slug . ': lead, its last line on its own';
+		}
+		if ( ! empty( $edit['photo'] ) ) { // the cover: only if it is still one the theme put there (or none)
 			$thumb = (int) get_post_thumbnail_id( $post->ID );
 			$was   = $thumb ? (string) get_post_meta( $thumb, 'oy_key', true ) : '';
-			if ( ! $thumb || $edit['photo'][0] === $was ) {
+			if ( ! $thumb || in_array( $was, $edit['photo'][0], true ) ) {
 				$att = oy_import_image( $edit['photo'][1] );
 				if ( $att ) {
 					set_post_thumbnail( $post->ID, $att );

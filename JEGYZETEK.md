@@ -3334,6 +3334,26 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-29 – oliviajoga.online 3.12.119 (bővítmény marad 1.34.44): Írások friss cikkekkel elöl, a 8 ág lenyitható; mobility
+  fejléc cérnafűzés; kiemelések.**
+  - Kérések a chatből: „mutass kép alternatívákat ide” (a mobility fejléc; 8 változat a valódi oldalon, gépen és telefonon)
+    → „legyen a c”; „ezekre figyelj hogy ne legyen ilyen szar minőségű” (a kismama fejléc); „a jóga 8 ága írásai legyenek
+    lenyithatóak, ne azzal indítsunk hanem látszanak mindig a friss cikkek”; „ez legyen szebben kiemelve” (Röviden:
+    mobilitás = …); „az egy pre- és .. mondat is legyen szebben kiemelve új sorban” (a kismama cikk bevezetője).
+  - Mobility fejléc: cérnafűzés (Drive IMG_2207, `kovacs-olivia-cernafuzes-vallcsavaras-mobility-edzes`, 1200×900, fókusz
+    58% 62%); a naplementés kitörés kikerült a témából (élesben a médiatárban marad). A „Röviden” sor képletként
+    (`.oj-formula`: címke, MOBILITÁS = három címke).
+  - Kismama cikk: a bevezető utolsó mondata saját sorban, kiemelve (az `oy_page_head` a bevezető utolsó sorát
+    `.lead__tag`-ként teszi ki, ha a bevezetőben sortörés van).
+  - Írások (csak az online kiadásban): „Friss írások” elöl (a 8 ág nélkül, legújabb elöl), alattuk „A jóga 8 ága · 8 írás”
+    lenyitható dobozban (`<details>`, zárva; a `#a-joga-8-aga` link kinyitja). A többi kiadás változatlan.
+  - Élő cikkek: az `oy_migrate_article_photos_1229b` rev „c”-vel még egyszer lefut (borító A → C, a képlet, a kismama
+    bevezető; a már kész változásokat késznek találja).
+  - Képminőség-ellenőrzés élesben (414 kép, az összes cikk és az Írások, gép és telefon, 2x): egyetlen felnagyított kép
+    van, a kismama labdás fotója (`prenatal-ball-training`, 500×750): a fejlécben 0,78 px/CSS-px, a kártyákon 1,26. A
+    többi 1200 px-es, éles. Az eredetije valószínűleg a Drive „Prenatal training/IMG_9679.jpg” (14,5 MB): a Drive-kapcsolat
+    10 MB fölött nem tölt le, ezért nyitva.
+
 - **2026-12-29 – oliviajoga.online 3.12.118 (bővítmény marad 1.34.44): a decemberi cikkek új képei, nincs homályos kép.**
   - **Élesítve 2026-12-29 02:3x Budapest** („most élesítsd azonnal”; nem volt óra). Teljes tesztsor zöld: Chromium 136/136,
     WebKit 159/159, failover 12/12, toggle 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat 12/12, PHP 2788/0; az

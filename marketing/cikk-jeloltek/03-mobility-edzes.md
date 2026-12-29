@@ -21,12 +21,14 @@
 - **Javasolt kategória:** Gyakorlás.
 - **Képek (2026-12-29, 3.12.118):** „Használj már újakat, ne ez legyen ehhez a cikkhez”, „köredzésesek ne legyenek
   ezeknél” – csak olyan fotók, amelyek még nincsenek fent az oldalon, Olívia Drive-járól:
-  1. Kiemelt kép: kitörés felnyújtott karral a naplementében (Drive IMG_8401) –
-     `kovacs-olivia-kitores-naplementeben-mobility-edzes`.
+  1. Kiemelt kép: cérnafűzés, vállcsavarás a stúdióban (Drive IMG_2207) –
+     `kovacs-olivia-cernafuzes-vallcsavaras-mobility-edzes` („legyen a c”, 8 változatból; előtte a naplementés kitörés,
+     Drive IMG_8401).
   2. A három mozdulatnál: magas kitörés felemelt karokkal otthon (Drive SAM_8051) –
      `kovacs-olivia-magas-kitores-otthon-mobilizacio`.
   A korábbi négy kép (előrehajlás, guggolás, lefelé néző kutya, a homályos csoportkép) kikerült. Ha Olívia új fotót
   készít (ülve húzott és állva emelt térd; egy átmenet fázisai; macska–tehén), az mehet a régi helyekre.
+- **A „Röviden: mobilitás = hajlékonyság + erő + kontroll” sor** képletként kiemelve („ez legyen szebben kiemelve”).
 - **A „Tudtad?” részek** az oldal kiemelt dobozában (`oj-note`), hogy a szövegből kilógjanak.
 - **Javaslat a feltöltéshez (Olívia, Áron jóváhagyásával):**
   - Cím (H1): „Mi az a mobility edzés? (És miért kiáltanak érte az ízületeid?)”

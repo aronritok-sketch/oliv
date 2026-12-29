@@ -1631,6 +1631,13 @@ msgstr "kör, majd %s"
 msgid "All eight limbs, one article each, in order."
 msgstr "Mind a nyolc ág, egy-egy írásban, sorrendben."
 
+msgid "Latest articles"
+msgstr "Friss írások"
+
+#. %d: how many articles
+msgid "%d articles"
+msgstr "%d írás"
+
 msgid "Olivia Kovacs in a side backbend at sunset, the light glowing through the trees"
 msgstr "Olivia Kovacs hátrahajlásban naplementekor, a fák között átszűrődő fényben"
 

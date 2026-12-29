@@ -1967,3 +1967,29 @@ body .oys-pair:not(:has(input:checked)) { background: var(--tangerine); }
 .entry ol.oj-flow > li:nth-child(4n + 3) > p { background: var(--sun-soft); }
 .entry .oj-keynote--sun, .entry .oj-keynote:not(.oj-keynote--pink):not(.oj-keynote--lilac):not(.oj-keynote--sage) { background: var(--sun-soft); }
 .oj-intro-wave > .oj-blob:not(.oj-brush) .oj-blob__back { fill: var(--sun-soft); }
+
+/* Írások (chat, 29 December: „a jóga 8 ága írásai legyenek lenyithatóak, ne azzal indítsunk hanem látszanak mindig a friss
+   cikkek”): the newest articles first, the eight limbs under their title in a soft box that opens, with the round plus */
+.oj-limbs--fold { margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0 clamp(1rem, 3vw, 1.8rem); border-radius: 24px; background: var(--sage-soft); }
+.oj-limbs--fold[open] { padding-bottom: clamp(1.2rem, 3vw, 1.8rem); }
+.oj-limbs--fold > summary { display: flex; align-items: center; gap: .9rem; min-height: 44px; padding: clamp(1.1rem, 2.5vw, 1.5rem) 0; list-style: none; cursor: pointer; }
+.oj-limbs--fold > summary::-webkit-details-marker { display: none; }
+.oj-limbs--fold > summary h2 { margin: 0; font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem); }
+.oj-limbs__count { color: var(--muted); font-weight: 700; font-size: .95rem; white-space: nowrap; }
+.oj-limbs--fold .oj-fold__icon { position: relative; display: block; flex: none; width: 34px; height: 34px; margin-left: auto; border-radius: 50%; background: var(--card); transition: transform .3s var(--ease), background-color .2s; }
+.oj-limbs--fold .oj-fold__icon::before, .oj-limbs--fold .oj-fold__icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 13px; height: 1.8px; margin: -.9px 0 0 -6.5px; border-radius: 2px; background: var(--ink); }
+.oj-limbs--fold .oj-fold__icon::after { transform: rotate(90deg); }
+.oj-limbs--fold[open] .oj-fold__icon { transform: rotate(45deg); background: var(--pink); }
+.oj-limbs--fold > summary:focus-visible { outline: 2px solid var(--orchid); outline-offset: 4px; border-radius: 12px; }
+@media (max-width: 599px) { .oj-limbs--fold > summary { flex-wrap: wrap; row-gap: .2rem; } .oj-limbs--fold > summary h2 { flex: 1 1 70%; } .oj-limbs__count { order: 3; flex-basis: 100%; } }
+
+/* the mobility article (29 December: „ez legyen szebben kiemelve”): its one-line summary as a formula, each part a chip */
+.entry .oj-formula { clear: both; margin: 1.8rem 0 2rem; padding: clamp(1.2rem, 3vw, 1.6rem) clamp(1.1rem, 3vw, 1.7rem); border-radius: 24px; background: var(--sun-soft); }
+.entry .oj-formula p { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .6rem; margin: 0; }
+.oj-formula__label { flex-basis: 100%; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.oj-formula__sum { margin-right: .1rem; font-family: var(--f-display); font-weight: 400; text-transform: uppercase; font-size: clamp(1.45rem, 1.15rem + 1vw, 1.95rem); line-height: 1; color: var(--ink); }
+.oj-formula__op { font-weight: 800; font-size: clamp(1.45rem, 1.2rem + .9vw, 1.9rem); line-height: 1; color: var(--orchid); }
+.oj-formula__term { padding: .45rem .95rem; border-radius: 999px; background: var(--card); font-weight: 700; font-size: 1.02rem; line-height: 1.2; color: var(--ink); box-shadow: 0 6px 16px -12px rgba(58, 68, 48, .5); }
+
+/* an article's lead with a last line of its own (29 December: „legyen szebben kiemelve új sorban”) */
+.page-head .lead__tag { display: table; margin-top: .85rem; padding: .4rem .95rem .42rem; border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 700; font-size: .92em; line-height: 1.35; box-shadow: 0 6px 16px -12px rgba(58, 68, 48, .5); }

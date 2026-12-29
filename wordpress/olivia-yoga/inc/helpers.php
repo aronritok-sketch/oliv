@@ -805,6 +805,22 @@ function oy_post_related_html() {
 	return $out;
 }
 
+/**
+ * The posts page's two lists: the articles to show first and the eight limbs of yoga. On the online site the newest
+ * articles come first and the eight limbs fold under their title below them (chat, 29 December: „a jóga 8 ága írásai
+ * legyenek lenyithatóak, ne azzal indítsunk hanem látszanak mindig a friss cikkek”); elsewhere the eight limbs stand
+ * together on top and the list below is every article, as before.
+ *
+ * @return array{fresh: WP_Post[], limbs: WP_Post[]}
+ */
+function oy_journal_lists( array $all, array $limbs ) {
+	if ( oy_online_only() && $limbs ) {
+		$ids = wp_list_pluck( $limbs, 'ID' );
+		$all = array_values( array_filter( $all, fn( $p ) => ! in_array( $p->ID, $ids, true ) ) );
+	}
+	return array( 'fresh' => $all, 'limbs' => $limbs );
+}
+
 function oy_limbs_url() {
 	return oy_limbs_posts() ? oy_page_link( 'journal' ) . '#' . OY_LIMBS_CATEGORY : oy_page_link( 'faq' );
 }
@@ -1020,7 +1036,11 @@ function oy_head_fit( $html ) {
 function oy_page_head( $h1, $lead, array $trail, $seed, $meta = '', $photo = '' ) {
 	$tone = oy_online_only() && isset( OY_ONLINE_HEAD_TONES[ $seed ] ) ? OY_ONLINE_HEAD_TONES[ $seed ] : oy_accent_for( $seed );
 	list( $size, $word ) = oy_head_size( $h1 );
-	$lead = $lead ? '<p class="lead">' . esc_html( $lead ) . '</p>' : '';
+	// A last line of its own stands out under the lead (chat, 29 December, the pregnancy article: „az egy pre- és … mondat
+	// is legyen szebben kiemelve új sorban”): the lead's text, a line break, then that line.
+	$parts = preg_split( '/\R/u', trim( (string) $lead ) );
+	$tag   = count( $parts ) > 1 ? trim( (string) array_pop( $parts ) ) : '';
+	$lead  = $lead ? '<p class="lead">' . esc_html( trim( implode( ' ', $parts ) ) ) . ( '' !== $tag ? '<span class="lead__tag">' . esc_html( $tag ) . '</span>' : '' ) . '</p>' : '';
 	$text = '<div class="page-head__text">' . oy_crumbs( $trail ) . '<h1 style="--oy-h1-word:' . $word . '">' . oy_keep_words( esc_html( $h1 ) ) . '</h1>' . $lead . $meta . '</div>';
 	if ( $photo ) {
 		// the photo fills its tall frame (cropped), so it shows much wider than its column: ask for the large version,

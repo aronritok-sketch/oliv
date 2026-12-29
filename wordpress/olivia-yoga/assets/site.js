@@ -450,6 +450,18 @@
 		if (mq.addEventListener) mq.addEventListener('change', sync); else if (mq.addListener) mq.addListener(sync);
 	})();
 
+	/* Írások: a link to the eight limbs of yoga (#a-joga-8-aga) opens their fold (29 December) */
+	(function () {
+		var openTarget = function () {
+			var id = location.hash.slice(1);
+			if (!id) return;
+			var el = document.getElementById(decodeURIComponent(id));
+			if (el && el.tagName === 'DETAILS') el.open = true;
+		};
+		openTarget();
+		window.addEventListener('hashchange', openTarget);
+	})();
+
 	onScroll();
 
 	/* Expose for the single-file preview router */
