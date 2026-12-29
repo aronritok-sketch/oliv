@@ -3334,6 +3334,32 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-29 – oliviajoga.online 3.12.122 (bővítmény marad 1.34.44): „Tudtad?”-matricák a tartalomhoz, kitöréses
+  fotó közelebb, számozás 1, 2, 3.**
+  - Olívia a chatben (telefonos képernyőképekkel): „Az ikonok elhelyezése jó, de kapcsolódjon a mondanivalóhoz, pl.
+    ketchupos flakon”; „Túl nagy a szoba előttem ezen a képen, közelíts rám jobban és középen legyek”; „Az ilyenek ne
+    01, 02 legyenek hanem simán 1, 2 stb. Ezt jegyezd már meg ehhez az oldalhoz mindig, már megbeszéltük egyszer”.
+  - Matricák: `oy_note_icons` (`inc/shortcodes.php`, the_content 20) a doboz egy szava alapján `oj-note--i-…` osztályt
+    ad (`OY_NOTE_ICONS`: ketchup, gyerek, magasabb, propriocepci, ropog, hallja, súlypont, relaxin, dugattyú,
+    rekeszizmot); a tíz rajz mask-SVG az online.css-ben (ketchupos flakon, guggoló kisgyerek labdával, mérőléc
+    nyíllal, agy, buborékok, kotta, mérleg, relaxált arc „z”-vel, dugattyú, tüdő). Egyezés nélkül marad a váltakozó
+    játékos rajz (az abhyasa cikk sima dobozán nincs matrica-csere).
+  - Kitörés: új négyzetes vágás a Drive SAM_8051 eredetiből (4592×3056 → 2640×2640, Olívia középen),
+    `kovacs-olivia-magas-kitores-felemelt-karokkal-mobility-edzes` (1200/600), `oj-figure--wide oj-figure--square`
+    (négyzetes keret, asztalin 640 px középen; a széles keret 3:2, levágta volna a kezét és a lábát). Az élő cikkben az
+    `OY_1229B_RENAME` cseréli (rev „g”). A régi kulcs és fájlok törölve.
+  - **Tanulság:** a régi kulcsot a kiadás után pár percig még tartalmazta az élő cikk (a halasztott migráció csak a
+    második cron-kör után futott le), és addig a kép nem jelent meg (a téma nem ismerte a régi kulcsot). Kulcscserénél
+    a régi images.json-bejegyzés és fájl maradjon a következő kiadásig.
+  - Számozás: `.entry ol:not([class]) li::before, .prose ol li::before { content: counter(o); }` az online.css-ben (a
+    `.steps` már nulla nélküli volt). Döntésként felvéve (hlprv DONTESEK): ezen az oldalon mindig 1, 2, 3.
+  - **Élesítve 2026-12-29 05:2x Budapest** (nem volt óra). Élesen ellenőrizve telefonon: 3.12.122; a tíz „Tudtad?”
+    doboz a saját rajzával; a lista 1, 2, 3; a kitörés négyzetesen, Olívia középen, egész alakos.
+  - Tesztek: Chromium 136/136, WebKit 159/159, failover 12/12, toggle 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat
+    12/12, időzóna 22/22 + 22/22, PHP 2864/0.
+  - Mellette: a szankalpa-poszt 2. köre (`marketing/oratervek/szankalpa-poszt/v2/`, négy textúrás változat; Olívia a
+    B-t választotta, finomítva: fotó 150%, „SZANKALPA” kiemelve, „Szerda 18:30” / „online évzáró óra”, webcím nélkül).
+
 - **2026-12-29 – Bing városoldal (Phoenix): lezárva.** Olívia kérdése (képernyőkép a Bing phoenixi oldaláról): a
   Facebook-oldala és az eseményei jelenjenek meg ott. Válasz: ez a Bing saját összegyűjtött oldala; a cégadatokat a Bing
   Places kezeli, eseményt nincs hova beküldeni. Olívia: „Nem tartok Phoenixben … értem, akkor ez Binggel van összekötve.

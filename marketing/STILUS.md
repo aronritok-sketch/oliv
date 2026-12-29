@@ -11,6 +11,16 @@
 - **6. stílus: minimalista szerkesztőségi hirdetés** (workshop, feliratkozás): törtfehér háttér, szoros nagybetűs
   kérdés, dőlt szerif hasáb, két fakó fotó, pirula alakú gomb.
 
+**Minden posztképre (Olívia, 2026-12-29, a szankalpa-poszt első változatára):** „nem nagyon tetszik … A fogadalom ne
+legyen áthúzva, legyen textúra megint, ne legyen gagyi.”
+- A színes hátterek mindig textúrásak: fény bal fent, felhős papír, finom szemcse (mint az évösszefoglalón), a szöveg és
+  a fotó mögött.
+- Áthúzott szó nincs a képen; a gondolatot a szöveg mondja el.
+- Igényes tipográfia: nagy kontrasztú szerif cím (Gloock), dőlt szerif kiegészítő sor, ritkított apró nagybetűk. A
+  pattogós retró betű (Gluten, Shrikhand), a hullámos áthúzás és a lelógó szalag Olíviának gagyi volt; a retró hullám
+  (2. stílus) csak akkor, ha kifejezetten azt kérik.
+- Minta: `oratervek/szankalpa-poszt/v2/` (négy változat).
+
 Áron: „szuper, hasonló szerkesztéseket végezz legközelebb Oliviának social postokhoz. Jegyezd meg ezt a stílust, mint
 amilyen a vágókép!” A minta: a LOVE-reel vége (`love-vege/`, `final3.html`, kész videó: `LOVE-szeress-bele-v3.mp4`).
 

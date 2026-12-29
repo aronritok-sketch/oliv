@@ -1,0 +1,2 @@
+Instrument Serif (Regular, Italic): SIL Open Font License 1.1, a Google Fonts-ról.
+Gloock, Instrument Sans: a mellékelt OFL szöveg szerint.

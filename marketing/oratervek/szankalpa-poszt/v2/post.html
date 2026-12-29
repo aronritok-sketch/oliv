@@ -1,0 +1,80 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><title>szankalpa</title><style>
+@font-face{font-family:Gloock;src:url(fonts/Gloock-Regular.ttf)}
+@font-face{font-family:ISerif;src:url(fonts/InstrumentSerif-Regular.ttf)}
+@font-face{font-family:ISerif;font-style:italic;src:url(fonts/InstrumentSerif-Italic.ttf)}
+@font-face{font-family:ISans;font-weight:700;src:url(fonts/InstrumentSans-Bold.ttf)}
+@font-face{font-family:ISans;font-weight:400;src:url(fonts/InstrumentSans-Regular.ttf)}
+@font-face{font-family:Cabin;src:url(../../../../wordpress/olivia-yoga/assets/fonts/cabin-normal-latin.woff2) format('woff2'),url(../../../../wordpress/olivia-yoga/assets/fonts/cabin-normal-latin-ext.woff2) format('woff2')}
+*{box-sizing:border-box}html,body{margin:0}
+.k{position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--bg);color:var(--fg)}
+/* the texture: a light from the top left, cloudy paper, grain (as on the year's carousel) */
+.tex{position:absolute;inset:0;pointer-events:none;z-index:0}.k>*:not(.tex):not(.top){z-index:2}.top{position:absolute;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;mix-blend-mode:overlay;opacity:var(--topgrain,.09)}
+.tex .light{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 8% 4%,rgba(255,255,255,var(--light,.32)),rgba(255,255,255,0) 70%);mix-blend-mode:soft-light}
+.tex .light2{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 6% 2%,rgba(255,255,255,var(--light2,.10)),rgba(255,255,255,0) 60%)}
+.tex svg{position:absolute;inset:0;width:100%;height:100%}
+.tex .paper{mix-blend-mode:soft-light;opacity:var(--paper,.42)}
+.tex .grain{mix-blend-mode:overlay;opacity:var(--grain,.22)}
+.tex .vig{position:absolute;inset:0;background:radial-gradient(ellipse 85% 75% at 50% 45%,rgba(0,0,0,0) 60%,rgba(0,0,0,var(--vig,.18)) 100%)}
+.cap{font-family:Cabin;font-size:25px;letter-spacing:.32em;text-transform:uppercase}
+.rule{display:inline-block;width:70px;height:2px;background:currentColor;vertical-align:middle;margin:0 18px;opacity:.7}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <filter id="fpaper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0055" numOctaves="4" seed="7"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.05" intercept="-.02"/><feFuncG type="linear" slope="1.05" intercept="-.02"/><feFuncB type="linear" slope="1.05" intercept="-.02"/></feComponentTransfer></filter>
+ <filter id="ffiber" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".022 .016" numOctaves="3" seed="11"/><feColorMatrix type="saturate" values="0"/></filter>
+ <filter id="fgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+</defs></svg>
+<template id="tex"><div class="tex"><div class="vig"></div><svg class="paper"><rect width="100%" height="100%" filter="url(#fpaper)"/></svg><svg class="fiber" style="mix-blend-mode:soft-light;opacity:var(--fiber,.14)"><rect width="100%" height="100%" filter="url(#ffiber)"/></svg><div class="light"></div><div class="light2"></div><svg class="grain"><rect width="100%" height="100%" filter="url(#fgrain)"/></svg></div></template>
+
+<!-- A: deep green night, the moon; type only -->
+<div class="k" id="A" style="--bg:#06322F;--fg:#F3ECE2;--light:.38;--light2:.12">
+ <div style="position:absolute;right:118px;top:150px;width:210px;height:210px;border-radius:50%;box-shadow:0 0 120px 30px rgba(255,236,196,.10)"></div>
+ <svg style="position:absolute;right:100px;top:132px" width="246" height="246" viewBox="0 0 246 246"><defs><mask id="cm"><rect width="246" height="246" fill="#000"/><circle cx="123" cy="123" r="105" fill="#fff"/><circle cx="166" cy="96" r="92" fill="#000"/></mask></defs><rect width="246" height="246" fill="#F6E4BF" mask="url(#cm)"/></svg>
+ <div style="position:absolute;left:96px;top:118px" class="cap"><span style="opacity:.75">Szankalpa</span><span class="rule"></span><span style="opacity:.75">az év utolsó szerdáján</span></div>
+ <div style="position:absolute;left:84px;top:470px;font-family:Gloock;font-size:236px;line-height:.9;letter-spacing:-.01em">Szándék</div>
+ <div style="position:absolute;left:96px;top:720px;font-family:ISerif;font-style:italic;font-size:104px;line-height:1;color:#FFC9A4">a fogadalom helyett</div>
+ <div style="position:absolute;left:100px;top:900px;width:600px;font-family:ISerif;font-size:44px;line-height:1.22;opacity:.86">Nem cél, hanem irány. Egy rövid mondat, a&nbsp;saját szavaiddal.</div>
+ <div style="position:absolute;left:96px;right:96px;bottom:108px;display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid rgba(243,236,226,.35);padding-top:34px" class="cap"><span>Szerda 18:30 · online</span><span style="opacity:.7">oliviajoga.online</span></div>
+</div>
+
+<!-- B: orchid with her photo, offset frames as on the year's carousel -->
+<div class="k" id="B" style="--bg:#C9244F;--fg:#FBF3EA;--light:.42;--light2:.14">
+ <div style="position:absolute;left:84px;top:92px;display:flex;align-items:center;gap:22px"><span style="width:16px;height:16px;border-radius:50%;background:#FFDF22"></span><span style="font-family:ISans;font-weight:700;font-size:46px;letter-spacing:.36em;color:#FFDF22">SZANKALPA</span></div>
+ <div style="position:absolute;left:78px;top:178px;font-family:Gloock;font-size:200px;line-height:.92">Szándék</div>
+ <div style="position:absolute;left:88px;top:394px;font-family:ISerif;font-style:italic;font-size:92px;line-height:1;color:#FFE0C2">a fogadalom helyett</div>
+ <div style="position:absolute;left:400px;top:560px;width:560px;height:700px;background:#FFAC81;transform:translate(34px,34px)"></div>
+ <div style="position:absolute;left:400px;top:560px;width:560px;height:700px;border:2px solid rgba(251,243,234,.85);transform:translate(-26px,-26px)"></div>
+ <div id="Bphoto" style="position:absolute;left:400px;top:560px;width:560px;height:700px;background:url(../../../../wordpress/olivia-yoga/assets/img/journal-05-1200.jpg) var(--bx,26%) var(--by,40%)/var(--bs,150%) auto no-repeat;filter:saturate(1.02) contrast(1.03)"></div>
+ <div style="position:absolute;left:944px;top:540px;width:38px;height:38px;border-radius:50%;background:#FFDF22"></div>
+ <div style="position:absolute;left:88px;top:600px;width:270px;font-family:ISerif;font-size:42px;line-height:1.2">Nem cél, hanem irány.</div>
+ <div style="position:absolute;left:84px;bottom:104px;width:290px">
+  <div style="font-family:Gloock;font-size:84px;line-height:.95">Szerda<br>18:30</div>
+  <div style="margin-top:20px;font-family:ISerif;font-style:italic;font-size:44px;line-height:1.05;color:#FFE0C2">online<br>évzáró óra</div>
+ </div>
+</div>
+
+<!-- C: warm cream, a big crescent behind the word -->
+<div class="k" id="C" style="--bg:#F4E9D6;--fg:#0D2E2B;--light:.5;--light2:.0;--paper:.5;--grain:.22;--vig:.08">
+ <svg style="position:absolute;left:250px;top:150px" width="760" height="760" viewBox="0 0 760 760"><defs><mask id="cm2"><rect width="760" height="760" fill="#000"/><circle cx="356" cy="420" r="320" fill="#fff"/><circle cx="516" cy="340" r="310" fill="#000"/></mask></defs><rect width="760" height="760" fill="#FFAC81" mask="url(#cm2)"/></svg>
+ <div style="position:absolute;left:96px;top:110px" class="cap"><span style="opacity:.8">Szankalpa</span><span class="rule"></span><span style="opacity:.8">évzáró óra</span></div>
+ <div style="position:absolute;left:82px;top:600px;font-family:Gloock;font-size:236px;line-height:.9;color:#0D2E2B">Szándék</div>
+ <div style="position:absolute;left:96px;top:850px;font-family:ISerif;font-style:italic;font-size:104px;line-height:1;color:#C9244F">a fogadalom helyett</div>
+ <div style="position:absolute;left:100px;top:1010px;width:640px;font-family:ISerif;font-size:42px;line-height:1.22;opacity:.85">A holdnak sem kell teljesnek lennie ahhoz, hogy világítson.</div>
+ <div style="position:absolute;left:96px;right:96px;bottom:96px;display:flex;justify-content:space-between;border-top:1.5px solid rgba(13,46,43,.3);padding-top:30px" class="cap"><span>Szerda 18:30 · online</span><span style="opacity:.7">oliviajoga.online</span></div>
+</div>
+
+<!-- D: editorial, paper, two quiet photos -->
+<div class="k" id="D" style="--bg:#E9E7E1;--fg:#181816;--light:.35;--light2:0;--paper:.45;--grain:.24;--vig:.06">
+ <div style="position:absolute;left:72px;top:96px;font-family:ISans;font-weight:700;font-size:190px;line-height:.84;letter-spacing:-.06em">SZÁNDÉK</div>
+ <div style="position:absolute;left:78px;top:262px;font-family:ISerif;font-style:italic;font-size:96px;line-height:1;letter-spacing:-.01em">a fogadalom helyett</div>
+ <div style="position:absolute;right:76px;top:400px;width:330px;text-align:right;font-family:ISerif;font-style:italic;font-size:31px;line-height:1.18;text-transform:uppercase;letter-spacing:.02em">Nem cél, hanem irány.<br>Egy rövid mondat,<br>a saját szavaiddal.<br><br>Szerda 18:30 · online<br>az év utolsó<br>szerdai órája</div>
+ <div style="position:absolute;left:72px;top:400px;width:560px;font-family:ISans;font-size:24px;letter-spacing:.28em;text-transform:uppercase;opacity:.65">Szankalpa</div>
+ <div style="position:absolute;left:72px;top:700px;width:462px;height:560px;background:url(../../../../wordpress/olivia-yoga/assets/img/journal-05-1200.jpg) 50% 25%/cover;filter:saturate(.55) sepia(.18) contrast(.95) brightness(1.03)"></div>
+ <div style="position:absolute;left:546px;top:700px;width:462px;height:560px;background:url(../../../../wordpress/olivia-yoga/assets/img/studio-relaxation-1200.jpg) 50% 60%/cover;filter:saturate(.55) sepia(.18) contrast(.95) brightness(1.03)"></div>
+ <div style="position:absolute;left:540px;top:1230px;transform:translateX(-50%);background:#FBFAF7;border-radius:999px;padding:20px 40px;font-family:ISans;font-weight:700;font-size:22px;letter-spacing:.16em;box-shadow:0 10px 30px -14px rgba(0,0,0,.45)">FOGLALJ HELYET</div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search), v=Q.get('v')||'A';
+for(const k of ['bx','by','bs']) if(Q.get(k)) document.documentElement.style.setProperty('--'+k,Q.get(k));
+document.querySelectorAll('.k').forEach(k=>{ if(k.id!==v) k.remove(); else { k.prepend(document.getElementById('tex').content.cloneNode(true)); k.insertAdjacentHTML('beforeend','<svg class="top"><rect width="100%" height="100%" filter="url(#fgrain)"/></svg>'); } });
+document.fonts.ready.then(()=>document.body.dataset.ready=1);
+</script></body></html>
