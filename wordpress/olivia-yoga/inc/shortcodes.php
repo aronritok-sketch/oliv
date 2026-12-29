@@ -746,6 +746,45 @@ function oy_private_callout_html( $html ) {
 }
 add_filter( 'the_content', 'oy_private_callout', 20 );
 
+/**
+ * „Tudtad?” notes: the sticker in the corner is a drawing of what the note says (29 December: „Az ikonok elhelyezése jó,
+ * de kapcsolódjon a mondanivalóhoz, pl. ketchupos flakon”). One word of the note picks it; a note with none of them keeps
+ * the playful ones in turn (online.css).
+ */
+const OY_NOTE_ICONS = array(
+	'ketchup'  => 'ketchup',     // the joint fluid is like ketchup
+	'child'    => 'gyerek',      // a two-year-old squats with the heels down
+	'ruler'    => 'magasabb',    // taller in the morning
+	'brain'    => 'propriocepci', // the sixth sense reports to the brain
+	'bubbles'  => 'ropog',       // a cracking joint: a gas bubble
+	'music'    => 'hallja',      // the baby hears the sounds
+	'scale'    => 'súlypont',    // the centre of gravity moves forward
+	'relax'    => 'relaxin',     // the hormone that relaxes the ligaments
+	'piston'   => 'dugattyú',    // the diaphragm and the pelvic floor, like a piston
+	'lungs'    => 'rekeszizmot', // less room to breathe in the third trimester
+);
+
+function oy_note_icon_for( $text ) {
+	$text = mb_strtolower( str_replace( "\u{00A0}", ' ', html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES, 'UTF-8' ) ) );
+	foreach ( OY_NOTE_ICONS as $icon => $word ) {
+		if ( str_contains( $text, $word ) ) {
+			return $icon;
+		}
+	}
+	return '';
+}
+
+function oy_note_icons( $html ) {
+	if ( ! str_contains( (string) $html, 'oj-note' ) ) {
+		return $html;
+	}
+	return preg_replace_callback( '~<div class="(oj-note(?: oj-note--sun)?)">(.*?)</div>~su', function ( $m ) {
+		$icon = oy_note_icon_for( $m[2] );
+		return '' === $icon ? $m[0] : '<div class="' . $m[1] . ' oj-note--i-' . $icon . '">' . $m[2] . '</div>';
+	}, $html );
+}
+add_filter( 'the_content', 'oy_note_icons', 20 );
+
 // Shortcodes on their own line come wrapped in <p>; unwrap them so blocks aren't nested in paragraphs.
 add_filter( 'the_content', function ( $content ) {
 	return preg_replace( '#<p>\s*(\[(?:oy|oys)_[^\]]+\])\s*</p>#', '$1', $content );

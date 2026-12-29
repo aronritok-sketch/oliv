@@ -1727,6 +1727,15 @@ function oy_migrate_irasok_1229() {
  * the page was 500 px: „ezekre figyelj hogy ne legyen ilyen szar minőségű”) and its focus higher. Each later rev runs it again
  * for what was added (what is already done is found done and left as it is).
  */
+/**
+ * Photos renamed in the articles of OY_1229B_EDITS (the shortcode's photo and class): a new crop under a new name, so no phone shows the old one from its
+ * cache. The high lunge at home closer, square, Olívia in the middle (29 December: „Túl nagy a szoba előttem ezen a képen,
+ * közelíts rám jobban és középen legyek”).
+ */
+const OY_1229B_RENAME = array(
+	'photo="kovacs-olivia-magas-kitores-otthon-mobilizacio" class="oj-figure--wide"' => 'photo="kovacs-olivia-magas-kitores-felemelt-karokkal-mobility-edzes" class="oj-figure--wide oj-figure--square"', // square: the wide frame is 3:2 and would cut off her hands and feet
+);
+
 const OY_1229B_EDITS = array(
 	'mi-az-a-mobility-edzes'       => array(
 		'photo' => array( array( 'olivia-golden-backbend', 'kovacs-olivia-kitores-naplementeben-mobility-edzes' ), 'kovacs-olivia-cernafuzes-vallcsavaras-mobility-edzes' ),
@@ -1734,7 +1743,7 @@ const OY_1229B_EDITS = array(
 			"[oy_figure photo=\"olivia-forward-fold\" class=\"oj-figure--wide\"]\n" => '',
 			"[oy_figure photo=\"olivia-garland-deck\" class=\"oj-figure--wide\"]\n" => '',
 			"[oy_figure photo=\"olivia-childs-pose\" class=\"oj-figure--wide\"]\n"  => '',
-			'[oy_figure photo="deck-down-dog" class="oj-figure--wide"]'           => '[oy_figure photo="kovacs-olivia-magas-kitores-otthon-mobilizacio" class="oj-figure--wide"]',
+			'[oy_figure photo="deck-down-dog" class="oj-figure--wide"]'           => '[oy_figure photo="kovacs-olivia-magas-kitores-felemelt-karokkal-mobility-edzes" class="oj-figure--wide oj-figure--square"]',
 			'<p>Egy példa: ha ülve, kézzel a mellkasodhoz húzod a térded, az a hajlékonyságod. Ha állva, kéz nélkül ugyanolyan magasra emeled és ott is tartod, az a mobilitásod. A kettő között sokszor meglepően nagy a különbség, és a mobility edzés pont ezt a rést szűkíti.</p>' => '<div class="oj-example"><p class="oj-example__label">Egy példa</p><div class="oj-example__pair"><p><b>Hajlékonyság</b>Ülve, kézzel a mellkasodhoz húzod a térded.</p><p><b>Mobilitás</b>Állva, kéz nélkül ugyanolyan magasra emeled, és ott is tartod.</p></div><p>A kettő között sokszor meglepően nagy a különbség, és a mobility edzés pont ezt a rést szűkíti.</p></div>', // the example as two cards (29 December: „a példa is legyen kicsit másképp kiemelve”)
 			'<p>Röviden: mobilitás = hajlékonyság + erő + kontroll.</p>' => '<div class="oj-formula"><p><span class="oj-formula__label">Röviden:</span> <b class="oj-formula__sum">mobilitás</b> <span class="oj-formula__op">=</span> <span class="oj-formula__term">hajlékonyság</span> <span class="oj-formula__op">+</span> <span class="oj-formula__term">erő</span> <span class="oj-formula__op">+</span> <span class="oj-formula__term">kontroll</span></p></div>',
 		),
@@ -1763,7 +1772,7 @@ const OY_1229B_EDITS = array(
 );
 
 function oy_migrate_article_photos_1229b() {
-	$rev = '2026-12-29f';
+	$rev = '2026-12-29g';
 	if ( 'hu-online' !== oy_edition() || get_option( 'oy_article_photos_1229b_rev' ) === $rev ) {
 		return array();
 	}
@@ -1780,6 +1789,12 @@ function oy_migrate_article_photos_1229b() {
 			$added = '' !== $new && str_contains( $new, '[oy_figure' ) ? substr( $new, strpos( $new, '[oy_figure' ) ) : '';
 			if ( str_contains( $text, $old ) && ( '' === $added || ! str_contains( $text, $added ) ) ) {
 				$text = str_replace( $old, $new, $text );
+				++$done;
+			}
+		}
+		foreach ( OY_1229B_RENAME as $from => $to ) {
+			if ( str_contains( $text, $from ) ) {
+				$text = str_replace( $from, $to, $text );
 				++$done;
 			}
 		}
