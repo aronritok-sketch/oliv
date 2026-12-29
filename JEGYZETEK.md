@@ -3334,6 +3334,38 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-29 – oliviajoga.online 3.12.121 (bővítmény marad 1.34.44): kismama fókusz, képlet telón, lista-számok,
+  link-szín, a 8 ág fölül, példa-doboz, „Tudtad?”-matricák.**
+  - Kérések a chatből (telefonos képernyőképekkel): „Ezt javitsd” (a kismama fejlécen a hullám takarta Olívia fejét);
+    „Ezek telon legyenek uj sorban es a 3 egy sorban” (a képlet); „Nincsenek a szamok egy sorban a szoveggel” (a
+    számozott lista); „Az anchor textek legyenek minden cikknel mas szinuek”; „Eh igy kerulhet felulre” (a 8 ág zárt
+    lenyitója); „Pelda is legyen kicsit mashogy kiemelve hogy ne legyen unalmas az olvasas”; „Tudtad reszeknel lehet
+    kicsit bohokas ikonokkal extrazni mondjuk a keret sarkaban, logjon ki s keretbol”.
+  - Kismama: a labdás fotó fókusza 50% 40% (images.json pos, pos_prev 50% 62%; az élő mellékleten a migráció állítja,
+    ha még a régi fókusz van rajta).
+  - Képlet telefonon (599 px alatt): címke, „MOBILITÁS =”, a három rész egy sorban (flex order + `::after` sortörés).
+  - Számozott lista (`.entry ol:not([class])`, wp.css): a szám `top: 0; line-height: 1.75rem`, az első sor közepén
+    (WebKit, iPhone 14 Pro: A/B/C változat élőben kipróbálva, az A maradt: ugyanaz a méret).
+  - Linkek a cikkben (`.single-post .entry a:not([class])`): `--orchid-dark`, 600-as vastagság, 2 px orchidea aláhúzás,
+    fölötte `--orchid`. A gombok (osztállyal) nem változnak.
+  - Írások: a 8 ág zárt `<details>` fölül, alatta „Friss írások”; a rács 56 px-es hézaga miatt a lenyitó alja −1rem
+    (40 px a címig), a cím alja −2rem (24 px a kártyákig).
+  - Példa-doboz (mobility): `<div class="oj-example">` „Egy példa” címkével, két kártyán (Hajlékonyság / Mobilitás),
+    alatta a záró mondat; telefonon egymás alatt. Olívia mondata két félre bontva, a szavak ugyanazok.
+  - „Tudtad?” dobozok: a bal oldali pont helyett játékos matrica a jobb felső sarokban, kilóg a keretből (58 px, telefonon
+    50 px); négy rajz váltakozik (mosolygó izzó, meglepett arc, csillogás, felkiáltójeles buborék), mask-képként, így a
+    téma színét veszi fel; a napsárga dobozon sötét matrica sárga rajzzal. Mozgást kikapcsolóknak nincs forgás.
+  - Élő cikkek: `oy_migrate_article_photos_1229b` rev „f” (a példa cseréje is).
+  - Tesztek: a régi „nincs színkeverés” és „nincs vonalas SVG a Rólam hullámok helyén” szabályhoz igazítva (a
+    példa-doboz kerete `var(--pink)`; a matricák kivétele a hullám-tesztben, mint a 4. Rólam ikoné); a „teljes jelölés”
+    teszt `<p ` osztályos bekezdést is számol.
+  - **Élesítve 2026-12-29 04:5x Budapest** (nem volt óra). Élesen ellenőrizve telefonon (WebKit, iPhone 14 Pro): 3.12.121;
+    kismama fejléc fókusz 50% 40%, a fej látszik; a képlet két sorban; példa-doboz; matrica a sarokban; számok egy
+    sorban; linkek orchideák; Írások: a 8 ág fölül; vízszintes görgetés nincs.
+  - Tesztek: Chromium 136/136, WebKit 159/159, failover 12/12, toggle 21/21 + 19/19, zene 17/17 + 5/5, nevek 9/9, chat
+    12/12, időzóna 22/22 + 22/22, PHP 2845/0.
+  - Mellette: a szankalpa-poszt képe (`marketing/oratervek/szankalpa-poszt/`, retró hullám, fotó nélkül).
+
 - **2026-12-29 – oliviajoga.online 3.12.120 (bővítmény marad 1.34.44): éles kismama-fotó, széles banyanfa.**
   - Kérések a chatből: a labdás kismama fotó nagy felbontásban (képként, 1333×2000); „ez is most szarul néz ki” (a
     banyanfa a szöveg mellett, alatta üres hely).
