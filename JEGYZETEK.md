@@ -3331,6 +3331,14 @@
     elutasít); csak a magyar HathaFlow-n (`hathaflow-hu`) kapcsol be, ha az elkészül.
 
 - **2026-12-29 – oliviajoga.online 3.12.117, olivia-studio 1.34.44: négy új cikk, „Írások” a „Jógáról” helyett.**
+  - **Élesítve 2026-12-29 01:5x Budapest** (teljes tesztsor zöld: Chromium 136/136, WebKit 159/159 – az első WebKit-futás
+    a belépésnél időtúllépett, a kód változatlan, újrafuttatva zöld –, failover 12/12, toggle 21/21 + 19/19, zene 17/17 +
+    5/5, nevek 9/9, chat 12/12, időzóna 22/22 + 22/22, PHP 2730/0). Élesen ellenőrizve: 3.12.117 / 1.34.44, /irasok/ 200
+    a saját Google-címével, /jogarol/ és /naplo/ 301 → /irasok/, menü, lábléc, főoldal „Írások”, a 4 cikk 200 a saját
+    dátumával, az „Összes írás” elején, a médiatárbeli két fotó megjelenik, nincs törött kép.
+  - A mobility cikk fejlécében a nappalis kitörés látszik: a kiemelt kép a naplementés hátrahajlás (151), de Olívia az
+    oldalszerkesztőben erre a képre a sajátját tette, és a szerkesztő mindenhol cseréli. Az ő választása; új fotónál
+    cserélendő.
   - Kérések a chatből: „mindkét cikkhez használj képeket a meglévő tárból egyelőre, majd fogok csinálni hozzá. Töltsd fel
     a 4 cikket és ebből a 2-ből írj meg előre postokat is.”; „egyen akkor írások az elnevezés mindenhol”.
   - Cikkek (`content-hu-online.json` posts, a következő beállításkor jönnek létre, ha még nincsenek): Abhyasa és
