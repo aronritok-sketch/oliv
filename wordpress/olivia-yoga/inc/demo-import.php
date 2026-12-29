@@ -1713,6 +1713,89 @@ function oy_migrate_irasok_1229() {
 }
 
 /**
+ * The pictures of the December articles (chat, 29 December): new photos from her Drive for the mobility article („Használj
+ * már újakat”, none of the circuit-training ones), the beach at sunset and the banyan tree in lights for the Christmas one, the
+ * abhyasa–vairagya graphic in its article, the blurry living-room photo out of the pregnancy one („ilyenek ne legyenek már”),
+ * and the mandala photo's focus lower, so the hero and the card show her and not the wall. Files and alt texts are named for
+ * search („a képek fáljneveit mindenképp seozd”). Once; each change only where the article still has what the theme put there.
+ */
+const OY_1229B_EDITS = array(
+	'mi-az-a-mobility-edzes'       => array(
+		'photo' => array( 'olivia-golden-backbend', 'kovacs-olivia-kitores-naplementeben-mobility-edzes' ),
+		'swap'  => array(
+			"[oy_figure photo=\"olivia-forward-fold\" class=\"oj-figure--wide\"]\n" => '',
+			"[oy_figure photo=\"olivia-garland-deck\" class=\"oj-figure--wide\"]\n" => '',
+			"[oy_figure photo=\"olivia-childs-pose\" class=\"oj-figure--wide\"]\n"  => '',
+			'[oy_figure photo="deck-down-dog" class="oj-figure--wide"]'           => '[oy_figure photo="kovacs-olivia-magas-kitores-otthon-mobilizacio" class="oj-figure--wide"]',
+		),
+	),
+	'karacsony-palmafak-kozott'    => array(
+		'photo' => array( 'olivia-terrace-profile', 'kovacs-olivia-tengerparton-naplementekor-karacsony' ),
+		'swap'  => array(
+			"<h2>Milyennek kell lennie a karácsonynak?</h2>\n" => "<h2>Milyennek kell lennie a karácsonynak?</h2>\n[oy_figure photo=\"karacsonyi-fenyekkel-diszitett-banyanfa\" class=\"oj-float\"]\n",
+		),
+	),
+	'abhyasa-es-vairagya'          => array(
+		'swap' => array(
+			"<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n" => "<h2>Abhyasa: folyamatos, kitartó gyakorlás</h2>\n[oy_figure photo=\"abhyasa-vairagya-a-joga-ket-alappillere\" class=\"oj-float\"]\n",
+		),
+	),
+	'kismama-joga-es-kismamatorna' => array(
+		'swap' => array(
+			"\n[oy_figure photo=\"online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores\" class=\"oj-figure--wide\"]" => '',
+		),
+	),
+);
+
+function oy_migrate_article_photos_1229b() {
+	$rev = '2026-12-29b';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_article_photos_1229b_rev' ) === $rev ) {
+		return array();
+	}
+	update_option( 'oy_article_photos_1229b_rev', $rev );
+	$log = array();
+	foreach ( OY_1229B_EDITS as $slug => $edit ) {
+		$post = get_page_by_path( $slug, OBJECT, 'post' );
+		if ( ! $post ) {
+			continue;
+		}
+		$text = (string) $post->post_content;
+		$done = 0;
+		foreach ( $edit['swap'] as $old => $new ) {
+			$added = '' !== $new && str_contains( $new, '[oy_figure' ) ? substr( $new, strpos( $new, '[oy_figure' ) ) : '';
+			if ( str_contains( $text, $old ) && ( '' === $added || ! str_contains( $text, $added ) ) ) {
+				$text = str_replace( $old, $new, $text );
+				++$done;
+			}
+		}
+		if ( $done ) {
+			wp_update_post( wp_slash( array( 'ID' => $post->ID, 'post_content' => $text ) ) );
+			$log[] = sprintf( '%s: %d picture change(s)', $slug, $done );
+		}
+		if ( ! empty( $edit['photo'] ) ) { // the cover: only if it is still the theme's earlier photo (or none)
+			$thumb = (int) get_post_thumbnail_id( $post->ID );
+			$was   = $thumb ? (string) get_post_meta( $thumb, 'oy_key', true ) : '';
+			if ( ! $thumb || $edit['photo'][0] === $was ) {
+				$att = oy_import_image( $edit['photo'][1] );
+				if ( $att ) {
+					set_post_thumbnail( $post->ID, $att );
+					$log[] = $slug . ': cover → ' . $edit['photo'][1];
+				}
+			}
+		}
+	}
+	$img = oy_images()['olivia-mandala-lunge'] ?? array();
+	$att = get_posts( array( 'post_type' => 'attachment', 'meta_key' => 'oy_key', 'meta_value' => 'olivia-mandala-lunge', 'numberposts' => -1, 'fields' => 'ids' ) );
+	foreach ( $att as $id ) {
+		if ( ! empty( $img['pos_prev'] ) && get_post_meta( $id, 'oy_pos', true ) === $img['pos_prev'] ) {
+			update_post_meta( $id, 'oy_pos', $img['pos'] );
+			$log[] = 'mandala photo: focus ' . $img['pos'];
+		}
+	}
+	return $log;
+}
+
+/**
  * The same request: the search titles of the mobility and the relaxation class name what people search there („mobility
  * edzés”, „privát”, „relaxációs óra”), each starting with its own words, so the five classes don't all read „Online …” in
  * Google; the mobility class's description says „mobility edzés és stretching” too (content-hu-online.json seo_1228).

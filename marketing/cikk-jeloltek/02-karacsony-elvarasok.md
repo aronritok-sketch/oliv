@@ -19,6 +19,10 @@
   - Az emojik a cikkben maradhatnak, ahogy Olívia írta (ha nem, a szöveg nélkülük is megáll).
 - **Feltöltve 2026-12-29:** a kép a meglévő tárból (Olívia egy teraszon naplementekor); a záró mondatból kimaradt
   az „és ezzel az együttérző képpel”, mert a cikkben nem a poszt Grincses képe van.
+- **Képek 2026-12-29 (3.12.118):** „Karácsonyoshoz johet ez a kep meg a cikkbe a fas” – kiemelt kép: Olívia a
+  tengerparton naplementekor (`kovacs-olivia-tengerparton-naplementekor-karacsony`); a szövegben a „Milyennek kell
+  lennie a karácsonynak?” alcím mellett a karácsonyi fényekkel díszített banyanfa (`karacsonyi-fenyekkel-diszitett-banyanfa`).
+  A zöld fényfolt a tengerparti képen maradt („zöld fényfolt maradhat”).
 - **Elírások feltöltéskor (a posztszövegben is):**
   - „vártunk.. de” → „vártunk… de”;
   - „amit viszont  pont” → egy szóköz;

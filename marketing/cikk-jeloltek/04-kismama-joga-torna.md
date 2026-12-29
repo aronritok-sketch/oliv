@@ -5,6 +5,8 @@
 - **2026-12-29, kérés a chatből:** „ezt is picit átírtam de legyen hosszabb, egészítsd ki hogy izgalmas legyen.
   Képeket keress hozzá a meglévőkből.” Az átírt szöveg maradt, ahogy Olívia írta (csak elírásjavítás); új: öt
   „Tudtad?” rész, egy „Igaz vagy tévhit?” alcím, egy „Mire lesz szükséged otthon?” alcím, és a képek a meglévőkből.
+- **2026-12-29 (3.12.118):** a cikk végéről kikerült a médiatárbeli nappalis kitörés („ilyenek ne legyenek már”: kis
+  felbontású, homályos volt); a többi kép most a nagy fájlból töltődik, éles.
 - **Olívia nézze át, mielőtt felkerül.** Az ő hangján írt szöveg. Ami benne róla szól, az a Rólam oldalról és a
   kismama óra oldaláról van: edző 2015 óta, masszőr 2018 óta, 2026-tól pre- és postnatális tréner (Almásy
   Mozgásakadémia). Ami nem igaz rá, vagy amit másképp tanít, azt írja át.

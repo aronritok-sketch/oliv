@@ -19,15 +19,14 @@
   - a hosszú statikus nyújtás közvetlenül robbanékony mozgás előtt kicsit ronthatja a teljesítményt, ezért előtte
     dinamikus mobilizálás.
 - **Javasolt kategória:** Gyakorlás.
-- **Képek egyelőre a meglévő tárból** („mindkét cikkhez használj képeket a meglévő tárból egyelőre, majd fogok csinálni
-  hozzá”, 2026-12-29; a cikkben `[Kép: …]` jelöli a helyüket, a feltöltött cikkben `[oy_figure]`):
-  1. Kiemelt kép: Olívia oldalsó hátrahajlásban naplementekor (`olivia-golden-backbend`).
-  2. Hajlékonyság és mobilitás: álló előrehajlás (`olivia-forward-fold`). Olívia saját képe később: ülve húzott térd és
-     állva, kéz nélkül emelt térd, egymás mellett.
-  3. Mély guggolás: malászana a teraszon (`olivia-garland-deck`).
-  4. Flow átmenet: lefelé néző kutya, csoport (`deck-down-dog`). Később: egy átmenet fázisai, kollázsként.
-  5. A három mozdulat: cérnafűzés, a hát felső részének csavarása (`olivia-childs-pose`). Később: macska–tehén,
-     csípőkörzés, nyitott könyv.
+- **Képek (2026-12-29, 3.12.118):** „Használj már újakat, ne ez legyen ehhez a cikkhez”, „köredzésesek ne legyenek
+  ezeknél” – csak olyan fotók, amelyek még nincsenek fent az oldalon, Olívia Drive-járól:
+  1. Kiemelt kép: kitörés felnyújtott karral a naplementében (Drive IMG_8401) –
+     `kovacs-olivia-kitores-naplementeben-mobility-edzes`.
+  2. A három mozdulatnál: magas kitörés felemelt karokkal otthon (Drive SAM_8051) –
+     `kovacs-olivia-magas-kitores-otthon-mobilizacio`.
+  A korábbi négy kép (előrehajlás, guggolás, lefelé néző kutya, a homályos csoportkép) kikerült. Ha Olívia új fotót
+  készít (ülve húzott és állva emelt térd; egy átmenet fázisai; macska–tehén), az mehet a régi helyekre.
 - **A „Tudtad?” részek** az oldal kiemelt dobozában (`oj-note`), hogy a szövegből kilógjanak.
 - **Javaslat a feltöltéshez (Olívia, Áron jóváhagyásával):**
   - Cím (H1): „Mi az a mobility edzés? (És miért kiáltanak érte az ízületeid?)”

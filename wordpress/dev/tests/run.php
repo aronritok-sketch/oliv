@@ -8703,8 +8703,8 @@ test( 'The four new articles go up together, „Írások” everywhere instead o
 		ok( mb_strlen( $p['seo_title'] ) <= 60 && mb_strlen( $p['seo_desc'] ) <= 158 && mb_strlen( $p['seo_desc'] ) > 90, '… a search title and description that fit: ' . $slug );
 		ok( ! preg_match( '/\[Kép|\*\*|^#|\n#|●|VARIAGYA|Valószínlű|kiegésztő|vártunk\.\. |  pont|kb 50/u', $p['content'] ), '… no markdown, placeholders or the typos the notes listed: ' . $slug );
 		ok( substr_count( $p['content'], '<div' ) === substr_count( $p['content'], '</div>' ) && substr_count( $p['content'], '<ul>' ) === substr_count( $p['content'], '</ul>' ) && substr_count( $p['content'], '<ol>' ) === substr_count( $p['content'], '</ol>' ) && substr_count( $p['content'], '<p>' ) === substr_count( $p['content'], '</p>' ), '… whole markup: ' . $slug );
-		preg_match_all( '/\[oy_figure photo="([a-z0-9-]+)" class="oj-figure--wide"\]/', $p['content'], $f );
-		ok( substr_count( $p['content'], '[oy_figure' ) === count( $f[1] ), '… its photos in the wide frame (the tall one is too big in an article): ' . $slug );
+		preg_match_all( '/\[oy_figure photo="([a-z0-9-]+)" class="(?:oj-figure--wide|oj-float)"\]/', $p['content'], $f );
+		ok( substr_count( $p['content'], '[oy_figure' ) === count( $f[1] ), '… its photos in the wide frame or beside the text (the tall one across the column is too big in an article): ' . $slug );
 		foreach ( $f[1] as $key ) {
 			ok( isset( oy_images()[ $key ] ) || in_array( $key, array( 'fitmummy-pre-es-postnatalis-trenerkepzes-kovacs-olivia', 'online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores' ), true ), '… a photo in the text the site has: ' . $key );
 		}
@@ -8817,6 +8817,102 @@ test( 'The four new articles go up together, „Írások” everywhere instead o
 	update_option( 'page_for_posts', $prev_pfp );
 	null === $prev_oye ? delete_option( 'oye_edits' ) : update_option( 'oye_edits', $prev_oye );
 	update_option( 'oy_edition', $prev_ed );
+} );
+
+test( 'The December articles get new photos of hers, named for search, and none is blurry (chat, 29 December 2026)', function () {
+	require_once get_template_directory() . '/inc/demo-import.php';
+	$data = json_decode( (string) file_get_contents( oy_content_file( 'hu-online' ) ), true );
+	$raw  = (string) file_get_contents( oy_content_file( 'hu-online' ) );
+	$imgs = oy_images();
+	$dir  = get_template_directory() . '/assets/img/';
+	$new  = array( 'kovacs-olivia-kitores-naplementeben-mobility-edzes', 'kovacs-olivia-magas-kitores-otthon-mobilizacio', 'kovacs-olivia-tengerparton-naplementekor-karacsony', 'karacsonyi-fenyekkel-diszitett-banyanfa', 'abhyasa-vairagya-a-joga-ket-alappillere' );
+	foreach ( $new as $key ) {
+		$m = $imgs[ $key ] ?? array();
+		ok( ! empty( $m ), 'the theme has the photo: ' . $key );
+		if ( ! $m ) {
+			continue;
+		}
+		$big   = @getimagesize( $dir . oy_image_file( $key ) . '-1200.jpg' );
+		$small = @getimagesize( $dir . oy_image_file( $key ) . '-600.jpg' );
+		ok( $big && 1200 === $big[0] && (int) $m['h'] === $big[1] && 1200 === (int) $m['w'], '… sharp: the big file 1200 px wide, the size images.json says: ' . $key );
+		ok( $small && 600 === $small[0], '… and the small one: ' . $key );
+		ok( $key === ( $m['hu']['file'] ?? '' ) && preg_match( '/^[a-z0-9]+(-[a-z0-9]+){3,}$/', $key ), '… its file name is words people search („a képek fáljneveit mindenképp seozd”): ' . $key );
+		ok( mb_strlen( (string) $m['hu']['alt'] ) > 50 && mb_strlen( (string) $m['alt'] ) > 40 && preg_match( '/Kovács Olívia|karácsony|jóga/u', (string) $m['hu']['alt'] ), '… a Hungarian alt text that says what is on it, with the words of the article: ' . $key );
+		ok( 1 === substr_count( $raw, '"' . $key . '"' ) + substr_count( $raw, 'photo=\"' . $key . '\"' ), '… used once, in its article, not elsewhere on the site („Használj már újakat”): ' . $key );
+		ok( ! str_contains( $key, 'koredzes' ), '… not a circuit-training one („köredzésesek ne legyenek ezeknél”): ' . $key );
+	}
+	$mob = $data['posts']['mi-az-a-mobility-edzes'];
+	preg_match_all( '/\[oy_figure photo="([a-z0-9-]+)"/', $mob['content'], $f );
+	eq( 'kovacs-olivia-kitores-naplementeben-mobility-edzes', $mob['photo'], 'mobility: the new cover, her lunge in the sunset' );
+	eq( array( 'kovacs-olivia-magas-kitores-otthon-mobilizacio' ), $f[1], '… in the text only a new photo; the ones the site has elsewhere (the blurry group one among them) are out' );
+	eq( 'kovacs-olivia-tengerparton-naplementekor-karacsony', $data['posts']['karacsony-palmafak-kozott']['photo'], 'Christmas: the beach at sunset on top' );
+	ok( str_contains( $data['posts']['karacsony-palmafak-kozott']['content'], "<h2>Milyennek kell lennie a karácsonynak?</h2>\n[oy_figure photo=\"karacsonyi-fenyekkel-diszitett-banyanfa\" class=\"oj-float\"]" ), '… the banyan tree in lights beside the text, after „Nyilván egy pillanatig se panaszkodunk”' );
+	ok( str_contains( $data['posts']['abhyasa-es-vairagya']['content'], '[oy_figure photo="abhyasa-vairagya-a-joga-ket-alappillere" class="oj-float"]' ), 'abhyasa: the graphic in the article' );
+	eq( 1350 / 1080, $imgs['abhyasa-vairagya-a-joga-ket-alappillere']['h'] / $imgs['abhyasa-vairagya-a-joga-ket-alappillere']['w'], '… 4:5 like the frame beside the text, so none of its words is cut off' );
+	ok( ! str_contains( $raw, 'online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores' ), 'pregnancy article: the blurry living-room photo is out („ilyenek ne legyenek már”)' );
+	ok( '50% 88%' === $imgs['olivia-mandala-lunge']['pos'] && '50% 55%' === $imgs['olivia-mandala-lunge']['pos_prev'], 'the mandala photo: the focus lower, on her, not the wall above' );
+	// the browser takes the big file for a photo across the column
+	$prev_ed = get_option( 'oy_edition' );
+	update_option( 'oy_edition', 'hu-online' );
+	ok( str_contains( oy_figure( 'journal-05', 'oj-figure--wide' ), 'sizes="(min-width: 960px) 820px, 94vw"' ), 'a wide photo asks for the big file (it said 300px, so the browser took the small one and it was blurry)' );
+	ok( str_contains( oy_figure( 'journal-05', 'oj-float' ), 'sizes="(min-width: 960px) 520px, 92vw"' ) && str_contains( oy_figure( 'journal-05' ), 'sizes="(min-width: 960px) 520px, 92vw"' ), '… one beside the text for its real width (42% of the column)' );
+	$g = oy_figure( 'abhyasa-vairagya-a-joga-ket-alappillere', 'oj-float' );
+	ok( str_contains( $g, 'abhyasa-vairagya-a-joga-ket-alappillere-1200.jpg' ) && str_contains( $g, 'alt="Abhyasa és vairagya, a jóga két alappillére' ) && str_contains( $g, 'class="oj-figure oj-float"' ), '… the graphic with its file name and alt text' );
+	// the live articles, as the theme put them up on 29 December
+	$park = array();
+	foreach ( array_keys( OY_1229B_EDITS ) as $slug ) {
+		$old = get_page_by_path( $slug, OBJECT, 'post' );
+		if ( $old ) {
+			$park[ $old->ID ] = $old->post_name;
+			wp_update_post( array( 'ID' => $old->ID, 'post_name' => $slug . '-park-1229b' ) );
+		}
+	}
+	$posts = array();
+	foreach ( OY_1229B_EDITS as $slug => $edit ) {
+		$posts[ $slug ] = wp_insert_post( wp_slash( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => $slug, 'post_name' => $slug, 'post_content' => "<p>Eleje.</p>\n" . implode( "<p>Közben.</p>\n", array_keys( $edit['swap'] ) ) . "\n<p>Vége.</p>" ) ) );
+		ok( 0 === count( array_filter( $edit['swap'], fn( $n, $o ) => '' !== $n && ! str_contains( $data['posts'][ $slug ]['content'], $n ), ARRAY_FILTER_USE_BOTH ) ) && 0 === count( array_filter( $edit['swap'], fn( $n, $o ) => '' === $n && str_contains( $data['posts'][ $slug ]['content'], $o ), ARRAY_FILTER_USE_BOTH ) ), '… the change is the same as in the content for a new site: ' . $slug );
+	}
+	$was  = self_test_photo( 'kovacs-olivia-hatrahajlas-1229b.jpg', 600, 900 );
+	update_post_meta( $was, 'oy_key', 'olivia-golden-backbend' );
+	set_post_thumbnail( $posts['mi-az-a-mobility-edzes'], $was );
+	$hers = self_test_photo( 'olivia-sajat-karacsony-1229b.jpg', 600, 900 );
+	set_post_thumbnail( $posts['karacsony-palmafak-kozott'], $hers );
+	$man  = self_test_photo( 'kovacs-olivia-kitores-holdsarlo-poz-mandala-1229b.jpg', 600, 900 );
+	update_post_meta( $man, 'oy_key', 'olivia-mandala-lunge' );
+	update_post_meta( $man, 'oy_pos', '50% 55%' );
+	$man2 = self_test_photo( 'kovacs-olivia-mandala-sajat-1229b.jpg', 600, 900 );
+	update_post_meta( $man2, 'oy_key', 'olivia-mandala-lunge' );
+	update_post_meta( $man2, 'oy_pos', '30% 20%' );
+	delete_option( 'oy_article_photos_1229b_rev' );
+	$log  = oy_migrate_article_photos_1229b();
+	$c    = fn( $slug ) => (string) get_post_field( 'post_content', $posts[ $slug ] );
+	preg_match_all( '/\[oy_figure photo="([a-z0-9-]+)"/', $c( 'mi-az-a-mobility-edzes' ), $mf );
+	eq( array( 'kovacs-olivia-magas-kitores-otthon-mobilizacio' ), $mf[1], 'live mobility article: the new photo in the text, the old four out' );
+	$cover = (int) get_post_thumbnail_id( $posts['mi-az-a-mobility-edzes'] );
+	ok( 'kovacs-olivia-kitores-naplementeben-mobility-edzes' === get_post_meta( $cover, 'oy_key', true ) && str_contains( (string) get_attached_file( $cover ), 'kovacs-olivia-kitores-naplementeben-mobility-edzes' ) && str_contains( (string) get_post_meta( $cover, '_wp_attachment_image_alt', true ), 'Kovács Olívia' ), '… its cover: the new photo, in the media library with its search name and alt text' );
+	eq( $hers, (int) get_post_thumbnail_id( $posts['karacsony-palmafak-kozott'] ), 'a cover she chose herself stays' );
+	ok( 1 === substr_count( $c( 'karacsony-palmafak-kozott' ), 'karacsonyi-fenyekkel-diszitett-banyanfa' ) && 1 === substr_count( $c( 'abhyasa-es-vairagya' ), 'abhyasa-vairagya-a-joga-ket-alappillere' ), 'the banyan tree and the graphic go in' );
+	ok( ! str_contains( $c( 'kismama-joga-es-kismamatorna' ), 'online-joga-csoportos-magan-jogaora-elo-kovacs-olivia-kitores' ) && str_contains( $c( 'kismama-joga-es-kismamatorna' ), '<p>Vége.</p>' ), 'the blurry one out of the pregnancy article, the text stays' );
+	ok( '50% 88%' === get_post_meta( $man, 'oy_pos', true ) && '30% 20%' === get_post_meta( $man2, 'oy_pos', true ), 'the mandala photo\'s focus lower; one she set herself stays' );
+	ok( array() !== $log && array() === oy_migrate_article_photos_1229b(), '… once' );
+	delete_option( 'oy_article_photos_1229b_rev' );
+	oy_migrate_article_photos_1229b();
+	ok( 1 === substr_count( $c( 'karacsony-palmafak-kozott' ), 'karacsonyi-fenyekkel-diszitett-banyanfa' ) && 1 === substr_count( $c( 'abhyasa-es-vairagya' ), '[oy_figure' ) && 1 === substr_count( $c( 'mi-az-a-mobility-edzes' ), '[oy_figure' ), '… run again, nothing goes in twice' );
+	update_option( 'oy_edition', 'fort-myers' );
+	delete_option( 'oy_article_photos_1229b_rev' );
+	eq( array(), oy_migrate_article_photos_1229b(), 'not on the Fort Myers site' );
+	foreach ( $posts as $id ) {
+		wp_delete_post( $id, true );
+	}
+	foreach ( array( $was, $hers, $man, $man2, $cover ) as $id ) {
+		wp_delete_attachment( $id, true );
+	}
+	foreach ( $park as $id => $name ) {
+		wp_update_post( array( 'ID' => $id, 'post_name' => $name ) );
+	}
+	update_option( 'oy_edition', $prev_ed );
+	update_option( 'oy_article_photos_1229b_rev', '2026-12-29b' );
+	ok( str_contains( (string) file_get_contents( dirname( __DIR__, 2 ) . '/hpv/hpv.php' ), '$log = array_merge( $log, oy_migrate_article_photos_1229b() );' ), 'it runs with the update (hpv.php)' );
 } );
 
 test( 'Every booking to the studio by email, not only the payments (chat, 28 December 2026)', function () {

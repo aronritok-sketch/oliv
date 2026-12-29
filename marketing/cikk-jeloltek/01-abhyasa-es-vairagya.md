@@ -2,6 +2,9 @@
 
 - **Forrás:** Olívia posztja a csoportba (Áron küldte, 2026-12-18), az előző szerdai óra témája.
 - **Kép:** `marketing/abhyasa-vairagya/` (minimalista, fotó nélkül), vagy Olívia fotója.
+- **Fent 2026-12-29 (3.12.118):** kiemelt kép a mandalás kitörés, a fókusz lejjebb (50% 88%), hogy Olívia látsszon
+  („itt el van csúszva a kép, javítsd”); a sötétzöld grafika az abhyasa részben, a szöveg mellett
+  (`abhyasa-vairagya-a-joga-ket-alappillere`).
 - **Javasolt kategória:** Élet és elme (vagy Gyakorlás).
 - **Elírások feltöltéskor:**
   - „VARIAGYA” → „VAIRAGYA”;

@@ -3334,6 +3334,30 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-29 – oliviajoga.online 3.12.118 (bővítmény marad 1.34.44): a decemberi cikkek új képei, nincs homályos kép.**
+  - Kérések a chatből: „itt el van csúszva a kép, javítsd. illetve a cikkbe berakhatod amit a múltkor készítettél az
+    abhyasaról és a vairagyaról”; „Karácsonyoshoz johet ez a kep meg a cikkbe a fas”; „Használj már újakat, ne ez
+    legyen ehhez a cikkhez”; „ilyenek ne legyenek már”; „köredzésesek ne legyenek ezeknél”; „alt texteket … és a képek
+    fáljneveit mindenképp seozd mert indexáltatom majd a cikkeket”; „most élesítsd azonnal”.
+  - Új képek a témában (`assets/img`, images.json, 1200 és 600 px, EXIF nélkül), a fájlnév és a magyar alt kulcsszavas:
+    `kovacs-olivia-kitores-naplementeben-mobility-edzes` (Drive IMG_8401, a mobility kiemelt képe),
+    `kovacs-olivia-magas-kitores-otthon-mobilizacio` (Drive SAM_8051, a mobility szövegében),
+    `kovacs-olivia-tengerparton-naplementekor-karacsony` (a karácsonyi kiemelt kép), `karacsonyi-fenyekkel-diszitett-banyanfa`
+    (a karácsonyi szövegben, a „Milyennek kell lennie…” alcím mellett), `abhyasa-vairagya-a-joga-ket-alappillere` (a
+    grafika az abhyasa részben, 4:5, semmi nem vágódik le belőle).
+  - A Drive-on „újnak” tűnő IMG_6240 (guggolás a stégen), IMG_94523 (oldalsó plank) és IMG_1383 (folyóparti portré) már
+    fent van az oldalon (garland-deck, side-plank-deck, journal-18), ezért nem kerültek a cikkbe; a köredzésesek sem.
+    A mobility cikkből kikerült a négy régi kép (köztük a homályos csoportkép), helyettük egy új.
+  - Homályos képek oka: az `[oy_figure]` a böngészőnek 300 px-et mondott (sizes), ezért a széles képhez is a kis fájlt
+    töltötte le. Most a széles 820 px, a szöveg melletti 520 px (a valódi szélesség). A kismama cikk végéről kikerült a
+    médiatárbeli, eleve kis felbontású nappalis kitörés.
+  - Az abhyasa cikk mandalás fotója: fókusz 50% 88% (volt 50% 55%), így a fejlécben és a kártyán Olívia látszik, nem a fal.
+  - Élő cikkek: `oy_migrate_article_photos_1229b()` (egyszer; csak ahol a téma eredeti képe/szövegrésze áll; saját
+    borítóképet és saját fókuszt nem ír felül), a hpv.php futtatja. Új telepítésnél a content-hu-online.json már az új
+    képekkel hozza.
+  - Tesztek: PHP 2788/0 (új teszt: „The December articles get new photos of hers…”); demón képernyőkép gépen és telefonon,
+    nincs törött kép, nincs vízszintes görgetés.
+
 - **2026-12-29 – oliviajoga.online 3.12.117, olivia-studio 1.34.44: négy új cikk, „Írások” a „Jógáról” helyett.**
   - **Élesítve 2026-12-29 01:5x Budapest** (teljes tesztsor zöld: Chromium 136/136, WebKit 159/159 – az első WebKit-futás
     a belépésnél időtúllépett, a kód változatlan, újrafuttatva zöld –, failover 12/12, toggle 21/21 + 19/19, zene 17/17 +

@@ -13,8 +13,11 @@ function oy_figure( $key, $cls = '' ) {
 	if ( '' !== $key && empty( oy_images()[ $key ] ) ) { // not one of the theme's photos: one of hers in the media library
 		$src = oy_media_by_name( $key );
 	}
-	$img = $src ? oy_photo( $src, '(min-width: 960px) 300px, 92vw' ) : '';
 	$cls = implode( ' ', array_map( 'sanitize_html_class', preg_split( '/\s+/', trim( $cls ) ) ) );
+	// A wide one fills the article's column: the browser has to take the big file, or the photo is blurry (chat, 29 December:
+	// „ilyenek ne legyenek már”). The others sit beside the text, at 42% of the column (about 520 px).
+	$wide = in_array( 'oj-figure--wide', explode( ' ', $cls ), true );
+	$img  = $src ? oy_photo( $src, $wide ? '(min-width: 960px) 820px, 94vw' : '(min-width: 960px) 520px, 92vw' ) : '';
 	return '' === $img ? '' : '<figure class="oj-figure ' . esc_attr( $cls ) . '"><div class="frame">' . $img . '</div></figure>';
 }
 

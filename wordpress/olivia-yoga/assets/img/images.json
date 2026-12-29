@@ -117,7 +117,8 @@
  },
  "olivia-mandala-lunge": {
   "alt": "Olivia Kovacs in a crescent lunge in front of a mandala",
-  "pos": "50% 55%",
+  "pos": "50% 88%",
+  "pos_prev": "50% 55%",
   "w": 999,
   "h": 1600,
   "hu": {
@@ -944,6 +945,56 @@
   "hu": {
    "file": "kovacs-olivia-csoportos-flow-jogaora-to-parti-teraszon",
    "alt": "Csoportos flow jógaóra egy tóparti teraszon Kovács Olívia vezetésével"
+  }
+ },
+ "kovacs-olivia-kitores-naplementeben-mobility-edzes": {
+  "alt": "Olivia Kovacs in a low lunge reaching up into the sunset light – mobility training for the hips and shoulders",
+  "pos": "50% 38%",
+  "w": 1200,
+  "h": 1504,
+  "hu": {
+   "file": "kovacs-olivia-kitores-naplementeben-mobility-edzes",
+   "alt": "Kovács Olívia kitörésben, felnyújtott karral a naplementében – mobility edzés a csípőnek és a vállnak"
+  }
+ },
+ "kovacs-olivia-magas-kitores-otthon-mobilizacio": {
+  "alt": "Olivia Kovacs in a high lunge with her arms raised at home on a yoga mat – mobilization in flow yoga",
+  "pos": "42% 50%",
+  "w": 1200,
+  "h": 799,
+  "hu": {
+   "file": "kovacs-olivia-magas-kitores-otthon-mobilizacio",
+   "alt": "Kovács Olívia magas kitörésben, felemelt karokkal otthon a jógaszőnyegen – mobilizáció a flow jógában"
+  }
+ },
+ "kovacs-olivia-tengerparton-naplementekor-karacsony": {
+  "alt": "Olivia Kovacs smiling on the beach at sunset at Christmas",
+  "pos": "42% 38%",
+  "w": 1200,
+  "h": 900,
+  "hu": {
+   "file": "kovacs-olivia-tengerparton-naplementekor-karacsony",
+   "alt": "Kovács Olívia mosolyogva a tengerparton naplementekor, karácsonykor – karácsony pálmafák között"
+  }
+ },
+ "karacsonyi-fenyekkel-diszitett-banyanfa": {
+  "alt": "A banyan tree decorated with Christmas lights and glowing light balls at night",
+  "pos": "50% 55%",
+  "w": 1200,
+  "h": 1500,
+  "hu": {
+   "file": "karacsonyi-fenyekkel-diszitett-banyanfa",
+   "alt": "Karácsonyi fényekkel és világító gömbökkel díszített banyanfa este – karácsony pálmafák között"
+  }
+ },
+ "abhyasa-vairagya-a-joga-ket-alappillere": {
+  "alt": "Abhyasa and vairagya, the two pillars of yoga: steady practice and letting go of the result",
+  "pos": "50% 50%",
+  "w": 1200,
+  "h": 1500,
+  "hu": {
+   "file": "abhyasa-vairagya-a-joga-ket-alappillere",
+   "alt": "Abhyasa és vairagya, a jóga két alappillére: kitartó gyakorlás és az eredmény elengedése"
   }
  }
 }
