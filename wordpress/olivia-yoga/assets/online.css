@@ -2040,6 +2040,11 @@ body .oys-pair:not(:has(input:checked)) { background: var(--tangerine); }
 @media (prefers-reduced-motion: reduce) { .entry .oj-note::before, .entry .oj-note::after { transition: none; } }
 
 /* an example in its own box, two cards side by side, so it reads differently from the text (29 December: „a példa is legyen kicsit másképp kiemelve”) */
+/* „Három mozdulat / gyakorlat, amit már ma kipróbálhatsz”: the title, its line and the list in a box of their own (29 December: „Ezt az egészet kiemelheted egy boxba … meg a másik cikknél is”) */
+.entry .oj-try { clear: both; margin: 2.6rem 0 2.2rem; padding: clamp(1.4rem, 3.5vw, 2.1rem) clamp(1.15rem, 3.5vw, 2.1rem) clamp(.5rem, 2vw, .9rem); border-radius: 24px; background: var(--sage-soft); }
+.entry .oj-try > h2 { margin: 0 0 .8rem; font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.3rem); line-height: 1.15; }
+.entry .oj-try > p { margin: 0 0 .4rem; font-weight: 600; }
+.entry .oj-try > ol:not([class]) li { margin: .9rem 0 1.1rem; }
 .entry .oj-example { clear: both; margin: 2rem 0; padding: clamp(1.15rem, 3vw, 1.6rem) clamp(1rem, 3vw, 1.7rem); border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 2px var(--pink); }
 .entry .oj-example > p { margin: 0; }
 .entry .oj-example > .oj-example__label { display: inline-block; margin: 0 0 1rem; padding: .34rem .85rem; border-radius: 999px; background: var(--orchid); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; line-height: 1.2; }

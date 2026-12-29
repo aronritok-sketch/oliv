@@ -8936,6 +8936,13 @@ test( 'The December articles get new photos of hers, named for search, and none 
 	delete_option( 'oy_article_photos_1229b_rev' );
 	oy_migrate_article_photos_1229b();
 	eq( "<p>Eleje.</p>\n[oy_figure photo=\"kovacs-olivia-magas-kitores-felemelt-karokkal-mobility-edzes\" class=\"oj-figure--wide oj-figure--square\"]\n<p>Vége.</p>", $c( 'mi-az-a-mobility-edzes' ), 'the lunge as it went up: the closer crop under its new name, so no phone shows the old one from its cache („közelíts rám jobban és középen legyek”)' );
+	$try_in = "<p>Eleje.</p>\n<h2>Három gyakorlat, amit már ma kipróbálhatsz</h2>\n<p>Csak ha jól esik:</p>\n<ol>\n<li>Egy.</li>\n<li>Kettő.</li>\n</ol>\n<p>Utána.</p>";
+	wp_update_post( array( 'ID' => $posts['kismama-joga-es-kismamatorna'], 'post_content' => $try_in ) );
+	delete_option( 'oy_article_photos_1229b_rev' );
+	oy_migrate_article_photos_1229b();
+	delete_option( 'oy_article_photos_1229b_rev' );
+	oy_migrate_article_photos_1229b();
+	eq( "<p>Eleje.</p>\n<div class=\"oj-try\">\n<h2>Három gyakorlat, amit már ma kipróbálhatsz</h2>\n<p>Csak ha jól esik:</p>\n<ol>\n<li>Egy.</li>\n<li>Kettő.</li>\n</ol>\n</div>\n<p>Utána.</p>", $c( 'kismama-joga-es-kismamatorna' ), 'live: the exercises in their box, her words as they are, once („Ezt az egészet kiemelheted egy boxba”)' );
 	$sq = oy_images()['kovacs-olivia-magas-kitores-felemelt-karokkal-mobility-edzes'] ?? array();
 	ok( 1200 === ( $sq['w'] ?? 0 ) && 1200 === ( $sq['h'] ?? 0 ) && '50% 50%' === ( $sq['pos'] ?? '' ) && ! isset( oy_images()['kovacs-olivia-magas-kitores-otthon-mobilizacio'] ) && ! file_exists( get_template_directory() . '/assets/img/kovacs-olivia-magas-kitores-otthon-mobilizacio-1200.jpg' ), '… square, her in the middle; the wide one with the room not left in the theme' );
 	$ocss = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
@@ -8954,7 +8961,7 @@ test( 'The December articles get new photos of hers, named for search, and none 
 		wp_update_post( array( 'ID' => $id, 'post_name' => $name ) );
 	}
 	update_option( 'oy_edition', $prev_ed );
-	update_option( 'oy_article_photos_1229b_rev', '2026-12-29g' );
+	update_option( 'oy_article_photos_1229b_rev', '2026-12-29h' );
 	ok( str_contains( (string) file_get_contents( dirname( __DIR__, 2 ) . '/hpv/hpv.php' ), '$log = array_merge( $log, oy_migrate_article_photos_1229b() );' ), 'it runs with the update (hpv.php)' );
 } );
 
@@ -9014,6 +9021,12 @@ test( 'Írások: the newest articles first, the eight limbs in a fold; the mobil
 	eq( $plain, oy_note_icons( $plain ), '… a note about something else keeps a playful one, as before' );
 	ok( 20 === has_filter( 'the_content', 'oy_note_icons' ), '… on every article' );
 	ok( str_contains( $css, '.entry ol:not([class]) li::before, .prose ol li::before { content: counter(o); }' ), 'a numbered list: 1, 2, 3, no leading zero on this site („ne 01, 02 legyenek, hanem simán 1, 2 … ehhez az oldalhoz mindig”)' );
+	// the three moves / exercises in a box, in both articles
+	$all = json_decode( (string) file_get_contents( oy_content_file( 'hu-online' ) ), true )['posts'];
+	foreach ( array( 'mi-az-a-mobility-edzes' => 'mozdulat', 'kismama-joga-es-kismamatorna' => 'gyakorlat' ) as $slug => $word ) {
+		ok( 1 === preg_match( '~<div class="oj-try">\n<h2>Három ' . $word . ', amit már ma kipróbálhatsz</h2>\n<p>[^<]+</p>\n<ol>.*?</ol>\n</div>~su', $all[ $slug ]['content'] ), '„Három ' . $word . ', amit már ma kipróbálhatsz”: the title, its line and the list in one box („Ezt az egészet kiemelheted egy boxba … meg a másik cikknél is”): ' . $slug );
+	}
+	ok( str_contains( $css, '.entry .oj-try { clear: both;' ) && str_contains( $css, 'background: var(--sage-soft); }' ) && str_contains( $css, '.entry .oj-try > h2 { margin: 0 0 .8rem;' ), '… its style: a soft green box, the title inside it' );
 	$wp = (string) file_get_contents( get_template_directory() . '/assets/wp.css' );
 	ok( str_contains( $wp, '.entry ol:not([class]) li::before { content: "0" counter(o); position: absolute; left: 0; top: 0; font-family: var(--f-display); color: var(--orchid); font-size: 1.6rem; line-height: 1.75rem; }' ), 'a numbered list: the number on the first line of its text („Nincsenek a szamok egy sorban a szoveggel”)' );
 	ok( str_contains( $wp, '.single-post .entry a:not([class]) { color: var(--orchid-dark); font-weight: 600; text-decoration: underline;' ) && str_contains( $wp, '.single-post .entry a:not([class]):hover { color: var(--orchid);' ), 'a link in an article in its own colour, underlined („legyenek más színűek, hogy egyértelmű legyen, hogy kattintható”); buttons (with a class) as they are' );

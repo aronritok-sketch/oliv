@@ -1738,6 +1738,7 @@ const OY_1229B_RENAME = array(
 
 const OY_1229B_EDITS = array(
 	'mi-az-a-mobility-edzes'       => array(
+		'try'   => true,
 		'photo' => array( array( 'olivia-golden-backbend', 'kovacs-olivia-kitores-naplementeben-mobility-edzes' ), 'kovacs-olivia-cernafuzes-vallcsavaras-mobility-edzes' ),
 		'swap'  => array(
 			"[oy_figure photo=\"olivia-forward-fold\" class=\"oj-figure--wide\"]\n" => '',
@@ -1763,6 +1764,7 @@ const OY_1229B_EDITS = array(
 		),
 	),
 	'kismama-joga-es-kismamatorna' => array(
+		'try'   => true,
 		'photo' => array( array( 'prenatal-ball-training' ), 'kismamatorna-fitneszlabdaval-kovacs-olivia-kismama-trener' ), // the ball photo sharp: the 500 px copy was blurry in the head („ezekre figyelj hogy ne legyen ilyen szar minőségű”)
 		'lead' => array( 'Mikor kezdhetsz kismama jógát vagy kismamatornát, mire figyelj trimeszterenként, és mit ad a mozgás várandósan? Egy pre- és postnatális tréner tanácsai.', "Mikor kezdhetsz kismama jógát vagy kismamatornát, mire figyelj trimeszterenként, és mit ad a mozgás várandósan?\nEgy pre- és postnatális tréner tanácsai." ),
 		'swap' => array(
@@ -1772,7 +1774,7 @@ const OY_1229B_EDITS = array(
 );
 
 function oy_migrate_article_photos_1229b() {
-	$rev = '2026-12-29g';
+	$rev = '2026-12-29h';
 	if ( 'hu-online' !== oy_edition() || get_option( 'oy_article_photos_1229b_rev' ) === $rev ) {
 		return array();
 	}
@@ -1789,6 +1791,15 @@ function oy_migrate_article_photos_1229b() {
 			$added = '' !== $new && str_contains( $new, '[oy_figure' ) ? substr( $new, strpos( $new, '[oy_figure' ) ) : '';
 			if ( str_contains( $text, $old ) && ( '' === $added || ! str_contains( $text, $added ) ) ) {
 				$text = str_replace( $old, $new, $text );
+				++$done;
+			}
+		}
+		// „Három mozdulat / gyakorlat, amit már ma kipróbálhatsz”: the title, its line and the list in a box of their own
+		// (29 December: „Ezt az egészet kiemelheted egy boxba … meg a másik cikknél is”); her words inside as they are
+		if ( ! empty( $edit['try'] ) && ! str_contains( $text, 'class="oj-try"' ) ) {
+			$boxed = preg_replace( '~(<h2>Három (?:mozdulat|gyakorlat), amit már ma kipróbálhatsz</h2>\s*<p>.*?</p>\s*<ol>.*?</ol>)~su', "<div class=\"oj-try\">\n\$1\n</div>", $text, 1, $boxes );
+			if ( $boxes && is_string( $boxed ) ) {
+				$text = $boxed;
 				++$done;
 			}
 		}
