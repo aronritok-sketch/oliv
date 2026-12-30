@@ -21,6 +21,13 @@ class OYS_Live_Fast {
 
 	const LOCK = 'oys_live_fast_lock';
 
+	/** 2: reads past a damaged piece, never replaces a file with a shorter one, measures the real length (30 December). */
+	const VERSION = 2;
+
+	/** The length (seconds) of the last file remux() wrote, and how many damaged bytes it stepped over. */
+	public static $seconds = 0;
+	public static $skipped = 0;
+
 	public static function init() {
 		add_action( 'oys_frequent', array( __CLASS__, 'run' ) );
 	}
@@ -39,7 +46,17 @@ class OYS_Live_Fast {
 				if ( 1 === (int) ( $r['fast'] ?? 0 ) && ! isset( $r['pub'] ) && $session && OYS_Live::replay_open( $session ) ) {
 					OYS_Live::publish_rec( (int) $row->session_id, $r );
 				}
-				if ( 'finished' !== ( $r['status'] ?? '' ) || isset( $r['fast'] ) || 0 !== strpos( (string) ( $r['mime'] ?? '' ), 'video/mp4' ) || time() - (int) ( $r['last'] ?? 0 ) < 120 ) {
+				// Áron, 30 December (100 minutes on the button, 16 in the player): a rewritten one without its measured length gets
+				// it now – the button then says how long the video really is
+				if ( 1 === (int) ( $r['fast'] ?? 0 ) && ! isset( $r['media'] ) && 'finished' === ( $r['status'] ?? '' ) ) {
+					$sec = self::duration( OYS_Live::rec_dir() . '/' . $r['file'] );
+					if ( $sec > 0 ) {
+						OYS_Live::set_rec_fields( (int) $row->session_id, $r['id'], self::length_fields( $r, $sec ) );
+					}
+				}
+				// a failed one is tried once more by this version (it reads past a damaged piece and never keeps a shorter file)
+				$again = -1 === (int) ( $r['fast'] ?? 0 ) && (int) ( $r['fast_v'] ?? 0 ) < self::VERSION;
+				if ( 'finished' !== ( $r['status'] ?? '' ) || ( isset( $r['fast'] ) && ! $again ) || 0 !== strpos( (string) ( $r['mime'] ?? '' ), 'video/mp4' ) || time() - (int) ( $r['last'] ?? 0 ) < 120 ) {
 					continue;
 				}
 				set_transient( self::LOCK, 1, 30 * MINUTE_IN_SECONDS );
@@ -69,6 +86,14 @@ class OYS_Live_Fast {
 		}
 		clearstatcache();
 		$fields = true === $res ? array( 'fast' => 1, 'bytes' => (int) @filesize( $path ) ) : array( 'fast' => -1 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		$fields['fast_v'] = self::VERSION;
+		$sec              = true === $res && is_file( $path ) ? self::duration( $path ) : 0;
+		if ( $sec > 0 ) {
+			$fields = array_merge( $fields, self::length_fields( $r, $sec ) );
+		}
+		if ( true === $res && self::$skipped ) {
+			oys_log( 'A damaged piece of a recording was stepped over', array( 'session' => (int) $session_id, 'rec' => $r['id'], 'bytes' => self::$skipped ) );
+		}
 		$fields['codecs'] = is_file( $path ) ? implode( ',', self::codecs( $path ) ) : '';
 		OYS_Live::set_rec_fields( $session_id, $r['id'], $fields );
 		if ( true === $res ) {
@@ -78,6 +103,40 @@ class OYS_Live_Fast {
 			oys_log( 'Recording could not be made quick to start', array( 'session' => (int) $session_id, 'rec' => $r['id'], 'error' => $res->get_error_message() ) );
 		}
 		return $res;
+	}
+
+	/**
+	 * The minutes on the button from the video itself (not from the clock between start and stop), the clock's minutes
+	 * kept as „wall”: when they differ a lot, the recording stopped early and the teacher's page says so.
+	 */
+	public static function length_fields( array $r, $seconds ) {
+		$wall = (int) ( $r['wall'] ?? $r['minutes'] ?? 0 );
+		return array( 'media' => (int) round( $seconds ), 'minutes' => max( 1, (int) round( $seconds / 60 ) ), 'wall' => $wall );
+	}
+
+	/** The length of a plain MP4 in seconds (its mvhd), 0 when it has none (a fragmented one says 0). */
+	public static function duration( $file ) {
+		$size = (int) @filesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		$f    = $size ? fopen( $file, 'rb' ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( ! $f ) {
+			return 0;
+		}
+		$moov = self::find( self::top( $f, $size ), 'moov' );
+		$out  = 0;
+		if ( $moov && $moov[2] < 64 * 1048576 ) {
+			fseek( $f, $moov[1] );
+			$m    = fread( $f, $moov[2] );
+			$mvhd = self::find( self::kids( $m, $moov[3], strlen( $m ) ), 'mvhd' );
+			if ( $mvhd ) {
+				$p  = $mvhd[1] + $mvhd[3];
+				$v  = ord( $m[ $p ] );
+				$ts = self::u32( $m, $p + ( 1 === $v ? 20 : 12 ) );
+				$du = 1 === $v ? self::u64( $m, $p + 24 ) : self::u32( $m, $p + 16 );
+				$out = $ts ? $du / $ts : 0;
+			}
+		}
+		fclose( $f );
+		return $out;
 	}
 
 	/** The sample entries of the tracks (e.g. avc1, mp4a – or vp09, Opus): what a player has to decode. */
@@ -168,13 +227,56 @@ class OYS_Live_Fast {
 			} elseif ( 0 === $len ) {
 				$len = $size - $p;
 			}
-			if ( $len < $hdr || $p + $len > $size ) {
-				break; // the end of a recording cut short: what is whole counts
+			if ( $len < $hdr || $p + $len > $size || ! preg_match( '/^[a-zA-Z0-9 ]{4}$/', $type ) ) {
+				// a damaged piece in the middle (Áron, 30 December): on to the next whole fragment, so what comes after it is kept;
+				// at the very end it is a recording cut short, and what is whole counts
+				$next = $size - $p > 65536 ? self::resync( $f, $p + 1, $size ) : 0;
+				if ( ! $next ) {
+					break;
+				}
+				self::$skipped += $next - $p;
+				$p              = $next;
+				continue;
 			}
 			$out[] = array( $type, $p, $len, $hdr );
 			$p    += $len;
 		}
 		return $out;
+	}
+
+	/** The start of the next whole fragment (moof with its mfhd, then mdat or moof) at or after $from; 0 if none. */
+	private static function resync( $f, $from, $size ) {
+		$pos = $from;
+		while ( $pos < $size - 24 ) {
+			fseek( $f, $pos );
+			$blk = fread( $f, 1048576 + 32 );
+			if ( strlen( $blk ) < 24 ) {
+				return 0;
+			}
+			$i = 0;
+			while ( false !== ( $i = strpos( $blk, "moof\x00\x00\x00\x10mfhd", $i ) ) ) {
+				$at = $pos + $i - 4;
+				$i += 4;
+				if ( $at < $from || $at + 24 > $size ) {
+					continue;
+				}
+				fseek( $f, $at );
+				$h   = fread( $f, 24 );
+				$len = self::u32( $h, 0 );
+				if ( 16 !== self::u32( $h, 8 ) || $len < 24 || $len > 32 * 1048576 || $at + $len + 8 > $size ) {
+					continue;
+				}
+				fseek( $f, $at + $len );
+				$n = fread( $f, 8 );
+				$t = substr( $n, 4, 4 );
+				$l = self::u32( $n, 0 );
+				if ( ( 'mdat' === $t || 'moof' === $t ) && ( 1 === $l || 0 === $l || ( $l >= 8 && $at + $len + $l <= $size ) ) ) {
+					return $at;
+				}
+			}
+			$pos += 1048576;
+		}
+		return 0;
 	}
 
 	/* ---------- writing boxes ---------- */
@@ -221,12 +323,21 @@ class OYS_Live_Fast {
 	 * Fragmented MP4 → plain MP4 with the table in front. @return true|'skip'|WP_Error ('skip': not fragmented)
 	 */
 	public static function remux( $in, $out ) {
+		self::$seconds = 0;
+		self::$skipped = 0;
 		$size = (int) filesize( $in );
 		$f    = fopen( $in, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		if ( ! $f ) {
 			return new WP_Error( 'oys_fast', 'The file could not be opened.' );
 		}
 		$top  = self::top( $f, $size );
+		// what the boxes cover: a long unread tail means it could not be read through – the file then stays as it is (a
+		// shorter copy must never replace the whole recording)
+		$end = $top ? $top[ count( $top ) - 1 ][1] + $top[ count( $top ) - 1 ][2] : 0;
+		if ( $size - $end > 4 * 1048576 ) {
+			fclose( $f );
+			return new WP_Error( 'oys_fast', sprintf( 'Only %d of %d bytes could be read.', $end, $size ) );
+		}
 		$ftyp = self::find( $top, 'ftyp' );
 		$moov = self::find( $top, 'moov' );
 		if ( ! $moov ) {
@@ -558,6 +669,12 @@ class OYS_Live_Fast {
 		$moov_b = $build( 0 );
 		$data   = strlen( $ftyp_b ) + strlen( $moov_b ) + strlen( $mdat_h );
 		$moov_b = $build( $data );
+		$mvp    = strpos( $moov_b, 'mvhd' );
+		if ( false !== $mvp ) {
+			$v             = ord( $moov_b[ $mvp + 4 ] );
+			$du            = 1 === $v ? self::u64( $moov_b, $mvp + 28 ) : self::u32( $moov_b, $mvp + 20 );
+			self::$seconds = $mv_ts ? $du / $mv_ts : 0;
+		}
 
 		$o = fopen( $out, 'wb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		if ( ! $o ) {

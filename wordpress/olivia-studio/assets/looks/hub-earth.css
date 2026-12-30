@@ -667,6 +667,7 @@ html.oys-app body.oys-hub-screen #wpcontent { margin-left: 0 !important; }
 		top: var(--hub-vv-top, 0px);
 		bottom: auto;
 		height: var(--hub-vv-h, 100vh);
+		height: var(--hub-vv-h, 100dvh); /* the whole visible screen when the keyboard is closed (Áron, 30 December: „Itt szétcsúszik a chat”) */
 		padding-top: env(safe-area-inset-top, 0px);
 		z-index: 9995;
 		background: var(--hub-cream);

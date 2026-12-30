@@ -1446,8 +1446,15 @@
 	/* ---------- iPhone: the Hub stays inside what is visible (the keyboard, the browser's bars) ---------- */
 	const vv = window.visualViewport;
 	if ( vv ) {
+		// Áron, 30 December („Itt szétcsúszik a chat”): after the keyboard closed, iOS did not always tell, the conversation
+		// kept the keyboard's height and the list showed under it. Now the layer follows what is visible only while one types
+		// (the keyboard is open); otherwise it is the whole screen (100dvh), and it is measured again on every change of focus.
+		const typing = () => {
+			const a = document.activeElement;
+			return !! a && root.contains( a ) && ( 'TEXTAREA' === a.tagName || a.isContentEditable || ( 'INPUT' === a.tagName && ! /^(checkbox|radio|button|submit|reset|file|range|color|image)$/i.test( a.type || '' ) ) );
+		};
 		const fit = () => {
-			if ( ! isPhone() ) {
+			if ( ! isPhone() || ! typing() ) {
 				root.style.removeProperty( '--hub-vv-h' );
 				root.style.removeProperty( '--hub-vv-top' );
 				return;
@@ -1455,9 +1462,15 @@
 			root.style.setProperty( '--hub-vv-h', Math.round( vv.height ) + 'px' );
 			root.style.setProperty( '--hub-vv-top', Math.max( 0, Math.round( vv.offsetTop ) ) + 'px' );
 		};
+		const refit = () => [ 0, 120, 350, 800 ].forEach( ( ms ) => setTimeout( fit, ms ) );
 		vv.addEventListener( 'resize', fit );
 		vv.addEventListener( 'scroll', fit );
-		window.addEventListener( 'orientationchange', () => setTimeout( fit, 300 ) );
+		document.addEventListener( 'focusin', refit );
+		document.addEventListener( 'focusout', refit );
+		window.addEventListener( 'resize', refit );
+		window.addEventListener( 'pageshow', refit );
+		document.addEventListener( 'visibilitychange', refit );
+		window.addEventListener( 'orientationchange', refit );
 		fit();
 	}
 

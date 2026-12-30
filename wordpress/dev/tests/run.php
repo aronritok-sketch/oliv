@@ -3629,7 +3629,9 @@ test( 'emails page: the SMTP key is never printed back into the page', function 
 
 test( 'welcome email: thanks for signing up and lists the next classes to book', function () {
 	$u   = make_user( 'Vera' );
-	$s   = make_session( array( 'in_hours' => 30 ) );
+	// the soonest class (the email lists the next three: at 21:10 Budapest the seeded schedule and another test's class
+	// for tomorrow came before one in 30 hours – 30 December)
+	$s   = make_session( array( 'in_hours' => 0.02 ) );
 	$log = sent_mails( fn() => OYS_Emails::welcome( $u ) );
 	ok( isset( $log[0] ) && str_contains( $log[0]['html'], 'Next classes' ), 'the next classes are in the email' );
 	ok( isset( $log[0] ) && str_contains( $log[0]['html'], esc_url( oys_book_url( $s->id ) ) ), 'with a booking link' );
@@ -7962,6 +7964,92 @@ test( 'Áron, 16 December: „a visszajátszó nagyon-nagyon-nagyon nehezen töl
 	ok( is_wp_error( OYS_Live_Fast::remux( __FILE__, $out ) ) && ! file_exists( $out ), 'a file it can\'t read: an error, nothing written' );
 	ok( has_action( 'oys_frequent', array( 'OYS_Live_Fast', 'run' ) ), 'it runs with the five-minute jobs, one recording at a time' );
 	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "@set_time_limit( 0 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors -- a long range" ), 'a long replay range is not cut off by PHP\'s time limit' );
+} );
+
+test( 'Áron, 30 December („Azt írja, hogy 100 perc videó, de amúgy csak 15. Valamiért kifagyott”): the replay is never cut short', function () {
+	global $wpdb;
+	$fix  = dirname( realpath( OYS_DIR ) ) . '/dev/tests/fixtures/chrome-recording-fragmented.mp4';
+	$orig = (string) file_get_contents( $fix );
+	$tops = array();
+	for ( $p = 0; $p + 8 <= strlen( $orig ); ) {
+		$n      = unpack( 'N', substr( $orig, $p, 4 ) )[1];
+		$tops[] = array( substr( $orig, $p + 4, 4 ), $p, $n );
+		$p     += max( 8, $n );
+	}
+	$moofs = array_values( array_filter( $tops, fn( $b ) => 'moof' === $b[0] ) );
+	$mid   = $moofs[ (int) floor( count( $moofs ) / 2 ) ][1];
+	$count = function ( $file ) {
+		$d = (string) file_get_contents( $file );
+		$n = 0;
+		$p = 0;
+		while ( false !== ( $p = strpos( $d, 'stsz', $p ) ) ) {
+			$n += unpack( 'N', substr( $d, $p + 12, 4 ) )[1];
+			$p += 4;
+		}
+		return $n;
+	};
+	$dir = get_temp_dir();
+	// a damaged piece in the middle (e.g. a piece written twice, or half): everything after it is kept
+	$bad = $dir . 'oys-rec-damaged.mp4';
+	file_put_contents( $bad, substr( $orig, 0, $mid ) . str_repeat( "\x00\x13junk", 30000 ) . substr( $orig, $mid ) );
+	ok( true === OYS_Live_Fast::remux( $bad, $bad . '.fast' ), 'a recording with a damaged piece in the middle is still rewritten' );
+	eq( 237, $count( $bad . '.fast' ), '… with every picture and sound before and after the damage (237 samples, as the whole file)' );
+	eq( 30000 * 6, OYS_Live_Fast::$skipped, '… the damaged bytes stepped over, no more' );
+	ok( abs( OYS_Live_Fast::$seconds - 10.9 ) < 0.4, '… and its real length measured (' . round( OYS_Live_Fast::$seconds, 2 ) . ' s)' );
+	// a long tail it can't read: the file stays as it is – a shorter copy never replaces the whole recording
+	$tail = $dir . 'oys-rec-tail.mp4';
+	file_put_contents( $tail, $orig . str_repeat( 'x', 5 * 1048576 ) );
+	$res = OYS_Live_Fast::remux( $tail, $tail . '.fast' );
+	ok( is_wp_error( $res ) && str_contains( $res->get_error_message(), 'could be read' ) && ! file_exists( $tail . '.fast' ), 'a file it can\'t read to the end: nothing is replaced (before, the part it could read replaced all of it)' );
+	foreach ( array( $bad, $bad . '.fast', $tail, $tail . '.fast' ) as $x ) {
+		@unlink( $x );
+	}
+	// the button says how long the video really is; the teacher sees when it ran longer than what reached the file
+	$s    = make_session( array( 'format' => 'online', 'in_hours' => -3 ) );
+	OYS_Live::ensure_row( $s );
+	$id   = 'gaptest' . strtolower( wp_generate_password( 5, false, false ) );
+	$file = $id . '-x.mp4';
+	copy( $fix, OYS_Live::rec_dir() . '/' . $file );
+	$r = array( 'id' => $id, 'file' => $file, 'mime' => 'video/mp4', 'status' => 'finished', 'seq' => 3, 'bytes' => filesize( $fix ), 'started' => time() - 7000, 'last' => time() - 800, 'minutes' => 100 );
+	( new ReflectionMethod( 'OYS_Live', 'save_recordings' ) )->invoke( null, $s->id, array( $r ) );
+	ok( true === OYS_Live_Fast::one( (int) $s->id, $r ), 'rewritten' );
+	$r = OYS_Live::recordings( OYS_Live::row( $s->id ) )[0];
+	ok( 11 === (int) $r['media'] && 1 === (int) $r['minutes'] && 100 === (int) $r['wall'] && OYS_Live_Fast::VERSION === (int) $r['fast_v'], 'the button: the video\'s own length (1 minute), not the 100 minutes between start and stop (kept as „wall”)' );
+	$note = OYS_Live::rec_gap_note( array( $r ) );
+	ok( str_contains( $note, 'oys-rec-gap' ) && str_contains( $note, '100' ), 'the teacher\'s page: the recording ran for 100 minutes, only 1 minute reached the file' );
+	eq( '', OYS_Live::rec_gap_note( array( array_merge( $r, array( 'minutes' => 98 ) ) ) ), '… nothing when the video is (nearly) as long as the recording ran' );
+	eq( 'A felvétel 100 percig futott, de csak 1 percnyi videó került a fájlba: a kamera vagy a hang nem jutott el a felvevőhöz. Mostantól ilyenkor a felvétel magától új részben folytatódik.', OYS_I18n::with( 'hu', fn() => sprintf( __( 'The recording ran for %1$d minutes, but only %2$d minutes of video reached the file: the camera or the sound stopped reaching the recorder. From now on the recording goes on in a new part by itself when this happens.', 'olivia-studio' ), 100, 1 ) ), '… in Hungarian' );
+	ok( abs( OYS_Live_Fast::duration( OYS_Live::rec_dir() . '/' . $file ) - 10.9 ) < 0.4 && 0 === (int) OYS_Live_Fast::duration( $fix ), 'the length is read from the table (a fragmented file says 0: it is measured after the rewrite)' );
+	$src = (string) file_get_contents( OYS_DIR . 'includes/class-live-fast.php' );
+	ok( str_contains( $src, "\$again = -1 === (int) ( \$r['fast'] ?? 0 ) && (int) ( \$r['fast_v'] ?? 0 ) < self::VERSION;" ) && str_contains( $src, "if ( 1 === (int) ( \$r['fast'] ?? 0 ) && ! isset( \$r['media'] ) && 'finished' === ( \$r['status'] ?? '' ) ) {" ), 'after the update: a recording that failed is tried again by this version, a ready one gets its real length (the class of 30 December included)' );
+	wp_delete_file( OYS_Live::rec_dir() . '/' . $file );
+	// the pieces of one recording are written one at a time; a piece sent again is not appended twice
+	$s2  = make_session( array( 'format' => 'online', 'in_hours' => 0 ) );
+	OYS_Live::ensure_row( $s2 );
+	$rid = 'locktest' . strtolower( wp_generate_password( 4, false, false ) );
+	$f2  = $rid . '-y.mp4';
+	( new ReflectionMethod( 'OYS_Live', 'save_recordings' ) )->invoke( null, $s2->id, array( array( 'id' => $rid, 'file' => $f2, 'mime' => 'video/mp4', 'status' => 'recording', 'seq' => 0, 'bytes' => 0, 'started' => time() - 30, 'last' => time() ) ) );
+	eq( array( 'seq' => 1 ), OYS_Live::rec_chunk( $s2, $rid, 0, 'AAAA' ), 'piece 1 written' );
+	eq( array( 'seq' => 2 ), OYS_Live::rec_chunk( $s2, $rid, 1, 'BBBB' ), 'piece 2 written' );
+	eq( array( 'seq' => 2 ), OYS_Live::rec_chunk( $s2, $rid, 1, 'BBBB' ), 'piece 2 sent again: already there' );
+	eq( 'AAAABBBB', (string) file_get_contents( OYS_Live::rec_dir() . '/' . $f2 ), '… written once' );
+	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "flock( \$lock, LOCK_EX );" ), '… one at a time (a lock per recording)' );
+	OYS_Live::rec_stop( $s2, $rid, 20 );
+	ok( ! file_exists( OYS_Live::rec_dir() . '/.lock-' . $rid ), 'the lock goes away when the recording is closed' );
+	wp_delete_file( OYS_Live::rec_dir() . '/' . $f2 );
+	// the recorder in the teacher's browser: a new part when a source stops or nothing comes for 35 seconds
+	$js = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	ok( str_contains( $js, "rec.clones[k].addEventListener('mute', function () { recLost(k); });" ) && str_contains( $js, "rec.clones[k].addEventListener('ended', function () { recLost(k); });" ), 'the recorder: a copy of the camera or microphone that stops (the camera taken again after the connection came back) → a new part with the camera of now' );
+	ok( str_contains( $js, 'Date.now() - (rec.lastData || rec.started) > 35000' ) && str_contains( $js, 'Date.now() - rec.partAt > 180000' ), '… no piece for 35 seconds (it stands still) → a new part, once per standstill' );
+	ok( str_contains( $js, 'music.ctx.onstatechange = function () {' ) && str_contains( $js, 'function recNewPart() {' ), '… the music mixer the sound goes through stops → it is woken, else a new part records the microphone' );
+	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "sprintf( __( 'Part %1\$d (%2\$d min)', 'olivia-studio' ), \$i + 1, \$r['minutes'] )" ), '… the parts follow each other on the replay page („1. rész”, „2. rész”)' );
+} );
+
+test( 'Áron, 30 December („Itt szétcsúszik a chat”): the conversation fills the phone screen when the keyboard is closed', function () {
+	$js  = (string) file_get_contents( OYS_DIR . 'assets/hub.js' );
+	$css = (string) file_get_contents( OYS_DIR . 'assets/hub.css' );
+	ok( str_contains( $js, 'if ( ! isPhone() || ! typing() ) {' ) && str_contains( $js, "document.addEventListener( 'focusout', refit );" ) && str_contains( $js, "window.addEventListener( 'pageshow', refit );" ), 'the layer follows what is visible only while one types; it is measured again whenever the focus changes' );
+	ok( str_contains( $css, 'height: var(--hub-vv-h, 100dvh);' ), '… otherwise it is the whole visible screen (the list no longer shows under it)' );
 } );
 
 test( 'Áron, 16 December: the class memo is Olivia\'s own – no „written with AI” line, „Miről szólt az óra”', function () {

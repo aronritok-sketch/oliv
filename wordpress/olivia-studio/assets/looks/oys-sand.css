@@ -1095,3 +1095,5 @@ html.oys-live-open, html.oys-live-open body { overflow: hidden; }
 .oys-live.is-live .oys-live__tiles .oys-live__tile:not(.has-video) figcaption { left: .3rem; right: .3rem; bottom: 50%; transform: translateY(50%); max-width: none; padding: 0 .15rem; text-align: center; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; font-size: .74rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .oys-live.is-live .oys-live__tiles .oys-live__tile.has-video figcaption { max-width: calc(100% - 1rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* a recording that stopped early: a note for the teacher on the class page (Áron, 30 December) */
+.oys-rec-gap { margin: .7rem 0; padding: .75rem .95rem; border-radius: 12px; background: #F3E9D2; color: #2a221c; font-size: .92rem; line-height: 1.45; }

@@ -1007,6 +1007,19 @@
 				music.monitor.connect(music.ctx.destination);
 				music.send.gain.value = 0.7;
 				music.monitor.gain.value = 0.6;
+				// the recording's sound goes through this mixer when music played before it started: if the mixer stops (the
+				// headphones or the speaker changed), it is woken; if it stays asleep, a new part records the microphone itself
+				music.ctx.onstatechange = function () {
+					if (!rec.on || !rec.mix || music.ctx.state === 'running') {
+						return;
+					}
+					music.ctx.resume().catch(function () {});
+					setTimeout(function () {
+						if (rec.on && rec.mix && music.ctx.state !== 'running') {
+							recNewPart();
+						}
+					}, 3000);
+				};
 			} catch (e) {
 				music.ctx = null;
 				return null;
@@ -1309,6 +1322,14 @@
 			rec.clones.microphone = mic.track.mediaStreamTrack.clone();
 			rec.clones.microphone.enabled = !mic.isMuted;
 		}
+		// Áron, 30 December (the recording stood still after 16 minutes, „kifagyott”): the camera and the microphone the copies
+		// come from, so a new capture (the connection came back, the camera was turned off and on) can be told apart, and a copy
+		// that stops (Safari silences the old capture when a new one starts) starts a new part with the camera of now
+		rec.src = { camera: cam && cam.track ? cam.track.mediaStreamTrack : null, microphone: mic && mic.track ? mic.track.mediaStreamTrack : null };
+		Object.keys(rec.clones).forEach(function (k) {
+			rec.clones[k].addEventListener('ended', function () { recLost(k); });
+			rec.clones[k].addEventListener('mute', function () { recLost(k); });
+		});
 		var micTrack = rec.clones.microphone || null;
 		var mixed = null;
 		if (micTrack && music.ctx && music.ctx.state === 'running') {
@@ -1348,6 +1369,7 @@
 			var id = j.id;
 			recorder.ondataavailable = function (e) {
 				if (e.data && e.data.size) {
+					rec.lastData = Date.now();
 					rec.queue.push({ id: id, seq: rec.seq++, blob: e.data });
 					upload();
 				}
@@ -1355,6 +1377,7 @@
 			recorder.onstop = function () {
 				rec.on = false;
 				rec.recorder = null;
+				clearInterval(rec.watch);
 				Object.keys(rec.clones || {}).forEach(function (k) {
 					try { rec.clones[k].stop(); } catch (e) { /* already stopped */ }
 				});
@@ -1382,10 +1405,58 @@
 			};
 			recorder.start(10000);
 			rec.recorder = recorder;
+			rec.lastData = Date.now();
+			clearInterval(rec.watch);
+			rec.watch = setInterval(function () { // in case a browser does not tell (no mute / ended event)
+				Object.keys(rec.clones || {}).forEach(function (k) {
+					if (rec.clones[k].readyState === 'ended' || rec.clones[k].muted) {
+						recLost(k);
+					}
+				});
+				// Áron, 30 December (a recording of 100 minutes played 16): the recorder hands over a piece every 10 seconds; when
+				// none comes for 35 seconds it stands still (a source went silent and it waits for it) – a new part starts with the
+				// camera and the microphone of now, so the rest of the class is recorded
+				// (once per standstill: when a new part brings nothing either – e.g. the tablet is in the background – it waits 3
+				// minutes before the next try, instead of opening empty parts)
+				if (rec.on && !rec.restart && Date.now() - (rec.lastData || rec.started) > 35000 && (!rec.partAt || (rec.lastData || 0) > rec.partAt || Date.now() - rec.partAt > 180000)) {
+					rec.partAt = Date.now();
+					recNewPart();
+				}
+			}, 10000);
 		}, function (err) {
 			rec.on = false;
 			setRec(false, err.message);
 		});
+	}
+
+	// the copy the recorder holds stopped: when the camera / microphone of now is a live, different capture, the recording
+	// goes on in a new part with it (the parts follow each other on the replay page); a copy that comes back by itself, or
+	// a camera that is simply off (the phone in the background, the teacher turned it off), changes nothing
+	function recLost(k) {
+		if (!rec.on || rec.restart || rec.lostWait) {
+			return;
+		}
+		rec.lostWait = true;
+		setTimeout(function () {
+			rec.lostWait = false;
+			var c = rec.clones && rec.clones[k];
+			if (!rec.on || rec.restart || !c || (c.readyState !== 'ended' && !c.muted) || !room || !LK) {
+				return;
+			}
+			var pub = room.localParticipant.getTrackPublication(k === 'camera' ? LK.Track.Source.Camera : LK.Track.Source.Microphone);
+			var now = pub && pub.track ? pub.track.mediaStreamTrack : null;
+			if (!now || now.readyState === 'ended' || now.muted || now === (rec.src || {})[k]) {
+				return; // nothing better to record from now: the camera's publish starts a new part when it comes back
+			}
+			recNewPart();
+		}, 2500);
+	}
+
+	function recNewPart() {
+		if (rec.recorder && rec.recorder.state !== 'inactive') {
+			rec.restart = true; // onstop starts the next part
+			rec.recorder.stop();
+		}
 	}
 
 	function stopRec() {
@@ -1998,6 +2069,12 @@
 				recMute(pub, false);
 				if (cfg.owner && join.record && rec.wanted && !rec.on) {
 					startRec(); // the camera came back on: the recording goes on in a new part
+				} else if (rec.on && rec.clones && LK) {
+					// back in the room with a new capture: if the copy the recorder holds stood still, a new part with this one
+					var k = pub.source === LK.Track.Source.Camera ? 'camera' : (pub.source === LK.Track.Source.Microphone ? 'microphone' : '');
+					if (k && rec.clones[k] && (rec.clones[k].readyState === 'ended' || rec.clones[k].muted)) {
+						recLost(k);
+					}
 				}
 			}))
 			.on(LK.RoomEvent.LocalTrackUnpublished, mine(function (pub) { recMute(pub, true); }))

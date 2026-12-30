@@ -3334,6 +3334,44 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-30 – oliviajoga.online 3.12.125 / olivia-studio 1.34.46: a visszanézhető videó nem marad rövidebb, a
+  felvevő új részben folytatja, ha megáll; a hub chat telefonon kitölti a képernyőt.**
+  - Kérés a chatből (az esti óra visszanézőjének képével): „Azt írja, hogy 100 perc videó, de amúgy csak 15. Valamiért
+    kifagyott.”; „Problémát old meg, kérlek, a visszanézhető videó problémát, minden mással erre”; „De megvan valahol a
+    100 perces videó?”. A fájlhoz nem fértünk hozzá (élő hozzáférés nincs, a kérdező sem tud segíteni), ezért kód és
+    helyi próba alapján.
+  - A „100 perc” a gombon eddig a falióra volt (start és stop között eltelt idő, `rec_stop`), nem a videó hossza. A
+    fájlba csak az kerül, amit a tanári böngésző felvevője ténylegesen átad (10 mp-es darabok, sorban feltöltve).
+  - Helyi próba: egy 100 perces, 752 MB-os töredezett MP4 (3000 fragmentum) átírása 0,6 s, 115 MB csúcs memória, a
+    kimenet hibátlan 6000 s – a szerveroldali átírás nem vágja le egy ép fájl végét. Valószínű ok: ~16 perc után a
+    felvevő forrása elnémult (a kapcsolat visszajött / a kamera újra lett kérve, és a régi másolat megállt, vagy a zenei
+    keverő aludt el), a MediaRecorder várt rá, és nem adott több darabot; ritkábban egy sérült darab a fájl közepén,
+    ami után a régi átírás csak az elejét tartotta meg.
+  - Felvevő (`live.js`): a kamera/mikrofon másolatán `mute`/`ended` → `recLost` (2,5 s múlva, ha a mostani közvetített
+    kamera élő és másik felvétel) → `recNewPart` (új rész a friss kamerával, a visszanézőn „1. rész”, „2. rész”). Őr
+    10 mp-enként: ha 35 mp-ig nem jön darab, új rész (egy állásonként; ha az új rész sem hoz semmit, 3 percet vár). A
+    zenei keverő leállásakor felébreszti, ha 3 mp múlva sem fut, új rész csak a mikrofonnal. Visszatéréskor a
+    `LocalTrackPublished` is ellenőrzi az álló másolatot.
+  - Szerver: `rec_chunk` felvételenként zárral (`.lock-<id>`, `flock`) – egy újraküldött darab nem kerül be kétszer;
+    a zárfájlt a `rec_stop` törli.
+  - Átírás (`OYS_Live_Fast`, `VERSION = 2`): sérült rész a fájl közepén → `resync()` a következő ép `moof`+`mfhd`
+    fragmentumra ugrik (`$skipped`), ami utána jön, megmarad; ha 4 MB-nál több olvashatatlan maradna a végén, nem cseréli
+    le a fájlt (eddig a rövidebb, olvasható rész felülírta). A korábban sikertelen átírásokat (`fast = -1`, régebbi
+    `fast_v`) újrapróbálja.
+  - Valódi hossz: átírás után az `mvhd`-ből (`duration()`) → `media` (mp), `minutes` (a videó percei a gombon), `wall`
+    (az eltelt idő). A már átírt felvételek (a ma estéé is) a következő cron-körben megkapják. Ha a videó jóval rövidebb
+    a futásnál (`rec_gap_note`: wall ≥ 5, video < 85%, legalább 3 perc különbség), a tanár a visszanéző oldalon
+    figyelmeztetést lát: „A felvétel X percig futott, de csak Y percnyi videó került a fájlba …”.
+  - A ma esti óra: ha a fájl hosszabb, mint amit a lejátszó mutatott (sérült rész miatt rövidült meg), az új verzió
+    újra átírja és a teljes hossz visszanézhető; ha a felvevő állt meg, a hiányzó rész nem jutott el a szerverre, nem
+    állítható vissza – a gomb ilyenkor már a valódi hosszt írja, és Olívia látja a magyarázatot.
+  - Hub chat telefonon (Áron: „Itt szétcsúszik a chat”): a beszélgetés réteg csak gépelés közben követi a látható
+    részt (`--hub-vv-h`), egyébként `100dvh` – a lista nem látszik alatta; fókuszváltáskor, forgatáskor, visszatéréskor
+    újramér.
+  - Egy régi teszt (üdvözlő e-mail, a következő 3 óra) napszakfüggő volt: este 21-kor a betöltött órarend és egy másik
+    teszt holnapi órája elé került; most a legkorábbi órával tesztel.
+  - Nyitva: zene lejátszási lista (több szám, törlés, léptetés) – a visszanéző javítása után.
+
 - **2026-12-30 – LiveKit: Olívia fizetős csomagra váltott.** Olívia a chatben: „Váltottam csomagot a LiveKiten, mert az
   ingyenesen csak 1000 perc volt, és 800 percen járunk, és 4 résztvevő van és még 1 óra” (a szerdai szankalpa-óra előtt).
   - Számolás: 5 fő (4 vendég + Olívia) × 90 perc ≈ 450 résztvevő-perc, 800 + 450 > 1000. A LiveKit dokumentációja
@@ -3369,6 +3407,8 @@
   - 2026-12-30 15:18 Budapest: Olívia: „elvileg kész” (a számlázás); a workflow lefutott (run 52768426407, success), a
     `oliviayoga-booking-v3.12.124` tag megvan. A pin a magánórák sávja (14–22 h) miatt 22:05-re ütemezve.
   - Élőn addig 3.12.123 / 1.34.44 fut.
+  - **Élesítve 2026-12-30 este, a csoportos óra után** (Olívia: „várd meg, míg vége lesz a csoportos órának. Magánóra
+    már nem lesz.”): élőn 3.12.124 / 1.34.45.
 
 - **2026-12-29 – oliviajoga.online 3.12.123 (bővítmény marad 1.34.44): „Tudtad?” kapszula-címke, gyakorlatok dobozban.**
   - Olívia a chatben: „A Tudtad feliratokat az Egy példához hasonlóan még emeld ki kicsit”; „Ezt az egészet kiemelheted

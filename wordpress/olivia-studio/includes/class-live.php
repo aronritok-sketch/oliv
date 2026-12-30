@@ -682,6 +682,24 @@ class OYS_Live {
 
 	/** One piece of a recording, in order. @return array|WP_Error [ seq => the next one expected ] */
 	public static function rec_chunk( $session, $rec_id, $seq, $data ) {
+		// Áron, 30 December (a recording of 100 minutes played 16): the pieces of one recording are written one at a time.
+		// A piece sent again (its answer was lost on the way) while the first copy is still being written waits here, and
+		// then finds it already written, instead of appending it a second time.
+		$lock = preg_match( '/^[a-z0-9]{6,32}$/', (string) $rec_id ) ? @fopen( self::rec_dir() . '/.lock-' . $rec_id, 'c' ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+		if ( $lock ) {
+			flock( $lock, LOCK_EX );
+		}
+		try {
+			return self::rec_chunk_locked( $session, $rec_id, $seq, $data );
+		} finally {
+			if ( $lock ) {
+				flock( $lock, LOCK_UN );
+				fclose( $lock ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			}
+		}
+	}
+
+	private static function rec_chunk_locked( $session, $rec_id, $seq, $data ) {
 		$row  = self::row( $session->id );
 		$recs = self::recordings( $row );
 		foreach ( $recs as $i => $r ) {
@@ -716,6 +734,9 @@ class OYS_Live {
 
 	/** The teacher stops a recording (or the class is over): it can be watched. */
 	public static function rec_stop( $session, $rec_id, $seconds = 0 ) {
+		if ( preg_match( '/^[a-z0-9]{6,32}$/', (string) $rec_id ) && is_file( self::rec_dir() . '/.lock-' . $rec_id ) ) {
+			@unlink( self::rec_dir() . '/.lock-' . $rec_id ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		}
 		$recs = self::recordings( self::row( $session->id ) );
 		foreach ( $recs as $i => $r ) {
 			if ( $r['id'] === $rec_id && 'recording' === $r['status'] ) {
@@ -733,6 +754,22 @@ class OYS_Live {
 			self::mail_replays( $session ); // the class was processed before this part arrived
 		}
 		return true;
+	}
+
+	/**
+	 * A recording whose video is much shorter than the time it ran (the camera or the sound stopped reaching the recorder):
+	 * a note for the teacher. Since 30 December the recorder goes on in a new part by itself when that happens.
+	 */
+	public static function rec_gap_note( array $recs ) {
+		$out = '';
+		foreach ( $recs as $r ) {
+			$wall = (int) ( $r['wall'] ?? 0 );
+			$got  = (int) ( $r['minutes'] ?? 0 );
+			if ( isset( $r['media'] ) && $wall >= 5 && $got < 0.85 * $wall && $wall - $got >= 3 ) {
+				$out .= '<p class="oys-notice oys-notice--warn oys-rec-gap">' . esc_html( sprintf( __( 'The recording ran for %1$d minutes, but only %2$d minutes of video reached the file: the camera or the sound stopped reaching the recorder. From now on the recording goes on in a new part by itself when this happens.', 'olivia-studio' ), $wall, $got ) ) . '</p>';
+			}
+		}
+		return $out;
 	}
 
 	/** Recordings people can watch. */
@@ -1517,7 +1554,8 @@ class OYS_Live {
 				}
 			}
 			$days = (int) OYS_Settings::get( 'live_replay_days' );
-			$out .= '</p>' . ( $who['owner']
+			// Áron, 30 December (100 minutes on the button, 16 in the player): the teacher sees when a recording stopped early
+			$out .= '</p>' . ( $who['owner'] ? self::rec_gap_note( $recs ) : '' ) . ( $who['owner']
 				? '<p class="oys-small">' . esc_html( sprintf( __( 'Participants can watch it for %1$d days; it is deleted from the server after %2$d days.', 'olivia-studio' ), $days, (int) OYS_Settings::get( 'live_keep_days' ) ) ) . '</p>'
 				: '<p class="oys-small">' . esc_html( sprintf( __( 'Available until %s.', 'olivia-studio' ), oys_date( gmdate( 'Y-m-d H:i:s', oys_ts( $session->ends_at ) + $days * DAY_IN_SECONDS ), 'M j' ) ) ) . '</p>' ) . '</div>';
 		}
