@@ -3334,6 +3334,29 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-30 – oliviajoga.online 3.12.124 / olivia-studio 1.34.45: kész és tesztelt, de NEM ÉLES – a GitHub-fiók
+  számlázási zárolása miatt.**
+  - Olívia a chatben (a vendégfiók képeire): „Igen” (egy számláló a fejlécben), „a relaxációt csináld meg mert így
+    szarul néz ki”, „A 2/5 pontosan mit takar? … Ez is legyen egyértelmű!”, „A bérleteknél csoportosíts csoportos és
+    egyéni órára, illetve az egyéni órán belül a szolgáltatásokra, ne ennyire egyben legyen”.
+  - Fejléc (online oldalon, `online_only`): egy szám, „Alkalmak a bérleteken” = osztály- + online-alkalmak; a külön
+    „Online órák” csak stúdiós oldalon marad.
+  - Bérletkártya: „2 alkalom maradt” (`_n( 'class left', 'classes left' )`), a sáv alatt „Felhasználva: 3 · összesen: 5”.
+  - Bérlet vásárlása: `oys-buy-group` „Csoportos órák” (napsárga panel) és `oys-buy-group--private` „Egyéni órák”
+    (zsálya panel), benne szolgáltatásonként `oys-buy-service__title` (`OYS_Services::label`, a szolgáltatások
+    sorrendjében); a kártyák fölötti „Csoportos/Egyéni” címke (Áron, 12-07) helyett a csoport címe mondja meg.
+    `is_private_product()`: `private_*` és `prenatal_*` fajták.
+  - Egyéni óra kérése: `.oys-topics__list` `minmax(min(100%, 14rem), 1fr)` – telefonon egymás alatt, a relaxáció nem lóg ki.
+  - Tesztek: PHP 2882/0, Chromium 136/136, WebKit 159/159, failover 12/12, toggle 21/21 + 19/19, zene 17/17 + 5/5, nevek
+    9/9, chat 12/12, időzóna 22/22 + 22/22. Commitok: oliv `503e66a`, hlprv `f503d769` (gyermektémák).
+  - **Blokkolva:** a kiadó workflow kétszer „startup_failure” (2026-12-30 02:15 UTC), 0 job. Az oliv CI annotációja:
+    „The job was not started because your account is locked due to a billing issue.” A hlprv-ben 2026-12-29 16:27 UTC óta
+    minden futás így áll le (más munkáké is). Teendő: a GitHub-fiók számlázásának rendezése (Settings → Billing and
+    plans). Utána: dispatch (`gh api -X POST repos/aronritok-sketch/hlprv/actions/workflows/403353406/dispatches -f
+    ref=claude/laughing-wozniak-dpwf28 -f 'inputs[branch]=claude/nifty-ramanujan-3zifiu'`), a tag ellenőrzése
+    (`oliviayoga-booking-v3.12.124`), `pin.sh 3.12.123 3.12.124`, frissítés + cron, élő ellenőrzés (`oys.css?ver=1.34.45`).
+  - Élőn addig 3.12.123 / 1.34.44 fut.
+
 - **2026-12-29 – oliviajoga.online 3.12.123 (bővítmény marad 1.34.44): „Tudtad?” kapszula-címke, gyakorlatok dobozban.**
   - Olívia a chatben: „A Tudtad feliratokat az Egy példához hasonlóan még emeld ki kicsit”; „Ezt az egészet kiemelheted
     egy boxba” (képernyőkép: „Három mozdulat, amit már ma kipróbálhatsz”), „Meg a másik cikknél is”.
