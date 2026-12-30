@@ -3355,6 +3355,8 @@
     plans). Utána: dispatch (`gh api -X POST repos/aronritok-sketch/hlprv/actions/workflows/403353406/dispatches -f
     ref=claude/laughing-wozniak-dpwf28 -f 'inputs[branch]=claude/nifty-ramanujan-3zifiu'`), a tag ellenőrzése
     (`oliviayoga-booking-v3.12.124`), `pin.sh 3.12.123 3.12.124`, frissítés + cron, élő ellenőrzés (`oys.css?ver=1.34.45`).
+  - 2026-12-30 08:06 Budapest: újrapróbálva, még mindig „startup_failure” (a zárolás áll); további automatikus próba nincs
+    ütemezve, a feloldás után kézzel kell kiadni.
   - Élőn addig 3.12.123 / 1.34.44 fut.
 
 - **2026-12-29 – oliviajoga.online 3.12.123 (bővítmény marad 1.34.44): „Tudtad?” kapszula-címke, gyakorlatok dobozban.**
