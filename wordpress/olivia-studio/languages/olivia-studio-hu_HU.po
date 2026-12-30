@@ -10738,3 +10738,11 @@ msgstr "Új foglalás: %1$s – %2$s"
 #: includes/class-emails.php
 msgid "Open the customer"
 msgstr "Vendég megnyitása"
+
+msgid "class left"
+msgid_plural "classes left"
+msgstr[0] "alkalom maradt"
+msgstr[1] "alkalom maradt"
+
+msgid "Used: %1$d · in total: %2$d"
+msgstr "Felhasználva: %1$d · összesen: %2$d"

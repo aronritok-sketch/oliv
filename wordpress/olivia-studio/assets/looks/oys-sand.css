@@ -121,6 +121,8 @@
 .oys-pass h4 { margin: 0 0 .3rem; }
 .oys-pass__count { margin: 0; color: var(--oys-ink); }
 .oys-pass__count b { font-family: var(--f-display, sans-serif); font-size: 2.6rem; font-weight: 400; }
+.oys-pass__count span { margin-left: .3rem; font-weight: 700; font-size: 1.05rem; } /* „2 alkalom maradt” (Olívia, 30 December: „A 2/5 pontosan mit takar?”) */
+.oys-pass__used { margin: .55rem 0 .15rem; font-size: .92rem; font-weight: 600; color: var(--oys-ink); }
 .oys-meter { display: block; height: 8px; border: 1.5px solid var(--oys-ink); border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.5); margin: .5rem 0; }
 .oys-meter span { display: block; height: 100%; background: var(--oys-ink); }
 .oys-redeem { margin-top: 1.5rem; }
@@ -135,6 +137,12 @@
 .oys-buy__ico svg { width: 18px; height: 18px; }
 .oys-buy__tag { display: inline-block; margin: 0 0 .55rem; padding: .22rem .7rem; border-radius: 999px; background: var(--oys-orchid); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .14em; line-height: 1.3; text-transform: uppercase; }
 .oys-buy__tag--private { background: var(--oys-forest); }
+/* passes to buy: group classes, then one-to-one by service (Olívia, 30 December: „ne ennyire egyben legyen”) */
+.oys-buy-group { margin: 0 0 1.6rem; }
+.oys-buy-group__title { margin: 1.2rem 0 .8rem; font-size: 1.25rem; font-weight: 800; color: var(--oys-ink); }
+.oys-buy-service + .oys-buy-service { margin-top: 1.1rem; }
+.oys-buy-service__title { display: flex; align-items: center; gap: .5rem; margin: 0 0 .6rem; font-size: .8rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--oys-ink); }
+.oys-buy-service__title::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--oys-orchid); }
 .oys-buy__desc { margin: .5rem 0 0; font-size: .96rem; line-height: 1.55; color: var(--oys-muted); }
 .oys-buy__go { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; white-space: nowrap; }
 .oys-buy__go svg { width: 16px; height: 16px; flex: none; }
@@ -155,8 +163,9 @@
 
 /* Private request: the class to ask for, as cards to tap (Olívia, 19 November: „itt ez lehetne picit szebb?”) */
 .oys-topics > legend { margin-bottom: .55rem; font-size: 1.06rem; font-weight: 500; color: var(--oys-ink); }
-.oys-topics__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: .5rem; }
-.oys-topic { position: relative; display: flex; }
+.oys-topics__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .5rem; } /* one under the other on a phone: a long name („Vezetett relaxáció és légzőgyakorlatok”) ran out of the box in two narrow columns (Olívia, 30 December: „a relaxációt csináld meg mert így szarul néz ki”) */
+.oys-topic { position: relative; display: flex; min-width: 0; }
+.oys-topic span { overflow-wrap: break-word; }
 .oys-topic input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .oys-topic span { flex: 1; display: flex; align-items: center; gap: .6rem; min-height: 3.1rem; padding: .7rem .9rem; border: 1.5px solid transparent; border-radius: 12px; background: var(--paper, #F4EEE6); color: var(--oys-ink); font-weight: 600; font-size: .95rem; line-height: 1.25; transition: background-color .2s, color .2s, border-color .2s; }
 .oys-topic span::before { content: ""; flex: none; width: 1.15rem; height: 1.15rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; opacity: .45; }

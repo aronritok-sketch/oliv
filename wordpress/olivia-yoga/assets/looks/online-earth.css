@@ -1678,6 +1678,12 @@ a.oj-voucher:hover, a.oj-voucher:focus-visible { transform: translateY(-2px); bo
 .entry .oys-buy__name { font-family: var(--f-display); font-size: clamp(1.2rem, 1.05rem + .6vw, 1.45rem); font-weight: 400; letter-spacing: .02em; text-transform: uppercase; }
 .entry .oys-buy__ico { background: var(--sun); color: var(--ink); }
 .entry .oys-buy__desc { color: var(--text); }
+/* the passes to buy in two soft panels: group classes, one-to-one (by service) – Olívia, 30 December: „csoportosíts csoportos és egyéni órára … ne ennyire egyben legyen” */
+.entry .oys-buy-group { padding: clamp(1rem, 3vw, 1.4rem); border-radius: 24px; background: var(--sun-soft); }
+.entry .oys-buy-group--private { background: var(--sage-soft); }
+.entry .oys-buy-group__title { margin: 0 0 1rem; font-family: var(--f-display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem); line-height: 1.05; }
+.entry .oys-buy-group .oys-buy li.oys-buy__item { background: var(--card); }
+.entry .oys-pass__used { color: var(--ink); }
 .entry .oys-account__body .oys-table { border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 18px 34px -30px rgba(58, 68, 48, .65); }
 .entry .oys-account__body .oys-table th { padding: .9rem .8rem .7rem 1rem; border-bottom: 1px solid var(--line); }
 .entry .oys-account__body .oys-table td { padding: .85rem .8rem .85rem 1rem; border-bottom: 1px solid var(--line); }

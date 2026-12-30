@@ -1608,11 +1608,11 @@ test( 'Áron 19 Nov: a profile photo, the required details (name, phone number, 
 		ok( (bool) preg_match( '~<div class="oys-empty oys-empty--go"><p>[^<]+</p><a class="btn btn--orchid oys-empty__go" href="[^"]+"><svg[^>]*>.*?</svg>Órarend<svg~su', $acc ), '… no classes yet: „Órarend” is a real button with the calendar (Áron, 7 December: „órarend gomb is legyen látványosabb”)' );
 		$pcss = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/oys.css' );
 		$fsrc = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/includes/class-frontend.php' );
-		ok( 'Csoportos' === OYS_I18n::with( 'hu', fn() => _x( 'Group', 'pass to buy', 'olivia-studio' ) ) && 'Egyéni' === OYS_I18n::with( 'hu', fn() => _x( 'One-to-one', 'pass to buy', 'olivia-studio' ) ) && str_contains( $fsrc, "'private_pack' === \$p['kind'] ? '<p class=\"oys-buy__tag oys-buy__tag--private\">'" ), '… each pass to buy says over its name whether it is for the group classes („Csoportos”) or one-to-one („Egyéni”) (Áron, 7 December)' );
+		ok( 'Csoportos' === OYS_I18n::with( 'hu', fn() => _x( 'Group', 'pass to buy', 'olivia-studio' ) ) && 'Egyéni' === OYS_I18n::with( 'hu', fn() => _x( 'One-to-one', 'pass to buy', 'olivia-studio' ) ) && str_contains( $fsrc, "'<section class=\"oys-buy-group\"><h4 class=\"oys-buy-group__title\">' . esc_html__( 'Group classes', 'olivia-studio' )" ) && str_contains( $fsrc, "'<section class=\"oys-buy-group oys-buy-group--private\"><h4 class=\"oys-buy-group__title\">' . esc_html__( 'Private sessions', 'olivia-studio' )" ), '… each pass to buy says whether it is for the group classes or one-to-one (Áron, 7 December) – since 30 December by the title of its group, „Csoportos órák” / „Egyéni órák” (Olívia: „csoportosíts csoportos és egyéni órára”)' );
 		$scss = (string) file_get_contents( get_template_directory() . '/assets/site.css' );
 		ok( str_contains( $scss, 'border: 1.5px solid var(--field-line); border-radius: 12px;' ) && str_contains( $scss, '--field-line: color-mix(in srgb, var(--ink) 40%, transparent);' ) && ! str_contains( $scss, "background: var(--paper);\n\tborder: 1.5px solid transparent;" ) && str_contains( (string) file_get_contents( get_template_directory() . '/inc/login.php' ), 'border:1.5px solid rgba(7,38,36,.4);' ), 'every form field has a border before it is clicked – contact, requests, booking, account, sign-in (Áron, 7 December: „Ezt ellenőrizd mindenhol”)' );
 		ok( str_contains( $fsrc, "self::private_form( true );" ) && str_contains( $fsrc, '( $in_account ? \'\' : \'<ul class="oys-small oys-pr-services">\' . $info . \'</ul>\' )' ), '… the one-to-one tab of the account: no second price list under the cards (Áron, 7 December: „nem kellenek újra az árak”)' );
-		ok( str_contains( $fsrc, '<li class="oys-buy__item"><div class="oys-buy__text">\' . $tag . \'<h4 class="oys-buy__name"><span class="oys-buy__ico">\' . oys_icon( \'ticket\' )' ) && str_contains( $fsrc, '<p class="oys-buy__desc">' ) && str_contains( $pcss = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/oys.css' ), '.oys-buy li.oys-buy__item { display: grid;' ), '… the passes to buy: the pass\'s name a title with the ticket, its words on their own line, the price a button (Áron, 7 December)' );
+		ok( str_contains( $fsrc, '<li class="oys-buy__item"><div class="oys-buy__text"><h4 class="oys-buy__name"><span class="oys-buy__ico">\' . oys_icon( \'ticket\' )' ) && str_contains( $fsrc, '<p class="oys-buy__desc">' ) && str_contains( $pcss = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/oys.css' ), '.oys-buy li.oys-buy__item { display: grid;' ), '… the passes to buy: the pass\'s name a title with the ticket, its words on their own line, the price a button (Áron, 7 December)' );
 		$pol0 = OYS_Settings::get( 'cancel_policy' );
 		OYS_Settings::update( array( 'cancel_policy' => 'Csoportos órát 12 órával előtte mondhatsz le. Később már nem jár vissza. Egyéni órát 24 órával előtte lehet áthelyezni vagy lemondani.' ) );
 		$pg = OYS_Settings::cancel_policy( 'group' );
@@ -9050,6 +9050,58 @@ test( 'Írások: the newest articles first, the eight limbs in a fold; the mobil
 	ok( str_contains( $css, '.page-head .lead__tag { display: table;' ), '… its style' );
 	ok( mb_strlen( $data['posts']['kismama-joga-es-kismamatorna']['seo_desc'] ) <= 158, '… its search description is its own, untouched' );
 	update_option( 'oy_edition', $prev_ed );
+} );
+
+test( 'Account: one count of the classes on the passes online, „2 alkalom maradt” on a pass, the passes to buy grouped, the relaxation card inside its box (chat, 30 December 2026)', function () {
+	global $wpdb;
+	$uid = wp_insert_user( array( 'user_login' => 'passszam-1230', 'user_pass' => wp_generate_password(), 'user_email' => 'passszam-1230@example.test', 'first_name' => 'Lilla' ) );
+	$pid = OYS_Passes::grant( $uid, array( 'name' => '5 alkalmas bérlet', 'kind' => 'online', 'credits' => 5 ) );
+	$wpdb->update( OYS_Install::table( 'passes' ), array( 'credits_left' => 2 ), array( 'id' => $pid ) );
+	$prev = get_option( 'oys_settings' );
+	$set  = is_array( $prev ) ? $prev : array();
+	$was  = get_current_user_id();
+	wp_set_current_user( $uid );
+	$_GET['tab'] = 'passes';
+	$set['online_only'] = 1;
+	update_option( 'oys_settings', $set );
+	$html = OYS_Frontend::sc_account();
+	preg_match_all( '~<div class="oys-stat oys-stat--lilac"><dt>[^<]*</dt><dd>(\d+)</dd></div>~', $html, $st );
+	eq( array( '2' ), $st[1], 'online: one count of the classes on the passes – 2, not „0” beside „Online classes: 2” („Igen”)' );
+	ok( str_contains( $html, '<p class="oys-pass__count"><b>2</b> <span>' ) && 1 === preg_match( '~<p class="oys-pass__used">[^<]*3[^<]*5[^<]*</p>~u', $html ), 'the pass: „2 alkalom maradt”, under the bar „Felhasználva: 3 · összesen: 5” („A 2/5 pontosan mit takar? … Ez is legyen egyértelmű!”)' );
+	$set['online_only'] = 0;
+	update_option( 'oys_settings', $set );
+	preg_match_all( '~<div class="oys-stat oys-stat--lilac">~', OYS_Frontend::sc_account(), $st2 );
+	eq( 2, count( $st2[0] ), '… a site with studio classes keeps both counts' );
+	update_option( 'oys_settings', $prev );
+	// the passes to buy: the group ones, then the one-to-one ones by service
+	$buy     = array_filter( OYS_Products::purchasable(), fn( $p ) => 'intro' !== ( $p['kind'] ?? '' ) );
+	$private = array_filter( $buy, fn( $p ) => str_starts_with( (string) $p['kind'], 'private_' ) || str_starts_with( (string) $p['kind'], 'prenatal_' ) );
+	ok( ! $buy || str_contains( $html, '<h3>' ) && ! str_contains( $html, 'oys-buy__tag' ), 'passes to buy: under group titles, no tag over each name any more' );
+	if ( count( $buy ) > count( $private ) ) {
+		ok( str_contains( $html, '<section class="oys-buy-group"><h4 class="oys-buy-group__title">' ), '… the group classes under their title' );
+	}
+	if ( $private ) {
+		ok( str_contains( $html, '<section class="oys-buy-group oys-buy-group--private"><h4 class="oys-buy-group__title">' ), '… the one-to-one passes under theirs („csoportosíts csoportos és egyéni órára”)' );
+		$services = array_unique( array_filter( array_map( fn( $p ) => (string) ( $p['service'] ?? '' ), $private ) ) );
+		foreach ( $services as $sv ) {
+			ok( str_contains( $html, '<h5 class="oys-buy-service__title">' . esc_html( OYS_Services::label( $sv ) ) . '</h5>' ), '… each service with its own title („az egyéni órán belül a szolgáltatásokra”): ' . $sv );
+		}
+	}
+	$src = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/includes/class-frontend.php' );
+	ok( str_contains( $src, "private static function is_private_product( array \$p )" ), '… one rule for which pass is one-to-one' );
+	// the request form's class cards: one under the other on a phone, nothing runs out of the box
+	$oys = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/oys.css' );
+	ok( str_contains( $oys, '.oys-topics__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .5rem; }' ) && str_contains( $oys, '.oys-topic { position: relative; display: flex; min-width: 0; }' ), 'the request form: the class cards one under the other on a phone, „Vezetett relaxáció és légzőgyakorlatok” inside its box („a relaxációt csináld meg mert így szarul néz ki”)' );
+	ok( str_contains( (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/oys.min.css' ), 'minmax(min(100%,14rem),1fr)' ) || str_contains( (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/assets/oys.min.css' ), 'minmax(min(100%, 14rem), 1fr)' ), '… in the minified file the site loads' );
+	$css = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
+	ok( str_contains( $css, '.entry .oys-buy-group { padding: clamp(1rem, 3vw, 1.4rem); border-radius: 24px; background: var(--sun-soft); }' ) && str_contains( $css, '.entry .oys-buy-group--private { background: var(--sage-soft); }' ), '… on the online site two soft panels: group classes, one-to-one' );
+	$po = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/languages/olivia-studio-hu_HU.po' );
+	ok( str_contains( $po, "msgid \"class left\"\nmsgid_plural \"classes left\"\nmsgstr[0] \"alkalom maradt\"\nmsgstr[1] \"alkalom maradt\"" ) && str_contains( $po, "msgid \"Used: %1\$d · in total: %2\$d\"\nmsgstr \"Felhasználva: %1\$d · összesen: %2\$d\"" ), '… in Hungarian: „2 alkalom maradt”, „Felhasználva: 3 · összesen: 5”' );
+	unset( $_GET['tab'] );
+	wp_set_current_user( $was );
+	$wpdb->delete( OYS_Install::table( 'passes' ), array( 'id' => $pid ) );
+	require_once ABSPATH . 'wp-admin/includes/user.php';
+	wp_delete_user( $uid );
 } );
 
 test( 'Every booking to the studio by email, not only the payments (chat, 28 December 2026)', function () {

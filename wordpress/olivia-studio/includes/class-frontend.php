@@ -1467,8 +1467,11 @@ class OYS_Frontend {
 			$left = (int) $member->classes_per_period ? OYS_Memberships::remaining( $member ) . ' / ' . (int) $member->classes_per_period : '∞';
 			$out .= '<div class="oys-stat oys-stat--sun"><dt>' . esc_html__( 'Membership', 'olivia-studio' ) . '</dt><dd>' . esc_html( $left ) . '</dd></div>';
 		}
-		$out .= '<div class="oys-stat oys-stat--lilac"><dt>' . esc_html__( 'Classes on passes', 'olivia-studio' ) . '</dt><dd>' . (int) $credits . '</dd></div>'
-			. ( $online ? '<div class="oys-stat oys-stat--lilac"><dt>' . esc_html__( 'Online classes', 'olivia-studio' ) . '</dt><dd>' . (int) $online . '</dd></div>' : '' )
+		// on the online-only site the online classes are the classes on the passes: one count, not „0” beside „Online classes:
+		// 2” (Olívia, 30 December: „Igen” – the two counts side by side were confusing)
+		$one_count = (bool) OYS_Settings::get( 'online_only' );
+		$out .= '<div class="oys-stat oys-stat--lilac"><dt>' . esc_html__( 'Classes on passes', 'olivia-studio' ) . '</dt><dd>' . (int) ( $one_count ? $credits + $online : $credits ) . '</dd></div>'
+			. ( $online && ! $one_count ? '<div class="oys-stat oys-stat--lilac"><dt>' . esc_html__( 'Online classes', 'olivia-studio' ) . '</dt><dd>' . (int) $online . '</dd></div>' : '' )
 			. ( $private ? '<div class="oys-stat oys-stat--sun"><dt>' . esc_html__( 'Private sessions', 'olivia-studio' ) . '</dt><dd>' . (int) $private . '</dd></div>' : '' )
 			. $services
 			. ( $on_now ? '<div class="oys-stat oys-stat--pink oys-stat--now"><dt>' . esc_html__( 'Happening now', 'olivia-studio' ) . '</dt><dd>' . count( $on_now ) . '</dd></div>' : '' )
@@ -1665,8 +1668,11 @@ class OYS_Frontend {
 				$state   = $expired ? __( 'Expired', 'olivia-studio' ) : ( $p->credits_left < 1 ? __( 'Used up', 'olivia-studio' ) : '' );
 				$pct     = $p->credits_total ? round( 100 * $p->credits_left / $p->credits_total ) : 0;
 				$out    .= '<article class="oys-pass' . ( $state ? ' is-done' : '' ) . ' oys-pass--' . esc_attr( $p->kind ) . '"><p class="kicker">' . esc_html( OYS_Passes::kinds()[ $p->kind ] ?? $p->kind ) . '</p>'
-					. '<h4>' . esc_html( $p->name ) . '</h4><p class="oys-pass__count"><b>' . (int) $p->credits_left . '</b> / ' . (int) $p->credits_total . '</p>'
+					// Olívia, 30 December: „A 2/5 pontosan mit takar? … Ez is legyen egyértelmű!” – how many are left, in words, and
+					// under the bar how many are used of how many
+					. '<h4>' . esc_html( $p->name ) . '</h4><p class="oys-pass__count"><b>' . (int) $p->credits_left . '</b> <span>' . esc_html( _n( 'class left', 'classes left', (int) $p->credits_left, 'olivia-studio' ) ) . '</span></p>'
 					. '<span class="oys-meter"><span style="width:' . (int) $pct . '%"></span></span>'
+					. '<p class="oys-pass__used">' . sprintf( esc_html__( 'Used: %1$d · in total: %2$d', 'olivia-studio' ), max( 0, (int) $p->credits_total - (int) $p->credits_left ), (int) $p->credits_total ) . '</p>'
 					. '<p class="oys-small">' . ( $state ? esc_html( $state ) : ( $p->expires_at ? sprintf( esc_html__( 'Use by %s', 'olivia-studio' ), esc_html( oys_date( $p->expires_at, get_option( 'date_format' ) ) ) ) : esc_html__( 'No expiry', 'olivia-studio' ) ) ) . '</p></article>';
 			}
 			$out .= '</div>';
@@ -1677,19 +1683,43 @@ class OYS_Frontend {
 			. '<button class="btn btn--primary" type="submit">' . esc_html__( 'Redeem', 'olivia-studio' ) . '</button></form></div>';
 		$buy = array_filter( OYS_Products::purchasable(), fn( $p ) => 'intro' !== $p['kind'] || OYS_Orders::is_new_customer( $user_id ) );
 		if ( $buy ) {
-			$out .= '<h3>' . esc_html__( 'Buy a pass', 'olivia-studio' ) . '</h3><ul class="oys-buy">';
-			foreach ( $buy as $p ) {
-				// Áron, 7 December: „ez nagyon nem néz ki jól. Legyen kiemelve, hogy melyik bérletről van szó, és külön sorban legyen
-				// a szöveg” – each pass a card: its name as a title with the ticket, the words on their own line, the price a button
-				// Áron, 7 December: „ezeknél írjuk oda, hogy CSOPORTOS” – which classes the pass is for, over its name
-				$tag  = 'private_pack' === $p['kind'] ? '<p class="oys-buy__tag oys-buy__tag--private">' . esc_html_x( 'One-to-one', 'pass to buy', 'olivia-studio' ) . '</p>' : '<p class="oys-buy__tag">' . esc_html_x( 'Group', 'pass to buy', 'olivia-studio' ) . '</p>';
-				$out .= '<li class="oys-buy__item"><div class="oys-buy__text">' . $tag . '<h4 class="oys-buy__name"><span class="oys-buy__ico">' . oys_icon( 'ticket' ) . '</span>' . esc_html( $p['name'] ) . '</h4>'
+			// Olívia, 30 December: „A bérleteknél csoportosíts csoportos és egyéni órára, illetve az egyéni órán belül a
+			// szolgáltatásokra, ne ennyire egyben legyen” – the group passes under their title, the one-to-one ones under theirs,
+			// each service with its own small title; the title says which classes a pass is for (the tag over each name before:
+			// Áron, 7 December, „ezeknél írjuk oda, hogy CSOPORTOS”)
+			$card = function ( $p ) {
+				return '<li class="oys-buy__item"><div class="oys-buy__text"><h4 class="oys-buy__name"><span class="oys-buy__ico">' . oys_icon( 'ticket' ) . '</span>' . esc_html( $p['name'] ) . '</h4>'
 					. ( '' !== trim( (string) $p['description'] ) ? '<p class="oys-buy__desc">' . esc_html( $p['description'] ) . '</p>' : '' )
 					. '</div><a class="btn btn--dark oys-buy__go" href="' . esc_url( oys_page_url( 'book', array( 'product' => $p['id'] ) ) ) . '">' . esc_html( oys_money( $p['price_cents'] ) ) . oys_icon( 'arrow' ) . '</a></li>';
+			};
+			$group   = array_filter( $buy, fn( $p ) => ! self::is_private_product( $p ) );
+			$private = array_filter( $buy, fn( $p ) => self::is_private_product( $p ) );
+			$out    .= '<h3>' . esc_html__( 'Buy a pass', 'olivia-studio' ) . '</h3>';
+			if ( $group ) {
+				$out .= '<section class="oys-buy-group"><h4 class="oys-buy-group__title">' . esc_html__( 'Group classes', 'olivia-studio' ) . '</h4><ul class="oys-buy">' . implode( '', array_map( $card, $group ) ) . '</ul></section>';
 			}
-			$out .= '</ul>';
+			if ( $private ) {
+				$by    = array();
+				$order = array_keys( OYS_Services::all() );
+				foreach ( $private as $p ) {
+					$by[ (string) ( $p['service'] ?? '' ) ][] = $p;
+				}
+				uksort( $by, fn( $a, $b ) => ( false === ( $i = array_search( $a, $order, true ) ) ? 99 : $i ) <=> ( false === ( $j = array_search( $b, $order, true ) ) ? 99 : $j ) );
+				$out .= '<section class="oys-buy-group oys-buy-group--private"><h4 class="oys-buy-group__title">' . esc_html__( 'Private sessions', 'olivia-studio' ) . '</h4>';
+				foreach ( $by as $service => $list ) {
+					$out .= '<div class="oys-buy-service">' . ( count( $by ) > 1 || '' !== $service ? '<h5 class="oys-buy-service__title">' . esc_html( '' !== $service ? OYS_Services::label( $service ) : __( 'Private session', 'olivia-studio' ) ) . '</h5>' : '' )
+						. '<ul class="oys-buy">' . implode( '', array_map( $card, $list ) ) . '</ul></div>';
+				}
+				$out .= '</section>';
+			}
 		}
 		return $out;
+	}
+
+	/** A pass to buy for one-to-one sessions (a private pack or single, or the old prenatal kinds), not for the group classes. */
+	private static function is_private_product( array $p ) {
+		$kind = (string) ( $p['kind'] ?? '' );
+		return str_starts_with( $kind, 'private_' ) || str_starts_with( $kind, 'prenatal_' );
 	}
 
 	/** Account: the loyalty draw (tickets this period) and the customer's own discount codes. */
