@@ -3357,6 +3357,8 @@
     (`oliviayoga-booking-v3.12.124`), `pin.sh 3.12.123 3.12.124`, frissítés + cron, élő ellenőrzés (`oys.css?ver=1.34.45`).
   - 2026-12-30 08:06 Budapest: újrapróbálva, még mindig „startup_failure” (a zárolás áll); további automatikus próba nincs
     ütemezve, a feloldás után kézzel kell kiadni.
+  - 2026-12-30 15:18 Budapest: Olívia: „elvileg kész” (a számlázás); a workflow lefutott (run 52768426407, success), a
+    `oliviayoga-booking-v3.12.124` tag megvan. A pin a magánórák sávja (14–22 h) miatt 22:05-re ütemezve.
   - Élőn addig 3.12.123 / 1.34.44 fut.
 
 - **2026-12-29 – oliviajoga.online 3.12.123 (bővítmény marad 1.34.44): „Tudtad?” kapszula-címke, gyakorlatok dobozban.**
