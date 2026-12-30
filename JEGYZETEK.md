@@ -3370,6 +3370,13 @@
     újramér.
   - Egy régi teszt (üdvözlő e-mail, a következő 3 óra) napszakfüggő volt: este 21-kor a betöltött órarend és egy másik
     teszt holnapi órája elé került; most a legkorábbi órával tesztel.
+  - Tesztek: PHP 2906/0, Chromium 136/136, WebKit 159/159, failover 12/12, toggle 21/21 + 19/19, zene 17/17 + 5/5,
+    nevek 9/9, chat 12/12, időzóna 22/22 + 22/22, és az új `dev/tests/live-devices/recpart.js` 13/13 (a megállított
+    kameramásolat után ~13 mp-en belül új rész; a szüneteltetett felvevőnél 37 mp után; a működő felvételt 30 mp alatt
+    nem bontja). Commitok: oliv `ecd8181`, hlprv `ed580bef`, pin `55d2d92a`.
+  - **Élesítve 2026-12-30 21:2x Budapest** (a csoportos óra után, magánóra nem volt): élőn `online.min.css?ver=3.12.125`,
+    `oys.min.css?ver=1.34.46`; a főbb oldalak 200, hiba nélkül. A ma esti felvételt a következő `oys_frequent`
+    cron-körök nézik át (újraírás, ha kell; valódi hossz a gombon).
   - Nyitva: zene lejátszási lista (több szám, törlés, léptetés) – a visszanéző javítása után.
 
 - **2026-12-30 – LiveKit: Olívia fizetős csomagra váltott.** Olívia a chatben: „Váltottam csomagot a LiveKiten, mert az
