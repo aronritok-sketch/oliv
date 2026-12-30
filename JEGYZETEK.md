@@ -3334,6 +3334,15 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-30 – LiveKit: Olívia fizetős csomagra váltott.** Olívia a chatben: „Váltottam csomagot a LiveKiten, mert az
+  ingyenesen csak 1000 perc volt, és 800 percen járunk, és 4 résztvevő van és még 1 óra” (a szerdai szankalpa-óra előtt).
+  - Számolás: 5 fő (4 vendég + Olívia) × 90 perc ≈ 450 résztvevő-perc, 800 + 450 > 1000. A LiveKit dokumentációja
+    szerint a Build (ingyenes) csomag kerete kemény plafon: túllépés után az új kapcsolódások elutasítva; a keret minden
+    hónap 1-jén nullázódik, és az ingyenes projektek közösen fogyasztják (a tartalék projekt is, ha ugyanazon a fiókon
+    ingyenes).
+  - A weboldalon nincs teendő, ha a váltás ugyanabban a projektben történt (a szoba a projekt címével és kulcsaival
+    kapcsolódik).
+
 - **2026-12-30 – oliviajoga.online 3.12.124 / olivia-studio 1.34.45: kész és tesztelt, de NEM ÉLES – a GitHub-fiók
   számlázási zárolása miatt.**
   - Olívia a chatben (a vendégfiók képeire): „Igen” (egy számláló a fejlécben), „a relaxációt csináld meg mert így
