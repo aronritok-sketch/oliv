@@ -58,7 +58,7 @@ class OYS_Settings {
 			'weeks_ahead'             => 6,
 			'reminder_hours'          => 24,
 			'reminder2_hours'         => 0,
-			'join_reminder_minutes'   => 30,
+			'join_reminder_minutes'   => 60, // „óra előtt 1 órával” (Olívia, 31 December)
 			'pass_expiry_days'        => 7,
 			'max_guests'              => 4,
 			'pay_later'               => 'all',

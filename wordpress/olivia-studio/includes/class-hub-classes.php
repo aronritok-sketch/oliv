@@ -163,6 +163,8 @@ class OYS_Hub_Classes {
 			'over'    => oys_ts( $s->ends_at ) < time(),
 			'started' => oys_ts( $s->starts_at ) - 15 * MINUTE_IN_SECONDS <= time(),
 			'live'    => $live ? OYS_Live::url( $s->id ) : '',
+			// what people need for the class (Olívia, 31 December), while it is still ahead
+			'kit'     => class_exists( 'OYS_Kit' ) && oys_ts( $s->ends_at ) > time() ? OYS_Kit::sheet( $s ) : null,
 			'roster'  => admin_url( 'admin.php?page=' . ( OYS_Hub::can_manage() ? 'oys-schedule' : 'oys-teach' ) . '&session=' . (int) $s->id ),
 			'recs'    => $live && ! OYS_Live::is_test( $s ) ? count( OYS_Live::watchable( OYS_Live::row( $s->id ) ) ) : 0,
 			'people'  => $people,

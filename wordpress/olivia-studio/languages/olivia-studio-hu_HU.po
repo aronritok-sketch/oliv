@@ -10752,3 +10752,99 @@ msgstr "A felvétel %1$d percig futott, de csak %2$d percnyi videó került a f�
 
 msgid "The shorter recording (%d min)"
 msgstr "A rövidebb felvétel (%d perc)"
+
+msgid "The last notifications sent to you (when they left the site):"
+msgstr "Az utolsó értesítések, amiket kaptál (mikor indultak az oldalról):"
+
+msgid "not taken (%d)"
+msgstr "nem ment át (%d)"
+
+msgid "Tomorrow: what will people need?"
+msgstr "Holnap: milyen eszköz kell?"
+
+msgid "tick it, and the reminder email before the class tells everyone."
+msgstr "jelöld be, és az óra előtti emlékeztető e-mail mindenkinek megírja."
+
+msgid "Yoga mat"
+msgstr "Jógaszőnyeg"
+
+msgid "or a non-slip blanket"
+msgstr "vagy csúszásmentes pléd"
+
+msgid "Yoga block"
+msgstr "Jógatégla"
+
+msgid "or two thick books"
+msgstr "vagy két vastag könyv"
+
+msgid "Yoga strap"
+msgstr "Jógaheveder"
+
+msgid "or a belt or a scarf"
+msgstr "vagy egy öv, sál"
+
+msgid "Blanket and cushion"
+msgstr "Pléd és párna"
+
+msgid "for the relaxation"
+msgstr "a relaxációhoz"
+
+msgid "Bolster"
+msgstr "Henger (bolster)"
+
+msgid "or a rolled-up blanket"
+msgstr "vagy egy összetekert pléd"
+
+msgid "Chair"
+msgstr "Szék"
+
+msgid "a steady one"
+msgstr "stabil"
+
+msgid "Towel"
+msgstr "Törölköző"
+
+msgid "Water"
+msgstr "Víz"
+
+msgid "Comfortable clothes"
+msgstr "Kényelmes ruha"
+
+msgid "What people need for the class"
+msgstr "Eszközök az órára"
+
+msgid "Not chosen yet: the class page list goes in the emails. Tick what is needed this time – the reminder email before the class lists it."
+msgstr "Még nem választottál: az e-mailekbe az óra oldalán lévő lista kerül. Jelöld be, mi kell most – az óra előtti emlékeztető e-mail ezt írja meg."
+
+msgid "The reminder email before the class lists what is ticked."
+msgstr "Az óra előtti emlékeztető e-mail a bejelölteket írja meg."
+
+msgid "Anything else (goes in the email too)"
+msgstr "Más is kell? (ez is bekerül az e-mailbe)"
+
+msgid "e.g. a small ball, a free wall"
+msgstr "pl. kis labda, szabad falfelület"
+
+msgid "Save the list"
+msgstr "Lista mentése"
+
+msgid "Saved – the reminder email will list it."
+msgstr "Mentve – az emlékeztető e-mail ezt írja meg."
+
+msgid "Class not found."
+msgstr "Az óra nem található."
+
+msgid "Add music"
+msgstr "Zene hozzáadása"
+
+msgid "Play this song"
+msgstr "Ez szóljon"
+
+msgid "Move up"
+msgstr "Feljebb"
+
+msgid "Move down"
+msgstr "Lejjebb"
+
+msgid "Remove from the list"
+msgstr "Törlés a listáról"

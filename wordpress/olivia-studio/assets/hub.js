@@ -448,6 +448,19 @@
 			toast( e.message, true );
 		}
 	}
+	/* What people need for the class (Olívia, 31 December: „jelölhessem be milyen eszköz kell majd”): the class page's
+	   things first, then the usual ones; the reminder email before the class lists what is ticked. */
+	function kitHtml( k ) {
+		if ( ! k ) {
+			return '';
+		}
+		const on = ( c ) => ( k.chosen ? k.chosen.indexOf( c.name ) > -1 : c.page );
+		return '<section class="hub-kit" data-kit><h3 class="hub-h hub-h--sub">' + icon( 'list' ) + esc( T.kitTitle ) + '</h3>' +
+			'<p class="hub-muted hub-small">' + esc( k.chosen ? T.kitChosen : T.kitNotYet ) + '</p>' +
+			'<ul class="hub-kit__list">' + k.catalog.map( ( c ) => '<li><label class="hub-check"><input type="checkbox" value="' + esc( c.name ) + '"' + ( on( c ) ? ' checked' : '' ) + '> <span>' + esc( c.name ) + ( c.note ? ' <small>– ' + esc( c.note ) + '</small>' : '' ) + '</span></label></li>' ).join( '' ) + '</ul>' +
+			'<label class="hub-kit__extra"><span class="hub-small">' + esc( T.kitExtra ) + '</span><input type="text" maxlength="300" data-kit-extra value="' + esc( k.extra || '' ) + '" placeholder="' + esc( T.kitExtraPh ) + '"></label>' +
+			'<p class="hub-row"><button type="button" class="hub-btn hub-btn--primary" data-kit-save>' + icon( 'check' ) + esc( T.kitSave ) + '</button></p></section>';
+	}
 	function closeSheet() {
 		const el = document.querySelector( '.hub-sheet--class' );
 		if ( el ) {
@@ -493,6 +506,7 @@
 		el.innerHTML = '<div class="hub-sheet__box hub-sheet__box--wide">' +
 			'<header class="hub-sheet__head"><div><h2>' + esc( d.title ) + '</h2><p class="hub-muted">' + esc( d.when ) + '</p></div><button type="button" class="hub-btn hub-btn--icon" data-close aria-label="' + esc( T.close ) + '">' + icon( 'x' ) + '</button></header>' +
 			'<div class="hub-tally"><span><b>' + ( ( t.confirmed || 0 ) + ( t.attended || 0 ) + ( t.no_show || 0 ) ) + '</b>' + esc( T.bookedN ) + '</span>' + ( d.waitlist ? '<span><b>' + d.waitlist + '</b>' + esc( T.waitingN ) + '</span>' : '' ) + '</div>' +
+			kitHtml( d.kit ) +
 			( d.people.length ? '<ul class="hub-atts">' + d.people.map( row ).join( '' ) + '</ul>' : '<p class="hub-muted">' + esc( T.nobody ) + '</p>' ) +
 			( d.people.length && d.canCancel ? '<p class="hub-muted hub-small">' + esc( T.cancelHelp ) + '</p>' : '' ) +
 			( d.canAdd ? '<details class="hub-addp"><summary class="hub-btn hub-btn--ghost">' + icon( 'plus' ) + esc( T.addPerson ) + '</summary><p class="hub-muted hub-small">' + esc( T.addHelp ) + '</p><label class="hub-search">' + icon( 'search' ) + '<input type="search" placeholder="' + esc( T.findCustomer ) + '" data-addfind aria-label="' + esc( T.addPerson ) + '"></label><ul class="hub-found" data-addfound></ul></details>' : '' ) +
@@ -508,6 +522,15 @@
 				toast( e.message, true );
 			}
 		};
+		const kitSave = $( '[data-kit-save]', el );
+		if ( kitSave ) {
+			kitSave.addEventListener( 'click', async () => {
+				kitSave.disabled = true;
+				const items = $$( '[data-kit] input[type="checkbox"]:checked', el ).map( ( c ) => c.value );
+				await send( 'kit', { items, extra: ( $( '[data-kit-extra]', el ) || {} ).value || '' } );
+				toast( T.kitSaved );
+			} );
+		}
 		// taking someone off the list: ask first, say what the rules do, then cancel (the guest gets the usual email)
 		$$( '[data-cancel]', el ).forEach( ( b ) => b.addEventListener( 'click', () => {
 			const ask = $( '[data-ask="' + b.dataset.cancel + '"]', el );
@@ -1286,7 +1309,22 @@
 		if ( ! sub ) {
 			sub = await reg.pushManager.subscribe( { userVisibleOnly: true, applicationServerKey: keyBytes( st.key ) } );
 		}
-		return api( 'push', { method: 'POST', json: { endpoint: sub.endpoint, ua: navigator.userAgent } } );
+		return api( 'push', { method: 'POST', json: subJson( sub ) } );
+	}
+	// the device's keys go with it: the notification then travels inside the push and shows at once (Olívia, 31 December)
+	function subJson( sub ) {
+		const j = sub.toJSON ? sub.toJSON() : {};
+		return { endpoint: sub.endpoint, ua: navigator.userAgent, keys: j.keys || {} };
+	}
+	// Olívia, 31 December: when the last notifications left the server, and whether the phone's push service took them
+	async function pushLog() {
+		const box = $( '[data-pushlog]' );
+		if ( ! box ) {
+			return;
+		}
+		const st = await api( 'push' ).catch( () => null );
+		const log = st && st.log ? st.log : [];
+		box.innerHTML = log.length ? '<p class="hub-muted hub-small">' + esc( T.pushLogTitle ) + '</p><ul class="hub-pushlog">' + log.map( ( l ) => '<li><span>' + esc( l.time ) + '</span> ' + ( l.ok ? '<i class="hub-tag hub-tag--ok">✓</i>' : '<i class="hub-tag hub-tag--warn">' + esc( fmt( T.pushLogFail, l.code ) ) + '</i>' ) + ' ' + esc( l.title ) + '</li>' ).join( '' ) + '</ul>' : '';
 	}
 	async function pushOff() {
 		const sub = await currentSub();
@@ -1316,7 +1354,7 @@
 			push = '<p class="hub-muted">' + esc( isIos() && ! standalone() ? T.pushIosFirst : T.pushNo ) + '</p>';
 		} else if ( on ) {
 			push = '<p class="hub-ok">' + icon( 'check' ) + esc( T.pushIsOn ) + '</p><p class="hub-row"><button type="button" class="hub-btn" data-push-test>' + icon( 'bell' ) + esc( T.pushTest ) + '</button>' +
-				'<button type="button" class="hub-btn hub-btn--ghost" data-push-off>' + esc( T.pushOff ) + '</button></p>';
+				'<button type="button" class="hub-btn hub-btn--ghost" data-push-off>' + esc( T.pushOff ) + '</button></p><div data-pushlog></div>';
 		} else {
 			push = '<p class="hub-muted">' + esc( T.pushHelp ) + '</p><button type="button" class="hub-btn hub-btn--primary" data-push-on>' + icon( 'bell' ) + esc( T.pushOn ) + '</button>';
 		}
@@ -1357,7 +1395,9 @@
 		on1( '[data-push-test]', async () => {
 			const r = await api( 'push/test', { method: 'POST' } );
 			toast( r.devices ? T.pushSent : T.pushNo, ! r.devices );
+			setTimeout( pushLog, 1500 );
 		} );
+		pushLog();
 		on1( '[data-copy]', async () => {
 			await navigator.clipboard.writeText( A.link );
 			toast( T.copied );
@@ -1369,7 +1409,7 @@
 			const sub = await currentSub().catch( () => null );
 			if ( sub ) {
 				S.push = true; // the phone notifies: no second notification from the open page
-				api( 'push', { method: 'POST', json: { endpoint: sub.endpoint, ua: navigator.userAgent } } ).catch( () => null );
+				api( 'push', { method: 'POST', json: subJson( sub ) } ).catch( () => null ); // with its keys (31 December)
 			}
 		}
 	} )();
@@ -1445,6 +1485,7 @@
 
 	/* ---------- iPhone: the Hub stays inside what is visible (the keyboard, the browser's bars) ---------- */
 	const vv = window.visualViewport;
+	let refitNow = () => {};
 	if ( vv ) {
 		// Áron, 30 December („Itt szétcsúszik a chat”): after the keyboard closed, iOS did not always tell, the conversation
 		// kept the keyboard's height and the list showed under it. Now the layer follows what is visible only while one types
@@ -1453,8 +1494,15 @@
 			const a = document.activeElement;
 			return !! a && root.contains( a ) && ( 'TEXTAREA' === a.tagName || a.isContentEditable || ( 'INPUT' === a.tagName && ! /^(checkbox|radio|button|submit|reset|file|range|color|image)$/i.test( a.type || '' ) ) );
 		};
+		// Olívia, 31 December (the same picture again): the keyboard counts as open only when it really takes room – what is
+		// visible is clearly shorter than the full screen (measured while nobody types) – not just because a field still has
+		// the focus after the keyboard went away
+		let full = Math.max( window.innerHeight || 0, vv.height || 0 );
 		const fit = () => {
-			if ( ! isPhone() || ! typing() ) {
+			if ( ! typing() ) {
+				full = Math.max( window.innerHeight || 0, vv.height || 0 );
+			}
+			if ( ! isPhone() || ! typing() || vv.height > Math.max( full, window.innerHeight || 0 ) - 120 ) {
 				root.style.removeProperty( '--hub-vv-h' );
 				root.style.removeProperty( '--hub-vv-top' );
 				return;
@@ -1463,6 +1511,7 @@
 			root.style.setProperty( '--hub-vv-top', Math.max( 0, Math.round( vv.offsetTop ) ) + 'px' );
 		};
 		const refit = () => [ 0, 120, 350, 800 ].forEach( ( ms ) => setTimeout( fit, ms ) );
+		refitNow = refit; // a layer opened or closed, a conversation drawn anew: the field that had the keyboard may be gone
 		vv.addEventListener( 'resize', fit );
 		vv.addEventListener( 'scroll', fit );
 		document.addEventListener( 'focusin', refit );
@@ -1471,6 +1520,13 @@
 		window.addEventListener( 'pageshow', refit );
 		document.addEventListener( 'visibilitychange', refit );
 		window.addEventListener( 'orientationchange', refit );
+		// a tap on the messages while typing closes the keyboard (the field lets go of the focus), as in every chat app
+		root.addEventListener( 'touchstart', ( e ) => {
+			const a = document.activeElement;
+			if ( isPhone() && typing() && e.target.closest && e.target.closest( '[data-msgs]' ) && ! e.target.closest( 'a, button, input, textarea' ) && a && a.blur ) {
+				a.blur();
+			}
+		}, { passive: true } );
 		fit();
 	}
 
@@ -1481,6 +1537,12 @@
 	const settle = () => {
 		const layer = isPhone() && ( root.classList.contains( 'is-conv' ) || root.classList.contains( 'is-info' ) || !! document.querySelector( '.hub-sheet' ) );
 		document.documentElement.classList.toggle( 'oys-hub-locked', layer );
+		// a field under the layer (the list's search) must not keep the focus: the layer would take the keyboard's height
+		const f = document.activeElement;
+		if ( layer && f && f.blur && /^(INPUT|TEXTAREA|SELECT)$/.test( f.tagName ) && ! f.closest( '.hub-conv, .hub-ctx, .hub-sheet' ) ) {
+			f.blur();
+		}
+		refitNow();
 		if ( layer ) {
 			[ '[data-msgs]', '[data-ctx]', '.hub-sheet__box' ].forEach( ( s ) => document.querySelectorAll( s ).forEach( nudge ) );
 		}

@@ -132,7 +132,9 @@
 	function poll() {
 		clearTimeout(timer);
 		var stick = nearBottom();
-		api('/chat', { query: { after: last } }).then(function (j) {
+		// the teacher reading the chat on this page (visible): it counts as read in the Studio too (Olívia, 31 December: the
+		// morning summary still said a chat she had answered was waiting)
+		api('/chat', { query: cfg.owner && !document.hidden ? { after: last, seen: 1 } : { after: last } }).then(function (j) {
 			(j.messages || []).forEach(add);
 			(j.gone || []).forEach(function (id) {
 				var el = list.querySelector('[data-id="' + id + '"]');
@@ -491,7 +493,8 @@
 		}
 	});
 	document.addEventListener('click', function (e) {
-		if (!root.classList.contains('is-live') || !e.target.closest || e.target.closest('.oys-live__pop, .oys-live__btn.is-open')) {
+		// (a button drawn anew by its own click – the music list – is no longer on the page: not a click outside)
+		if (!root.classList.contains('is-live') || !e.target.closest || !e.target.isConnected || e.target.closest('.oys-live__pop, .oys-live__btn.is-open')) {
 			return;
 		}
 		closePops();
@@ -1162,9 +1165,47 @@
 		musicBox.querySelectorAll('[data-live-music-vols]').forEach(function (el) { el.hidden = !has; });
 		var now = musicBox.querySelector('[data-live-music-now]');
 		now.textContent = has ? (music.i + 1) + '/' + music.files.length + ' · ' + music.files[music.i].name.replace(/\.[a-z0-9]+$/i, '') : '';
+		musicListDraw(playing);
 		if (musicBtn) {
 			musicBtn.classList.toggle('is-on', !!playing);
 		}
+	}
+	function musicListDraw(playing) {
+		var list = musicBox.querySelector('[data-live-music-list]');
+		var pick = musicBox.querySelector('.oys-live__music-pick');
+		if (pick && pick.firstChild && pick.firstChild.nodeType === 3) {
+			pick.firstChild.nodeValue = '♫ ' + (music.files.length ? t.musicAdd : t.musicPick);
+		}
+		if (!list) {
+			return;
+		}
+		list.hidden = music.files.length < 1;
+		list.innerHTML = '';
+		music.files.forEach(function (f, i) {
+			var li = document.createElement('li');
+			li.className = i === music.i ? (playing ? 'is-now is-playing' : 'is-now') : '';
+			var name = f.name.replace(/\.[a-z0-9]+$/i, '');
+			var b = function (act, label, text, cls) {
+				var x = document.createElement('button');
+				x.type = 'button';
+				x.className = cls || 'oys-live__mi';
+				x.setAttribute('data-act', act);
+				x.setAttribute('data-i', String(i));
+				x.setAttribute('aria-label', label);
+				x.title = label;
+				x.textContent = text;
+				return x;
+			};
+			li.appendChild(b('play', t.musicThis + ': ' + name, (i + 1) + '. ' + name, 'oys-live__mtrack'));
+			var up = b('up', t.musicUp, '↑');
+			up.disabled = i === 0;
+			var down = b('down', t.musicDown, '↓');
+			down.disabled = i === music.files.length - 1;
+			li.appendChild(up);
+			li.appendChild(down);
+			li.appendChild(b('del', t.musicDel + ': ' + name, '✕'));
+			list.appendChild(li);
+		});
 	}
 	// the timeline: where the song is, how long it is; dragging it jumps there (the participants hear it from there too)
 	function mmss(s) {
@@ -1249,12 +1290,58 @@
 			if (!files.length) {
 				return;
 			}
-			var wasPlaying = !music.el.paused;
-			music.files = files;
+			// Áron, 30 December („lehessen többet berakni”): the songs chosen now go after the ones already on the list (the
+			// same file twice only once); what plays goes on playing
+			var had = music.files.length;
+			files.forEach(function (f) {
+				if (!music.files.some(function (x) { return x.name === f.name && x.size === f.size; })) {
+					music.files.push(f);
+				}
+			});
+			e.target.value = ''; // the same song can be added again after it was removed
 			musicWire();
-			musicLoad(0);
-			if (wasPlaying) {
+			if (!had && music.files.length) {
+				musicLoad(0);
+			}
+			musicSync();
+		});
+		// the list: a song to play now, up / down, off the list
+		musicBox.querySelector('[data-live-music-list]').addEventListener('click', function (e) {
+			var b = e.target.closest('button');
+			if (!b) {
+				return;
+			}
+			var i = +b.getAttribute('data-i');
+			var cur = music.files[music.i];
+			var playing = !music.el.paused;
+			var act = b.getAttribute('data-act');
+			if (act === 'play') {
+				musicLoad(i);
 				musicPlay();
+			} else if (act === 'up' || act === 'down') {
+				var j = act === 'up' ? i - 1 : i + 1;
+				if (j < 0 || j >= music.files.length) {
+					return;
+				}
+				var x = music.files[i];
+				music.files[i] = music.files[j];
+				music.files[j] = x;
+				music.i = music.files.indexOf(cur); // the song that plays stays the same
+			} else if (act === 'del') {
+				music.files.splice(i, 1);
+				if (!music.files.length) {
+					music.el.pause();
+					music.el.removeAttribute('src');
+					try { music.el.load(); } catch (er) { /* empty */ }
+					music.i = 0;
+				} else if (i === music.i) {
+					musicLoad(Math.min(i, music.files.length - 1)); // the one that played is gone: the next one, ready
+					if (playing) {
+						musicPlay();
+					}
+				} else if (i < music.i) {
+					music.i--;
+				}
 			}
 			musicSync();
 		});

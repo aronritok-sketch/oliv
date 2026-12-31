@@ -753,3 +753,17 @@ html.oys-app body.oys-hub-screen #wpcontent { margin-left: 0 !important; }
 	.hub-nav__tab { padding-left: 0; padding-right: 0; font-size: 9.6px; }
 	.hub-nav__tab span { letter-spacing: -.02em; }
 }
+
+/* the last notifications sent (Olívia, 31 December: when they left the site) */
+.hub-pushlog { margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.hub-pushlog li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--hub-line); }
+.hub-pushlog li span { color: var(--hub-muted); font-variant-numeric: tabular-nums; }
+
+/* What people need for the class (Olívia, 31 December) */
+.hub-kit { margin: 14px 0 16px; padding: 12px 14px 4px; border-radius: 14px; background: #f4f2e7; }
+.hub-kit .hub-h--sub { margin: 0 0 4px; }
+.hub-kit__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0 14px; margin: 6px 0 4px; padding: 0; list-style: none; }
+.hub-kit__list .hub-check { margin: 5px 0; font-weight: 600; }
+.hub-kit__list small { font-weight: 400; color: var(--hub-muted); }
+.hub-kit__extra { display: grid; gap: 4px; margin: 6px 0 2px; }
+.hub-kit__extra input { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--hub-line); border-radius: 10px; background: #fff; }

@@ -1,7 +1,8 @@
 // node music.js [chromium|webkit] – Áron, 16 December: „a zenével kapcsolatban … ott legyen start-stop gomb, meg
 // ilyenek, hogy lásson egy timeline-t is, hogy hol tart a zene, meg bele tudjon pörgetni”. The teacher picks two songs
 // (made here: tones of 30 and 20 seconds) and uses the player: play / pause, the timeline (time, length, dragging it
-// jumps), stop (back to the start), next and previous. Needs the local site and urls.json (see README).
+// jumps), stop (back to the start), next and previous; the list (Áron, 30 December): more songs added after the others,
+// one moved up, one played from the list, songs removed. Needs the local site and urls.json (see README).
 const pw = require('playwright');
 const fs = require('fs');
 const os = require('os');
@@ -25,8 +26,8 @@ function wav(file, seconds, hz) { // 16-bit mono 22.05 kHz tone
 (async () => {
   const engine = process.argv[2] || 'chromium';
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oys-music-'));
-  const songs = [path.join(dir, 'Elso dal.wav'), path.join(dir, 'Masodik dal.wav')];
-  wav(songs[0], 30, 330); wav(songs[1], 20, 440);
+  const songs = [path.join(dir, 'Elso dal.wav'), path.join(dir, 'Masodik dal.wav'), path.join(dir, 'Harmadik dal.wav')];
+  wav(songs[0], 30, 330); wav(songs[1], 20, 440); wav(songs[2], 12, 550);
   const b = await pw[engine].launch(engine === 'chromium' ? { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] } : {});
   const ctx = await b.newContext(engine === 'webkit' ? { ...pw.devices['iPhone 13'], deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 760 } });
   const p = await ctx.newPage();
@@ -46,10 +47,14 @@ function wav(file, seconds, hz) { // 16-bit mono 22.05 kHz tone
   await p.click('.oys-live__btn.is-music');
   const pop = '.oys-live__musicpop';
   check(tag + 'a zene panelje nyílik, még nincs idővonal (nincs zene kiválasztva)', await p.evaluate((s) => { const m = document.querySelector(s); return !m.hidden && m.querySelector('[data-live-music-seekrow]').hidden && m.querySelector('[data-live-music-ctl]').hidden; }, pop));
-  await p.setInputFiles(pop + ' [data-live-music-files]', songs);
+  await p.setInputFiles(pop + ' [data-live-music-files]', songs.slice(0, 2));
   const shown = await until(p, () => { const m = document.querySelector('.oys-live__musicpop'); return !m.querySelector('[data-live-music-seekrow]').hidden && m.querySelector('[data-live-music-len]').textContent === '0:30'; }, 4000);
   check(tag + 'két szám kiválasztva: idővonal, hossz 0:30, ⏮ ▶ ⏹ ⏭', shown, await p.textContent(pop + ' [data-live-music-now]'));
   check(tag + 'egy gomb = egy jel (ikon + felirat a felolvasónak)', await p.evaluate((s) => ['prev', 'play', 'stop', 'next'].every(k => { const x = document.querySelector(s + ' [data-live-music-' + k + ']'); return x.querySelector('svg') && x.getAttribute('aria-label'); }), pop));
+  // Áron, 30 December („lehessen többet berakni / törölni és léptetni őket”): the list of the songs
+  const names = () => [...document.querySelectorAll('.oys-live__musicpop [data-live-music-list] .oys-live__mtrack')].map(x => x.textContent);
+  check(tag + 'a számok listája látszik (1. Elso dal, 2. Masodik dal), mindegyiknél ↑ ↓ ✕', await until(p, () => { const l = document.querySelectorAll('.oys-live__musicpop [data-live-music-list] li'); return l.length === 2 && [...l].every(li => li.querySelectorAll('button').length === 4); }, 3000), JSON.stringify(await p.evaluate(names)));
+  check(tag + 'a gombok elég nagyok (≥ 38 px)', await p.evaluate(() => [...document.querySelectorAll('.oys-live__musicpop [data-live-music-list] button')].every(b => { const r = b.getBoundingClientRect(); return r.height >= 37; })));
   await p.screenshot({ path: __dirname + '/shot-music-' + engine + '.png' });
 
   const canPlay = engine === 'chromium';
@@ -84,8 +89,25 @@ function wav(file, seconds, hz) { // 16-bit mono 22.05 kHz tone
     await sleep(1500);
     const silent = await p.evaluate(() => !document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on') && !document.querySelector('.oys-live__btn.is-music').classList.contains('is-on'));
     check(tag + 'az utolsó szám végén megáll, és nem indul újra', stopped && silent, await p.textContent(pop + ' [data-live-music-now]'));
+    // more songs: added after the ones on the list (not instead of them), the same file only once
+    await p.setInputFiles(pop + ' [data-live-music-files]', [songs[2], songs[0]]);
+    check(tag + 'új zene hozzáadva: a lista végére kerül (3 szám), a régiek megmaradnak', await until(p, () => document.querySelectorAll('.oys-live__musicpop [data-live-music-list] li').length === 3, 3000), JSON.stringify(await p.evaluate(names)));
+    check(tag + '… a választó gomb már „Zene hozzáadása”', await p.evaluate(() => /hozzáadása|Add music/.test(document.querySelector('.oys-live__musicpop .oys-live__music-pick').textContent)));
+    // up: the third song becomes the second
+    await p.click(pop + ' [data-live-music-list] li:nth-child(3) [data-act="up"]');
+    check(tag + '↑ léptetés: a 3. szám a 2. helyre kerül', await until(p, () => /Harmadik/.test((document.querySelectorAll('.oys-live__musicpop [data-live-music-list] .oys-live__mtrack')[1] || {}).textContent || ''), 2000), JSON.stringify(await p.evaluate(names)));
+    // a song from the list: it plays
+    await p.screenshot({ path: __dirname + '/shot-music-list-' + engine + '.png' });
+    await p.click(pop + ' [data-live-music-list] li:nth-child(2) .oys-live__mtrack');
+    check(tag + 'egy számra koppintva az szól (2/3 · Harmadik dal)', await until(p, () => /^2\/3 · Harmadik/.test(document.querySelector('.oys-live__musicpop [data-live-music-now]').textContent) && document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on'), 3000), await p.textContent(pop + ' [data-live-music-now]'));
+    // off the list: one before the playing song – the playing one goes on
+    await p.click(pop + ' [data-live-music-list] li:nth-child(1) [data-act="del"]');
+    check(tag + '✕ törlés (egy másik számot): a szóló szám szól tovább (1/2 · Harmadik dal)', await until(p, () => /^1\/2 · Harmadik/.test(document.querySelector('.oys-live__musicpop [data-live-music-now]').textContent) && document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on'), 2000), await p.textContent(pop + ' [data-live-music-now]'));
+    // the playing song off the list: the next one goes on
+    await p.click(pop + ' [data-live-music-list] li:nth-child(1) [data-act="del"]');
+    check(tag + '✕ a szóló számot: a következő szól (1/1 · Masodik dal)', await until(p, () => /^1\/1 · Masodik/.test(document.querySelector('.oys-live__musicpop [data-live-music-now]').textContent) && document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on'), 3000), await p.textContent(pop + ' [data-live-music-now]'));
+    await p.click(pop + ' [data-live-music-stop]');
     // one song only: at its end it stops too
-    await p.setInputFiles(pop + ' [data-live-music-files]', [songs[1]]);
     await until(p, () => document.querySelector('.oys-live__musicpop [data-live-music-len]').textContent === '0:20', 3000);
     await p.click(pop + ' [data-live-music-play]');
     await until(p, () => document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on'), 2000);
@@ -96,6 +118,9 @@ function wav(file, seconds, hz) { // 16-bit mono 22.05 kHz tone
     await p.click(pop + ' [data-live-music-play]');
     check(tag + '… ▶ újra elindítja, ha kell', await until(p, () => document.querySelector('.oys-live__musicpop [data-live-music-play]').classList.contains('is-on'), 2000));
     await p.click(pop + ' [data-live-music-stop]');
+    // the last song off the list: the player is empty again
+    await p.click(pop + ' [data-live-music-list] li:nth-child(1) [data-act="del"]');
+    check(tag + 'az utolsó számot is törölve: üres lista, nincs idővonal, nem szól', await until(p, () => { const m = document.querySelector('.oys-live__musicpop'); return m.querySelector('[data-live-music-list]').hidden && m.querySelector('[data-live-music-seekrow]').hidden && !m.querySelector('[data-live-music-play]').classList.contains('is-on'); }, 2000));
   }
   const fits = await p.evaluate((s) => { const m = document.querySelector(s).getBoundingClientRect(); return m.left >= 0 && m.right <= window.innerWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth; }, pop);
   check(tag + 'a panel kifér a képernyőre, nincs vízszintes görgetés', fits);

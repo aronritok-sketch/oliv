@@ -3334,6 +3334,57 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-31 – oliviajoga.online 3.12.127 / olivia-studio 1.34.48: értesítések a jelzésben, eszközválasztó,
+  zenei lejátszási lista, hub chat telefonon.**
+  - Olívia a chatben (Stúdió-képernyőképpel): „Ez itt szarul néz ki, illetve küldj egy értesítést nekem (olivia) az órák
+    előtt 1 nappal és jelölhessem be milyen eszköz kell majd, a vendégeknek óra előtt 1 órával pedig úgy küldd az
+    emlékeztető emailt hogy ezek az eszközök legyenek benne. Most kaptam értesítést hogy tegnap 4-en voltak az órán meg
+    az órai chatet amire már rég válaszoltam szintén 1:30 körül kaptam hajnalban, mindig akkor kapok értesítést”. Utána:
+    „Ha valami feladat elmaradt volna … folytasd, fejezz be mindent és írd meg ha kész vagy”.
+  - **Értesítések késése:**
+    - Az élő oldal időzónája rendben van (REST index: `Europe/Budapest`). A reggeli összefoglaló („Tegnap 4 ember jött
+      el”, „1 óra chatje vár rád”) 7:30–10:00 között indul.
+    - Az ok valószínűleg a kézbesítés: eddig üres pusht küldtünk, és a telefon a service workerben kérte le a szöveget.
+      Az iPhone az ilyen jelzést visszatarthatja, és később (pl. éjjel, töltés közben) egyszerre kézbesítheti.
+    - Most a kulcsokat adó készülék a jelzésben magában kapja az értesítést: RFC 8291 aes128gcm, tiszta PHP
+      (`OYS_Studio_App::encrypt`, az RFC példáján bájtra pontosan és független Node-visszafejtővel ellenőrizve).
+      Deklaratív formában megy (`web_push: 8030`), így a Safari 18.4+ service worker nélkül is megjeleníti.
+    - A worker a jelzésben kapott értesítést azonnal megmutatja, és csak üríti a sort (`shown: 1`). Kulcs nélküli
+      eszköznek és a régi workernek a sor és az üres push marad.
+    - A Stúdió minden megnyitáskor elküldi a készülék kulcsait (`subJson`), így a korábban bekapcsolt telefonok is
+      megkapják.
+    - Hub → Beállításaim: „Az utolsó értesítések …” – mikor indult, átment-e (`oys_push_log`, a nem átment
+      `oys_log`-ba is).
+    - Az óra chatje olvasott lesz, ha a tanár az óra oldalán (látható lappal, `seen=1`) olvassa, vagy ott válaszol;
+      a reggeli összefoglaló így nem írja várakozónak.
+  - **Hub chat telefonon** (megint a lista látszott a beszélgetés alatt):
+    - a billentyűzetet akkor tekintjük nyitottnak, ha a látható rész ténylegesen > 120 px-szel rövidebb a teljesnél,
+      nem csak a fókusz miatt;
+    - réteg nyitásakor a réteg alatti mező (a lista keresője) elengedi a fókuszt;
+    - minden réteg-nyitás/zárás újramér (`refitNow`);
+    - koppintás az üzenetekre bezárja a billentyűzetet.
+    - Új teszt: `hubchat.js` (szimulált visualViewport), Chromium és WebKit 12/12. A régi kódon a keresőmezős eset
+      bukott el. Az iPhone pontos esetét helyben nem lehetett előidézni.
+  - **Eszközök** (`includes/class-kit.php`, `OYS_Kit`):
+    - óra előtt 24–2 órával push a tanárnak: „Holnap: milyen eszköz kell?”, ami az órát nyitja a Stúdióban (`s<id>`),
+      óránként egyszer (`oys_kit_asked`);
+    - az óra lapján „Eszközök az órára”: az óra oldalának listája, majd a szokásosak (jógaszőnyeg, jógatégla,
+      jógaheveder, pléd és párna, henger, szék, törölköző, víz, kényelmes ruha), és egy saját sor;
+    - mentés: `oys_kit_<id>` opció;
+    - az óra előtti (csatlakozási) emlékeztető e-mail és onnantól a foglalási e-mail a bejelölteket írja (a lista
+      tippjeivel); amíg nincs bejelölve, az óra oldalának listája megy;
+    - a csatlakozási emlékeztető egyszeri migrációval 30 → 60 percre állt („óra előtt 1 órával”); ha más volt
+      beállítva, az marad. Az új alapérték 60.
+  - **Zene** (Áron, 12-30: „lehessen többet berakni/törölni és léptetni őket”):
+    - a választott számok a lista végére kerülnek (ugyanaz a fájl egyszer);
+    - lista: koppintás = az szól, ↑ ↓ léptetés, ✕ törlés (a szóló szám törlésekor a következő szól);
+    - a panel nem zárul be, ha a gomb a saját kattintására újrarajzolódik (`isConnected`).
+    - Zene-teszt: Chromium 26/26, WebKit 7/7.
+  - Tesztek: PHP 3002/0 (új: RFC 8291 példa, visszafejtés, kulcsok, payload push, napló, chat olvasottság, eszközök:
+    katalógus, mentés, e-mail, migráció, push egyszer, REST, források).
+    Teljes futás: Chromium 136/136, WebKit 159/159, failover 12/12, toggle 21/21 + 19/19, zene 26/26 + 7/7, nevek 9/9,
+    felvétel-részek 13/13, tartalék 13/13, hub chat 12/12 + 12/12, chat 12/12, időzóna 22/22 + 22/22.
+
 - **2026-12-30 – oliviajoga.online 3.12.126 / olivia-studio 1.34.47: dupla felvétel, a darabok a böngészőben
   megőrizve, az óra után egy fájlba összefésülve.**
   - Kérés a chatből: „Jó, letöltöttem a webről, és ott is csak 15 percnyi anyag van. Ezt oldjuk meg, tehát erre legyen

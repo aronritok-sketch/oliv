@@ -25,8 +25,10 @@ class OYS_Studio_App {
 	const QUEUED = 5;                // waiting notifications per device
 	const THEME  = '#002E2C';        // Evergreen
 
-	/** @var string[] push addresses to ping at the end of the request */
+	/** @var array[] [ endpoint, payload|null ] to send at the end of the request */
 	private static $outbox = array();
+
+	const LOG = 'oys_push_log'; // the last pushes sent: [ at, user, code, title ]
 
 	public static function init() {
 		add_action( 'parse_request', array( __CLASS__, 'route' ), 0 );
@@ -103,6 +105,9 @@ class OYS_Studio_App {
 			nocache_headers();
 			$ep    = (string) ( $body['endpoint'] ?? '' );
 			$items = self::pull( $ep );
+			if ( ! empty( $body['shown'] ) ) {
+				wp_send_json( array( 'items' => array() ) ); // the push carried its notification: the queue is only emptied
+			}
 			// nothing new (an earlier push already took it): the latest again, quietly, under its own tag – it replaces
 			// itself instead of a vague „Someone wrote to you”
 			wp_send_json( array( 'items' => $items ?: self::recent( $ep ) ) );
@@ -218,6 +223,21 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
 	e.waitUntil((async () => {
+		// the notification itself in the push (Olívia, 31 December: the empty pushes came hours late): shown at once, no
+		// network needed; then what waits on the server for this device is taken (it was shown by its own pushes)
+		let own = null;
+		try {
+			const d = e.data ? e.data.json() : null;
+			if (d && d.notification && d.notification.title) own = d.notification;
+		} catch (err) { /* an empty push: as before */ }
+		if (own) {
+			await self.registration.showNotification(own.title, { body: own.body || '', icon: ICON, badge: BADGE, tag: own.tag || undefined, renotify: !!own.tag, data: { url: own.navigate || START } });
+			try {
+				const sub = await self.registration.pushManager.getSubscription();
+				await fetch(PULL, { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub ? sub.endpoint : '', shown: 1 }) });
+			} catch (err) { /* later */ }
+			return;
+		}
 		let items = [];
 		try {
 			const sub = await self.registration.pushManager.getSubscription();
@@ -310,15 +330,26 @@ JS;
 		return (bool) preg_match( '#^https://[a-z0-9.-]+(:\d+)?/#i', (string) $endpoint ) && strlen( (string) $endpoint ) < 1000;
 	}
 
-	public static function subscribe( $user_id, $endpoint, $ua = '' ) {
+	public static function subscribe( $user_id, $endpoint, $ua = '', $keys = array() ) {
 		if ( ! self::valid_endpoint( $endpoint ) ) {
 			return false;
 		}
 		$subs  = self::subs();
 		$key   = md5( $endpoint );
 		$queue = $subs[ $key ]['queue'] ?? array();
+		$old   = $subs[ $key ] ?? array();
 		unset( $subs[ $key ] );
 		$subs[ $key ] = array( 'user' => (int) $user_id, 'endpoint' => $endpoint, 'ua' => mb_substr( sanitize_text_field( (string) $ua ), 0, 120 ), 'at' => time(), 'queue' => $queue );
+		// the device's keys (to send the notification itself in the push): a P-256 point and a 16-byte secret
+		$p256 = (string) ( $keys['p256dh'] ?? '' );
+		$auth = (string) ( $keys['auth'] ?? '' );
+		if ( 65 === strlen( self::b64d( $p256 ) ) && 16 === strlen( self::b64d( $auth ) ) ) {
+			$subs[ $key ]['p256dh'] = $p256;
+			$subs[ $key ]['auth']   = $auth;
+		} elseif ( ! empty( $old['p256dh'] ) && (int) ( $old['user'] ?? 0 ) === (int) $user_id ) {
+			$subs[ $key ]['p256dh'] = $old['p256dh'];
+			$subs[ $key ]['auth']   = $old['auth'];
+		}
 		$mine = array_filter( $subs, fn( $s ) => (int) $s['user'] === (int) $user_id );
 		uasort( $mine, fn( $a, $b ) => $b['at'] <=> $a['at'] );
 		foreach ( array_slice( array_keys( $mine ), self::MAX ) as $old ) {
@@ -360,10 +391,15 @@ JS;
 			if ( (int) $s['user'] !== (int) $user_id ) {
 				continue;
 			}
-			$q   = (array) ( $s['queue'] ?? array() );
-			$q[] = array( 'title' => mb_substr( (string) $title, 0, 120 ), 'body' => mb_substr( (string) $body, 0, 240 ), 'url' => (string) $url, 'tag' => (string) $tag ?: 'n' . substr( md5( $title . $body . microtime() ), 0, 10 ), 'at' => time() );
+			$q    = (array) ( $s['queue'] ?? array() );
+			$item = array( 'title' => mb_substr( (string) $title, 0, 120 ), 'body' => mb_substr( (string) $body, 0, 240 ), 'url' => (string) $url, 'tag' => (string) $tag ?: 'n' . substr( md5( $title . $body . microtime() ), 0, 10 ), 'at' => time() );
+			$q[]  = $item;
 			$subs[ $key ]['queue'] = array_slice( $q, -self::QUEUED );
-			self::$outbox[]        = $s['endpoint'];
+			// Olívia, 31 December („az órai chatet … 1:30 körül kaptam hajnalban, mindig akkor kapok értesítést”): a push with
+			// nothing in it made the phone fetch the text itself – an iPhone held such pushes back for hours. A device that
+			// gave its keys gets the notification itself in the push (encrypted, RFC 8291), shown at once; the queue stays
+			// for an older worker and for the devices without keys
+			self::$outbox[] = array( $s['endpoint'], ! empty( $s['p256dh'] ) && ! empty( $s['auth'] ) ? self::payload( $item ) : null, (int) $user_id, $item['title'] );
 			$n++;
 		}
 		if ( $n ) {
@@ -378,7 +414,7 @@ JS;
 
 	/** At the end of the request (after the answer, where the server allows it): the pushes. */
 	public static function flush() {
-		$out          = array_unique( self::$outbox );
+		$out          = self::$outbox;
 		self::$outbox = array();
 		if ( ! $out ) {
 			return;
@@ -386,21 +422,123 @@ JS;
 		if ( function_exists( 'fastcgi_finish_request' ) && ! defined( 'WP_CLI' ) && ! defined( 'OYS_TESTING' ) ) {
 			fastcgi_finish_request();
 		}
-		foreach ( $out as $endpoint ) {
-			self::ping( $endpoint );
+		$subs  = self::subs();
+		$empty = array();
+		$log   = array();
+		foreach ( $out as $o ) {
+			if ( null === $o[1] ) {
+				if ( isset( $empty[ $o[0] ] ) ) {
+					continue; // one empty push per device: the worker takes everything waiting
+				}
+				$empty[ $o[0] ] = 1;
+				$code           = self::ping( $o[0] );
+			} else {
+				$s    = $subs[ md5( $o[0] ) ] ?? array();
+				$body = ! empty( $s['p256dh'] ) ? self::encrypt( $s['p256dh'], $s['auth'], $o[1] ) : null;
+				$code = null !== $body ? self::ping( $o[0], $body ) : self::ping( $o[0] );
+			}
+			$log[] = array( time(), (int) ( $o[2] ?? 0 ), (int) $code, mb_substr( (string) ( $o[3] ?? '' ), 0, 60 ), null !== $o[1] );
+			if ( $code < 200 || $code > 299 ) {
+				oys_log( 'A push was not taken', array( 'user' => (int) ( $o[2] ?? 0 ), 'code' => (int) $code, 'host' => (string) wp_parse_url( $o[0], PHP_URL_HOST ) ) );
+			}
 		}
+		update_option( self::LOG, array_slice( array_merge( (array) get_option( self::LOG, array() ), $log ), -30 ), false );
 	}
 
-	/** An empty push, „high” urgency so a sleeping phone gets it at once. @return int HTTP code (0: error) */
-	public static function ping( $endpoint ) {
+	/**
+	 * The notification as the push's own content: the „declarative” form (Safari 18.4+ shows it even without the worker)
+	 * that the worker also reads and shows itself.
+	 */
+	public static function payload( array $item ) {
+		$url = (string) ( $item['url'] ?? '' ) ?: self::url();
+		return wp_json_encode( array(
+			'web_push'     => 8030,
+			'notification' => array(
+				'title'    => (string) $item['title'],
+				'body'     => (string) ( $item['body'] ?? '' ),
+				'navigate' => 0 === strpos( $url, 'http' ) ? $url : home_url( $url ),
+				'tag'      => (string) ( $item['tag'] ?? '' ),
+				'lang'     => str_replace( '_', '-', get_locale() ),
+				'dir'      => 'ltr',
+				'silent'   => false,
+			),
+		), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+	}
+
+	private static function b64d( $s ) {
+		return (string) base64_decode( strtr( (string) $s, '-_', '+/' ) . str_repeat( '=', ( 4 - strlen( (string) $s ) % 4 ) % 4 ), true );
+	}
+
+	/** A P-256 public point (65 bytes, uncompressed) as a PEM key. */
+	private static function pem_point( $point ) {
+		$der = hex2bin( '3059301306072a8648ce3d020106082a8648ce3d030107034200' ) . $point;
+		return "-----BEGIN PUBLIC KEY-----\n" . chunk_split( base64_encode( $der ), 64, "\n" ) . "-----END PUBLIC KEY-----\n";
+	}
+
+	/**
+	 * Web Push message encryption (RFC 8291, aes128gcm, one record): the device's public key and auth secret (base64url)
+	 * and the text → the body to post. $fixed (tests only): the sender's key (raw private, base64url) and the salt.
+	 * @return string|null
+	 */
+	public static function encrypt( $p256dh, $auth, $plain, array $fixed = array() ) {
+		$ua     = self::b64d( $p256dh );
+		$secret = self::b64d( $auth );
+		if ( 65 !== strlen( $ua ) || "\x04" !== $ua[0] || 16 !== strlen( $secret ) || ! function_exists( 'openssl_pkey_derive' ) || strlen( (string) $plain ) > 3800 ) {
+			return null;
+		}
+		if ( isset( $fixed['private'], $fixed['public'] ) ) {
+			$d   = self::b64d( $fixed['private'] );
+			$pub = self::b64d( $fixed['public'] );
+			$der = hex2bin( '30770201010420' ) . $d . hex2bin( 'a00a06082a8648ce3d030107a144034200' ) . $pub;
+			$as  = openssl_pkey_get_private( "-----BEGIN EC PRIVATE KEY-----\n" . chunk_split( base64_encode( $der ), 64, "\n" ) . "-----END EC PRIVATE KEY-----\n" );
+		} else {
+			$as = openssl_pkey_new( array( 'curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC ) );
+		}
+		$peer = openssl_pkey_get_public( self::pem_point( $ua ) );
+		if ( ! $as || ! $peer ) {
+			return null;
+		}
+		$e      = openssl_pkey_get_details( $as )['ec'];
+		$as_pub = "\x04" . str_pad( $e['x'], 32, "\0", STR_PAD_LEFT ) . str_pad( $e['y'], 32, "\0", STR_PAD_LEFT );
+		$ecdh   = openssl_pkey_derive( $peer, $as, 32 );
+		if ( ! $ecdh ) {
+			return null;
+		}
+		$ikm   = hash_hkdf( 'sha256', $ecdh, 32, "WebPush: info\0" . $ua . $as_pub, $secret );
+		$salt  = isset( $fixed['salt'] ) ? self::b64d( $fixed['salt'] ) : random_bytes( 16 );
+		$cek   = hash_hkdf( 'sha256', $ikm, 16, "Content-Encoding: aes128gcm\0", $salt );
+		$nonce = hash_hkdf( 'sha256', $ikm, 12, "Content-Encoding: nonce\0", $salt );
+		$tag   = '';
+		$ct    = openssl_encrypt( $plain . "\x02", 'aes-128-gcm', $cek, OPENSSL_RAW_DATA, $nonce, $tag, '', 16 );
+		return false === $ct ? null : $salt . pack( 'N', 4096 ) . chr( 65 ) . $as_pub . $ct . $tag;
+	}
+
+	/** The last pushes sent to this person's devices (Hub → My settings): when, and whether the push service took them. */
+	public static function push_log( $user_id ) {
+		$out = array();
+		foreach ( array_reverse( (array) get_option( self::LOG, array() ) ) as $l ) {
+			if ( (int) $l[1] === (int) $user_id && count( $out ) < 6 ) {
+				$out[] = array( 'time' => wp_date( 'M j, H:i', (int) $l[0] ), 'ok' => $l[2] >= 200 && $l[2] < 300, 'code' => (int) $l[2], 'title' => (string) $l[3], 'full' => ! empty( $l[4] ) );
+			}
+		}
+		return $out;
+	}
+
+	/** A push („high” urgency so a sleeping phone gets it at once): empty, or $body (encrypted). @return int HTTP code (0: error) */
+	public static function ping( $endpoint, $body = '' ) {
 		$v = self::vapid();
 		if ( ! $v || ! self::valid_endpoint( $endpoint ) ) {
 			return 0;
 		}
+		$h = array( 'TTL' => '86400', 'Urgency' => 'high', 'Authorization' => 'vapid t=' . self::jwt( $endpoint, $v ) . ', k=' . $v['public'], 'Content-Length' => (string) strlen( (string) $body ) );
+		if ( '' !== (string) $body ) {
+			$h['Content-Encoding'] = 'aes128gcm';
+			$h['Content-Type']     = 'application/octet-stream';
+		}
 		$res  = wp_remote_post( $endpoint, array(
 			'timeout' => 8,
-			'headers' => array( 'TTL' => '86400', 'Urgency' => 'high', 'Authorization' => 'vapid t=' . self::jwt( $endpoint, $v ) . ', k=' . $v['public'], 'Content-Length' => '0' ),
-			'body'    => '',
+			'headers' => $h,
+			'body'    => (string) $body,
 		) );
 		$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
 		if ( in_array( $code, array( 404, 410 ), true ) ) { // the device unsubscribed / expired
@@ -487,7 +625,7 @@ JS;
 				if ( ! self::vapid() ) {
 					return new WP_Error( 'oys_push', __( 'Notifications are not available on this server.', 'olivia-studio' ), array( 'status' => 500 ) );
 				}
-				if ( ! self::subscribe( get_current_user_id(), (string) $r->get_param( 'endpoint' ), (string) $r->get_param( 'ua' ) ) ) {
+				if ( ! self::subscribe( get_current_user_id(), (string) $r->get_param( 'endpoint' ), (string) $r->get_param( 'ua' ), (array) $r->get_param( 'keys' ) ) ) {
 					return new WP_Error( 'oys_push', __( 'This device could not be switched on.', 'olivia-studio' ), array( 'status' => 400 ) );
 				}
 				return self::state();
@@ -532,7 +670,7 @@ JS;
 
 	private static function state() {
 		$v = self::vapid();
-		return array( 'key' => $v ? $v['public'] : '', 'devices' => self::devices( get_current_user_id() ), 'link' => self::url(), 'guide' => self::guide_url() );
+		return array( 'key' => $v ? $v['public'] : '', 'devices' => self::devices( get_current_user_id() ), 'link' => self::url(), 'guide' => self::guide_url(), 'log' => self::push_log( get_current_user_id() ) );
 	}
 
 	/* ---------- The guide ---------- */

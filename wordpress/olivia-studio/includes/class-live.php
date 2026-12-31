@@ -1061,6 +1061,9 @@ class OYS_Live {
 		) );
 		$id = (int) $wpdb->insert_id;
 		do_action( 'oys_live_chat_posted', $id, $session, $who ); // the Hub: unread count, an email to the teacher
+		if ( ! empty( $who['owner'] ) && class_exists( 'OYS_Hub' ) ) {
+			OYS_Hub::mark_chat_read( $session->id, $id ); // she answered: what came before is read
+		}
 		return $id;
 	}
 
@@ -1378,6 +1381,13 @@ class OYS_Live {
 		}
 		list( $session, $who ) = $r;
 		global $wpdb;
+		// the teacher has the chat in front of her (the page is visible): read in the Studio too
+		if ( $who['owner'] && $req->get_param( 'seen' ) && class_exists( 'OYS_Hub' ) ) {
+			$top = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM ' . self::table( 'live_chat' ) . ' WHERE session_id = %d AND deleted = 0', (int) $session->id ) );
+			if ( $top ) {
+				OYS_Hub::mark_chat_read( $session->id, $top );
+			}
+		}
 		$gone = (int) $req->get_param( 'after' ) ? $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM ' . self::table( 'live_chat' ) . ' WHERE session_id = %d AND deleted = 1 AND id > %d', (int) $session->id, max( 0, (int) $req->get_param( 'after' ) - 400 ) ) ) : array();
 		return rest_ensure_response( array(
 			'messages' => array_map( fn( $m ) => self::shape_message( $m, $who ), self::messages( $session->id, (int) $req->get_param( 'after' ) ) ),
@@ -1534,6 +1544,12 @@ class OYS_Live {
 				'microphone' => __( 'Microphone', 'olivia-studio' ),
 				'musicPlay'  => __( 'Play music', 'olivia-studio' ),
 				'musicPause' => __( 'Pause the music', 'olivia-studio' ),
+				'musicAdd'   => __( 'Add music', 'olivia-studio' ),
+				'musicPick'  => __( 'Choose music', 'olivia-studio' ),
+				'musicThis'  => __( 'Play this song', 'olivia-studio' ),
+				'musicUp'    => __( 'Move up', 'olivia-studio' ),
+				'musicDown'  => __( 'Move down', 'olivia-studio' ),
+				'musicDel'   => __( 'Remove from the list', 'olivia-studio' ),
 				'musicFail'  => __( 'The music could not be sent to the class. Try again.', 'olivia-studio' ),
 				'musicNoSup' => __( 'This browser can\'t send music to the class. Use Chrome or Edge.', 'olivia-studio' ),
 				// Áron, 15 December: „a live-ba a front-end nagyon gyatra … túl sok információ … minden gomb egyforma” – the room
@@ -1601,6 +1617,8 @@ class OYS_Live {
 					// Áron, 14 December: music for the class – files from her computer, a clean stereo track to the participants (live.js)
 					. '<div class="oys-live__music" data-live-music><label class="btn btn--ghost btn--sm oys-live__music-pick">♫ ' . esc_html__( 'Choose music', 'olivia-studio' ) . '<input type="file" accept="audio/*" multiple data-live-music-files></label>'
 					. '<span class="oys-small oys-live__music-now" data-live-music-now></span>'
+					// Áron, 30 December („lehessen többet berakni / törölni és léptetni őket”): the list of the songs
+					. '<ol class="oys-live__music-list" data-live-music-list hidden></ol>'
 					// Áron, 16 December: „start-stop gomb … lásson egy timeline-t is, hogy hol tart a zene, meg bele tudjon pörgetni”
 					. '<div class="oys-live__music-seek" data-live-music-seekrow hidden><span data-live-music-at>0:00</span><input type="range" min="0" max="0" step="0.1" value="0" data-live-music-seek aria-label="' . esc_attr__( 'Where the music is – drag to jump', 'olivia-studio' ) . '"><span data-live-music-len>0:00</span></div>'
 					. '<div class="oys-live__music-ctl" data-live-music-ctl hidden>'

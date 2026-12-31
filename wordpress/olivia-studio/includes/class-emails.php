@@ -278,7 +278,8 @@ class OYS_Emails {
 	 * the class's own page, so it is always what the page says: array( 'items' => [ [ name, note ], … ], 'note' => '' ).
 	 */
 	public static function kit_html( $session ) {
-		$kit   = (array) apply_filters( 'oys_session_kit', array(), $session );
+		// Olívia, 31 December: what she ticked for this class in the Studio, or (until then) the class page's list
+		$kit   = class_exists( 'OYS_Kit' ) ? OYS_Kit::for_email( $session ) : (array) apply_filters( 'oys_session_kit', array(), $session );
 		$items = array_filter( (array) ( $kit['items'] ?? array() ), fn( $i ) => '' !== trim( (string) ( $i[0] ?? '' ) ) );
 		if ( ! $items ) {
 			return '';
@@ -488,7 +489,8 @@ class OYS_Emails {
 		if ( $b->guest_of ) {
 			$vars['first_name'] = $b->guest_name;
 		}
-		return self::compose( 'join_reminder', $b->guest_of ? $b->guest_email : self::user_email( $b->user_id ), $vars, self::join_html( $b, $s, false ), array(), '', '', true );
+		// „a vendégeknek óra előtt 1 órával … az emlékeztető emailt … ezek az eszközök legyenek benne” (Olívia, 31 December)
+		return self::compose( 'join_reminder', $b->guest_of ? $b->guest_email : self::user_email( $b->user_id ), $vars, self::join_html( $b, $s, false ) . self::kit_html( $s ), array(), '', '', true );
 	}
 
 	/** Unused classes on a pass are about to expire. */

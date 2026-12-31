@@ -8261,10 +8261,204 @@ test( 'Áron, 30 December („erre legyen mindig valami backup … akár duplán
 	}
 } );
 
+test( 'Olívia, 31 December („az órai chatet … 1:30 körül kaptam hajnalban, mindig akkor kapok értesítést”): the notification travels inside the push', function () {
+	$b64u = fn( $b ) => rtrim( strtr( base64_encode( $b ), '+/', '-_' ), '=' );
+	$b64d = fn( $s ) => base64_decode( strtr( $s, '-_', '+/' ) . str_repeat( '=', ( 4 - strlen( $s ) % 4 ) % 4 ) );
+	// RFC 8291's own example (section 5 / appendix A), byte for byte
+	$body = OYS_Studio_App::encrypt( 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', 'BTBZMqHH6r4Tts7J_aSIgg', 'When I grow up, I want to be a watermelon', array( 'private' => 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw', 'public' => 'BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8', 'salt' => 'DGv6ra1nlYgDCS1FRnbzlw' ) );
+	eq( 'DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN', $b64u( (string) $body ), 'Web Push message encryption: RFC 8291\'s own example, byte for byte' );
+	// a phone's keys (made here), and what the phone does with a push: it opens it with its private key
+	$ua    = openssl_pkey_new( array( 'curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC ) );
+	$e     = openssl_pkey_get_details( $ua )['ec'];
+	$p256  = $b64u( "\x04" . str_pad( $e['x'], 32, "\0", STR_PAD_LEFT ) . str_pad( $e['y'], 32, "\0", STR_PAD_LEFT ) );
+	$auth  = $b64u( random_bytes( 16 ) );
+	$open  = function ( $msg ) use ( $ua, $p256, $auth, $b64d ) {
+		$salt  = substr( $msg, 0, 16 );
+		$as    = substr( $msg, 21, ord( $msg[20] ) );
+		$ct    = substr( $msg, 21 + ord( $msg[20] ) );
+		$pem   = "-----BEGIN PUBLIC KEY-----\n" . chunk_split( base64_encode( hex2bin( '3059301306072a8648ce3d020106082a8648ce3d030107034200' ) . $as ), 64, "\n" ) . "-----END PUBLIC KEY-----\n";
+		$ecdh  = openssl_pkey_derive( openssl_pkey_get_public( $pem ), $ua, 32 );
+		$ikm   = hash_hkdf( 'sha256', $ecdh, 32, "WebPush: info\0" . $b64d( $p256 ) . $as, $b64d( $auth ) );
+		$cek   = hash_hkdf( 'sha256', $ikm, 16, "Content-Encoding: aes128gcm\0", $salt );
+		$nonce = hash_hkdf( 'sha256', $ikm, 12, "Content-Encoding: nonce\0", $salt );
+		$plain = openssl_decrypt( substr( $ct, 0, -16 ), 'aes-128-gcm', $cek, OPENSSL_RAW_DATA, $nonce, substr( $ct, -16 ) );
+		return false === $plain ? null : $plain;
+	};
+	$item  = array( 'title' => 'Óra chatje: Csoportos online jóga, dec. 30.', 'body' => 'Miklovics Eszter: Boldog új évet!', 'url' => home_url( '/studio/?open=c5' ), 'tag' => 'c5' );
+	$plain = OYS_Studio_App::payload( $item );
+	$j     = json_decode( $plain, true );
+	ok( 8030 === $j['web_push'] && $item['title'] === $j['notification']['title'] && $item['body'] === $j['notification']['body'] && $item['url'] === $j['notification']['navigate'] && 'c5' === $j['notification']['tag'], 'the notification itself, in the „declarative” form (Safari shows it even if the worker does not run)' );
+	$m1 = OYS_Studio_App::encrypt( $p256, $auth, $plain );
+	eq( $plain . "\x02", $open( (string) $m1 ), 'the phone opens it: the text, then the end mark' );
+	ok( $m1 !== OYS_Studio_App::encrypt( $p256, $auth, $plain ), 'a new key and salt for every push' );
+	ok( null === OYS_Studio_App::encrypt( 'short', $auth, $plain ) && null === OYS_Studio_App::encrypt( $p256, 'x', $plain ), 'keys that are not a phone\'s: nothing is sent encrypted' );
+
+	// the device gives its keys when it is switched on (and on every opening of the Studio)
+	delete_option( OYS_Studio_App::SUBS );
+	delete_option( OYS_Studio_App::LOG );
+	$admin = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0];
+	$ep    = 'https://push.example.test/send/olivia-iphone';
+	ok( OYS_Studio_App::subscribe( $admin, $ep, 'iPhone', array( 'p256dh' => $p256, 'auth' => $auth ) ), 'her phone, with its keys' );
+	OYS_Studio_App::subscribe( $admin, $ep, 'iPhone' );
+	eq( array( $p256, $auth ), array( OYS_Studio_App::subs()[ md5( $ep ) ]['p256dh'] ?? '', OYS_Studio_App::subs()[ md5( $ep ) ]['auth'] ?? '' ), '… kept when it comes again without them' );
+	$pings = array();
+	$fake  = function ( $pre, $args, $url ) use ( &$pings ) {
+		if ( str_starts_with( $url, 'https://push.example.test/' ) ) {
+			$pings[] = array( $url, $args['headers'], (string) $args['body'] );
+			return array( 'response' => array( 'code' => str_contains( $url, 'gone' ) ? 410 : 201, 'message' => '' ), 'body' => '', 'headers' => array(), 'cookies' => array() );
+		}
+		return $pre;
+	};
+	add_filter( 'pre_http_request', $fake, 4, 3 );
+	try {
+		OYS_Studio_App::flush(); // what earlier tests left waiting
+		$pings = array();
+		OYS_Studio_App::notify( $admin, $item['title'], $item['body'], $item['url'], 'c5' );
+		OYS_Studio_App::flush();
+		$p = array_values( array_filter( $pings, fn( $x ) => $x[0] === $ep ) )[0] ?? array( '', array(), '' );
+		ok( 'aes128gcm' === ( $p[1]['Content-Encoding'] ?? '' ) && 'high' === ( $p[1]['Urgency'] ?? '' ) && str_starts_with( $p[1]['Authorization'] ?? '', 'vapid t=' ) && (string) strlen( $p[2] ) === ( $p[1]['Content-Length'] ?? '' ), 'a notification: the push carries it, encrypted, signed, high urgency (no empty push the phone may hold back)' );
+		$got = strlen( $p[2] ) > 100 ? json_decode( rtrim( (string) $open( $p[2] ), "\x02" ), true ) : array();
+		eq( $item['title'], $got['notification']['title'] ?? '', '… and the phone reads the notification from the push itself' );
+		eq( 1, count( OYS_Studio_App::pull( $ep ) ), 'it also waits on the server (for a worker not yet updated)' );
+		// a device without keys (switched on before): an empty push, as before
+		$old = 'https://push.example.test/send/old-device';
+		OYS_Studio_App::subscribe( $admin, $old, 'Android' );
+		$pings = array();
+		OYS_Studio_App::notify( $admin, 'Új foglalás', 'Kiss Anna', home_url( '/studio/' ), 'b1' );
+		OYS_Studio_App::flush();
+		$by = array_column( $pings, 2, 0 );
+		ok( '' === ( $by[ $old ] ?? 'x' ) && strlen( $by[ $ep ] ?? '' ) > 100, 'a device without keys: an empty push (it fetches the text), the one with keys: the notification in it' );
+		// a push the push service does not take: written down
+		OYS_Studio_App::subscribe( $admin, 'https://push.example.test/send/gone', 'old' );
+		OYS_Studio_App::notify( $admin, 'Teszt', '', '', 't' );
+		OYS_Studio_App::flush();
+		$log = OYS_Studio_App::push_log( $admin );
+		ok( array_filter( $log, fn( $l ) => 'Teszt' === $l['title'] && $l['ok'] ) && array_filter( $log, fn( $l ) => 'Teszt' === $l['title'] && 410 === $l['code'] && ! $l['ok'] ), 'the last pushes are listed in Hub → My settings (when they left, whether they were taken)' );
+		ok( (bool) array_filter( (array) get_option( OYS_Studio_App::LOG ), fn( $l ) => 410 === (int) $l[2] ), '… a refused one too (and the gone device is switched off)' );
+	} finally {
+		remove_filter( 'pre_http_request', $fake, 4 );
+		delete_option( OYS_Studio_App::SUBS );
+	}
+	$sw = OYS_Studio_App::worker();
+	ok( str_contains( $sw, 'if (d && d.notification && d.notification.title) own = d.notification;' ) && str_contains( $sw, 'shown: 1' ), 'the worker shows the push\'s own notification at once (then only empties the queue)' );
+	$hub = (string) file_get_contents( OYS_DIR . 'assets/hub.js' );
+	ok( str_contains( $hub, "return { endpoint: sub.endpoint, ua: navigator.userAgent, keys: j.keys || {} };" ) && str_contains( $hub, "api( 'push', { method: 'POST', json: subJson( sub ) } ).catch( () => null );" ), 'the Studio sends the phone\'s keys (on every opening: the phones switched on before get them too)' );
+	eq( 'nem ment át (410)', OYS_I18n::with( 'hu', fn() => sprintf( __( 'not taken (%d)', 'olivia-studio' ), 410 ) ), 'Hungarian' );
+
+	// the class chat she reads or answers in the class's room counts as read in the Studio (the morning summary said it waited)
+	live_on();
+	$s   = make_session( array( 'format' => 'online', 'in_hours' => -20 ) );
+	$who = array( 'owner' => false, 'booking' => (object) array( 'id' => 999997 ), 'user_id' => 0, 'name' => 'Román B.' );
+	OYS_Live::post_message( $s, $who, 'Köszönjük! Boldog Új Évet!' );
+	$unread = function () use ( $s, $admin ) {
+		wp_set_current_user( $admin );
+		foreach ( OYS_Hub::class_chats() as $c ) {
+			if ( (int) $c['session']->id === (int) $s->id ) {
+				return $c['unread'];
+			}
+		}
+		return -1;
+	};
+	wp_set_current_user( $admin );
+	ok( $unread() > 0, 'a participant wrote after the class: waiting in the Studio' );
+	live_owner_req( 'GET', '/live/' . $s->id . '/chat', array( 'after' => 0 ) );
+	ok( $unread() > 0, 'the room\'s page open in the background (not looked at): still waiting' );
+	live_owner_req( 'GET', '/live/' . $s->id . '/chat', array( 'after' => 0, 'seen' => 1 ) );
+	eq( 0, $unread(), 'she reads it on the class\'s page: read in the Studio too' );
+	OYS_Live::post_message( $s, $who, 'Köszönöm az órát!' );
+	OYS_Live::post_message( $s, array( 'owner' => true, 'booking' => null, 'user_id' => $admin, 'name' => 'Olívia' ), 'Boldog új évet nektek is!' );
+	eq( 0, $unread(), 'she answers in the room: what came before is read' );
+	ok( str_contains( (string) file_get_contents( OYS_DIR . 'assets/live.js' ), "api('/chat', { query: cfg.owner && !document.hidden ? { after: last, seen: 1 } : { after: last } })" ), '… only while the page is in front of her' );
+} );
+
+test( 'Olívia, 31 December („küldj egy értesítést nekem az órák előtt 1 nappal és jelölhessem be milyen eszköz kell majd, a vendégeknek óra előtt 1 órával … az emlékeztető emailt … ezek az eszközök legyenek benne”)', function () {
+	live_on();
+	$page = fn() => array( 'items' => array( array( 'Jógaszőnyeg', 'csúszásmentes' ), array( 'Kényelmes ruha', '' ) ), 'note' => 'Hozz vizet is.' );
+	add_filter( 'oys_session_kit', $page, 99 );
+	$admin = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0];
+	try {
+		$s   = make_session( array( 'format' => 'online', 'in_hours' => 20, 'online_capacity' => 10, 'online_url' => 'https://meet.example/kit' ) );
+		$cat = OYS_I18n::with( 'hu', fn() => OYS_Kit::catalog( $s ) );
+		$names = array_column( $cat, 0 );
+		ok( 'Jógaszőnyeg' === $names[0] && true === $cat[0][2] && 'Kényelmes ruha' === $names[1], 'what she can tick: the class page\'s things first' );
+		ok( in_array( 'Jógatégla', $names, true ) && in_array( 'Jógaheveder', $names, true ) && in_array( 'Szék', $names, true ) && 1 === count( array_keys( $names, 'Jógaszőnyeg', true ) ) && 1 === count( array_keys( $names, 'Kényelmes ruha', true ) ), '… then the usual ones (block, strap, chair …), none twice' );
+		eq( $page(), OYS_Kit::for_email( $s ), 'until she ticks anything: the class page\'s list goes in the emails, as before' );
+		OYS_I18n::with( 'hu', fn() => OYS_Kit::save( $s->id, array( 'Jógatégla', 'Jógaszőnyeg', '' ), 'kis labda' ) );
+		$k = OYS_I18n::with( 'hu', fn() => OYS_Kit::for_email( $s ) );
+		eq( array( array( 'Jógatégla', 'vagy két vastag könyv' ), array( 'Jógaszőnyeg', 'csúszásmentes' ) ), $k['items'], 'what she ticked, with the hints the list has for them' );
+		eq( 'kis labda', $k['note'], '… and her own line' );
+		// the reminder an hour before: the join link and the things
+		$u  = make_user( 'Eszkozvendeg' );
+		update_user_meta( $u, OYS_I18n::META, 'hu' ); // the emails go in the guest's language (on the site: Hungarian)
+		$id = OYS_Bookings::book_manual( $u, $s, 'comp', false, true, 'online' );
+		$log = sent_mails( fn() => OYS_I18n::with( 'hu', fn() => OYS_Emails::join_reminder( $id ) ) );
+		$h   = $log[0]['html'] ?? '';
+		ok( str_contains( $h, 'Jógatégla' ) && str_contains( $h, 'vagy két vastag könyv' ) && str_contains( $h, 'kis labda' ) && ! str_contains( $h, 'Kényelmes ruha' ), 'the reminder email before the class lists what she ticked (not the page\'s whole list)' );
+		$mig = OYS_Settings::get( 'join_reminder_minutes' );
+		OYS_Settings::update( array( 'join_reminder_minutes' => 30 ) );
+		delete_option( 'oys_kit_m1' );
+		OYS_Kit::migrate();
+		eq( 60, (int) OYS_Settings::get( 'join_reminder_minutes' ), '„óra előtt 1 órával”: the reminder goes an hour before (it was the old 30 minutes)' );
+		OYS_Settings::update( array( 'join_reminder_minutes' => 45 ) );
+		delete_option( 'oys_kit_m1' );
+		OYS_Kit::migrate();
+		eq( 45, (int) OYS_Settings::get( 'join_reminder_minutes' ), '… a time she set herself stays' );
+		OYS_Settings::update( array( 'join_reminder_minutes' => $mig ) );
+		// a day before: a push to her phone, once, opening the class in the Studio
+		delete_option( OYS_Studio_App::SUBS );
+		delete_option( OYS_Kit::ASKED );
+		$ep = 'https://push.example.test/send/kit-phone';
+		OYS_Studio_App::subscribe( $admin, $ep, 'iPhone' );
+		$fake = fn( $pre, $args, $url ) => str_starts_with( $url, 'https://push.example.test/' ) ? array( 'response' => array( 'code' => 201, 'message' => '' ), 'body' => '', 'headers' => array(), 'cookies' => array() ) : $pre;
+		add_filter( 'pre_http_request', $fake, 4, 3 );
+		$far  = make_session( array( 'format' => 'online', 'in_hours' => 30 ) );
+		$soon = make_session( array( 'format' => 'online', 'in_hours' => 1 ) );
+		OYS_I18n::with( 'hu', fn() => OYS_Kit::ask() );
+		OYS_Studio_App::flush();
+		$q    = array_values( array_filter( OYS_Studio_App::pull( $ep ), fn( $i ) => 'kit' . $s->id === $i['tag'] ) );
+		ok( 1 === count( $q ) && 'Holnap: milyen eszköz kell?' === $q[0]['title'] && str_contains( $q[0]['body'], 'jelöld be' ) && str_ends_with( $q[0]['url'], '/studio/?open=s' . $s->id ), 'a day before: „Holnap: milyen eszköz kell?” on her phone, opening the class' );
+		$asked = (array) get_option( OYS_Kit::ASKED );
+		ok( isset( $asked[ (int) $s->id ] ) && ! isset( $asked[ (int) $far->id ] ) && ! isset( $asked[ (int) $soon->id ] ), '… for a class within a day (not one further away, not one in an hour)' );
+		OYS_Kit::ask();
+		OYS_Studio_App::flush();
+		eq( array(), array_values( array_filter( OYS_Studio_App::pull( $ep ), fn( $i ) => 'kit' . $s->id === $i['tag'] ) ), '… once' );
+		remove_filter( 'pre_http_request', $fake, 4 );
+		delete_option( OYS_Studio_App::SUBS );
+		// the class's card in the Studio: the list to tick, saved through the Studio's REST
+		wp_set_current_user( $admin );
+		$card = OYS_Hub_Classes::sheet( $s );
+		ok( $card['kit'] && $card['kit']['chosen'] === array( 'Jógatégla', 'Jógaszőnyeg' ) && count( $card['kit']['catalog'] ) >= 8 && $card['kit']['asked'], 'the class\'s card: the list, what is ticked' );
+		$req = new WP_REST_Request( 'POST', '/oys/v1/hub/class/' . $s->id . '/kit' );
+		$req->set_header( 'Content-Type', 'application/json' );
+		$req->set_body( wp_json_encode( array( 'items' => array( 'Szék', 'Jógaheveder' ), 'extra' => '' ) ) );
+		$res = rest_do_request( $req );
+		ok( 200 === $res->get_status() && array( 'Szék', 'Jógaheveder' ) === $res->get_data()['kit']['chosen'], 'saved from the card' );
+		eq( null, OYS_Hub_Classes::sheet( make_session( array( 'format' => 'online', 'in_hours' => -5 ) ) )['kit'], 'a class that is over: no list' );
+		$hub = (string) file_get_contents( OYS_DIR . 'assets/hub.js' );
+		ok( str_contains( $hub, 'function kitHtml( k ) {' ) && str_contains( $hub, "await send( 'kit', { items, extra:" ), 'the Studio\'s card shows the boxes and saves them' );
+		eq( 'Eszközök az órára', OYS_I18n::with( 'hu', fn() => __( 'What people need for the class', 'olivia-studio' ) ), 'Hungarian' );
+	} finally {
+		remove_filter( 'oys_session_kit', $page, 99 );
+	}
+} );
+
+test( 'Áron, 30 December („Zenét csináld meg hogy lehessen többet berakni / törölni és léptetni őket”) and Olívia, 31 December (the chat on her phone again)', function () {
+	$js = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	ok( str_contains( $js, "if (!music.files.some(function (x) { return x.name === f.name && x.size === f.size; })) {" ) && str_contains( $js, 'music.files.push(f);' ), 'music: the songs chosen go after the ones on the list (not instead of them)' );
+	ok( str_contains( $js, "li.appendChild(b('play', t.musicThis + ': ' + name, (i + 1) + '. ' + name, 'oys-live__mtrack'));" ) && str_contains( $js, "var up = b('up', t.musicUp, '↑');" ) && str_contains( $js, "li.appendChild(b('del', t.musicDel + ': ' + name, '✕'));" ), '… a list: a song to play, up, down, off the list' );
+	ok( str_contains( $js, '!e.target.isConnected' ), '… a button drawn anew by its own click does not close the panel' );
+	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "<ol class=\"oys-live__music-list\" data-live-music-list hidden></ol>" ), '… in the music panel' );
+	eq( 'Zene hozzáadása', OYS_I18n::with( 'hu', fn() => __( 'Add music', 'olivia-studio' ) ), '… Hungarian' );
+	$hub = (string) file_get_contents( OYS_DIR . 'assets/hub.js' );
+	ok( str_contains( $hub, "vv.height > Math.max( full, window.innerHeight || 0 ) - 120" ), 'the Studio\'s chat on a phone: the keyboard counts as open only when it takes room (not because a field still has the focus)' );
+	ok( str_contains( $hub, "! f.closest( '.hub-conv, .hub-ctx, .hub-sheet' )" ) && str_contains( $hub, 'refitNow();' ), '… a field under the layer lets go of the focus, and the layer is measured again whenever one opens or closes' );
+	ok( str_contains( $hub, "e.target.closest( '[data-msgs]' )" ), '… a tap on the messages closes the keyboard' );
+} );
+
 test( 'Áron, 30 December („Itt szétcsúszik a chat”): the conversation fills the phone screen when the keyboard is closed', function () {
 	$js  = (string) file_get_contents( OYS_DIR . 'assets/hub.js' );
 	$css = (string) file_get_contents( OYS_DIR . 'assets/hub.css' );
-	ok( str_contains( $js, 'if ( ! isPhone() || ! typing() ) {' ) && str_contains( $js, "document.addEventListener( 'focusout', refit );" ) && str_contains( $js, "window.addEventListener( 'pageshow', refit );" ), 'the layer follows what is visible only while one types; it is measured again whenever the focus changes' );
+	ok( str_contains( $js, 'if ( ! isPhone() || ! typing() || vv.height > Math.max( full, window.innerHeight || 0 ) - 120 ) {' ) && str_contains( $js, "document.addEventListener( 'focusout', refit );" ) && str_contains( $js, "window.addEventListener( 'pageshow', refit );" ), 'the layer follows what is visible only while one types; it is measured again whenever the focus changes' );
 	ok( str_contains( $css, 'height: var(--hub-vv-h, 100dvh);' ), '… otherwise it is the whole visible screen (the list no longer shows under it)' );
 } );
 
