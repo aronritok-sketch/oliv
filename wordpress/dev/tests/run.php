@@ -3360,7 +3360,7 @@ test( 'live: the recording – only the teacher records, pieces in order, the pa
 		$rec = OYS_Live::watchable( OYS_Live::row( $s->id ) );
 		ok( 1 === count( $rec ) && 60 === $rec[0]['minutes'] && 'video/webm' === $rec[0]['mime'], 'stopped: watchable, 60 minutes' );
 		list( $code ) = live_owner_req( 'POST', '/live/' . $s->id . '/rec/' . $rid . '/chunk', array( 'seq' => 2 ), 'DDDD' );
-		eq( 400, $code, 'a closed recording takes no more pieces' );
+		eq( 410, $code, 'a closed recording takes no more pieces (gone: the browser drops it)' );
 		$url = OYS_Live::replay_url( $s->id, $rid, OYS_Live::who( $s, $b->id, $k ) );
 		parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $q );
 		ok( (int) $q['oys_replay'] === (int) $s->id && $q['rec'] === $rid && $q['k'] === $k, 'the participant\'s replay address carries their own signed link' );
@@ -5632,7 +5632,13 @@ test( 'Áron, 14 December: the teacher starts the recording herself; after it st
 		OYS_Settings::update( array( 'live_rec_after' => 'drive' ) );
 		$r2   = $rec();
 		$two  = array_values( array_filter( OYS_Live::recordings( OYS_Live::row( $s->id ) ), fn( $x ) => $x['id'] === $r2 ) )[0];
-		ok( 'queued' === ( $two['drive'] ?? '' ) && 'drive' === OYS_Live::rec_choices( $s, $r2, $who )['after'], 'set to „Save it to the Drive by itself”: a stopped recording goes to the Drive without asking' );
+		ok( '' === (string) ( $two['drive'] ?? '' ), 'set to „Save it to the Drive by itself”: not part by part while the class goes on (Áron, 30 December: one file)' );
+		global $wpdb;
+		$aged = array_map( fn( $x ) => array_merge( $x, array( 'last' => time() - 300 ) ), OYS_Live::recordings( OYS_Live::row( $s->id ) ) );
+		$wpdb->update( OYS_Live::table(), array( 'recordings' => wp_json_encode( $aged ) ), array( 'session_id' => (int) $s->id ) );
+		OYS_Live_Fast::finish( (int) $s->id ); // after the class: its parts joined, then
+		$two  = array_values( array_filter( OYS_Live::recordings( OYS_Live::row( $s->id ) ), fn( $x ) => $x['id'] === $r2 ) )[0];
+		ok( 'queued' === ( $two['drive'] ?? '' ) && 'drive' === OYS_Live::rec_choices( $s, $r2, $who )['after'], '… once the class is finished, it goes to the Drive without asking' );
 		OYS_Settings::update( array( 'live_rec_after' => 'site' ) );
 		$r3    = $rec();
 		$three = array_values( array_filter( OYS_Live::recordings( OYS_Live::row( $s->id ) ), fn( $x ) => $x['id'] === $r3 ) )[0];
@@ -8033,9 +8039,8 @@ test( 'Áron, 30 December („Azt írja, hogy 100 perc videó, de amúgy csak 15
 	eq( array( 'seq' => 2 ), OYS_Live::rec_chunk( $s2, $rid, 1, 'BBBB' ), 'piece 2 written' );
 	eq( array( 'seq' => 2 ), OYS_Live::rec_chunk( $s2, $rid, 1, 'BBBB' ), 'piece 2 sent again: already there' );
 	eq( 'AAAABBBB', (string) file_get_contents( OYS_Live::rec_dir() . '/' . $f2 ), '… written once' );
-	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "flock( \$lock, LOCK_EX );" ), '… one at a time (a lock per recording)' );
+	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "return self::with_lock( \$session->id, fn() => self::rec_chunk_locked( \$session, \$rec_id, \$seq, \$data, \$gap ) );" ), '… one at a time (a lock per class)' );
 	OYS_Live::rec_stop( $s2, $rid, 20 );
-	ok( ! file_exists( OYS_Live::rec_dir() . '/.lock-' . $rid ), 'the lock goes away when the recording is closed' );
 	wp_delete_file( OYS_Live::rec_dir() . '/' . $f2 );
 	// the recorder in the teacher's browser: a new part when a source stops or nothing comes for 35 seconds
 	$js = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
@@ -8043,6 +8048,217 @@ test( 'Áron, 30 December („Azt írja, hogy 100 perc videó, de amúgy csak 15
 	ok( str_contains( $js, 'Date.now() - (rec.lastData || rec.started) > 35000' ) && str_contains( $js, 'Date.now() - rec.partAt > 180000' ), '… no piece for 35 seconds (it stands still) → a new part, once per standstill' );
 	ok( str_contains( $js, 'music.ctx.onstatechange = function () {' ) && str_contains( $js, 'function recNewPart() {' ), '… the music mixer the sound goes through stops → it is woken, else a new part records the microphone' );
 	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "sprintf( __( 'Part %1\$d (%2\$d min)', 'olivia-studio' ), \$i + 1, \$r['minutes'] )" ), '… the parts follow each other on the replay page („1. rész”, „2. rész”)' );
+} );
+
+test( 'Áron, 30 December („erre legyen mindig valami backup … akár duplán is mentsünk … az óra végén miután össze van fésülve egy fájlba”): two recordings, joined into one file', function () {
+	$fix  = dirname( realpath( OYS_DIR ) ) . '/dev/tests/fixtures/chrome-recording-fragmented.mp4';
+	$dir  = OYS_Live::rec_dir();
+	$tmp  = get_temp_dir();
+	$orig = (string) file_get_contents( $fix );
+	$moof = strpos( $orig, 'moof' ) - 4; // the recording's start (its table) ends where the first fragment begins
+	$send = function ( $s, $id, $data, $size = 50000 ) { // a recording's bytes in pieces, as the browser sends them
+		$seq = 0;
+		foreach ( str_split( $data, $size ) as $piece ) {
+			$out = OYS_Live::rec_chunk( $s, $id, $seq++, $piece );
+			if ( is_wp_error( $out ) ) {
+				return $out;
+			}
+		}
+		return $seq;
+	};
+	$recs = fn( $s ) => OYS_Live::recordings( OYS_Live::row( $s->id ) );
+	$get  = function ( $s, $id ) use ( $recs ) {
+		foreach ( $recs( $s ) as $r ) {
+			if ( $r['id'] === $id ) {
+				return $r;
+			}
+		}
+		return null;
+	};
+	$age = function ( $s, $secs ) { // as if the class (and its last piece) were $secs ago
+		global $wpdb;
+		$recs = OYS_Live::recordings( OYS_Live::row( $s->id ) );
+		foreach ( $recs as $i => $r ) {
+			$recs[ $i ]['last'] = time() - $secs;
+		}
+		$wpdb->update( OYS_Live::table(), array( 'recordings' => wp_json_encode( $recs ) ), array( 'session_id' => (int) $s->id ) );
+	};
+	live_on();
+
+	// 1. the recording and its backup at the same time: each its own file, its own count (one lock per class)
+	$s  = make_session( array( 'format' => 'online', 'in_hours' => -2 ) );
+	OYS_Live::ensure_row( $s );
+	$m1 = OYS_Live::rec_start( $s, 'video/mp4' )['id'];
+	$b1 = OYS_Live::rec_start( $s, 'video/mp4', 'backup' )['id'];
+	ok( 'main' === $get( $s, $m1 )['role'] && 'backup' === $get( $s, $b1 )['role'], 'the recording and the backup (its own role)' );
+	$pm = str_split( $orig, 40000 );
+	foreach ( $pm as $i => $piece ) { // the two take turns, as two uploads at once do
+		OYS_Live::rec_chunk( $s, $m1, $i, $piece );
+		OYS_Live::rec_chunk( $s, $b1, $i, $piece );
+	}
+	eq( array( count( $pm ), count( $pm ) ), array( (int) $get( $s, $m1 )['seq'], (int) $get( $s, $b1 )['seq'] ), 'every piece of both counted (none overwritten by the other)' );
+	ok( $orig === file_get_contents( $dir . '/' . $get( $s, $m1 )['file'] ) && $orig === file_get_contents( $dir . '/' . $get( $s, $b1 )['file'] ), '… both files whole' );
+	eq( substr( $orig, 0, $moof ), (string) file_get_contents( $dir . '/' . $get( $s, $m1 )['file'] . '.init' ), 'the recording\'s start is kept from its first piece (to continue it, if pieces come late)' );
+	OYS_Live::rec_stop( $s, $m1, 11 );
+	OYS_Live::rec_stop( $s, $b1, 11 );
+	eq( array(), array_values( array_filter( OYS_Live::watchable( OYS_Live::row( $s->id ) ), fn( $r ) => 'backup' === $r['role'] ) ), 'the backup is not on the replay page (only the recording)' );
+
+	// 2. a piece that waited in the teacher's browser comes after the recording was closed: still appended
+	$s2 = make_session( array( 'format' => 'online', 'in_hours' => -2 ) );
+	OYS_Live::ensure_row( $s2 );
+	$m2 = OYS_Live::rec_start( $s2, 'video/mp4' )['id'];
+	$half = str_split( $orig, (int) ceil( strlen( $orig ) / 2 ) );
+	OYS_Live::rec_chunk( $s2, $m2, 0, $half[0] );
+	OYS_Live::process_one( OYS_Live::row( $s2->id ) ); // the class was over (the teacher closed the page)
+	$age( $s2, 600 );
+	OYS_Live::process_one( OYS_Live::row( $s2->id ) );
+	eq( 'finished', $get( $s2, $m2 )['status'], 'closed after the class' );
+	eq( array( 'seq' => 2 ), OYS_Live::rec_chunk( $s2, $m2, 1, $half[1] ), 'the late piece (sent from the browser\'s safekeeping) is taken' );
+	ok( $orig === file_get_contents( $dir . '/' . $get( $s2, $m2 )['file'] ) && 1 === (int) $get( $s2, $m2 )['late'], '… onto its recording, which is rewritten afresh once nothing more comes' );
+	eq( 410, OYS_Live::rec_chunk( $s, $m1, 99, 'z' )->get_error_data()['status'], 'one the teacher\'s browser closed itself (after its last piece) takes nothing more' );
+
+	// 3. … and after it was rewritten: a continuation – the recording's start, then the late pieces – a part of its own
+	$s3 = make_session( array( 'format' => 'online', 'in_hours' => -2 ) );
+	OYS_Live::ensure_row( $s3 );
+	$m3 = OYS_Live::rec_start( $s3, 'video/mp4' )['id'];
+	OYS_Live::rec_chunk( $s3, $m3, 0, $orig );
+	OYS_Live::rec_stop( $s3, $m3, 11, true ); // closed by the server (the teacher's page went away)
+	ok( true === OYS_Live_Fast::one( (int) $s3->id, $get( $s3, $m3 ) ), 'rewritten' );
+	$frag = substr( $orig, $moof ); // the fragments again, as late pieces
+	eq( array( 'seq' => 2 ), OYS_Live::rec_chunk( $s3, $m3, 1, $frag ), 'a late piece after the rewrite is taken' );
+	$cont = $get( $s3, $get( $s3, $m3 )['cont'] ?? '' );
+	ok( $cont && $m3 === $cont['cont_of'] && 'finished' === $cont['status'] && file_get_contents( $dir . '/' . $cont['file'] ) === $orig, '… as a continuation: the start of the recording, then the late bytes – a whole recording again' );
+	eq( array( 'seq' => 3 ), OYS_Live::rec_chunk( $s3, $m3, 2, 'x' ), 'the next late piece goes to the same continuation' );
+	eq( strlen( $orig ) + 1, (int) $get( $s3, $cont['id'] )['bytes'], '… appended there' );
+	// a piece lost in the browser: with gap the rest goes on after it (the rewrite steps over the spot)
+	eq( 409, OYS_Live::rec_chunk( $s3, $m3, 5, 'y' )->get_error_data()['status'], 'a missing piece: refused…' );
+	eq( array( 'seq' => 6 ), OYS_Live::rec_chunk( $s3, $m3, 5, 'y', true ), '… unless the browser says it is lost (gap)' );
+
+	// 4. joining: two parts → one plain MP4, every sample, twice as long
+	OYS_Live_Fast::remux( $fix, $tmp . 'oys-j1.mp4' );
+	copy( $tmp . 'oys-j1.mp4', $tmp . 'oys-j2.mp4' );
+	ok( true === OYS_Live_Fast::join( array( $tmp . 'oys-j1.mp4', $tmp . 'oys-j2.mp4' ), $tmp . 'oys-jj.mp4' ), 'two parts joined into one file' );
+	$d = (string) file_get_contents( $tmp . 'oys-jj.mp4' );
+	$n = 0;
+	for ( $p = 0; false !== ( $p = strpos( $d, 'stsz', $p ) ); $p += 4 ) {
+		$n += unpack( 'N', substr( $d, $p + 12, 4 ) )[1];
+	}
+	eq( 474, $n, '… with every sample of both (2 × 237)' );
+	ok( abs( OYS_Live_Fast::$seconds - 2 * OYS_Live_Fast::duration( $tmp . 'oys-j1.mp4' ) ) < 0.2 && abs( OYS_Live_Fast::duration( $tmp . 'oys-jj.mp4' ) - OYS_Live_Fast::$seconds ) < 0.01, '… as long as the two together (' . round( OYS_Live_Fast::$seconds, 2 ) . ' s)' );
+	eq( array( 'ftyp', 'moov', 'mdat' ), array_map( fn( $x ) => substr( $d, $x + 4, 4 ), array( 0, unpack( 'N', substr( $d, 0, 4 ) )[1], unpack( 'N', substr( $d, 0, 4 ) )[1] + unpack( 'N', substr( $d, unpack( 'N', substr( $d, 0, 4 ) )[1], 4 ) )[1] ) ), '… the table in front (it starts at once and jumps anywhere)' );
+	ok( true === OYS_Live_Fast::join( array( $tmp . 'oys-jj.mp4', $tmp . 'oys-j1.mp4' ), $tmp . 'oys-jjj.mp4' ) && abs( OYS_Live_Fast::$seconds - 3 * OYS_Live_Fast::duration( $tmp . 'oys-j1.mp4' ) ) < 0.3, 'a joined file joins again (a late continuation after it)' );
+	ok( OYS_Live_Fast::sig( $tmp . 'oys-j1.mp4' ) === OYS_Live_Fast::sig( $tmp . 'oys-jj.mp4' ) && '' !== OYS_Live_Fast::sig( $tmp . 'oys-j1.mp4' ), 'parts recorded the same way are told apart from others by their sample entries' );
+	$other = substr_replace( (string) file_get_contents( $tmp . 'oys-j1.mp4' ), 'vp08', strpos( (string) file_get_contents( $tmp . 'oys-j1.mp4' ), 'vp09' ), 4 );
+	file_put_contents( $tmp . 'oys-jx.mp4', $other );
+	$res = OYS_Live_Fast::join( array( $tmp . 'oys-j1.mp4', $tmp . 'oys-jx.mp4' ), $tmp . 'oys-jbad.mp4' );
+	ok( is_wp_error( $res ) && ! file_exists( $tmp . 'oys-jbad.mp4' ), 'parts recorded differently are not joined (they stay parts)' );
+	ok( is_wp_error( OYS_Live_Fast::join( array( $fix ), $tmp . 'oys-jbad.mp4' ) ), 'only rewritten (plain) files are joined' );
+	// Chrome writes the picture and the sound in either order (whichever came first): a part with them the other way round
+	$d1   = (string) file_get_contents( $tmp . 'oys-j1.mp4' );
+	$mo   = unpack( 'N', substr( $d1, 0, 4 ) )[1]; // the moov after the ftyp
+	$kids = array();
+	for ( $p = $mo + 8; $p < $mo + unpack( 'N', substr( $d1, $mo, 4 ) )[1]; $p += unpack( 'N', substr( $d1, $p, 4 ) )[1] ) {
+		$kids[] = substr( $d1, $p, unpack( 'N', substr( $d1, $p, 4 ) )[1] );
+	}
+	$traks = array_values( array_filter( $kids, fn( $k ) => 'trak' === substr( $k, 4, 4 ) ) );
+	$swap  = substr( $d1, 0, $mo + 8 ) . implode( '', array_filter( $kids, fn( $k ) => 'trak' !== substr( $k, 4, 4 ) ) ) . $traks[1] . $traks[0] . substr( $d1, $mo + unpack( 'N', substr( $d1, $mo, 4 ) )[1] );
+	file_put_contents( $tmp . 'oys-jswap.mp4', $swap );
+	ok( 2 === count( $traks ) && strlen( $swap ) === strlen( $d1 ) && OYS_Live_Fast::sig( $tmp . 'oys-jswap.mp4' ) === OYS_Live_Fast::sig( $tmp . 'oys-j1.mp4' ), 'a part with its sound before its picture is recorded the same way' );
+	ok( true === OYS_Live_Fast::join( array( $tmp . 'oys-j1.mp4', $tmp . 'oys-jswap.mp4' ), $tmp . 'oys-jjs.mp4' ) && abs( OYS_Live_Fast::$seconds - 2 * OYS_Live_Fast::duration( $tmp . 'oys-j1.mp4' ) ) < 0.2, '… and joins: picture to picture, sound to sound' );
+
+	// 5. after class: the parts of the recording joined, the backup's segments too; the recording complete → the backup goes
+	$s5  = make_session( array( 'format' => 'online', 'in_hours' => -2 ) );
+	OYS_Live::ensure_row( $s5 );
+	$ids = array();
+	foreach ( array( 'main', 'main', 'backup', 'backup' ) as $role ) {
+		$id = OYS_Live::rec_start( $s5, 'video/mp4', $role )['id'];
+		$send( $s5, $id, $orig );
+		OYS_Live::rec_stop( $s5, $id, 11 );
+		ok( true === OYS_Live_Fast::one( (int) $s5->id, $get( $s5, $id ) ), $role . ' part rewritten' );
+		$ids[] = $id;
+	}
+	eq( 'wait', OYS_Live_Fast::finish( (int) $s5->id ), 'not while pieces may still come (two minutes of quiet first)' );
+	$age( $s5, 300 );
+	eq( 'done', OYS_Live_Fast::finish( (int) $s5->id ), 'then finished' );
+	$w = OYS_Live::watchable( OYS_Live::row( $s5->id ) );
+	ok( 1 === count( $w ) && 'main' === $w[0]['role'] && $ids[0] === $w[0]['parts'][0] && $ids[1] === $w[0]['parts'][1], 'one file on the replay page: the recording\'s two parts joined' );
+	ok( abs( (int) $w[0]['media'] - 2 * OYS_Live_Fast::duration( $tmp . 'oys-j1.mp4' ) ) <= 1 && is_file( $dir . '/' . $w[0]['file'] ), '… as long as both parts (' . $w[0]['media'] . ' s)' );
+	ok( ! is_file( $dir . '/' . $get( $s5, $ids[0] )['file'] ) && is_file( $dir . '/' . $get( $s5, $ids[0] )['file'] . '.init' ) && $w[0]['id'] === $get( $s5, $ids[0] )['merged'], '… the parts\' videos gone (the joined file has them), their starts kept' );
+	$bk = array_values( array_filter( $recs( $s5 ), fn( $r ) => 'backup' === $r['role'] && empty( $r['merged'] ) ) );
+	ok( 1 === count( $bk ) && 'dropped' === $bk[0]['status'] && ! is_file( $dir . '/' . $bk[0]['file'] ), 'the backup (its segments joined too) is deleted: the recording is complete' );
+	eq( 'nothing', OYS_Live_Fast::finish( (int) $s5->id ), 'done once' );
+
+	// 6. the recording stopped early (16 minutes of 100), the backup went on: the backup is the one people watch
+	foreach ( range( 1, 8 ) as $i ) {
+		copy( $tmp . 'oys-j1.mp4', $tmp . 'oys-p' . $i . '.mp4' );
+	}
+	OYS_Live_Fast::join( array_map( fn( $i ) => $tmp . 'oys-p' . $i . '.mp4', range( 1, 8 ) ), $tmp . 'oys-long.mp4' ); // ~87 s
+	$s6 = make_session( array( 'format' => 'online', 'in_hours' => -2 ) );
+	OYS_Live::ensure_row( $s6 );
+	$mm = OYS_Live::rec_start( $s6, 'video/mp4' )['id'];
+	$send( $s6, $mm, $orig );
+	OYS_Live::rec_stop( $s6, $mm, 100 * 60 );
+	OYS_Live_Fast::one( (int) $s6->id, $get( $s6, $mm ) );
+	$bb = OYS_Live::rec_start( $s6, 'video/mp4', 'backup' )['id'];
+	$send( $s6, $bb, (string) file_get_contents( $tmp . 'oys-long.mp4' ), 500000 );
+	OYS_Live::rec_stop( $s6, $bb, 100 * 60 );
+	OYS_Live::set_rec_fields( (int) $s6->id, $bb, array( 'fast' => 1, 'fast_v' => OYS_Live_Fast::VERSION, 'media' => 87 ) ); // a plain MP4 already
+	$age( $s6, 300 );
+	eq( 'done', OYS_Live_Fast::finish( (int) $s6->id ), 'finished' );
+	$w = OYS_Live::watchable( OYS_Live::row( $s6->id ) );
+	ok( 1 === count( $w ) && $bb === $w[0]['id'] && 1 === (int) $w[0]['primary'], 'the backup, more complete by more than a minute, is on the replay page' );
+	$wo = OYS_Live::watchable( OYS_Live::row( $s6->id ), true );
+	ok( 2 === count( $wo ) && in_array( $mm, array_column( $wo, 'id' ), true ) && 1 === (int) $get( $s6, $mm )['alt'], '… the teacher still sees the shorter recording' );
+	$h = OYS_I18n::with( 'hu', fn() => ( new ReflectionMethod( 'OYS_Live', 'after_html' ) )->invoke( null, $s6, OYS_Live::row( $s6->id ), array( 'owner' => true, 'booking' => null, 'user_id' => 1, 'name' => 'T' ) ) );
+	ok( str_contains( $h, 'A rövidebb felvétel' ), '… labelled „A rövidebb felvétel” for her' );
+	// no recording at all (it never started), only the backup: the backup
+	$s7 = make_session( array( 'format' => 'online', 'in_hours' => -2 ) );
+	OYS_Live::ensure_row( $s7 );
+	$b7 = OYS_Live::rec_start( $s7, 'video/mp4', 'backup' )['id'];
+	$send( $s7, $b7, $orig );
+	OYS_Live::rec_stop( $s7, $b7, 11 );
+	OYS_Live_Fast::one( (int) $s7->id, $get( $s7, $b7 ) );
+	$age( $s7, 300 );
+	OYS_Live_Fast::finish( (int) $s7->id );
+	eq( array( $b7 ), array_column( OYS_Live::watchable( OYS_Live::row( $s7->id ) ), 'id' ), 'only the backup recorded: it is the replay' );
+
+	// 7. the quick job: a recording still marked as running long after the class is closed, then the class is finished
+	$s8 = make_session( array( 'format' => 'online', 'in_hours' => -3 ) );
+	OYS_Live::ensure_row( $s8 );
+	$m8 = OYS_Live::rec_start( $s8, 'video/mp4' )['id'];
+	$send( $s8, $m8, $orig );
+	$age( $s8, 1200 );
+	delete_transient( OYS_Live_Fast::LOCK );
+	OYS_Live_Fast::run(); // closes it (the remux comes next run)
+	eq( 'finished', $get( $s8, $m8 )['status'], 'a recording still „running” 20 minutes after its last piece, its class over: closed' );
+	// a recording getting pieces when the class ends (it ran longer) is not closed under the teacher
+	$s9 = make_session( array( 'format' => 'online', 'in_hours' => -1.25 ) ); // ended a quarter of an hour ago
+	OYS_Live::ensure_row( $s9 );
+	$m9 = OYS_Live::rec_start( $s9, 'video/mp4' )['id'];
+	OYS_Live::rec_chunk( $s9, $m9, 0, 'abc' );
+	OYS_Live::process_one( OYS_Live::row( $s9->id ) );
+	eq( 'recording', $get( $s9, $m9 )['status'], 'the class ran longer: the recording getting pieces is not closed when the class is processed' );
+
+	// 8. the teacher's browser: the backup recorder, the pieces kept until the server has them, slices of 2 MB
+	$js   = (string) file_get_contents( OYS_DIR . 'assets/live.js' );
+	$safe = (string) file_get_contents( OYS_DIR . 'assets/rec-safe.js' );
+	ok( str_contains( $js, "api('/rec', { method: 'POST', body: { mime: r.mimeType || mime || 'video/webm', role: 'backup' } })" ) && str_contains( $js, 'every: window.__oysBakEvery || 300000' ) && str_contains( $js, "applyConstraints({ width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 15, max: 15 } })" ), 'the backup: its own recorder, small, in five-minute segments from the camera of that moment' );
+	ok( str_contains( $js, 'bak.halt = false;' ) && str_contains( $js, "function stopRec() {\n\t\trec.wanted = false;\n\t\tbakStop();" ), '… starts with the recording, stops with it' );
+	ok( str_contains( $js, 'var max = 2097152;' ) && str_contains( $js, 'safe.put(item);' ) && str_contains( $js, 'safe.del(item.k);' ), 'every piece: slices of 2 MB, kept in the browser until the server has it' );
+	ok( str_contains( $safe, "indexedDB.open('oys-rec', 1)" ) && str_contains( $safe, "r.status === 409 && seq >= 0 && seq < it.seq && !gap && !it.blob" ) && str_contains( $safe, 'Date.now() - (it.at || 0) > 21 * 86400000' ), '… what is kept goes up later (a lost piece skipped with gap; three weeks at most)' );
+	ok( str_contains( $js, 'setInterval(flushKept, 120000);' ) && str_contains( (string) file_get_contents( OYS_DIR . 'assets/hub.js' ), 'window.OYSRecSafe.flush( B.nonce )' ), '… from the class page and from the studio' );
+	ok( str_contains( (string) file_get_contents( OYS_DIR . 'includes/class-live.php' ), "wp_enqueue_script( 'oys-live', OYS_URL . 'assets/live.js', array( 'oys-rec-safe' ), OYS_VERSION, true );" ), 'rec-safe.js is loaded before the class page\'s script' );
+	eq( 'A rövidebb felvétel (16 perc)', OYS_I18n::with( 'hu', fn() => sprintf( __( 'The shorter recording (%d min)', 'olivia-studio' ), 16 ) ), 'Hungarian' );
+
+	foreach ( glob( $tmp . 'oys-j*.mp4' ) as $x ) {
+		@unlink( $x );
+	}
+	foreach ( array_merge( glob( $tmp . 'oys-p*.mp4' ), array( $tmp . 'oys-long.mp4' ) ) as $x ) {
+		@unlink( $x );
+	}
+	foreach ( array( $s, $s2, $s3, $s5, $s6, $s7, $s8, $s9 ) as $x ) {
+		OYS_Live::wipe( $x->id );
+	}
 } );
 
 test( 'Áron, 30 December („Itt szétcsúszik a chat”): the conversation fills the phone screen when the keyboard is closed', function () {

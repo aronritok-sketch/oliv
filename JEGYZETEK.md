@@ -3334,6 +3334,61 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2026-12-30 – oliviajoga.online 3.12.126 / olivia-studio 1.34.47: dupla felvétel, a darabok a böngészőben
+  megőrizve, az óra után egy fájlba összefésülve.**
+  - Kérés a chatből: „Jó, letöltöttem a webről, és ott is csak 15 percnyi anyag van. Ezt oldjuk meg, tehát erre legyen
+    valami backup, hogy visszanézhető legyen teljes mértékben egy óra … akár duplán is mentsünk ilyenkor, és az óra végén
+    miután össze van fésülve egy fájlba, akkor legyen ez”.
+  - A letöltött fájl is 15 perces, tehát a hiányzó rész nem ért el a szerverre. A gombon a 100 perc a kliens
+    `stop`-jából jött (a felvevő onstop-ja üres sorral), vagyis a felvevő ~15 perc után nem adott több darabot. Ezt a
+    3.12.125 már kezeli (új rész). Emellett két gyenge pont volt: a feltöltő a végtelenségig ugyanazt a darabot próbálta
+    újra (a darabok csak a lap memóriájában voltak), és az óra vége után 15 perccel a szerver lezárta a még futó
+    felvételt is (túlnyúló óránál a további darabokat elutasította).
+  - **Tartalék felvevő** (`live.js`, `bak`): a felvétellel indul, a teljes leállításkor áll le. Saját klónok (kamera
+    `applyConstraints` 640×360/15 fps, mikrofon zene nélkül), 450 kbit/s, 5 perces szakaszok (`window.__oysBakEvery` a
+    tesztben). Minden szakasz a pillanatnyi kamerával indul. Új szakasz, ha 35 mp-ig nincs darab, vagy ha a másolat
+    megállt és van új élő kamera. Ha egy szakasz semmit nem hozott, 1 perc szünet. A szerveren `role: backup`.
+  - **Megőrzés** (`assets/rec-safe.js`, `OYSRecSafe`):
+    - minden darab ≤ 2 MB-os szeletekben megy (a szerver csak hozzáfűz);
+    - a darab IndexedDB-ben (`oys-rec`) marad, amíg a szerver vissza nem igazolja;
+    - a kimaradtakat a tanár következő megnyitásakor küldi fel (óra oldala: 4 mp után és 2 percenként; Stúdió hub:
+      betöltéskor);
+    - ha egy korábbi darab elveszett: `gap=1`, a remux átlépi a hibás helyet;
+    - 3 hétnél régebbi darab törlődik.
+  - **Szerver** (`class-live.php`):
+    - `with_lock()` osztályonkénti zár minden felvétellista-módosításra, hogy két feltöltő ne írja felül egymás számlálóját;
+    - késő darabok: a szerver által lezárt (`auto`) felvétel még fogad. Ha már át van írva, `cont`
+      folytatásrészt hoz létre a felvétel elejéből (`.init`, az első darabból) és a késő bájtokból. A tanár által
+      lezárt felvétel 410-et ad;
+    - `process_one` nem zárja le a még darabot kapó felvételt (5 perc / óra vége + 45 perc); a gyors job 10 perc csend
+      után zárja;
+    - `watchable()`: nem mutatja az összefésült részeket és a tartalékot, kivéve, ha az lett a teljesebb (`primary`). A
+      rövidebb fő felvételt (`alt`) csak a tanár látja („A rövidebb felvétel”).
+  - **Összefésülés** (`OYS_Live_Fast::finish`, `join`, `parse_plain`, `sig`):
+    - akkor fut, ha nincs futó felvétel, minden rész át van írva, és 2 perc csend volt;
+    - a fő felvétel részeit és a tartalék szakaszait külön-külön egy plain MP4-be fűzi. Csak egyforma sample entry-jű
+      részeket (`sig`, sávsorrendtől függetlenül; a Chrome néha előbb a hangot írja). A kép és a hang együtt lép a
+      következő részre;
+    - ha az összefésült fájl rövidebb a részek összegénél, nem cseréli le őket;
+    - a tartalék csak akkor látszik, ha > 60 mp-cel hosszabb, vagy nincs fő felvétel; egyébként `dropped`, a fájlja
+      törlődik;
+    - Drive-ra („magától”) az összefésült fájl megy, nem részenként. A már Drive-on lévő részeket nem fésüli össze.
+  - Ellenőrizve:
+    - ffmpeg-gel készített H.264/AAC darabok (20 + 15 + 12 mp, B-frame-ek) → 47,2 mp, minden képkocka megvan, hibátlan
+      dekódolás, a hang és a kép a határon is együtt;
+    - a böngészőben felvett 4 tartalék szakasz (egyikben fordított sávsorrend) → 47,77 mp, dekódolva, Chromiumban a
+      végéig lejátszva és tekerve.
+  - Tesztek:
+    - PHP: két felvétel egyszerre, késő darab, folytatás, gap, összefésülés, sávsorrend, finish (fő teljes / tartalék
+      hosszabb / csak tartalék), túlnyúló óra, záró job;
+    - új böngészős teszt: `backup.js` (szakaszok; net ki + lap bezárva → újranyitáskor mind felmegy; a szerveren minden
+      fájl teljes és átírható);
+    - a `recpart.js` csak a fő felvétel részeit számolja;
+    - a régi tesztek közül a „lezárt felvétel” 400 helyett 410-et vár; a „magától Drive-ra” teszt az óra lezárása után
+      várja a küldést.
+  - Nem készült: valóban független, szerveroldali mentés (LiveKit Egress). Csak saját felhőtárhellyel (S3, Google Cloud
+    Storage vagy Azure) menne, és Áron döntése kell hozzá.
+
 - **2026-12-30 – oliviajoga.online 3.12.125 / olivia-studio 1.34.46: a visszanézhető videó nem marad rövidebb, a
   felvevő új részben folytatja, ha megáll; a hub chat telefonon kitölti a képernyőt.**
   - Kérés a chatből (az esti óra visszanézőjének képével): „Azt írja, hogy 100 perc videó, de amúgy csak 15. Valamiért

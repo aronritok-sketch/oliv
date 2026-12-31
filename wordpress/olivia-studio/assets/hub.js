@@ -1511,6 +1511,10 @@
 	}
 	poll();
 	setInterval( poll, 20000 );
+	// Áron, 30 December: pieces of a recording this browser still keeps (the class page was closed before they went up)
+	if ( window.OYSRecSafe ) {
+		setTimeout( () => window.OYSRecSafe.flush( B.nonce ), 3000 );
+	}
 	setInterval( () => {
 		if ( S.open && ! document.hidden ) {
 			loadConv( false );

@@ -24,7 +24,7 @@ async function waitFor(cond, ms) { const end = Date.now() + ms; while (Date.now(
     MediaStreamTrack.prototype.clone = function () { const c = clone.call(this); (window.__clones = window.__clones || []).push(c); return c; };
     const R = window.MediaRecorder;
     if (R) {
-      window.MediaRecorder = class extends R { constructor(...a) { super(...a); (window.__recs = window.__recs || []).push(this); } };
+      window.MediaRecorder = class extends R { constructor(...a) { super(...a); this.__opts = a[1] || {}; (window.__recs = window.__recs || []).push(this); } };
     }
   });
   const p = await ctx.newPage();
@@ -36,7 +36,8 @@ async function waitFor(cond, ms) { const end = Date.now() + ms; while (Date.now(
   p.on('request', (r) => {
     if (r.method() !== 'POST') return;
     const u = decodeURIComponent(r.url());
-    if (/\/rec(?:$|[?&])/.test(u)) starts.push(Date.now());
+    // the recording's parts (the backup recorder beside it starts its own segments: not counted here, see backup.js)
+    if (/\/rec(?:$|[?&])/.test(u) && !/"role":"backup"/.test(r.postData() || '')) starts.push(Date.now());
     if (/\/rec\/[a-z0-9]+\/chunk/.test(u)) chunks.push(Date.now());
   });
   await p.route('**/livekit-client.umd.js*', r => r.fulfill({ contentType: 'application/javascript', body: FAKE }));
@@ -69,7 +70,8 @@ async function waitFor(cond, ms) { const end = Date.now() + ms; while (Date.now(
   check('… a 2. rész darabjai is jönnek', await waitFor(() => chunks.length > before, 15000), (chunks.length - before) + ' új darab');
 
   // 2. the recorder stands still (no piece comes): after 35 seconds a new part
-  const paused = await p.evaluate(() => { const r = (window.__recs || []).filter(x => x.state === 'recording').pop(); if (!r) return false; r.pause(); return true; });
+  // (the recording's own recorder – not the backup's, which is smaller: 450 kbit/s)
+  const paused = await p.evaluate(() => { const r = (window.__recs || []).filter(x => x.state === 'recording' && x.__opts.videoBitsPerSecond === 1200000).pop(); if (!r) return false; r.pause(); return true; });
   check('a felvevő megállt (a teszt szünetelteti)', paused);
   const t0 = Date.now();
   check('→ 35 mp után új rész (3. rész)', await waitFor(() => starts.length === 3, 70000), Math.round((Date.now() - t0) / 1000) + ' mp, ' + starts.length + ' rész');

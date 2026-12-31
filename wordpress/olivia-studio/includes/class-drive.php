@@ -423,7 +423,7 @@ class OYS_Drive {
 	/** „2026-12-16 18:30 Csoportos flow jóga (2. rész).mp4” */
 	public static function file_name( $session_id, array $r ) {
 		$s     = OYS_Schedule::get( $session_id );
-		$parts = array_values( array_filter( OYS_Live::recordings( OYS_Live::row( $session_id ) ), fn( $x ) => 'finished' === ( $x['status'] ?? '' ) ) );
+		$parts = OYS_Live::watchable( OYS_Live::row( $session_id ) ); // the parts people watch (not the backup, not what was joined)
 		$n     = 0;
 		foreach ( $parts as $i => $x ) {
 			if ( $x['id'] === $r['id'] ) {

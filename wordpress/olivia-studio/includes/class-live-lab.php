@@ -147,7 +147,7 @@ class OYS_Live_Lab {
 				OYS_Live::api( 'DeleteRoom', array( 'room' => $row->room_name ), array(), OYS_Live::row_alt( $row ) ); // everyone still in the video leaves
 			}
 			if ( $row ) {
-				OYS_Live::process_one( $row ); // what the background job does 15 minutes after a class: now
+				OYS_Live::process_one( $row, true ); // what the background job does 15 minutes after a class: now
 			}
 		} elseif ( $row ) {
 			global $wpdb;

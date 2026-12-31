@@ -10749,3 +10749,6 @@ msgstr "Felhasználva: %1$d · összesen: %2$d"
 
 msgid "The recording ran for %1$d minutes, but only %2$d minutes of video reached the file: the camera or the sound stopped reaching the recorder. From now on the recording goes on in a new part by itself when this happens."
 msgstr "A felvétel %1$d percig futott, de csak %2$d percnyi videó került a fájlba: a kamera vagy a hang nem jutott el a felvevőhöz. Mostantól ilyenkor a felvétel magától új részben folytatódik."
+
+msgid "The shorter recording (%d min)"
+msgstr "A rövidebb felvétel (%d perc)"

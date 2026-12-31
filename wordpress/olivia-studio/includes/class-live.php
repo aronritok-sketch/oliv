@@ -198,9 +198,7 @@ class OYS_Live {
 		$row = self::row( $session_id );
 		if ( $row ) {
 			foreach ( self::recordings( $row ) as $r ) {
-				if ( ! empty( $r['file'] ) && is_file( self::rec_dir() . '/' . $r['file'] ) ) {
-					wp_delete_file( self::rec_dir() . '/' . $r['file'] );
-				}
+				self::delete_rec_files( $r );
 			}
 			$wpdb->delete( self::table(), array( 'session_id' => (int) $session_id ) );
 		}
@@ -218,9 +216,7 @@ class OYS_Live {
 		$keep = array();
 		foreach ( self::recordings( $row ) as $r ) {
 			if ( $r['id'] === $rec_id ) {
-				if ( ! empty( $r['file'] ) && is_file( self::rec_dir() . '/' . $r['file'] ) ) {
-					wp_delete_file( self::rec_dir() . '/' . $r['file'] );
-				}
+				self::delete_rec_files( $r );
 				continue;
 			}
 			$keep[] = $r;
@@ -638,18 +634,66 @@ class OYS_Live {
 
 	/** Changes fields of one recording ($if: only when it says yes). @return bool changed */
 	public static function set_rec_fields( $session_id, $rec_id, array $fields, $if = null ) {
-		$recs = self::recordings( self::row( $session_id ) );
-		$hit  = false;
-		foreach ( $recs as $i => $r ) {
-			if ( ( $r['id'] ?? '' ) === $rec_id && ( ! $if || $if( $r ) ) ) {
-				$recs[ $i ] = array_merge( $r, $fields );
-				$hit        = true;
+		return self::with_lock( $session_id, function () use ( $session_id, $rec_id, $fields, $if ) {
+			$recs = self::recordings( self::row( $session_id ) );
+			$hit  = false;
+			foreach ( $recs as $i => $r ) {
+				if ( ( $r['id'] ?? '' ) === $rec_id && ( ! $if || $if( $r ) ) ) {
+					$recs[ $i ] = array_merge( $r, $fields );
+					$hit        = true;
+				}
+			}
+			if ( $hit ) {
+				self::save_recordings( $session_id, $recs );
+			}
+			return $hit;
+		} );
+	}
+
+	/** The locks this request holds (session id → [file, depth]). */
+	private static $locks = array();
+
+	/**
+	 * Áron, 30 December (two recorders at once, „akár duplán is mentsünk”): the list of a class's recordings is read and
+	 * written whole, so two pieces arriving at the same moment (the recording and its backup) must not overwrite each
+	 * other's count – every change of the list happens under one lock per class (reentrant within a request).
+	 */
+	public static function with_lock( $session_id, callable $fn ) {
+		$k = (int) $session_id;
+		if ( isset( self::$locks[ $k ] ) ) {
+			++self::$locks[ $k ][1];
+			try {
+				return $fn();
+			} finally {
+				--self::$locks[ $k ][1];
 			}
 		}
-		if ( $hit ) {
-			self::save_recordings( $session_id, $recs );
+		$fh = @fopen( self::rec_dir() . '/.lock-s' . $k, 'c' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+		if ( $fh ) {
+			flock( $fh, LOCK_EX );
 		}
-		return $hit;
+		self::$locks[ $k ] = array( $fh, 1 );
+		try {
+			return $fn();
+		} finally {
+			unset( self::$locks[ $k ] );
+			if ( $fh ) {
+				flock( $fh, LOCK_UN );
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			}
+		}
+	}
+
+	/** A recording's files on the server: the video, its start (kept to continue it, $keep_init) and its fast address. */
+	public static function delete_rec_files( array $r, $keep_init = false ) {
+		self::unpublish_rec( 0, $r );
+		if ( ! empty( $r['file'] ) && preg_match( '/^[a-z0-9-]+\.(mp4|webm)$/', (string) $r['file'] ) ) {
+			foreach ( $keep_init ? array( '', '.fast' ) : array( '', '.init', '.fast' ) as $x ) {
+				if ( is_file( self::rec_dir() . '/' . $r['file'] . $x ) ) {
+					wp_delete_file( self::rec_dir() . '/' . $r['file'] . $x );
+				}
+			}
+		}
 	}
 
 	/**
@@ -661,94 +705,150 @@ class OYS_Live {
 		return in_array( $v, array( 'ask', 'drive', 'site' ), true ) ? $v : 'ask';
 	}
 
+	/** The whole list, written back (for OYS_Live_Fast; call it inside with_lock()). */
+	public static function save_recs( $session_id, array $recs ) {
+		self::save_recordings( $session_id, $recs );
+	}
+
 	private static function save_recordings( $session_id, array $recs ) {
 		global $wpdb;
 		$wpdb->update( self::table(), array( 'recordings' => wp_json_encode( array_values( $recs ) ) ), array( 'session_id' => (int) $session_id ) );
 	}
 
-	/** A new recording (the teacher's browser starts one when the class starts). @return array|WP_Error */
-	public static function rec_start( $session, $mime ) {
+	/**
+	 * A new recording (the teacher's browser starts one when the class starts). $role: „main”, or „backup” – the second
+	 * recorder that runs beside it (Áron, 30 December), in short segments; after class the more complete one is shown.
+	 * @return array|WP_Error
+	 */
+	public static function rec_start( $session, $mime, $role = 'main' ) {
 		if ( ! self::records( $session ) ) {
 			return new WP_Error( 'oys_live', __( 'This class is not recorded.', 'olivia-studio' ) );
 		}
 		$mime = preg_match( '#^video/(webm|mp4)\b#', (string) $mime, $m ) ? $m[0] : 'video/webm';
-		$row  = self::ensure_row( $session );
-		$recs = self::recordings( $row );
-		$id   = strtolower( wp_generate_password( 12, false, false ) );
-		$recs[] = array( 'id' => $id, 'file' => $id . '-' . strtolower( wp_generate_password( 16, false, false ) ) . ( 'video/mp4' === $mime ? '.mp4' : '.webm' ), 'mime' => $mime, 'status' => 'recording', 'seq' => 0, 'bytes' => 0, 'started' => time(), 'last' => time(), 'minutes' => 0 );
-		self::save_recordings( $session->id, $recs );
-		return array( 'id' => $id );
+		self::ensure_row( $session );
+		return self::with_lock( $session->id, function () use ( $session, $mime, $role ) {
+			$recs   = self::recordings( self::row( $session->id ) );
+			$id     = strtolower( wp_generate_password( 12, false, false ) );
+			$recs[] = array( 'id' => $id, 'file' => $id . '-' . strtolower( wp_generate_password( 16, false, false ) ) . ( 'video/mp4' === $mime ? '.mp4' : '.webm' ), 'mime' => $mime, 'role' => 'backup' === $role ? 'backup' : 'main', 'status' => 'recording', 'seq' => 0, 'bytes' => 0, 'started' => time(), 'last' => time(), 'minutes' => 0 );
+			self::save_recordings( $session->id, $recs );
+			return array( 'id' => $id );
+		} );
 	}
 
-	/** One piece of a recording, in order. @return array|WP_Error [ seq => the next one expected ] */
-	public static function rec_chunk( $session, $rec_id, $seq, $data ) {
-		// Áron, 30 December (a recording of 100 minutes played 16): the pieces of one recording are written one at a time.
-		// A piece sent again (its answer was lost on the way) while the first copy is still being written waits here, and
-		// then finds it already written, instead of appending it a second time.
-		$lock = preg_match( '/^[a-z0-9]{6,32}$/', (string) $rec_id ) ? @fopen( self::rec_dir() . '/.lock-' . $rec_id, 'c' ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
-		if ( $lock ) {
-			flock( $lock, LOCK_EX );
-		}
-		try {
-			return self::rec_chunk_locked( $session, $rec_id, $seq, $data );
-		} finally {
-			if ( $lock ) {
-				flock( $lock, LOCK_UN );
-				fclose( $lock ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			}
-		}
+	/**
+	 * One piece of a recording, in order. $gap: the teacher's browser lost a piece it kept (sent from its safekeeping
+	 * after a reload): the rest is appended anyway, the rewrite steps over the broken spot.
+	 * @return array|WP_Error [ seq => the next one expected ]
+	 */
+	public static function rec_chunk( $session, $rec_id, $seq, $data, $gap = false ) {
+		// Áron, 30 December (a recording of 100 minutes played 16): the pieces of a class are written one at a time. A piece
+		// sent again (its answer was lost on the way) while the first copy is still being written waits here, and then
+		// finds it already written, instead of appending it a second time; the backup's pieces don't overwrite the count
+		return self::with_lock( $session->id, fn() => self::rec_chunk_locked( $session, $rec_id, $seq, $data, $gap ) );
 	}
 
-	private static function rec_chunk_locked( $session, $rec_id, $seq, $data ) {
+	private static function rec_chunk_locked( $session, $rec_id, $seq, $data, $gap = false ) {
 		$row  = self::row( $session->id );
 		$recs = self::recordings( $row );
 		foreach ( $recs as $i => $r ) {
 			if ( $r['id'] !== $rec_id ) {
 				continue;
 			}
-			if ( 'recording' !== $r['status'] ) {
-				return new WP_Error( 'oys_live', __( 'This recording is closed.', 'olivia-studio' ) );
+			$closed = 'recording' !== $r['status'];
+			if ( $closed && ! in_array( $r['status'], array( 'finished', 'empty' ), true ) ) {
+				return new WP_Error( 'oys_live_gone', __( 'This recording is closed.', 'olivia-studio' ), array( 'status' => 410 ) );
 			}
 			if ( (int) $seq < (int) $r['seq'] ) {
 				return array( 'seq' => (int) $r['seq'] ); // sent twice (a retry): already here
 			}
-			if ( (int) $seq > (int) $r['seq'] ) {
+			// closed by the teacher's browser (after its last piece): nothing more belongs to it. Closed by the server (the
+			// page went away): pieces still kept in the teacher's browser may come – they are taken
+			if ( $closed && empty( $r['auto'] ) ) {
+				return new WP_Error( 'oys_live_gone', __( 'This recording is closed.', 'olivia-studio' ), array( 'status' => 410 ) );
+			}
+			if ( (int) $seq > (int) $r['seq'] && ! $gap ) {
 				return new WP_Error( 'oys_live_seq', __( 'A piece of the recording is missing.', 'olivia-studio' ), array( 'status' => 409, 'seq' => (int) $r['seq'] ) );
 			}
 			$len = strlen( (string) $data );
 			if ( ! $len || $len > 16 * MB_IN_BYTES ) {
 				return new WP_Error( 'oys_live', __( 'This piece of the recording is empty or too big.', 'olivia-studio' ) );
 			}
-			if ( false === file_put_contents( self::rec_dir() . '/' . $r['file'], $data, FILE_APPEND | LOCK_EX ) ) {
+			// where it goes: the recording itself – or, for a piece that waited in the teacher's browser until after the
+			// recording was rewritten (the class was over, the page was closed), a continuation: the recording's start
+			// (kept from its first piece) and then the late pieces, a part of its own on the replay page
+			$to = $i;
+			if ( $closed && ( ! empty( $r['cont'] ) || 1 === (int) ( $r['fast'] ?? 0 ) || ! empty( $r['merged'] ) || ( ! is_file( self::rec_dir() . '/' . $r['file'] ) && (int) $r['bytes'] > 0 ) ) ) {
+				$to = null;
+				foreach ( $recs as $j => $x ) {
+					if ( ! empty( $r['cont'] ) && ( $x['id'] ?? '' ) === $r['cont'] && 1 !== (int) ( $x['fast'] ?? 0 ) && empty( $x['merged'] ) && is_file( self::rec_dir() . '/' . $x['file'] ) ) {
+						$to = $j;
+					}
+				}
+				if ( null === $to ) {
+					$init = self::rec_dir() . '/' . $r['file'] . '.init';
+					if ( ! is_file( $init ) || 0 !== strpos( (string) $r['mime'], 'video/mp4' ) ) {
+						return new WP_Error( 'oys_live_gone', __( 'This recording is closed.', 'olivia-studio' ), array( 'status' => 410 ) );
+					}
+					$id   = strtolower( wp_generate_password( 12, false, false ) );
+					$file = $id . '-' . strtolower( wp_generate_password( 16, false, false ) ) . '.mp4';
+					if ( ! @copy( $init, self::rec_dir() . '/' . $file ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+						return new WP_Error( 'oys_live', __( 'The recording could not be saved on the server.', 'olivia-studio' ), array( 'status' => 500 ) );
+					}
+					$recs[]          = array( 'id' => $id, 'file' => $file, 'mime' => $r['mime'], 'role' => $r['role'] ?? 'main', 'status' => 'finished', 'seq' => 0, 'bytes' => (int) filesize( self::rec_dir() . '/' . $file ), 'started' => (int) ( $r['last'] ?? time() ), 'last' => time(), 'minutes' => 1, 'cont_of' => $r['id'], 'late' => 1 );
+					$to              = count( $recs ) - 1;
+					$recs[ $i ]['cont'] = $id;
+				}
+			}
+			if ( false === file_put_contents( self::rec_dir() . '/' . $recs[ $to ]['file'], $data, FILE_APPEND | LOCK_EX ) ) {
 				return new WP_Error( 'oys_live', __( 'The recording could not be saved on the server.', 'olivia-studio' ), array( 'status' => 500 ) );
 			}
-			$recs[ $i ]['seq']     = (int) $r['seq'] + 1;
-			$recs[ $i ]['bytes']   = (int) $r['bytes'] + $len;
-			$recs[ $i ]['last']    = time();
-			$recs[ $i ]['minutes'] = max( 1, (int) round( ( time() - (int) $r['started'] ) / 60 ) );
+			// the start of an MP4 recording (its table, before the first fragment), kept to continue it if pieces come late
+			if ( 0 === (int) $r['seq'] && $to === $i && 0 === strpos( (string) $r['mime'], 'video/mp4' ) ) {
+				$p = strpos( (string) $data, 'moof' );
+				if ( false !== $p && $p >= 12 ) {
+					file_put_contents( self::rec_dir() . '/' . $r['file'] . '.init', substr( (string) $data, 0, $p - 4 ) );
+				}
+			}
+			if ( $gap && (int) $seq > (int) $r['seq'] ) {
+				oys_log( 'A recording piece was missing; the rest was appended', array( 'session' => (int) $session->id, 'rec' => $rec_id, 'expected' => (int) $r['seq'], 'got' => (int) $seq ) );
+			}
+			$recs[ $i ]['seq']     = (int) $seq + 1;
+			$recs[ $to ]['bytes']  = (int) $recs[ $to ]['bytes'] + $len;
+			$recs[ $to ]['last']   = time();
+			if ( ! $closed ) {
+				$recs[ $i ]['minutes'] = max( 1, (int) round( ( time() - (int) $r['started'] ) / 60 ) );
+			} else {
+				// a late piece: ready again to be rewritten (and joined with the rest) once nothing more comes
+				$recs[ $to ]['status'] = 'finished';
+				$recs[ $to ]['late']   = 1;
+				unset( $recs[ $to ]['fin'] );
+				if ( -1 === (int) ( $recs[ $to ]['fast'] ?? 0 ) ) {
+					unset( $recs[ $to ]['fast'], $recs[ $to ]['fast_v'] );
+				}
+			}
 			self::save_recordings( $session->id, $recs );
 			return array( 'seq' => $recs[ $i ]['seq'] );
 		}
-		return new WP_Error( 'oys_live', __( 'Recording not found.', 'olivia-studio' ), array( 'status' => 404 ) );
+		return new WP_Error( 'oys_live_gone', __( 'Recording not found.', 'olivia-studio' ), array( 'status' => 404 ) );
 	}
 
 	/** The teacher stops a recording (or the class is over): it can be watched. */
-	public static function rec_stop( $session, $rec_id, $seconds = 0 ) {
-		if ( preg_match( '/^[a-z0-9]{6,32}$/', (string) $rec_id ) && is_file( self::rec_dir() . '/.lock-' . $rec_id ) ) {
-			@unlink( self::rec_dir() . '/.lock-' . $rec_id ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
-		}
-		$recs = self::recordings( self::row( $session->id ) );
-		foreach ( $recs as $i => $r ) {
-			if ( $r['id'] === $rec_id && 'recording' === $r['status'] ) {
-				$recs[ $i ]['status']  = (int) $r['bytes'] > 0 ? 'finished' : 'empty';
-				$recs[ $i ]['minutes'] = max( 1, (int) round( ( (int) $seconds ?: (int) $r['last'] - (int) $r['started'] ) / 60 ) );
-				$drive                 = 'finished' === $recs[ $i ]['status'] && 'drive' === self::rec_after() && class_exists( 'OYS_Drive' ) && OYS_Drive::connected();
+	public static function rec_stop( $session, $rec_id, $seconds = 0, $auto = false ) {
+		self::with_lock( $session->id, function () use ( $session, $rec_id, $seconds, $auto ) {
+			$recs = self::recordings( self::row( $session->id ) );
+			foreach ( $recs as $i => $r ) {
+				if ( $r['id'] === $rec_id && 'recording' === $r['status'] ) {
+					$recs[ $i ]['status']  = (int) $r['bytes'] > 0 ? 'finished' : 'empty';
+					$recs[ $i ]['minutes'] = max( 1, (int) round( ( (int) $seconds ?: (int) $r['last'] - (int) $r['started'] ) / 60 ) );
+					if ( $auto ) {
+						$recs[ $i ]['auto'] = 1; // closed by the server: late pieces from the teacher's browser are still taken
+					}
+				}
 			}
-		}
-		self::save_recordings( $session->id, $recs );
-		if ( ! empty( $drive ) ) {
-			OYS_Drive::queue( $session->id, $rec_id ); // „automatikusan drive-ra mentődik”
-		}
+			self::save_recordings( $session->id, $recs );
+		} );
+		// „automatikusan drive-ra mentődik”: since 30 December the class goes to the Drive once its parts and its backup
+		// are joined into one file (OYS_Live_Fast::finish), not part by part
 		$row = self::row( $session->id );
 		if ( $row && 'done' === $row->state ) {
 			self::mail_replays( $session ); // the class was processed before this part arrived
@@ -773,8 +873,13 @@ class OYS_Live {
 	}
 
 	/** Recordings people can watch. */
-	public static function watchable( $row ) {
-		return array_values( array_filter( self::recordings( $row ), fn( $r ) => 'finished' === $r['status'] && is_file( self::rec_dir() . '/' . $r['file'] ) ) );
+	/**
+	 * Recordings people can watch: the finished ones on the server – not the parts already joined into one file, not the
+	 * backup (unless it came out more complete than the recording: then it is the one shown, and the teacher still sees
+	 * the shorter recording, $owner).
+	 */
+	public static function watchable( $row, $owner = false ) {
+		return array_values( array_filter( self::recordings( $row ), fn( $r ) => 'finished' === $r['status'] && empty( $r['merged'] ) && ( 'backup' !== ( $r['role'] ?? '' ) || ! empty( $r['primary'] ) ) && ( empty( $r['alt'] ) || $owner ) && is_file( self::rec_dir() . '/' . $r['file'] ) ) );
 	}
 
 	/**
@@ -788,7 +893,7 @@ class OYS_Live {
 		$session = OYS_Schedule::get( absint( $_GET['oys_replay'] ) );
 		$who     = $session && self::uses_live( $session ) ? self::who( $session, absint( $_GET['b'] ?? 0 ), sanitize_text_field( wp_unslash( $_GET['k'] ?? '' ) ) ) : null;
 		$rec     = null;
-		foreach ( $who ? self::watchable( self::row( $session->id ) ) : array() as $r ) {
+		foreach ( $who ? self::watchable( self::row( $session->id ), $who['owner'] ) : array() as $r ) {
 			if ( $r['id'] === sanitize_key( $_GET['rec'] ?? '' ) ) {
 				$rec = $r;
 			}
@@ -999,14 +1104,16 @@ class OYS_Live {
 		}
 	}
 
-	public static function process_one( $row ) {
+	public static function process_one( $row, $now = false ) {
 		$session = OYS_Schedule::get( $row->session_id );
 		if ( ! $session ) {
 			return;
 		}
 		foreach ( self::recordings( $row ) as $r ) {
-			if ( 'recording' === $r['status'] ) {
-				self::rec_stop( $session, $r['id'] ); // the teacher closed the page without stopping
+			// the teacher closed the page without stopping – not one still getting pieces while the class runs a little
+			// longer (that one the teacher's browser closes, or the quick job once nothing has come for ten minutes)
+			if ( 'recording' === $r['status'] && ( $now || time() - (int) ( $r['last'] ?? 0 ) > 5 * MINUTE_IN_SECONDS || oys_ts( $session->ends_at ) < time() - 45 * MINUTE_IN_SECONDS ) ) {
+				self::rec_stop( $session, $r['id'], 0, true );
 			}
 		}
 		$update = array( 'tries' => (int) $row->tries + 1, 'processed_at' => oys_now() );
@@ -1044,12 +1151,12 @@ class OYS_Live {
 				}
 			}
 			foreach ( self::recordings( $row ) as $r ) {
-				self::unpublish_rec( 0, $r );
-				if ( ! empty( $r['file'] ) && is_file( self::rec_dir() . '/' . $r['file'] ) ) {
-					wp_delete_file( self::rec_dir() . '/' . $r['file'] );
-				}
+				self::delete_rec_files( $r );
 			}
 			self::save_recordings( $row->session_id, array() );
+			if ( is_file( self::rec_dir() . '/.lock-s' . (int) $row->session_id ) ) {
+				wp_delete_file( self::rec_dir() . '/.lock-s' . (int) $row->session_id );
+			}
 		}
 		// the participants' replay days are over: the fast address goes (the teacher keeps the PHP one)
 		$rows = $wpdb->get_results( $wpdb->prepare(
@@ -1180,7 +1287,7 @@ class OYS_Live {
 		if ( is_wp_error( $r ) ) {
 			return $r;
 		}
-		$out = self::rec_start( $r[0], (string) $req->get_param( 'mime' ) );
+		$out = self::rec_start( $r[0], (string) $req->get_param( 'mime' ), (string) $req->get_param( 'role' ) );
 		return is_wp_error( $out ) ? self::fail( $out ) : rest_ensure_response( $out );
 	}
 
@@ -1189,7 +1296,7 @@ class OYS_Live {
 		if ( is_wp_error( $r ) ) {
 			return $r;
 		}
-		$out = self::rec_chunk( $r[0], (string) $req['rec'], (int) $req->get_param( 'seq' ), $req->get_body() );
+		$out = self::rec_chunk( $r[0], (string) $req['rec'], (int) $req->get_param( 'seq' ), $req->get_body(), (bool) $req->get_param( 'gap' ) );
 		return is_wp_error( $out ) ? self::fail( $out ) : rest_ensure_response( $out );
 	}
 
@@ -1338,7 +1445,8 @@ class OYS_Live {
 			$teacher = OYS_Teachers::get( $session->teacher_id )->name;
 		}
 
-		wp_enqueue_script( 'oys-live', OYS_URL . 'assets/live.js', array(), OYS_VERSION, true );
+		wp_enqueue_script( 'oys-rec-safe', OYS_URL . 'assets/rec-safe.js', array(), OYS_VERSION, true );
+		wp_enqueue_script( 'oys-live', OYS_URL . 'assets/live.js', array( 'oys-rec-safe' ), OYS_VERSION, true );
 		$cfg = array(
 			'api'      => esc_url_raw( rest_url( 'oys/v1/live/' . (int) $session->id ) ),
 			'nonce'    => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
@@ -1543,11 +1651,11 @@ class OYS_Live {
 		} elseif ( '' !== $sum && 'published' === $stat ) {
 			$out .= '<div class="oys-live__summary oys-card"><h3>' . esc_html__( 'What the class was about', 'olivia-studio' ) . '</h3><p>' . nl2br( esc_html( $sum ) ) . '</p></div>';
 		}
-		$recs = self::watchable( $row );
+		$recs = self::watchable( $row, $who['owner'] );
 		if ( $recs && self::replay_open( $session, $who['owner'] ) ) {
 			$out .= '<div class="oys-live__replay oys-card"><h3>' . esc_html__( 'Watch the class again', 'olivia-studio' ) . '</h3><div data-live-player></div><p>';
 			foreach ( $recs as $i => $r ) {
-				$out .= '<button type="button" class="btn btn--primary btn--sm" data-live-replay="' . esc_url( self::pub_url( $r ) ?: self::replay_url( $session->id, $r['id'], $who ) ) . '" data-mime="' . esc_attr( $r['mime'] ) . '" data-codecs="' . esc_attr( (string) ( $r['codecs'] ?? '' ) ) . '">' . esc_html( count( $recs ) > 1 ? sprintf( __( 'Part %1$d (%2$d min)', 'olivia-studio' ), $i + 1, $r['minutes'] ) : sprintf( __( 'Play the recording (%d min)', 'olivia-studio' ), $r['minutes'] ) ) . '</button> ';
+				$out .= '<button type="button" class="btn btn--primary btn--sm" data-live-replay="' . esc_url( self::pub_url( $r ) ?: self::replay_url( $session->id, $r['id'], $who ) ) . '" data-mime="' . esc_attr( $r['mime'] ) . '" data-codecs="' . esc_attr( (string) ( $r['codecs'] ?? '' ) ) . '">' . esc_html( ! empty( $r['alt'] ) ? sprintf( __( 'The shorter recording (%d min)', 'olivia-studio' ), $r['minutes'] ) : ( count( $recs ) > 1 ? sprintf( __( 'Part %1$d (%2$d min)', 'olivia-studio' ), $i + 1, $r['minutes'] ) : sprintf( __( 'Play the recording (%d min)', 'olivia-studio' ), $r['minutes'] ) ) ) . '</button> ';
 				if ( $who['owner'] ) {
 					$out .= '<a class="btn btn--ghost btn--sm" href="' . esc_url( self::replay_url( $session->id, $r['id'], $who, true ) ) . '">' . esc_html__( 'Save to my computer', 'olivia-studio' ) . '</a> ';
 					$out .= self::drive_html( $r );

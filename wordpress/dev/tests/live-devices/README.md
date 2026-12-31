@@ -37,6 +37,7 @@ node <ez a mappa>/music.js chromium    # a tanár zenelejátszója: ▶/⏸ ⏹ 
 node <ez a mappa>/music.js webkit
 node <ez a mappa>/names.js            # hosszú nevek a kis csempékben, három iPhone-méret (december 16.)
 node <ez a mappa>/recpart.js          # a felvevő magától új részben folytatja, ha a kamerája megáll vagy 35 mp-ig nem ad darabot (december 30.)
+WP_DIR=<wp-ci> node <ez a mappa>/backup.js  # a tartalék felvevő szakaszai; kiesett net + bezárt oldal után a böngészőben őrzött darabok felmennek (december 30.)
 ```
 
 A helyi oldal a hu-online kiadás legyen, és legyen `fiokteszt` (fiok-teszt-123) nevű vendég. Utána a PHP-tesztek előtt

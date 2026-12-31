@@ -77,7 +77,9 @@ class OYS_Hub_Admin {
 			return;
 		}
 		wp_enqueue_style( 'oys-hub', oys_look_css( 'hub' ), array(), OYS_VERSION );
-		wp_enqueue_script( 'oys-hub', OYS_URL . 'assets/hub.js', array(), OYS_VERSION, true );
+		// a recording's pieces the teacher's browser still keeps (the class page was closed early) go up from the studio too
+		wp_enqueue_script( 'oys-rec-safe', OYS_URL . 'assets/rec-safe.js', array(), OYS_VERSION, true );
+		wp_enqueue_script( 'oys-hub', OYS_URL . 'assets/hub.js', array( 'oys-rec-safe' ), OYS_VERSION, true );
 		wp_localize_script( 'oys-hub', 'OYS_HUB', self::boot() );
 	}
 

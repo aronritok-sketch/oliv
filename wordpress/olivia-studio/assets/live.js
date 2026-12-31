@@ -852,38 +852,94 @@
 		}
 	}
 
-	function upload() {
-		if (rec.busy || !rec.queue.length) {
-			return;
+	// Áron, 30 December („erre legyen mindig valami backup”): every piece is kept in the browser until the server has it
+	// (rec-safe.js), and sent in slices of at most 2 MB – a server's upload limit can be small, and the server just
+	// appends them. A piece the server keeps refusing is tried again, slower and slower, never dropped.
+	var safe = window.OYSRecSafe || { key: function (a, b, c) { return a + '|' + b + '|' + c; }, put: function () {}, del: function () {}, send: null, flush: function () { return Promise.resolve(0); } };
+
+	function pushPieces(q, id, blob) {
+		var max = 2097152;
+		for (var off = 0; off < blob.size; off += max) {
+			var item = { id: id, seq: q.seq++, blob: blob.slice(off, Math.min(blob.size, off + max)), api: cfg.api };
+			item.k = safe.key(cfg.api, id, item.seq);
+			q.queue.push(item);
+			safe.put(item);
 		}
-		rec.busy = true;
-		var item = rec.queue[0];
-		var url = cfg.api + '/rec/' + item.id + '/chunk?seq=' + item.seq;
+	}
+
+	// the recording's last piece: the server closes the recording after it (false: none waiting – close it now)
+	function markLast(q, id, seconds) {
+		for (var i = q.queue.length - 1; i >= 0; i--) {
+			if (q.queue[i].id === id) {
+				q.queue[i].last = true;
+				q.queue[i].seconds = seconds;
+				safe.put(q.queue[i]);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	function sendPiece(item) {
+		if (safe.send) {
+			return safe.send(item, cfg.nonce, false);
+		}
 		var headers = { 'Content-Type': 'application/octet-stream' };
 		if (cfg.nonce) {
 			headers['X-WP-Nonce'] = cfg.nonce;
 		}
-		fetch(url, { method: 'POST', headers: headers, credentials: 'same-origin', body: item.blob }).then(function (r) {
+		return fetch(cfg.api + '/rec/' + item.id + '/chunk?seq=' + item.seq, { method: 'POST', headers: headers, credentials: 'same-origin', body: item.blob }).then(function (r) {
 			return r.json().catch(function () { return {}; }).then(function (j) {
 				if (!r.ok && !(j && j.data && typeof j.data.seq === 'number' && j.data.seq > item.seq)) {
 					throw new Error('upload');
 				}
 			});
-		}).then(function () {
-			rec.queue.shift();
-			rec.busy = false;
+		});
+	}
+
+	function upload(q) {
+		q = q || rec;
+		if (q.busy || !q.queue.length) {
+			return;
+		}
+		q.busy = true;
+		var item = q.queue[0];
+		function done() {
+			q.queue.shift();
+			q.busy = false;
+			q.fails = 0;
+			item.done = true;
+			safe.del(item.k);
 			if (item.last) {
 				api('/rec/' + item.id + '/stop', { method: 'POST', body: { seconds: item.seconds } }).then(function (j) {
-					recChoices(item.id, j);
+					if (q === rec) {
+						recChoices(item.id, j);
+					}
 				}, function () {});
-				if (!rec.on) {
+				if (q === rec && !rec.on) {
 					setRec(false);
 				}
 			}
-			upload();
-		}, function () {
-			rec.busy = false;
-			timers.push(setTimeout(upload, 4000)); // try the same piece again
+			upload(q);
+		}
+		sendPiece(item).then(done, function (e) {
+			if (e && e.gone) {
+				done(); // the recording is not on the server any more (a test room started afresh)
+				return;
+			}
+			q.busy = false;
+			q.fails = (q.fails || 0) + 1;
+			timers.push(setTimeout(function () { upload(q); }, Math.min(30000, 4000 * q.fails))); // the same piece again
+		});
+	}
+
+	// pieces kept from before (the page was closed or the connection dropped before they went up): now
+	function flushKept() {
+		if (!cfg.owner || !cfg.nonce) {
+			return;
+		}
+		safe.flush(cfg.nonce, function (it) {
+			return (rec.id && it.id === rec.id) || (bak.id && it.id === bak.id) || rec.queue.concat(bak.queue).some(function (x) { return x.k === it.k; });
 		});
 	}
 
@@ -1370,8 +1426,8 @@
 			recorder.ondataavailable = function (e) {
 				if (e.data && e.data.size) {
 					rec.lastData = Date.now();
-					rec.queue.push({ id: id, seq: rec.seq++, blob: e.data });
-					upload();
+					pushPieces(rec, id, e.data);
+					upload(rec);
 				}
 			};
 			recorder.onstop = function () {
@@ -1389,9 +1445,7 @@
 				}
 				var seconds = Math.round((Date.now() - rec.started) / 1000);
 				// the last piece arrives before onstop; mark it so the recording is closed after it
-				if (rec.queue.length) {
-					rec.queue[rec.queue.length - 1].last = true;
-					rec.queue[rec.queue.length - 1].seconds = seconds;
+				if (markLast(rec, id, seconds)) {
 					setRec(false, t.recUp);
 				} else {
 					api('/rec/' + id + '/stop', { method: 'POST', body: { seconds: seconds } }).catch(function () {});
@@ -1406,6 +1460,8 @@
 			recorder.start(10000);
 			rec.recorder = recorder;
 			rec.lastData = Date.now();
+			bak.halt = false;
+			bakStart(); // the second recorder beside it (once; it keeps going across the recording's parts)
 			clearInterval(rec.watch);
 			rec.watch = setInterval(function () { // in case a browser does not tell (no mute / ended event)
 				Object.keys(rec.clones || {}).forEach(function (k) {
@@ -1461,13 +1517,163 @@
 
 	function stopRec() {
 		rec.wanted = false;
+		bakStop();
 		if (rec.recorder && rec.recorder.state !== 'inactive') {
 			rec.recorder.stop();
 		}
 	}
 
+	/* Áron, 30 December („akár duplán is mentsünk ilyenkor”): a second recorder beside the recording, from its own copies
+	   of the camera and the microphone, smaller (640×360, 15 frames a second, the microphone without the music) – in
+	   segments of five minutes, each from the camera and microphone of that moment, so it never stays on a capture that
+	   went silent. After class the server joins the segments into one file and shows it if it came out more complete
+	   than the recording (OYS_Live_Fast::finish); otherwise it is deleted. */
+	var bak = { on: false, halt: true, recorder: null, id: '', seq: 0, queue: [], busy: false, clones: {}, src: {}, every: window.__oysBakEvery || 300000 };
+
+	function bakStart() {
+		if (bak.on || bak.halt || !window.MediaRecorder) {
+			return;
+		}
+		if (!room || !LK) {
+			bakLater(); // between two rooms (the connection came back): in a minute
+			return;
+		}
+		var lp = room.localParticipant;
+		var cam = lp.getTrackPublication(LK.Track.Source.Camera);
+		var mic = lp.getTrackPublication(LK.Track.Source.Microphone);
+		var tracks = [];
+		bak.clones = {};
+		bak.src = { camera: cam && cam.track ? cam.track.mediaStreamTrack : null, microphone: mic && mic.track ? mic.track.mediaStreamTrack : null };
+		if (bak.src.camera && bak.src.camera.readyState === 'live') {
+			bak.clones.camera = bak.src.camera.clone();
+			bak.clones.camera.enabled = !cam.isMuted;
+			try {
+				var pr = bak.clones.camera.applyConstraints({ width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 15, max: 15 } });
+				if (pr && pr.catch) {
+					pr.catch(function () {});
+				}
+			} catch (e) { /* the full picture then */ }
+			tracks.push(bak.clones.camera);
+		}
+		if (bak.src.microphone && bak.src.microphone.readyState === 'live') {
+			bak.clones.microphone = bak.src.microphone.clone();
+			bak.clones.microphone.enabled = !mic.isMuted;
+			tracks.push(bak.clones.microphone);
+		}
+		if (!tracks.length) {
+			bakLater();
+			return;
+		}
+		var mime = recMime();
+		var r;
+		try {
+			r = new MediaRecorder(new MediaStream(tracks), mime ? { mimeType: mime, videoBitsPerSecond: 450000, audioBitsPerSecond: 64000 } : {});
+		} catch (e) {
+			bakDrop();
+			bakLater();
+			return;
+		}
+		bak.on = true;
+		bak.started = Date.now();
+		api('/rec', { method: 'POST', body: { mime: r.mimeType || mime || 'video/webm', role: 'backup' } }).then(function (j) {
+			var id = j.id;
+			if (bak.halt) { // stopped meanwhile
+				bak.on = false;
+				bakDrop();
+				api('/rec/' + id + '/stop', { method: 'POST', body: { seconds: 0 } }).catch(function () {});
+				return;
+			}
+			bak.id = id;
+			bak.seq = 0;
+			r.ondataavailable = function (e) {
+				if (e.data && e.data.size) {
+					bak.lastData = Date.now();
+					pushPieces(bak, id, e.data);
+					upload(bak);
+				}
+			};
+			r.onstop = function () {
+				clearTimeout(bak.timer);
+				clearInterval(bak.watch);
+				bakDrop();
+				bak.on = false;
+				bak.recorder = null;
+				var got = bak.seq > 0;
+				var seconds = Math.round((Date.now() - bak.started) / 1000);
+				if (!markLast(bak, id, seconds)) {
+					api('/rec/' + id + '/stop', { method: 'POST', body: { seconds: seconds } }).catch(function () {});
+				}
+				if (!bak.halt) {
+					if (got) {
+						setTimeout(bakStart, 30); // the next segment
+					} else {
+						bakLater(); // nothing came (the tablet in the background): a minute's rest, not a stream of empty ones
+					}
+				}
+			};
+			r.start(10000);
+			bak.recorder = r;
+			bak.lastData = Date.now();
+			bak.timer = setTimeout(bakNext, bak.every);
+			bak.watch = setInterval(function () {
+				if (!rec.on && !rec.wanted) {
+					bakStop(); // the recording was stopped
+					return;
+				}
+				// no piece for 35 seconds, or a copy that stopped while a new capture is live: the next segment now
+				var next = Date.now() - bak.lastData > 35000;
+				Object.keys(bak.clones).forEach(function (k) {
+					var c = bak.clones[k];
+					var pub = room ? room.localParticipant.getTrackPublication(k === 'camera' ? LK.Track.Source.Camera : LK.Track.Source.Microphone) : null;
+					var now = pub && pub.track ? pub.track.mediaStreamTrack : null;
+					if ((c.readyState === 'ended' || c.muted) && now && now !== bak.src[k] && now.readyState === 'live' && !now.muted) {
+						next = true;
+					}
+				});
+				if (next) {
+					bakNext();
+				}
+			}, 10000);
+		}, function () {
+			bak.on = false;
+			bakDrop();
+			bakLater();
+		});
+	}
+
+	function bakNext() {
+		if (bak.recorder && bak.recorder.state !== 'inactive') {
+			try { bak.recorder.stop(); } catch (e) { /* stopped */ }
+		}
+	}
+
+	function bakStop() {
+		bak.halt = true;
+		clearTimeout(bak.retry);
+		bakNext();
+	}
+
+	function bakDrop() {
+		Object.keys(bak.clones || {}).forEach(function (k) {
+			try { bak.clones[k].stop(); } catch (e) { /* stopped */ }
+		});
+		bak.clones = {};
+	}
+
+	function bakLater() {
+		clearTimeout(bak.retry);
+		if (!bak.halt) {
+			bak.retry = setTimeout(bakStart, 60000);
+		}
+	}
+
+	if (cfg.owner) {
+		setTimeout(flushKept, 4000);
+		setInterval(flushKept, 120000);
+	}
+
 	window.addEventListener('beforeunload', function (e) {
-		if (rec.on || rec.queue.length) {
+		if (rec.on || rec.queue.length || bak.queue.length) {
 			e.preventDefault();
 			e.returnValue = '';
 		}
@@ -2121,6 +2327,9 @@
 		var k = pub.source === LK.Track.Source.Microphone ? 'microphone' : (pub.source === LK.Track.Source.Camera ? 'camera' : '');
 		if (k && rec.clones[k]) {
 			rec.clones[k].enabled = !off;
+		}
+		if (k && bak.clones && bak.clones[k]) {
+			bak.clones[k].enabled = !off;
 		}
 	}
 
