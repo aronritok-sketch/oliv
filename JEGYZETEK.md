@@ -3384,6 +3384,11 @@
     katalógus, mentés, e-mail, migráció, push egyszer, REST, források).
     Teljes futás: Chromium 136/136, WebKit 159/159, failover 12/12, toggle 21/21 + 19/19, zene 26/26 + 7/7, nevek 9/9,
     felvétel-részek 13/13, tartalék 13/13, hub chat 12/12 + 12/12, chat 12/12, időzóna 22/22 + 22/22.
+  - Commitok: oliv `66c81c6`, hlprv `359039b9`, pin `dd1feaea` (3.12.125 → 3.12.127).
+  - **Élesítve 2026-12-31 22:06 Budapest** (a magánóra-sáv után): élőn `online.min.css?ver=3.12.127`,
+    `oys.min.css?ver=1.34.48`, a service worker `/* 1.34.48 */`; a főbb oldalak 200, hiba nélkül.
+  - Olívia teendője: a Stúdió megnyitása a telefonon (a készülék elküldi a kulcsait), majd a Beállításaimban
+    „Teszt küldése”.
 
 - **2026-12-30 – oliviajoga.online 3.12.126 / olivia-studio 1.34.47: dupla felvétel, a darabok a böngészőben
   megőrizve, az óra után egy fájlba összefésülve.**
@@ -3439,6 +3444,7 @@
       várja a küldést.
   - Nem készült: valóban független, szerveroldali mentés (LiveKit Egress). Csak saját felhőtárhellyel (S3, Google Cloud
     Storage vagy Azure) menne, és Áron döntése kell hozzá.
+  - **Élesítve 2026-12-31 22:06 Budapest a 3.12.127-tel együtt** (külön nem ment ki).
 
 - **2026-12-30 – oliviajoga.online 3.12.125 / olivia-studio 1.34.46: a visszanézhető videó nem marad rövidebb, a
   felvevő új részben folytatja, ha megáll; a hub chat telefonon kitölti a képernyőt.**
