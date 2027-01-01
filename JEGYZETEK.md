@@ -3368,7 +3368,7 @@
         ezek az élő adatbázisban vannak;
       - a képek alt szövegei (a téma képei és a médiatár; a fa-póz alt Áron SEO-kérése volt);
       - a pajzsmirigy-cikk ászanalistájának magyar nevei (Halpóz, Macskapóz, Babapóz …).
-      - Ezekről Olíviát kérdezzük.
+      - Olívia (kérdésre): „Nem, ezeknél maradjon!” – ezek így maradnak; az ászana-szabály az új szövegekre vonatkozik.
   - **Hűségsorsolás: csak a bekapcsolás utáni időszak** (Olívia: „Most nem fut le sorsolás, mostantól fut június
     végéig”).
     - Eddig a frissítés vagy a bekapcsolás után a legutóbbi lezárult időszakot is kisorsolta volna.
