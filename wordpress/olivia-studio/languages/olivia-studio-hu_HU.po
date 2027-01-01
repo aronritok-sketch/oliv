@@ -5061,6 +5061,13 @@ msgstr "Kisorsolva."
 msgid "The last period has already been drawn."
 msgstr "Az utolsó időszakot már kisorsoltuk."
 
+#. translators: 1: when the draw started counting, 2: the date of the first draw
+msgid "The draw counts classes from %1$s: the first draw is on %2$s."
+msgstr "A sorsolás %1$s óta számolja az órákat: az első sorsolás %2$s."
+
+msgid "Classes count from %s; a period that ended before that is not drawn."
+msgstr "Az órák %s óta számítanak; az ennél korábban lezárult időszakot nem sorsoljuk ki."
+
 msgid "Code %s created."
 msgstr "%s kód létrehozva."
 

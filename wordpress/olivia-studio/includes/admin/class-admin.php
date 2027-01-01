@@ -1292,6 +1292,7 @@ class OYS_Admin {
 			$top = OYS_Rewards::standings( $r[1], $r[2], 10 );
 			$all = array_sum( array_map( fn( $x ) => (int) $x->tickets, OYS_Rewards::standings( $r[1], $r[2] ) ) );
 			echo '<p>' . sprintf( esc_html__( 'Now: %1$s · %2$d tickets so far · drawn on %3$s.', 'olivia-studio' ), esc_html( $r[3] ), (int) $all, esc_html( wp_date( 'M j, Y', oys_ts( $r[2] ) ) ) ) . '</p>';
+			echo '<p class="description">' . sprintf( esc_html__( 'Classes count from %s; a period that ended before that is not drawn.', 'olivia-studio' ), esc_html( wp_date( 'M j, Y', oys_ts( OYS_Rewards::since() ) ) ) ) . '</p>';
 			if ( $top ) {
 				echo '<table class="widefat striped oys-table" style="max-width:520px"><thead><tr><th>' . esc_html__( 'Customer', 'olivia-studio' ) . '</th><th>' . esc_html__( 'Tickets (classes)', 'olivia-studio' ) . '</th><th>' . esc_html__( 'Chance', 'olivia-studio' ) . '</th></tr></thead><tbody>';
 				foreach ( $top as $x ) {
@@ -1354,6 +1355,7 @@ class OYS_Admin {
 	}
 
 	private static function do_save_rewards() {
+		$was_on = OYS_Rewards::period_months() > 0;
 		OYS_Settings::update( array(
 			'raffle_period'    => in_array( $_POST['raffle_period'] ?? '', array( 'half', 'year', 'quarter', 'off' ), true ) ? sanitize_key( $_POST['raffle_period'] ) : 'half',
 			'raffle_prize'     => sanitize_key( $_POST['raffle_prize'] ?? 'pack-5' ),
@@ -1362,11 +1364,18 @@ class OYS_Admin {
 			'birthday_percent' => min( 100, max( 1, (int) ( $_POST['birthday_percent'] ?? 20 ) ) ),
 			'birthday_days'    => max( 1, (int) ( $_POST['birthday_days'] ?? 30 ) ),
 		) );
+		OYS_Rewards::settings_saved( $was_on );
 		self::back( 'oys-rewards', array(), __( 'Saved.', 'olivia-studio' ) );
 	}
 
 	private static function do_raffle_draw() {
 		$d = OYS_Rewards::run_draw();
+		$r = OYS_Rewards::period();
+		$s = OYS_Rewards::since();
+		if ( ! $d && '' !== $s && oys_ts( $r[1] ) <= oys_ts( $s ) ) {
+			/* translators: 1: when the draw started counting, 2: the date of the first draw */
+			self::back( 'oys-rewards', array(), sprintf( __( 'The draw counts classes from %1$s: the first draw is on %2$s.', 'olivia-studio' ), wp_date( 'M j, Y', oys_ts( $s ) ), wp_date( 'M j, Y', oys_ts( $r[2] ) ) ) );
+		}
 		self::back( 'oys-rewards', array(), $d ? __( 'Drawn.', 'olivia-studio' ) : __( 'The last period has already been drawn.', 'olivia-studio' ) );
 	}
 

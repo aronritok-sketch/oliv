@@ -220,7 +220,7 @@ $groups = array(
 		<h3>Válaszolás</h3>
 		<ul>
 			<li>Írd be a választ, és nyomd meg a küldés gombot.</li>
-			<li><b>Kamera ikon:</b> fotót csatolsz (például egy póz helyes beállítását).</li>
+			<li><b>Kamera ikon:</b> fotót csatolsz (például egy ászana helyes beállítását).</li>
 			<li><b>Villám ikon:</b> a gyors válaszaid.</li>
 			<li><b>Belső jegyzet:</b> ha bepipálod, amit írsz, csak te látod (például: „a bal térdére figyelni”).</li>
 			<li><b>Kész:</b> lezárod a beszélgetést. Ha a vendég újra ír, magától visszakerül.</li>

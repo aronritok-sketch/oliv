@@ -2252,6 +2252,7 @@ test( 'loyalty draw: a ticket per class, weighted draw once, prize and anonymous
 	// Last period: Ann came to 3 classes, Ben to 1 (plus a missed one that doesn't count).
 	[ $key, $start, $end ] = OYS_Rewards::period( oys_ts( OYS_Rewards::period()[1] ) - DAY_IN_SECONDS );
 	$wpdb->delete( OYS_Install::table( 'raffles' ), array( 'period_key' => $key ) );
+	update_option( OYS_Rewards::SINCE, $start ); // the draw was on in that period
 	// The test site's own bookings in that period are set aside (rolled back after the test), so only Ann and Ben are in the hat.
 	$wpdb->query( $wpdb->prepare( 'UPDATE ' . OYS_Install::table( 'bookings' ) . ' b JOIN ' . OYS_Install::table( 'sessions' ) . " s ON s.id = b.session_id SET b.status = 'cancelled' WHERE s.ends_at >= %s AND s.ends_at < %s", $start, $end ) );
 	$ann = make_user( 'Ann' );
@@ -2298,6 +2299,45 @@ test( 'loyalty draw: a ticket per class, weighted draw once, prize and anonymous
 	}
 	ok( $wins > 1380 && $wins < 1620, "weighted by tickets (3 of 4 tickets won $wins of 2000)" );
 	eq( 0, OYS_Rewards::tickets( $ann ), 'new period: tickets start again' );
+} );
+
+test( 'loyalty draw: it counts from the period it was switched on in – the period that just ended is not drawn („Most nem fut le sorsolás, mostantól fut június végéig”)', function () {
+	global $wpdb;
+	OYS_Settings::update( array( 'raffle_period' => 'half', 'raffle_prize' => 'pack-5', 'raffle_announce' => 1 ) );
+	delete_option( OYS_Rewards::SINCE );
+	[ $key, $start ] = OYS_Rewards::period( oys_ts( OYS_Rewards::period()[1] ) - DAY_IN_SECONDS );
+	$wpdb->delete( OYS_Install::table( 'raffles' ), array( 'period_key' => $key ) );
+	$u = make_user( 'Early' );
+	$s = make_session();
+	$t = oys_ts( $start ) + 9 * DAY_IN_SECONDS;
+	$wpdb->update( OYS_Install::table( 'sessions' ), array( 'starts_at' => gmdate( 'Y-m-d H:i:s', $t ), 'ends_at' => gmdate( 'Y-m-d H:i:s', $t + 3600 ) ), array( 'id' => $s->id ) );
+	OYS_Bookings::set_attendance( OYS_Bookings::book_manual( $u, $s->id, 'comp', false, true ), 'attended' );
+	$before = OYS_Passes::balance( $u, 'class' );
+	$log    = sent_mails( function () use ( &$d ) { $d = OYS_Rewards::run_draw(); } );
+	ok( null === $d && ! array_filter( $log, fn( $m ) => str_starts_with( $m['subject'], 'You won:' ) ), 'the update arrives after the period ended: no draw, nobody wins, no email' );
+	eq( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . OYS_Install::table( 'raffles' ) . ' WHERE period_key = %s', $key ) ), '… nothing written for that period (no announcement newsletter either)' );
+	eq( $before, OYS_Passes::balance( $u, 'class' ), '… no prize' );
+	eq( OYS_Rewards::period()[1], get_option( OYS_Rewards::SINCE ), 'it counts from the start of this period' );
+	ok( null === OYS_Rewards::run_draw(), '… and stays so on the next cron run' );
+	// 1 January 2027 on the live site: it counts from midnight, the first draw after the end of June
+	$jan1 = ( new DateTimeImmutable( '2027-01-01 00:30', wp_timezone() ) )->getTimestamp();
+	[ , $s1, $e1 ] = OYS_Rewards::period( $jan1 );
+	eq( '2027-01-01 00:00', wp_date( 'Y-m-d H:i', oys_ts( $s1 ) ), 'on 1 January it counts from midnight' );
+	eq( '2027-07-01', wp_date( 'Y-m-d', oys_ts( $e1 ) ), '… and the first draw is on 1 July' );
+	// the settings: off forgets the start, on again counts from this period; a change of length keeps it
+	update_option( OYS_Rewards::SINCE, '2020-01-01 00:00:00' );
+	OYS_Rewards::settings_saved( true );
+	eq( '2020-01-01 00:00:00', get_option( OYS_Rewards::SINCE ), 'saved while on: the start stays' );
+	OYS_Settings::update( array( 'raffle_period' => 'off' ) );
+	OYS_Rewards::settings_saved( true );
+	ok( false === get_option( OYS_Rewards::SINCE ) && '' === OYS_Rewards::since(), 'switched off: the start is forgotten' );
+	OYS_Settings::update( array( 'raffle_period' => 'half' ) );
+	OYS_Rewards::settings_saved( false );
+	eq( OYS_Rewards::period()[1], get_option( OYS_Rewards::SINCE ), 'switched on again: it counts from the start of this period' );
+	$adm = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/includes/admin/class-admin.php' );
+	ok( str_contains( $adm, 'OYS_Rewards::settings_saved( $was_on );' ) && str_contains( $adm, "'The draw counts classes from %1\$s: the first draw is on %2\$s.'" ), 'the admin: saving the settings and the „draw now” button know it' );
+	$po = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/languages/olivia-studio-hu_HU.po' );
+	ok( str_contains( $po, 'msgid "The draw counts classes from %1$s: the first draw is on %2$s."' . "\n" . 'msgstr "A sorsolás %1$s óta számolja az órákat: az első sorsolás %2$s."' ), '… in Hungarian' );
 } );
 
 test( '19 Dec: the decorative circles in the palette\'s full colours, not pastel („mindenhol használd az alap élénk színeket”)', function () {
@@ -4204,27 +4244,51 @@ test( 'Olívia\'s doc of 14 November: „legyen extrább, legyél nagyon kreatí
 	}
 } );
 
-test( 'Olívia, 1 January 2027: her evening photo only where she is alone in the picture anyway – the contact card; the one-to-one block keeps its photo', function () {
+test( 'Olívia, 1 January 2027: her evening photo kept for later – the one-to-one block and the contact card keep their photos („A magán jógánál ne változtass”, „A kapcsolatnál tetszik a mostani kép”)', function () {
 	update_option( 'oy_edition', 'hu-online' );
 	try {
 		ob_start();
 		load_template( get_template_directory() . '/template-parts/front-online.php', false );
 		$home = (string) ob_get_clean();
 		$priv = preg_match( '~<section class="section oj-private".*?</section>~s', $home, $pm ) ? $pm[0] : '';
-		ok( ( str_contains( $priv, 'private-tree-pose-1200.jpg' ) || str_contains( $priv, 'magan-jogaora-fa-poz-kovacs-olivia' ) ) && ! str_contains( $home, 'mosolyog-esti-fenyben' ), '„A magán jógánál ne változtass a képen”: the one-to-one block keeps the tree pose' );
+		ok( ( str_contains( $priv, 'private-tree-pose-1200.jpg' ) || str_contains( $priv, 'magan-jogaora-fa-poz-kovacs-olivia' ) ) && ! str_contains( $home, 'mosolyog-esti-fenyben' ), 'the one-to-one block keeps the tree pose' );
 		$card = oy_page_aside( 'contact' );
-		ok( str_contains( $card, 'kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben-1200.jpg' ) && str_contains( $card, 'alt="Kovács Olívia online jógaoktató mosolyog a meleg esti fényben, széttárt karokkal"' ) && ! str_contains( $card, 'portre-napfeny' ), 'the contact card: her evening photo with its Hungarian name and text, not the sunlit portrait of the gift card page and the prenatal article' );
+		ok( str_contains( $card, 'portre-napfeny' ) || str_contains( $card, 'olivia-sunlit-portrait' ), 'the contact card keeps the sunlit portrait' );
+		ok( ! str_contains( $card, 'mosolyog-esti-fenyben' ), '… not the evening photo' );
 		$im = oy_images()['kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben'] ?? array();
 		$f1 = get_template_directory() . '/assets/img/kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben-1200.jpg';
-		$f2 = get_template_directory() . '/assets/img/kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben-600.jpg';
 		$s1 = is_file( $f1 ) ? getimagesize( $f1 ) : array( 0, 0 );
-		$s2 = is_file( $f2 ) ? getimagesize( $f2 ) : array( 0, 0 );
-		ok( 1200 === $s1[0] && 900 === $s1[1] && 1200 === (int) ( $im['w'] ?? 0 ) && 900 === (int) ( $im['h'] ?? 0 ) && 600 === $s2[0] && 450 === $s2[1], '… 4:3 files the size images.json says (the card shows it 1:1, 16:10 or 21:9, at most 340 px wide)' );
+		ok( 1200 === $s1[0] && 900 === $s1[1] && 'Kovács Olívia online jógaoktató mosolyog a meleg esti fényben, széttárt karokkal' === ( $im['hu']['alt'] ?? '' ), 'the evening photo waits in the theme for an article or anything later, with its Hungarian name and text' );
+		$used = '';
+		foreach ( array_merge( glob( get_template_directory() . '/*.php' ), glob( get_template_directory() . '/template-parts/*.php' ), glob( get_template_directory() . '/inc/*.php' ) ) as $f ) {
+			$used .= (string) file_get_contents( $f );
+		}
+		ok( ! str_contains( $used, "'kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben'" ), '… not used anywhere yet' );
 		ok( ! is_file( get_template_directory() . '/assets/img/kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga-1200.jpg' ), '… the first crop made for the one-to-one block is gone' );
 	} finally {
 		update_option( 'oy_edition', 'fort-myers' );
 	}
-	ok( str_contains( oy_page_aside( 'contact' ), 'portre-napfeny' ) || str_contains( oy_page_aside( 'contact' ), 'olivia-sunlit-portrait' ), 'the other edition keeps its portrait' );
+} );
+
+test( 'Olívia, 1 January 2027: „Sose használd a póz szót, ászana legyen” – the texts of the site and the studio guide', function () {
+	$po = (string) file_get_contents( get_template_directory() . '/languages/hu_HU.po' );
+	foreach ( array(
+		'Nem videót követsz: együtt gyakorlunk, élőben. Ha bekapcsolod a kamerádat, látlak, és segítek az ászanákban.',
+		'Nem kötelező. Ha bekapcsolod, élőben láthatjuk egymást, és tudok segíteni az ászanákban. A felvételen csak én látszom.',
+		'Nem kötelező. Ha látlak, tudok segíteni az ászanákban.',
+		'Ha bekapcsolod a kamerádat, élőben láthatjuk egymást, és tudok segíteni az ászanákban.',
+	) as $hu ) {
+		ok( str_contains( $po, 'msgstr "' . $hu . '"' ), '„' . $hu . '”' );
+	}
+	ok( str_contains( $po, 'Az ászanák kaput nyitnak a meditáció felé' ), '„Az ászanák kaput nyitnak a meditáció felé”' );
+	// what is left is only in photo descriptions for the other edition (not shown on the Hungarian site)
+	$left = array_filter( explode( "\n", $po ), fn( $l ) => str_starts_with( $l, 'msgstr' ) && false !== mb_stripos( $l, 'póz' ) );
+	$alts = array_filter( $left, fn( $l ) => (bool) preg_match( '/^msgstr "(Olivia Kovacs|Privát jógaóra|Csapat|Gyakorlók) [^"]*pózban[^"]*"$/u', $l ) );
+	eq( count( $left ), count( $alts ), 'no other Hungarian text of the theme says póz' );
+	$guide = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/includes/views/studio-guide-hu.php' );
+	ok( ! str_contains( $guide, 'póz' ) && str_contains( $guide, 'például egy ászana helyes beállítását' ), 'the studio guide: „egy ászana helyes beállítását”' );
+	$st = (string) file_get_contents( dirname( __DIR__, 3 ) . '/marketing/STILUS.md' );
+	ok( str_contains( $st, 'Soha nem „póz”, „pózok”, „pózban”: mindig ászana' ) && str_contains( $st, '„csoportos flow”' ), 'the rule is in the post style guide too' );
 } );
 
 test( 'Olívia, 1 January 2027: the guest\'s photo (with her consent) in the live group block of the home page, in addition to her own photos', function () {

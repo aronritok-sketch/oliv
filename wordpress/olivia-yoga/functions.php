@@ -299,10 +299,7 @@ function oy_page_aside( $slug ) {
 		case 'faq':
 			return $card( __( 'Still wondering?', 'olivia-yoga' ), __( 'Send your question. I am happy to help you choose the right class.', 'olivia-yoga' ), oy_contact_url(), __( 'Ask a question', 'olivia-yoga' ), 'olivia-sunset-smile' );
 		case 'contact':
-			// Olívia, 1 January 2027: „Ahol én vagyok a képen egyedül amúgy is, csak oda tegyél rólam egyedüli képet
-			// helyettesítésnek is” – on the online site the sunlit portrait was also on the gift card page and in the
-			// prenatal article; here her evening photo
-			return '<div class="aside-card aside-card--forest"><div class="frame">' . oy_photo( oy_online_only() ? 'kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben' : 'olivia-sunlit-portrait', '340px' ) . '</div><h2>' . esc_html__( 'Say hello', 'olivia-yoga' ) . '</h2><ul class="aside-list">'
+			return '<div class="aside-card aside-card--forest"><div class="frame">' . oy_photo( 'olivia-sunlit-portrait', '340px' ) . '</div><h2>' . esc_html__( 'Say hello', 'olivia-yoga' ) . '</h2><ul class="aside-list">'
 				. '<li>' . oy_icon( 'mail' ) . '<a href="mailto:' . esc_attr( OY_EMAIL ) . '">' . esc_html( OY_EMAIL ) . '</a></li>'
 				. ( OY_INSTAGRAM ? '<li>' . oy_icon( 'instagram' ) . '<a href="' . esc_url( OY_INSTAGRAM ) . '" target="_blank" rel="noopener">oliivia_yoga</a></li>' : '' ) // Olívia, 17 November: „ide nem kell @"
 				. ( OY_FACEBOOK ? '<li>' . oy_icon( 'facebook' ) . '<a href="' . esc_url( OY_FACEBOOK ) . '" target="_blank" rel="noopener">Facebook</a></li>' : '' )

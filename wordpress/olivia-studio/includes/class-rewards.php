@@ -67,6 +67,32 @@ class OYS_Rewards {
 
 	/* ---------- Loyalty draw ---------- */
 
+	/** The option with the moment the draw started counting (UTC); a period that ended by then is never drawn. */
+	const SINCE = 'oys_raffle_since';
+
+	/**
+	 * When the draw started counting (UTC, Y-m-d H:i:s): the start of the period it was switched on in. 1 January 2027:
+	 * „Most nem fut le sorsolás, mostantól fut június végéig” – a site that gets the draw (with an update, or by switching
+	 * it on) does not draw the period that has just ended.
+	 */
+	public static function since() {
+		$since = (string) get_option( self::SINCE, '' );
+		if ( '' === $since && self::period_months() ) {
+			$since = self::period()[1];
+			update_option( self::SINCE, $since, false );
+		}
+		return $since;
+	}
+
+	/** After the settings are saved: off forgets the start, switched on (again) counts from the start of this period. */
+	public static function settings_saved( $was_on ) {
+		if ( ! self::period_months() ) {
+			delete_option( self::SINCE );
+		} elseif ( ! $was_on ) {
+			update_option( self::SINCE, self::period()[1], false );
+		}
+	}
+
 	/** Months per period: 6 (half-year), 12 (year), 3 (quarter); 0 = off. */
 	public static function period_months() {
 		return array( 'quarter' => 3, 'half' => 6, 'year' => 12 )[ OYS_Settings::get( 'raffle_period' ) ] ?? 0;
@@ -140,6 +166,10 @@ class OYS_Rewards {
 		[ $key, $start, $end, $label ] = self::period( $ts );
 		if ( oys_ts( $end ) > time() ) {
 			return null;
+		}
+		$since = self::since();
+		if ( '' !== $since && oys_ts( $end ) <= oys_ts( $since ) ) {
+			return null; // it ended before the draw started counting
 		}
 		$t = OYS_Install::table( 'raffles' );
 		// The unique period key makes the draw happen once, even with two cron runs at the same time.

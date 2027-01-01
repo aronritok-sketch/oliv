@@ -3334,7 +3334,8 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
-- **2027-01-01 – oliviajoga.online 3.12.129: a vendég fotója a főoldalon (hozzájárulással) és posztban.**
+- **2027-01-01 – oliviajoga.online 3.12.129 / olivia-studio 1.34.50: a vendég fotója a főoldalon (hozzájárulással) és
+  posztban, „ászana” a „póz” helyett, a sorsolás csak a bekapcsolás utáni időszakokat húzza.**
   - Kérés a chatből: „A vendég hozzájárult, csináljad” (a kép: egy vendég otthon gyakorol, a tévén az élő óra; Olívia
     korábban: „ezt majd felhasználhatod ahova illik (post, web, hírlevél bárhol)”).
   - A vendég arca nem látszik (lehajtott fej, haj takarja).
@@ -3352,13 +3353,37 @@
     - Alt: „Egy vendég otthon, a nappaliban gyakorol, a tévén Kovács Olívia élő online jógaórája”.
     - Képaláírás: „Egy vendégem otthon, az online óra alatt: a tévén az élő óra, a matrac a nappaliban.”
     - Keret: 5:4, sárga árnyék (`.oj-guest-shot`), legfeljebb 520 px, a fájl 1200 px.
-  - **Poszt:** kép és szöveg a közösségi oldalakra, a `marketing/STILUS.md` szerint. A kép nem kerül a repóba: átküldve.
+  - **Poszt:** `marketing/posztok/a-nappalidbol.md` (2 kocka, a 4. stílus szerint; a képek nincsenek a repóban,
+    átküldve).
+    - Olívia a második változathoz: „Sose használd a póz szót, ászana legyen. Illetve ez a post nem csak a csoportos
+      jógára irányulhat hanem minden más órára is ami egyéni. Ha a csoportosat írjuk, általában írd bele hogy flow.”
+    - A második kocka és a szöveg most az egyéni órákról is szól (magán jóga, kismamatorna, stretching és mobilizáció,
+      relaxáció és légzés), a csoportos óra „csoportos flow”. A szabály a `marketing/STILUS.md` elején.
+  - **„póz” helyett ászana az oldalon is:**
+    - a téma magyar szövegei: „segítek az ászanákban” (a főoldal élő blokkja), „tudok segíteni az ászanákban” (3 helyen),
+      „Az ászanák kaput nyitnak a meditáció felé”;
+    - a Stúdió útmutatója: „egy ászana helyes beállítását”.
+    - Maradt, nem változott:
+      - a cikkek szövegében 22 „póz” (egy részük Olívia saját mondata, pl. „Az ászanák, amiket „pózoknak” nevezünk”);
+        ezek az élő adatbázisban vannak;
+      - a képek alt szövegei (a téma képei és a médiatár; a fa-póz alt Áron SEO-kérése volt);
+      - a pajzsmirigy-cikk ászanalistájának magyar nevei (Halpóz, Macskapóz, Babapóz …).
+      - Ezekről Olíviát kérdezzük.
+  - **Hűségsorsolás: csak a bekapcsolás utáni időszak** (Olívia: „Most nem fut le sorsolás, mostantól fut június
+    végéig”).
+    - Eddig a frissítés vagy a bekapcsolás után a legutóbbi lezárult időszakot is kisorsolta volna.
+    - Új opció: `oys_raffle_since`. Ha nincs beállítva, az első híváskor a mostani időszak kezdete lesz (élőben a
+      frissítés után 2027. január 1. 0:00). Az ennél korábban lezárult időszak nem kerül sorsolásra.
+    - Kikapcsoláskor törlődik, újrabekapcsoláskor a mostani időszak kezdete lesz; a hossz váltásakor marad.
+    - Az admin kiírja, mióta számítanak az órák. A „Sorsolás most” gomb ilyenkor: „A sorsolás … óta számolja az
+      órákat: az első sorsolás …”.
+    - Az első húzás 2027. július 1-jén lesz (a 2027. január–júniusi órákból).
   - Teszt: új teszt (a blokkban a kép, a magyar név, alt és aláírás, a helye a bevezető és a lista között, Olívia képe
-    marad, 5:4, nincs EXIF-hely és -kamera, a keret stílusa); a fotók magyar nevét vizsgáló teszt ismeri az új kulcsot.
-    PHP 3014/0.
+    marad, 5:4, nincs EXIF-hely és -kamera, a keret stílusa); a fotók magyar nevét vizsgáló teszt ismeri az új kulcsot;
+    új teszt az ászana-szabályra és a sorsolás kezdetére (a lezárult időszak nem, július 1. az első, ki-be kapcsolás).
 
-- **2027-01-01 – oliviajoga.online 3.12.128 / olivia-studio 1.34.49: Olívia esti fotója a Kapcsolat oldalon, fotólista
-  a két cikkhez, a hűségsorsolás csak élő fiókot húz.**
+- **2027-01-01 – oliviajoga.online 3.12.128 / olivia-studio 1.34.49: fotólista a két cikkhez, az esti fotó eltéve
+  későbbre, a hűségsorsolás csak élő fiókot húz.** (Önmagában nem ment élőre: a 3.12.129-cel együtt.)
   - Kérések a chatből:
     - (egy vendég otthon gyakorol, a tévén az élő óra) „ezt majd felhasználhatod ahova illik (post, web, hírlevél
       bárhol)”;
@@ -3373,7 +3398,9 @@
       először ide került, de Olívia kérésére a magánóra képe marad (a blokk a 3.12.127 szerinti).
     - A napfényes portré (`kovacs-olivia-jogaoktato-portre-napfeny`, Olívia egyedül) három helyen szerepelt: a
       /kapcsolat/ oldalsó kártyáján, az /ajandekutalvany/ oldalon és a kismama cikkben. A Kapcsolat oldal „Írj nekem”
-      kártyáján most az esti fotó van (csak az online kiadásban; a másik kiadás portréja marad).
+      kártyájára először az esti fotó került, de Olívia: „A kapcsolatnál tetszik a mostani kép, azt ne változtasd.
+      Megtarthatod későbbre is az új képet cikkhez vagy bármi”. A Kapcsolat kártya a 3.12.127 szerinti, az esti fotó a
+      témában vár (sehol nincs használva), egy cikkhez vagy máshová később.
       - 4:3 kivágás az eredetiből (1621×1216 → 1200×900 és 600×450, EXIF nélkül), `pos: 42% 15%`: a kártya 1:1,
         16:10 és 21:9 keretében is középen, egészben látszik az arca. A keret legfeljebb 759 CSS px, a fájl 1200 px.
       - Kulcs és fájlnév: `kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben`.
@@ -3397,9 +3424,9 @@
       feliratkozónak). Ha élesben nincs kikapcsolva, a 2026. második félévi húzás ma éjfél után lefutott. Élő
       hozzáférés nélkül ezt nem tudtam megnézni. Olívia a saját sorsolását kézzel tartja („Félévi sorsolás: privát
       óra” emlékeztető, 2027. július 1.).
-  - Teszt: új teszt (a főoldali egyéni blokkban a fa-póz marad; a Kapcsolat kártyán az esti fotó magyar névvel és alttal,
-    a másik kiadásban a portré; a fájlméretek; az első, 4:5 kivágás törölve), a fotók magyar nevét vizsgáló teszt ismeri
-    az új kulcsot, a sorsolás tesztje törölt fiókkal.
+  - Teszt: új teszt (a főoldali egyéni blokkban a fa-póz, a Kapcsolat kártyán a napfényes portré marad; az esti fotó a
+    témában, magyar névvel és alttal, sehol nem használva; az első, 4:5 kivágás törölve), a fotók magyar nevét vizsgáló
+    teszt ismeri az új kulcsot, a sorsolás tesztje törölt fiókkal.
   - Teljes teszt a `cb76a68`-on: PHP 3008/0; Chromium 136/136, WebKit 159/159, failover 12/12, kapcsolók 21/21 + 19/19,
     zene 26/26 + 7/7, nevek 9/9, felvétel-részek 13/13, tartalék 13/13, hub chat 12/12 + 12/12, chat 12/12, időzóna
     22/22 + 22/22.

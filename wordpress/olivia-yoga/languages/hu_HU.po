@@ -229,7 +229,7 @@ msgstr "A hatha jóga egyensúlyba hozza bennünk az aktívat és a befogadót: 
 
 #: front-page.php:83
 msgid "On the mat we use the body to find the balance again. The poses are a doorway to meditation, a more dynamic doorway, and only one of the eight limbs of yoga."
-msgstr "A matracon a testünk segítségével találjuk meg újra az egyensúlyt. A pózok kaput nyitnak a meditáció felé, egy dinamikusabb kaput, és a jóga nyolc ágának csak egyikét jelentik."
+msgstr "A matracon a testünk segítségével találjuk meg újra az egyensúlyt. Az ászanák kaput nyitnak a meditáció felé, egy dinamikusabb kaput, és a jóga nyolc ágának csak egyikét jelentik."
 
 #: front-page.php:84
 msgid "Read more about hatha yoga"
@@ -1165,7 +1165,7 @@ msgid "Camera on, if you like"
 msgstr "Kamera, ha szeretnéd"
 
 msgid "If I can see you, I can help you with the poses. Only I see your picture."
-msgstr "Ha bekapcsolod a kamerádat, élőben láthatjuk egymást, és tudok segíteni a pózokban."
+msgstr "Ha bekapcsolod a kamerádat, élőben láthatjuk egymást, és tudok segíteni az ászanákban."
 
 msgid "Choose a class"
 msgstr "Válassz órát"
@@ -1602,7 +1602,7 @@ msgstr "Nincs dugó, parkolás, sorban állás az öltözőben. Otthon nyugodtan
 
 
 msgid "It is not compulsory. If I can see you, I can help you with the poses."
-msgstr "Nem kötelező. Ha látlak, tudok segíteni a pózokban."
+msgstr "Nem kötelező. Ha látlak, tudok segíteni az ászanákban."
 
 msgid "Only I see your picture."
 msgstr "A felvételen csak én látszom."
@@ -1913,7 +1913,7 @@ msgid "for the two of you"
 msgstr "kettőtöknek összesen, fejenként olcsóbb"
 
 msgid "It is not compulsory. If you turn it on, we can see each other live, and I can help you with the poses. Only I am on the recording."
-msgstr "Nem kötelező. Ha bekapcsolod, élőben láthatjuk egymást, és tudok segíteni a pózokban. A felvételen csak én látszom."
+msgstr "Nem kötelező. Ha bekapcsolod, élőben láthatjuk egymást, és tudok segíteni az ászanákban. A felvételen csak én látszom."
 
 msgid "Live group yoga"
 msgstr "Élő csoportos jóga"
@@ -1922,7 +1922,7 @@ msgid "Wednesday evenings together, everyone from home"
 msgstr "Szerda esténként együtt, mindenki otthonról"
 
 msgid "You are not following a video: we practise together, live. If you turn your camera on, I can see you and help you with the poses."
-msgstr "Nem videót követsz: együtt gyakorlunk, élőben. Ha bekapcsolod a kamerádat, látlak, és segítek a pózokban."
+msgstr "Nem videót követsz: együtt gyakorlunk, élőben. Ha bekapcsolod a kamerádat, látlak, és segítek az ászanákban."
 
 msgid "This is how it works"
 msgstr "Így működik"
