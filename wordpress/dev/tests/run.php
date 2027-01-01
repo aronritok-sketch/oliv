@@ -3808,7 +3808,7 @@ function self_test_photo( $name, $w, $h, $sub = '', $alt = '' ) {
 test( 'photos on the online edition: Hungarian names and texts with the keywords (Olívia, 14 November)', function () {
 	$imgs = oy_images();
 	$data = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
-	$used = array( 'olivia-golden-backbend', 'olivia-golden-hour-arms', 'olivia-dancer-home', 'private-tree-pose', 'kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga', 'prenatal-ball-training', 'olivia-terrace-profile', 'olivia-riverside-profile', 'olivia-sunset-smile', 'olivia-sunlit-portrait' );
+	$used = array( 'olivia-golden-backbend', 'olivia-golden-hour-arms', 'olivia-dancer-home', 'private-tree-pose', 'kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben', 'prenatal-ball-training', 'olivia-terrace-profile', 'olivia-riverside-profile', 'olivia-sunset-smile', 'olivia-sunlit-portrait' );
 	array_walk_recursive( $data, function ( $v ) use ( &$used, $imgs ) {
 		if ( is_string( $v ) && isset( $imgs[ $v ] ) ) {
 			$used[] = $v;
@@ -4195,15 +4195,6 @@ test( 'Olívia\'s doc of 14 November: „legyen extrább, legyél nagyon kreatí
 		ok( (bool) preg_match( '~<p class="oj-private__facts">[^<]+ · [^<]+ · [^<]+</p>~u', $home ), '… the length, the pair price and „from your living room” in one quiet line' );
 		ok( ! str_contains( $home, 'class="oj-voucher"' ) && ! str_contains( $home, 'oj-fit__more' ), '… no voucher box and no extra link („túl katyvaszos”)' );
 		ok( ! str_contains( $home, 'oj-private .oj-checklist' ) && ! str_contains( $home, 'and as a gift: surprise' ), '… no plain tick list' );
-		// Olívia, 1 January 2027: „ha … valami kép többször szerepel most és uncsi, akkor tegyük be” – her evening photo in the one-to-one block, not the tree pose of the class card again
-		$priv = preg_match( '~<section class="section oj-private".*?</section>~s', $home, $pm ) ? $pm[0] : '';
-		ok( str_contains( $priv, 'kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga-1200.jpg' ) && str_contains( $priv, 'alt="Kovács Olívia jógaoktató mosolyog a meleg esti fényben, széttárt karokkal – egyéni online jógaóra"' ) && ! str_contains( $priv, 'magan-jogaora-fa-poz-kovacs-olivia' ), 'one-to-one block: her new evening photo with its Hungarian name and text, the tree pose is not shown twice' );
-		$im = oy_images()['kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga'] ?? array();
-		$f1 = get_template_directory() . '/assets/img/kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga-1200.jpg';
-		$f2 = get_template_directory() . '/assets/img/kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga-600.jpg';
-		$s1 = is_file( $f1 ) ? getimagesize( $f1 ) : array( 0, 0 );
-		$s2 = is_file( $f2 ) ? getimagesize( $f2 ) : array( 0, 0 );
-		ok( 972 === (int) ( $im['w'] ?? 0 ) && $s1[0] === (int) $im['w'] && $s1[1] === (int) $im['h'] && 600 === $s2[0] && abs( $s1[0] / $s1[1] - 0.8 ) < 0.01, '… the files are the size images.json says, in the 4:5 frame, at least as many pixels as the 498 px wide frame shows' );
 		ok( ! str_contains( $home, 'oj-more__card' ) && ! str_contains( $home, 'id="more-title"' ), 'stretching and relaxation are no longer on the home page („szedjük ki inkább a főoldalról”) – they have their own pages' );
 		ok( str_contains( $home, esc_html__( 'I guide you in real time. Afterwards the class chat stays open, and a group class can be watched again for a week: only I am on the recording, nobody else.', 'olivia-yoga' ) ), 'step 4: only a group class, only she is on the recording' );
 		$css = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
@@ -4211,6 +4202,29 @@ test( 'Olívia\'s doc of 14 November: „legyen extrább, legyél nagyon kreatí
 	} finally {
 		update_option( 'oy_edition', 'fort-myers' );
 	}
+} );
+
+test( 'Olívia, 1 January 2027: her evening photo only where she is alone in the picture anyway – the contact card; the one-to-one block keeps its photo', function () {
+	update_option( 'oy_edition', 'hu-online' );
+	try {
+		ob_start();
+		load_template( get_template_directory() . '/template-parts/front-online.php', false );
+		$home = (string) ob_get_clean();
+		$priv = preg_match( '~<section class="section oj-private".*?</section>~s', $home, $pm ) ? $pm[0] : '';
+		ok( ( str_contains( $priv, 'private-tree-pose-1200.jpg' ) || str_contains( $priv, 'magan-jogaora-fa-poz-kovacs-olivia' ) ) && ! str_contains( $home, 'mosolyog-esti-fenyben' ), '„A magán jógánál ne változtass a képen”: the one-to-one block keeps the tree pose' );
+		$card = oy_page_aside( 'contact' );
+		ok( str_contains( $card, 'kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben-1200.jpg' ) && str_contains( $card, 'alt="Kovács Olívia online jógaoktató mosolyog a meleg esti fényben, széttárt karokkal"' ) && ! str_contains( $card, 'portre-napfeny' ), 'the contact card: her evening photo with its Hungarian name and text, not the sunlit portrait of the gift card page and the prenatal article' );
+		$im = oy_images()['kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben'] ?? array();
+		$f1 = get_template_directory() . '/assets/img/kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben-1200.jpg';
+		$f2 = get_template_directory() . '/assets/img/kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben-600.jpg';
+		$s1 = is_file( $f1 ) ? getimagesize( $f1 ) : array( 0, 0 );
+		$s2 = is_file( $f2 ) ? getimagesize( $f2 ) : array( 0, 0 );
+		ok( 1200 === $s1[0] && 900 === $s1[1] && 1200 === (int) ( $im['w'] ?? 0 ) && 900 === (int) ( $im['h'] ?? 0 ) && 600 === $s2[0] && 450 === $s2[1], '… 4:3 files the size images.json says (the card shows it 1:1, 16:10 or 21:9, at most 340 px wide)' );
+		ok( ! is_file( get_template_directory() . '/assets/img/kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga-1200.jpg' ), '… the first crop made for the one-to-one block is gone' );
+	} finally {
+		update_option( 'oy_edition', 'fort-myers' );
+	}
+	ok( str_contains( oy_page_aside( 'contact' ), 'portre-napfeny' ) || str_contains( oy_page_aside( 'contact' ), 'olivia-sunlit-portrait' ), 'the other edition keeps its portrait' );
 } );
 
 test( 'Olívia\'s doc of 14 November, evening: class types as tags in the kit answer, the gift cards soft and in groups with the chosen one shown, a long title beside its photo, „Rólam” in the footer, every article on one page', function () {

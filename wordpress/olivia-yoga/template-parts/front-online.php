@@ -169,7 +169,7 @@ $more     = array(
 			<p class="btn-row oj-inline"><?php echo oy_btn( $ask( 'egyeni-joga' ), __( 'Ask for a time', 'olivia-yoga' ), 'orchid' ); // phpcs:ignore ?><a class="text-link" href="<?php echo esc_url( oy_class_url( 'egyeni-online-joga' ) ); ?>"><?php esc_html_e( 'More about one-to-one yoga', 'olivia-yoga' ); ?></a></p>
 			<?php if ( $gift_url ) : ?><p class="oj-private__gift"><?php echo oy_icon( 'gift' ); // phpcs:ignore ?><a href="<?php echo esc_url( $gift_url ); ?>"><?php esc_html_e( 'You can also give it as a gift', 'olivia-yoga' ); ?></a></p><?php endif; ?>
 		</div>
-		<div class="oj-split__art" data-reveal><div class="oj-waved oj-waved--soft"><?php echo oy_soft_blob( 'lilac', 'right' ); // phpcs:ignore ?><div class="frame"><?php // Olívia, 1 January („ha … valami kép többször szerepel most és uncsi, akkor tegyük be”): the tree pose was on the class card above too – her new evening photo here ?><?php echo oy_photo( 'kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga', '(min-width: 960px) 50vw, 100vw' ); // phpcs:ignore ?></div></div></div>
+		<div class="oj-split__art" data-reveal><div class="oj-waved oj-waved--soft"><?php echo oy_soft_blob( 'lilac', 'right' ); // phpcs:ignore ?><div class="frame"><?php echo oy_photo( 'private-tree-pose', '(min-width: 960px) 50vw, 100vw' ); // phpcs:ignore ?></div></div></div>
 	</div>
 </div></section>
 

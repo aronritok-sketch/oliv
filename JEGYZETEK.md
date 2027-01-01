@@ -3334,24 +3334,32 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
-- **2027-01-01 – oliviajoga.online 3.12.128 / olivia-studio 1.34.49: Olívia esti fotója a főoldalon, fotólista a két
-  cikkhez, a hűségsorsolás csak élő fiókot húz.**
+- **2027-01-01 – oliviajoga.online 3.12.128 / olivia-studio 1.34.49: Olívia esti fotója a Kapcsolat oldalon, fotólista
+  a két cikkhez, a hűségsorsolás csak élő fiókot húz.**
   - Kérések a chatből:
     - (egy vendég otthon gyakorol, a tévén az élő óra) „ezt majd felhasználhatod ahova illik (post, web, hírlevél
       bárhol)”;
     - (Olívia esti fényben) „Illetve ezt is”;
     - „Küldd el, hogy milyen képeket kell készítenem a mobility és a kismama cikkhez … Szeretnék belőle postot is”;
     - „Nem muszáj most azonnal felhasználni a 2 képet … de ha van ahova illik vagy valami kép többször szerepel most és
-      uncsi akkor tegyük be igen”.
-  - **Képaudit az élő oldalon** (a sitemap minden oldala): valódi ismétlés a főoldalon volt.
-    - Az „Egyéni online jógaóra” blokkban ugyanaz a fa-póz szerepelt, mint fölötte az óra kártyáján. Ide került az esti
-      fotó: 4:5 kivágás az eredetiből (972×1216 és 600×751, EXIF nélkül), az oldal fekete-fehér képstílusában.
-      - Kulcs és fájlnév: `kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga`.
-      - Alt: „Kovács Olívia jógaoktató mosolyog a meleg esti fényben, széttárt karokkal – egyéni online jógaóra”.
-      - 972 px a 498 CSS px széles keretben (fájl px / CSS px ≥ 1).
+      uncsi akkor tegyük be igen”;
+    - (miután az esti fotó először a főoldali egyéni blokkba került) „A magán jógánál ne változtass a képen. Ahol én
+      vagyok a képen egyedül amúgy is, csak oda tegyél rólam egyedüli képet helyettesítésnek is”.
+  - **Képaudit az élő oldalon** (a sitemap minden oldala), és hová került az esti fotó:
+    - A főoldali „Egyéni online jógaóra” blokkban ugyanaz a fa-póz van, mint fölötte az óra kártyáján. Az esti fotó
+      először ide került, de Olívia kérésére a magánóra képe marad (a blokk a 3.12.127 szerinti).
+    - A napfényes portré (`kovacs-olivia-jogaoktato-portre-napfeny`, Olívia egyedül) három helyen szerepelt: a
+      /kapcsolat/ oldalsó kártyáján, az /ajandekutalvany/ oldalon és a kismama cikkben. A Kapcsolat oldal „Írj nekem”
+      kártyáján most az esti fotó van (csak az online kiadásban; a másik kiadás portréja marad).
+      - 4:3 kivágás az eredetiből (1621×1216 → 1200×900 és 600×450, EXIF nélkül), `pos: 42% 15%`: a kártya 1:1,
+        16:10 és 21:9 keretében is középen, egészben látszik az arca. A keret legfeljebb 759 CSS px, a fájl 1200 px.
+      - Kulcs és fájlnév: `kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben`.
+      - Alt: „Kovács Olívia online jógaoktató mosolyog a meleg esti fényben, széttárt karokkal”.
+      - Az ajándékutalvány oldal képe az adatbázisban van (kiemelt kép), azt a téma nem írja felül.
     - Nyitva maradt, csere nélkül:
+      - a főoldali fa-póz (Olívia kérése szerint marad);
       - a kismama-blokk és a legfrissebb cikk kártyája ugyanazt a kismama fotót mutatja;
-      - a napfényes portré a /kapcsolat/, az /ajandekutalvany/ oldalon és a kismama cikkben is szerepel.
+      - a napfényes portré még az /ajandekutalvany/ oldalon és a kismama cikkben.
       - Ezekhez Olívia új fotói kellenek (lásd a fotólistát).
   - **A vendéges fotó nem került a repóba és a weboldalra**: vendég szerepel rajta (személyes adat), és a közösségi és
     marketingfotók sem mennek a repóba. Posztba vagy hírlevélbe később használható, ha a képen lévő vendég hozzájárul.
@@ -3366,8 +3374,9 @@
       feliratkozónak). Ha élesben nincs kikapcsolva, a 2026. második félévi húzás ma éjfél után lefutott. Élő
       hozzáférés nélkül ezt nem tudtam megnézni. Olívia a saját sorsolását kézzel tartja („Félévi sorsolás: privát
       óra” emlékeztető, 2027. július 1.).
-  - Teszt: új ellenőrzés a főoldali blokk képére (fájl, alt, a fa-póz nem ismétlődik, méretek), a fotók magyar nevét
-    vizsgáló teszt ismeri az új kulcsot, a sorsolás tesztje törölt fiókkal. PHP 3005/0.
+  - Teszt: új teszt (a főoldali egyéni blokkban a fa-póz marad; a Kapcsolat kártyán az esti fotó magyar névvel és alttal,
+    a másik kiadásban a portré; a fájlméretek; az első, 4:5 kivágás törölve), a fotók magyar nevét vizsgáló teszt ismeri
+    az új kulcsot, a sorsolás tesztje törölt fiókkal.
 
 - **2026-12-31 – oliviajoga.online 3.12.127 / olivia-studio 1.34.48: értesítések a jelzésben, eszközválasztó,
   zenei lejátszási lista, hub chat telefonon.**
