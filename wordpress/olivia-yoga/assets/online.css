@@ -2062,3 +2062,9 @@ body .oys-pair:not(:has(input:checked)) { background: var(--tangerine); }
 
 /* numbers without a leading zero on this site: 1, 2, 3 (29 December: „ne 01, 02 legyenek, hanem simán 1, 2 … ehhez az oldalhoz mindig”) */
 .entry ol:not([class]) li::before, .prose ol li::before { content: counter(o); }
+
+/* the guest's photo in „Élő csoportos jóga” (1 January 2027, with her consent): the live class on her TV */
+.oj-guest-shot { margin: 1.8rem 0 2.2rem; max-width: 520px; }
+.oj-guest-shot .frame { aspect-ratio: 5 / 4; box-shadow: -14px 14px 0 var(--sun); }
+.oj-guest-shot figcaption { margin-top: calc(14px + .8rem); font-size: .95rem; line-height: 1.5; color: var(--muted); }
+@media (max-width: 599px) { .oj-guest-shot .frame { box-shadow: -10px 10px 0 var(--sun); margin-left: 10px; } .oj-guest-shot figcaption { margin-top: calc(10px + .7rem); } }

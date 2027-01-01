@@ -3808,7 +3808,7 @@ function self_test_photo( $name, $w, $h, $sub = '', $alt = '' ) {
 test( 'photos on the online edition: Hungarian names and texts with the keywords (Olívia, 14 November)', function () {
 	$imgs = oy_images();
 	$data = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
-	$used = array( 'olivia-golden-backbend', 'olivia-golden-hour-arms', 'olivia-dancer-home', 'private-tree-pose', 'kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben', 'prenatal-ball-training', 'olivia-terrace-profile', 'olivia-riverside-profile', 'olivia-sunset-smile', 'olivia-sunlit-portrait' );
+	$used = array( 'olivia-golden-backbend', 'olivia-golden-hour-arms', 'olivia-dancer-home', 'private-tree-pose', 'kovacs-olivia-online-jogaoktato-mosolyog-esti-fenyben', 'online-jogaora-otthon-a-nappaliban-a-teven', 'prenatal-ball-training', 'olivia-terrace-profile', 'olivia-riverside-profile', 'olivia-sunset-smile', 'olivia-sunlit-portrait' );
 	array_walk_recursive( $data, function ( $v ) use ( &$used, $imgs ) {
 		if ( is_string( $v ) && isset( $imgs[ $v ] ) ) {
 			$used[] = $v;
@@ -4225,6 +4225,29 @@ test( 'Olívia, 1 January 2027: her evening photo only where she is alone in the
 		update_option( 'oy_edition', 'fort-myers' );
 	}
 	ok( str_contains( oy_page_aside( 'contact' ), 'portre-napfeny' ) || str_contains( oy_page_aside( 'contact' ), 'olivia-sunlit-portrait' ), 'the other edition keeps its portrait' );
+} );
+
+test( 'Olívia, 1 January 2027: the guest\'s photo (with her consent) in the live group block of the home page, in addition to her own photos', function () {
+	update_option( 'oy_edition', 'hu-online' );
+	try {
+		ob_start();
+		load_template( get_template_directory() . '/template-parts/front-online.php', false );
+		$home = (string) ob_get_clean();
+		$how  = preg_match( '~<section class="section section--pale" id="how".*?</section>~s', $home, $m ) ? $m[0] : '';
+		ok( str_contains( $how, '<figure class="oj-guest-shot"><div class="frame">' ) && str_contains( $how, 'online-jogaora-otthon-a-nappaliban-a-teven-1200.jpg' ) && str_contains( $how, 'alt="Egy vendég otthon, a nappaliban gyakorol, a tévén Kovács Olívia élő online jógaórája"' ), 'the live group block: the guest at home, the class on her TV, with its Hungarian name and text' );
+		$po = (string) file_get_contents( get_template_directory() . '/languages/hu_HU.po' );
+		ok( str_contains( $how, '<figcaption>' . esc_html__( 'One of my guests at home during an online class: the live class on the TV, the mat in the living room.', 'olivia-yoga' ) . '</figcaption>' ) && str_contains( $po, 'msgstr "Egy vendégem otthon, az online óra alatt: a tévén az élő óra, a matrac a nappaliban."' ), '… with a line saying who it is (in Hungarian: „Egy vendégem otthon, az online óra alatt …”)' );
+		ok( strpos( $how, 'oj-guest-shot' ) > strpos( $how, 'class="lead"' ) && strpos( $how, 'oj-guest-shot' ) < strpos( $how, 'class="places"' ), '… right after „not a video, we practise together, live”, before the list (on a phone not next to the other photo)' );
+		ok( str_contains( $how, 'olivia-dancer-home' ) || str_contains( $how, 'kovacs-olivia' ), '… her own photo beside it stays: nothing of hers replaced' );
+		$f1 = get_template_directory() . '/assets/img/online-jogaora-otthon-a-nappaliban-a-teven-1200.jpg';
+		$s1 = is_file( $f1 ) ? getimagesize( $f1 ) : array( 0, 0 );
+		$ex = function_exists( 'exif_read_data' ) && is_file( $f1 ) ? (array) @exif_read_data( $f1 ) : array();
+		ok( 1200 === $s1[0] && 960 === $s1[1] && empty( $ex['GPSLatitude'] ) && empty( $ex['Make'] ), '… 5:4, and no data from her phone in the file (no place, no camera)' );
+		$css = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
+		ok( str_contains( $css, '.oj-guest-shot .frame { aspect-ratio: 5 / 4;' ), '… the frame fits the photo' );
+	} finally {
+		update_option( 'oy_edition', 'fort-myers' );
+	}
 } );
 
 test( 'Olívia\'s doc of 14 November, evening: class types as tags in the kit answer, the gift cards soft and in groups with the chosen one shown, a long title beside its photo, „Rólam” in the footer, every article on one page', function () {

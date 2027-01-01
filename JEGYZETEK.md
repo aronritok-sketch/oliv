@@ -3334,6 +3334,29 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2027-01-01 – oliviajoga.online 3.12.129: a vendég fotója a főoldalon (hozzájárulással) és posztban.**
+  - Kérés a chatből: „A vendég hozzájárult, csináljad” (a kép: egy vendég otthon gyakorol, a tévén az élő óra; Olívia
+    korábban: „ezt majd felhasználhatod ahova illik (post, web, hírlevél bárhol)”).
+  - A vendég arca nem látszik (lehajtott fej, haj takarja).
+    - A feltöltött eredeti nincs a repóban.
+    - A téma csak egy 5:4 kivágást kapott (1450×1160 → 1200×960 és 600×480). A polc a bekeretezett családi fotókkal
+      kimaradt.
+    - EXIF nélkül: nincs benne a telefon adata és a hely, ahol a vendég lakik.
+    - A fájlnév és az alt nem tartalmazza a vendég nevét.
+  - **Hová:** a főoldal „Élő csoportos jóga – Szerda esténként együtt, mindenki otthonról” blokkjába, a „Nem videót
+    követsz: együtt gyakorlunk, élőben” mondat alá, a „mire van szükséged” lista elé.
+    - Hozzáadás, nem csere: Olívia egyedüli fotója (a táncos póz) mellette marad („Ahol én vagyok a képen egyedül …
+      csak oda tegyél rólam egyedüli képet”).
+    - Telefonon a lista választja el a két képet.
+    - Kulcs és fájlnév: `online-jogaora-otthon-a-nappaliban-a-teven`.
+    - Alt: „Egy vendég otthon, a nappaliban gyakorol, a tévén Kovács Olívia élő online jógaórája”.
+    - Képaláírás: „Egy vendégem otthon, az online óra alatt: a tévén az élő óra, a matrac a nappaliban.”
+    - Keret: 5:4, sárga árnyék (`.oj-guest-shot`), legfeljebb 520 px, a fájl 1200 px.
+  - **Poszt:** kép és szöveg a közösségi oldalakra, a `marketing/STILUS.md` szerint. A kép nem kerül a repóba: átküldve.
+  - Teszt: új teszt (a blokkban a kép, a magyar név, alt és aláírás, a helye a bevezető és a lista között, Olívia képe
+    marad, 5:4, nincs EXIF-hely és -kamera, a keret stílusa); a fotók magyar nevét vizsgáló teszt ismeri az új kulcsot.
+    PHP 3014/0.
+
 - **2027-01-01 – oliviajoga.online 3.12.128 / olivia-studio 1.34.49: Olívia esti fotója a Kapcsolat oldalon, fotólista
   a két cikkhez, a hűségsorsolás csak élő fiókot húz.**
   - Kérések a chatből:
@@ -3380,7 +3403,8 @@
   - Teljes teszt a `cb76a68`-on: PHP 3008/0; Chromium 136/136, WebKit 159/159, failover 12/12, kapcsolók 21/21 + 19/19,
     zene 26/26 + 7/7, nevek 9/9, felvétel-részek 13/13, tartalék 13/13, hub chat 12/12 + 12/12, chat 12/12, időzóna
     22/22 + 22/22.
-  - Commitok: oliv `d11bbc9` + `cb76a68`, hlprv `696d5807`, tag `oliviayoga-booking-v3.12.128`. Élesítés 22:00 után.
+  - Commitok: oliv `d11bbc9` + `cb76a68`, hlprv `696d5807`, tag `oliviayoga-booking-v3.12.128`. Élőre nem önmagában
+    ment: a 3.12.129-cel együtt, 22:00 után.
 
 - **2026-12-31 – oliviajoga.online 3.12.127 / olivia-studio 1.34.48: értesítések a jelzésben, eszközválasztó,
   zenei lejátszási lista, hub chat telefonon.**
