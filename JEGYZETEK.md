@@ -3384,8 +3384,17 @@
   - Teljes teszt az `f788a91`-en: PHP 3035/0; Chromium 136/136, WebKit 159/159, failover 12/12, kapcsolók 21/21 + 19/19,
     zene 26/26 + 7/7, nevek 9/9, felvétel-részek 13/13, tartalék 13/13, hub chat 12/12 + 12/12, chat 12/12, időzóna
     22/22 + 22/22.
-  - Commitok: oliv `17f3df5` + `f788a91`, hlprv `5ae213a0`, tag `oliviayoga-booking-v3.12.129`. Élesítés 22:00 után
-    (pin 3.12.127 → 3.12.129).
+  - Commitok: oliv `17f3df5` + `f788a91`, hlprv `5ae213a0`, tag `oliviayoga-booking-v3.12.129`, pin `e416dfeb`
+    (3.12.127 → 3.12.129).
+  - **Élesítve 2027-01-01 22:03 Budapest** (a 3.12.128-cal együtt).
+    - Élőn `online.min.css?ver=3.12.129` és `oys.min.css?ver=1.34.50`: a bővítmény a frissítés utáni második körben
+      települt.
+    - A főoldal élő blokkjában ott a vendég fotója és az aláírás, valamint a „segítek az ászanákban” és a „tudok segíteni
+      az ászanákban” szöveg.
+    - Az egyéni blokkban a fa ászana fotója, a Kapcsolat kártyán a napfényes portré maradt; az esti fotó sehol.
+    - A főoldalon a „póz” már csak képek alt szövegében van (marad, Olívia kérése).
+    - A főbb oldalak 200; az `/online-orak/egyeni-online-joga/` és a `/gyik/` a régi átirányítással a mostani címre visz.
+      Hibaüzenet nincs.
 
 - **2027-01-01 – oliviajoga.online 3.12.128 / olivia-studio 1.34.49: fotólista a két cikkhez, az esti fotó eltéve
   későbbre, a hűségsorsolás csak élő fiókot húz.** (Önmagában nem ment élőre: a 3.12.129-cel együtt.)
