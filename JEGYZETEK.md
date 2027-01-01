@@ -3377,6 +3377,10 @@
   - Teszt: új teszt (a főoldali egyéni blokkban a fa-póz marad; a Kapcsolat kártyán az esti fotó magyar névvel és alttal,
     a másik kiadásban a portré; a fájlméretek; az első, 4:5 kivágás törölve), a fotók magyar nevét vizsgáló teszt ismeri
     az új kulcsot, a sorsolás tesztje törölt fiókkal.
+  - Teljes teszt a `cb76a68`-on: PHP 3008/0; Chromium 136/136, WebKit 159/159, failover 12/12, kapcsolók 21/21 + 19/19,
+    zene 26/26 + 7/7, nevek 9/9, felvétel-részek 13/13, tartalék 13/13, hub chat 12/12 + 12/12, chat 12/12, időzóna
+    22/22 + 22/22.
+  - Commitok: oliv `d11bbc9` + `cb76a68`, hlprv `696d5807`, tag `oliviayoga-booking-v3.12.128`. Élesítés 22:00 után.
 
 - **2026-12-31 – oliviajoga.online 3.12.127 / olivia-studio 1.34.48: értesítések a jelzésben, eszközválasztó,
   zenei lejátszási lista, hub chat telefonon.**
