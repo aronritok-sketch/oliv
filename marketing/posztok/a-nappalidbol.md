@@ -6,16 +6,20 @@ bárhol)” és „A vendég hozzájárult, csináljad”.
 - **Kép:** 2 kocka, 1080×1350, a 4. stílus (analóg filmfotós) szerint.
   1. A vendég fotója meleg, szemcsés filmhatással. A cím „a nappalidból”, alatta egy vonal és „élő online jóga,
      együtt”. Két kis címke: „élő óra a tévén”, „egy vendégem, otthon”.
-  2. Szemcsés, meleg színátmenet. A cím „mindenki otthonról”, alatta „szerda esténként, élőben”, négy rövid mondat az
-     óráról, lent „link a bioban”.
+  2. Szemcsés, meleg színátmenet. A cím „mindenki otthonról”, alatta „egyénileg vagy a csoportos flow-n”. Három
+     rövid bekezdés: élőben gyakorlunk és segítek az ászanákban; az egyéni órák (magán jóga, kismamatorna, stretching és
+     mobilizáció, relaxáció és légzés); a szerdai csoportos flow egy hétig visszanézhető. Lent „link a bioban”.
+- **Olívia kérése a második változathoz** (2027-01-01): „Sose használd a póz szót, ászana legyen. Illetve ez a post nem
+  csak a csoportos jógára irányulhat hanem minden más órára is ami egyéni. Ha a csoportosat írjuk, általában írd bele
+  hogy flow.”
 - **A képek nincsenek a repóban,** mert a vendég szerepel rajtuk: Olívia és Áron megkapta őket.
   - A vendég arca nem látszik, a neve sehol nincs.
   - Az EXIF le van véve, így a lakás helye sem.
 - **Tények a szövegben** (mind az oldalról):
-  - szerda esténként csoportos óra;
-  - egyéni időpont is kérhető;
-  - a csoportos óra egy hétig visszanézhető;
-  - a link e-mailben jön és a böngészőben nyílik.
+  - az egyéni órák neve (magán jóga, kismamatorna, stretching és mobilizáció, relaxáció és légzés);
+  - egyéni órán csak rá figyel, az időpontot a vendég kéri; a magán jóga párban olcsóbb;
+  - szerda esténként csoportos flow, egy hétig visszanézhető;
+  - a csoportos flow-n a kamera nem kötelező.
   - Arról nem írunk, hogy a fotó melyik órán készült.
 
 ## Instagram
@@ -24,31 +28,35 @@ bárhol)” és „A vendég hozzájárult, csináljad”.
 >
 > Ilyen, amikor a jógaóra a nappaliban van. A tévén az élő óra, a matrac a szoba közepén, és már kezdhetjük is.
 >
-> Nem videót követsz: együtt gyakorlunk, élőben. Ha bekapcsolod a kamerádat, látlak, és segítek a pózokban. Ha nem
-> kapcsolod be, az is teljesen rendben van.
+> Nem videót követsz: együtt gyakorlunk, élőben, és segítek az ászanákban.
 >
-> Szerda esténként csoportos óra van, de egyéni időpontot is kérhetsz. A csoportos órát egy hétig vissza is nézheted.
+> Egyéni órán csak rád figyelek, legyen az magán jóga, kismamatorna, stretching és mobilizáció vagy relaxáció és
+> légzés. Az időpontot te kéred, amikor neked jó.
+>
+> Szerda esténként csoportos flow is van, ezt egy hétig vissza is nézheted. Itt a kamerádat csak akkor kapcsolod be, ha
+> szeretnéd.
 >
 > Köszönöm a vendégemnek, hogy megoszthatom ezt a képet.
 >
-> pro tipp: töltsd fel előtte a telefonod vagy a laptopod, és csatlakozz pár perccel korábban, hogy még köszönhessünk
-> egymásnak.
+> pro tipp: ha a barátnőddel, a tesóddal vagy a pároddal gyakorolnál, magán jógára ketten is jöhettek, és úgy még jobban
+> megéri.
 >
 > 👉 link a bioban
 >
-> #jóga #joga #onlinejóga #onlinejoga #yogaathome #yogalife #otthonijóga
+> #jóga #joga #onlinejóga #onlinejoga #magánjóga #privateyoga #yogaathome #yogalife
 
 ## Facebook
 
 Ugyanez, csak a végén a teljes link:
 
-> 👉 https://oliviajoga.online/foglalas/
+> 👉 https://oliviajoga.online/
 
 ## Hírlevélbe (ha Olívia beteszi a következőbe)
 
 > **A nappalidból**
 >
 > Készült egy kép az egyik online órán: a tévén az élő óra, a vendégem a matracon, a saját nappalijában. Pont
-> erről szól az online jóga: nem videót követsz, hanem együtt gyakorlunk, élőben – mindenki otthonról.
+> erről szól az online jóga: nem videót követsz, hanem együtt gyakorlunk, élőben – egyéni órán vagy a szerdai
+> csoportos flow-n, mindenki otthonról.
 
 Kép hozzá: az első kocka vagy a weboldal 5:4 kivágása. A hírlevél kiküldése Olívia döntése.

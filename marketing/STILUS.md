@@ -21,6 +21,13 @@ legyen áthúzva, legyen textúra megint, ne legyen gagyi.”
   (2. stílus) csak akkor, ha kifejezetten azt kérik.
 - Minta: `oratervek/szankalpa-poszt/v2/` (négy változat).
 
+**Szavak minden posztban és szövegben (Olívia, 2027-01-01):** „Sose használd a póz szót, ászana legyen. … Ha a
+csoportosat írjuk, általában írd bele hogy flow.”
+- Soha nem „póz”, „pózok”, „pózban”: mindig ászana („segítek az ászanákban”, „fa ászanában”).
+- A csoportos óra neve a szövegben általában „csoportos flow” (az oldalon: „Csoportos flow jóga”).
+- Egy online óráról szóló poszt ne csak a csoportos órára szóljon: az egyéni órák is kerüljenek bele (magán jóga,
+  kismamatorna, stretching és mobilizáció, relaxáció és légzés).
+
 Áron: „szuper, hasonló szerkesztéseket végezz legközelebb Oliviának social postokhoz. Jegyezd meg ezt a stílust, mint
 amilyen a vágókép!” A minta: a LOVE-reel vége (`love-vege/`, `final3.html`, kész videó: `LOVE-szeress-bele-v3.mp4`).
 
