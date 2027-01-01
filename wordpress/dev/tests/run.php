@@ -2252,6 +2252,8 @@ test( 'loyalty draw: a ticket per class, weighted draw once, prize and anonymous
 	// Last period: Ann came to 3 classes, Ben to 1 (plus a missed one that doesn't count).
 	[ $key, $start, $end ] = OYS_Rewards::period( oys_ts( OYS_Rewards::period()[1] ) - DAY_IN_SECONDS );
 	$wpdb->delete( OYS_Install::table( 'raffles' ), array( 'period_key' => $key ) );
+	// The test site's own bookings in that period are set aside (rolled back after the test), so only Ann and Ben are in the hat.
+	$wpdb->query( $wpdb->prepare( 'UPDATE ' . OYS_Install::table( 'bookings' ) . ' b JOIN ' . OYS_Install::table( 'sessions' ) . " s ON s.id = b.session_id SET b.status = 'cancelled' WHERE s.ends_at >= %s AND s.ends_at < %s", $start, $end ) );
 	$ann = make_user( 'Ann' );
 	$ben = make_user( 'Ben' );
 	update_user_meta( $ann, 'oys_marketing', '1' );
@@ -2268,9 +2270,16 @@ test( 'loyalty draw: a ticket per class, weighted draw once, prize and anonymous
 	$past( $ann, 'attended' );
 	$past( $ben, 'attended' );
 	$past( $ben, 'no_show' );
+	// A deleted account's classes don't count: the prize and the email would go nowhere.
+	$gone = make_user( 'Gone' );
+	$past( $gone, 'attended' );
+	$past( $gone, 'attended' );
+	$wpdb->delete( $wpdb->users, array( 'ID' => $gone ) );
+	clean_user_cache( $gone );
 	$rows = array_column( array_map( fn( $r ) => (array) $r, OYS_Rewards::standings( $start, $end ) ), 'tickets', 'user_id' );
 	eq( 3, (int) $rows[ $ann ], 'Ann: 3 tickets' );
 	eq( 1, (int) $rows[ $ben ], 'Ben: 1 ticket (no-show not counted)' );
+	ok( ! isset( $rows[ $gone ] ) && 2 === count( $rows ), 'a deleted account\'s classes are not in the hat' );
 	$before = OYS_Passes::balance( $ann, 'class' ) + OYS_Passes::balance( $ben, 'class' );
 	$log    = sent_mails( function () use ( &$draw ) { $draw = OYS_Rewards::run_draw(); } );
 	ok( $draw && in_array( (int) $draw->winner_id, array_map( 'intval', array_keys( $rows ) ), true ), 'a winner among those with tickets' );
@@ -3799,7 +3808,7 @@ function self_test_photo( $name, $w, $h, $sub = '', $alt = '' ) {
 test( 'photos on the online edition: Hungarian names and texts with the keywords (Olívia, 14 November)', function () {
 	$imgs = oy_images();
 	$data = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
-	$used = array( 'olivia-golden-backbend', 'olivia-golden-hour-arms', 'olivia-dancer-home', 'private-tree-pose', 'prenatal-ball-training', 'olivia-terrace-profile', 'olivia-riverside-profile', 'olivia-sunset-smile', 'olivia-sunlit-portrait' );
+	$used = array( 'olivia-golden-backbend', 'olivia-golden-hour-arms', 'olivia-dancer-home', 'private-tree-pose', 'kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga', 'prenatal-ball-training', 'olivia-terrace-profile', 'olivia-riverside-profile', 'olivia-sunset-smile', 'olivia-sunlit-portrait' );
 	array_walk_recursive( $data, function ( $v ) use ( &$used, $imgs ) {
 		if ( is_string( $v ) && isset( $imgs[ $v ] ) ) {
 			$used[] = $v;
@@ -4186,6 +4195,15 @@ test( 'Olívia\'s doc of 14 November: „legyen extrább, legyél nagyon kreatí
 		ok( (bool) preg_match( '~<p class="oj-private__facts">[^<]+ · [^<]+ · [^<]+</p>~u', $home ), '… the length, the pair price and „from your living room” in one quiet line' );
 		ok( ! str_contains( $home, 'class="oj-voucher"' ) && ! str_contains( $home, 'oj-fit__more' ), '… no voucher box and no extra link („túl katyvaszos”)' );
 		ok( ! str_contains( $home, 'oj-private .oj-checklist' ) && ! str_contains( $home, 'and as a gift: surprise' ), '… no plain tick list' );
+		// Olívia, 1 January 2027: „ha … valami kép többször szerepel most és uncsi, akkor tegyük be” – her evening photo in the one-to-one block, not the tree pose of the class card again
+		$priv = preg_match( '~<section class="section oj-private".*?</section>~s', $home, $pm ) ? $pm[0] : '';
+		ok( str_contains( $priv, 'kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga-1200.jpg' ) && str_contains( $priv, 'alt="Kovács Olívia jógaoktató mosolyog a meleg esti fényben, széttárt karokkal – egyéni online jógaóra"' ) && ! str_contains( $priv, 'magan-jogaora-fa-poz-kovacs-olivia' ), 'one-to-one block: her new evening photo with its Hungarian name and text, the tree pose is not shown twice' );
+		$im = oy_images()['kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga'] ?? array();
+		$f1 = get_template_directory() . '/assets/img/kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga-1200.jpg';
+		$f2 = get_template_directory() . '/assets/img/kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga-600.jpg';
+		$s1 = is_file( $f1 ) ? getimagesize( $f1 ) : array( 0, 0 );
+		$s2 = is_file( $f2 ) ? getimagesize( $f2 ) : array( 0, 0 );
+		ok( 972 === (int) ( $im['w'] ?? 0 ) && $s1[0] === (int) $im['w'] && $s1[1] === (int) $im['h'] && 600 === $s2[0] && abs( $s1[0] / $s1[1] - 0.8 ) < 0.01, '… the files are the size images.json says, in the 4:5 frame, at least as many pixels as the 498 px wide frame shows' );
 		ok( ! str_contains( $home, 'oj-more__card' ) && ! str_contains( $home, 'id="more-title"' ), 'stretching and relaxation are no longer on the home page („szedjük ki inkább a főoldalról”) – they have their own pages' );
 		ok( str_contains( $home, esc_html__( 'I guide you in real time. Afterwards the class chat stays open, and a group class can be watched again for a week: only I am on the recording, nobody else.', 'olivia-yoga' ) ), 'step 4: only a group class, only she is on the recording' );
 		$css = (string) file_get_contents( get_template_directory() . '/assets/online.css' );

@@ -3334,6 +3334,41 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2027-01-01 – oliviajoga.online 3.12.128 / olivia-studio 1.34.49: Olívia esti fotója a főoldalon, fotólista a két
+  cikkhez, a hűségsorsolás csak élő fiókot húz.**
+  - Kérések a chatből:
+    - (egy vendég otthon gyakorol, a tévén az élő óra) „ezt majd felhasználhatod ahova illik (post, web, hírlevél
+      bárhol)”;
+    - (Olívia esti fényben) „Illetve ezt is”;
+    - „Küldd el, hogy milyen képeket kell készítenem a mobility és a kismama cikkhez … Szeretnék belőle postot is”;
+    - „Nem muszáj most azonnal felhasználni a 2 képet … de ha van ahova illik vagy valami kép többször szerepel most és
+      uncsi akkor tegyük be igen”.
+  - **Képaudit az élő oldalon** (a sitemap minden oldala): valódi ismétlés a főoldalon volt.
+    - Az „Egyéni online jógaóra” blokkban ugyanaz a fa-póz szerepelt, mint fölötte az óra kártyáján. Ide került az esti
+      fotó: 4:5 kivágás az eredetiből (972×1216 és 600×751, EXIF nélkül), az oldal fekete-fehér képstílusában.
+      - Kulcs és fájlnév: `kovacs-olivia-jogaoktato-mosolyog-esti-fenyben-egyeni-online-joga`.
+      - Alt: „Kovács Olívia jógaoktató mosolyog a meleg esti fényben, széttárt karokkal – egyéni online jógaóra”.
+      - 972 px a 498 CSS px széles keretben (fájl px / CSS px ≥ 1).
+    - Nyitva maradt, csere nélkül:
+      - a kismama-blokk és a legfrissebb cikk kártyája ugyanazt a kismama fotót mutatja;
+      - a napfényes portré a /kapcsolat/, az /ajandekutalvany/ oldalon és a kismama cikkben is szerepel.
+      - Ezekhez Olívia új fotói kellenek (lásd a fotólistát).
+  - **A vendéges fotó nem került a repóba és a weboldalra**: vendég szerepel rajta (személyes adat), és a közösségi és
+    marketingfotók sem mennek a repóba. Posztba vagy hírlevélbe később használható, ha a képen lévő vendég hozzájárul.
+  - **Fotólista**: `marketing/cikk-posztok/fotolista-mobility-es-kismama.md` – mit fotózzon Olívia a mobility és a
+    kismama cikkhez és a belőlük készülő posztokhoz (átküldve).
+  - **Hűségsorsolás** (a PHP-teszt január 1-jén elbukott):
+    - A „legutóbbi félév” most a 2026. második fele. A tesztoldalon ennek foglalásai nagyrészt törölt fiókokhoz
+      tartoztak (65-ből 64), és a húzás egy ilyet választott: a bérlet és a levél nem ment sehová.
+    - Javítás: a `standings()` csak létező fiókot számol (`JOIN users`). A teszt a saját adataival fut (az időszak többi
+      foglalása a tranzakcióban lemondva), és ellenőrzi, hogy egy törölt fiók órái nem számítanak.
+    - Az automatikus sorsolás alapból be van kapcsolva (félévente, díj: 5 alkalmas bérlet, bejelentő hírlevél minden
+      feliratkozónak). Ha élesben nincs kikapcsolva, a 2026. második félévi húzás ma éjfél után lefutott. Élő
+      hozzáférés nélkül ezt nem tudtam megnézni. Olívia a saját sorsolását kézzel tartja („Félévi sorsolás: privát
+      óra” emlékeztető, 2027. július 1.).
+  - Teszt: új ellenőrzés a főoldali blokk képére (fájl, alt, a fa-póz nem ismétlődik, méretek), a fotók magyar nevét
+    vizsgáló teszt ismeri az új kulcsot, a sorsolás tesztje törölt fiókkal. PHP 3005/0.
+
 - **2026-12-31 – oliviajoga.online 3.12.127 / olivia-studio 1.34.48: értesítések a jelzésben, eszközválasztó,
   zenei lejátszási lista, hub chat telefonon.**
   - Olívia a chatben (Stúdió-képernyőképpel): „Ez itt szarul néz ki, illetve küldj egy értesítést nekem (olivia) az órák

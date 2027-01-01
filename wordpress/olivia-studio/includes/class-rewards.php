@@ -95,8 +95,10 @@ class OYS_Rewards {
 		global $wpdb;
 		$b   = OYS_Install::table( 'bookings' );
 		$s   = OYS_Install::table( 'sessions' );
+		// Only people who still have an account (1 January 2027: a deleted account's old bookings won the test site's
+		// draw – the prize and the email went nowhere).
 		$sql = $wpdb->prepare(
-			"SELECT b.user_id, COUNT(*) AS tickets FROM $b b JOIN $s s ON s.id = b.session_id
+			"SELECT b.user_id, COUNT(*) AS tickets FROM $b b JOIN $s s ON s.id = b.session_id JOIN {$wpdb->users} u ON u.ID = b.user_id
 			WHERE b.guest_of = 0 AND b.status IN ('attended','confirmed') AND s.status = 'scheduled'
 			AND s.ends_at >= %s AND s.ends_at < %s AND s.ends_at <= %s GROUP BY b.user_id ORDER BY tickets DESC, b.user_id",
 			$start, $end, oys_now()
