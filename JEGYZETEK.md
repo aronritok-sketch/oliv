@@ -3381,6 +3381,11 @@
   - Teszt: új teszt (a blokkban a kép, a magyar név, alt és aláírás, a helye a bevezető és a lista között, Olívia képe
     marad, 5:4, nincs EXIF-hely és -kamera, a keret stílusa); a fotók magyar nevét vizsgáló teszt ismeri az új kulcsot;
     új teszt az ászana-szabályra és a sorsolás kezdetére (a lezárult időszak nem, július 1. az első, ki-be kapcsolás).
+  - Teljes teszt az `f788a91`-en: PHP 3035/0; Chromium 136/136, WebKit 159/159, failover 12/12, kapcsolók 21/21 + 19/19,
+    zene 26/26 + 7/7, nevek 9/9, felvétel-részek 13/13, tartalék 13/13, hub chat 12/12 + 12/12, chat 12/12, időzóna
+    22/22 + 22/22.
+  - Commitok: oliv `17f3df5` + `f788a91`, hlprv `5ae213a0`, tag `oliviayoga-booking-v3.12.129`. Élesítés 22:00 után
+    (pin 3.12.127 → 3.12.129).
 
 - **2027-01-01 – oliviajoga.online 3.12.128 / olivia-studio 1.34.49: fotólista a két cikkhez, az esti fotó eltéve
   későbbre, a hűségsorsolás csak élő fiókot húz.** (Önmagában nem ment élőre: a 3.12.129-cel együtt.)
