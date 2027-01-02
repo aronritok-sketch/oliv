@@ -3366,6 +3366,15 @@
     stílusából az aláírás szabályai és a magyar fordításból a szöveg is kikerült.
   - Teszt: a blokkban nincs `figcaption`, a po-ban nincs a szöveg; új teszt a lenyíló kategóriákra és a hírlevél
     szövegére, és a nyolc új fotóra (méret, EXIF, magyar név és alt, „póz” nélkül, még nincs használva).
+  - Teljes teszt a `8e77b21`-en: PHP 3072/0, Chromium 136/136, WebKit 159/159, az összes élő- és hubteszt zöld.
+  - Commitok: oliv `3600883`, `a273f4c`, `0502f5b`, `8e77b21`; hlprv `28825a28`; tag `oliviayoga-booking-v3.12.131`;
+    pin `ffd492d7` (3.12.130 → 3.12.131).
+  - **Élesítve 2027-01-02 05:04 Budapest.**
+    - Élőn `online.min.css` és `site.js` `?ver=3.12.131`, `oys.min.css?ver=1.34.51` (a bővítmény a második körben
+      települt).
+    - Telefonon ellenőrizve: a vendégfotó aláírás nélkül; az ajándékutalványnál a Csoportos jóga nyitva, a Magán
+      jógaóra megérintésére az nyílik, az előző bezárul; a regisztrációnál „(legfeljebb havonta 2x)”; JS-hiba nincs.
+    - A főbb oldalak 200.
 
 - **2027-01-02 – oliviajoga.online 3.12.130: telefonon nincs felső sáv a logóval.**
   - Kérés a chatből (telefonos képernyőképpel a főoldalról): „A felső sáv eddig is ott volt? Az nem kell”.
