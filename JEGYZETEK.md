@@ -3348,6 +3348,13 @@
     - A napfényes portré így már csak a Kapcsolat kártyán (Olívia kérésére marad) és a kismama cikkben van.
   - Teszt: a csere, a magyar alt, a fókusz, egyszer; a saját fotót nem cseréli; új oldalon is. A „magyar szöveg” tesztje a
     fotó kulcsát nem nézi (a fájlnév mondja, mi van a képen: tengerpart). PHP 3076/0.
+  - Teljes teszt a `81039f2`-n: PHP 3076/0, Chromium 136/136, WebKit 159/159, az összes élő- és hubteszt zöld.
+  - Commitok: oliv `81039f2`, hlprv `99adc52a`, tag `oliviayoga-booking-v3.12.132`, pin `fa734af6` (3.12.131 → 3.12.132).
+  - **Élesítve 2027-01-02 06:22 Budapest.**
+    - Élőn `online.min.css?ver=3.12.132`, `oys.min.css?ver=1.34.51`.
+    - Az ajándékutalvány oldal kiemelt képe a naplementés táncos ászana: telefonon 864 px-es fájl a 390 px-es keretben,
+      gépen az eredeti, a fókusz `50% 12%`.
+    - A főbb oldalak 200.
 
 - **2027-01-02 – oliviajoga.online 3.12.131 / olivia-studio 1.34.51: a vendég fotója aláírás nélkül, lenyíló
   ajándékutalvány-kategóriák, hírlevél „legfeljebb havonta 2x”, nyolc új fotó eltéve.**
