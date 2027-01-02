@@ -1,35 +1,45 @@
-# Reel: „Nem mindig a lazításért jógázom” – naplemente, táncos ászana (2027-01-02)
+# Reel: „Van, aki azért jógázik, hogy ellazuljon…” – naplemente, táncos ászana (2027-01-02)
 
-Kérés a chatből: „Tudnál valami hasonló videót csinálni rólam?” – egy Instagram-reel linkjével (egy másik jógaoktató
-tengerparti reelje, zenével, a „vannak, akik lazítani jógáznak, én azért, hogy ezt érezzem” gondolattal). A minta
-videója a linken nem volt megnézhető, csak a felirata, a zene neve és a helyszín (tengerpart). Szöveget nem másoltunk:
-Olívia saját mondatai.
+Kérés a chatből: „Tudnál valami hasonló videót csinálni rólam?”, egy másik jógaoktató tengerparti Instagram-reeljének
+linkjével. Az első változatra (v1) jött a visszajelzés: „De hát ez nem is hasonlít. Olyan legyen, mint amit küldtem.”
 
-- **Videó:** `olivia-reel-naplemente-v1.mp4`, 1080×1920, 30 fps, 17,5 mp, hang nélkül (néma sáv). A videó nincs a
-  repóban: Olívia fotói és videója vannak benne, neki átküldve.
-  - 0–6,5 mp: Olívia videója kétszeres sebességgel, állásból a táncos ászanába. Felirat az égen (Gloock, fehér):
-    „Nem mindig / a lazításért / jógázom.”
-  - 3,3–9,8 mp: dőlt szerif felirat a víz fölött, mellette: „Hanem hogy / újra / érezzem.” Közben a táncos ászana
-    valós sebességgel (3,5 mp).
-  - 10–14,5 mp: öt naplementés fotója gyors vágással (0,9 mp-enként, lassú közelítéssel, a videó narancsához melegítve).
-  - 14,5–17,5 mp: kijön az ászanából; felirat: „a légzést. / az erőt. / a jelent.”
-  - A feliratok a Reels biztonságos zónájában vannak (jobbra 130 px szabadon, lent a felirat sávja fölött), és
-    sehol nem takarják Olíviát.
-- **Zene:** az Instagramon tedd alá (a fájlban nincs zene, a jogvédett zenét az Instagram könyvtárából lehet hozzáadni).
-  A minta zenéje: „Jungle Rootz – Midnight Skunk”, de bármilyen lassú, ritmusos, meleg zene jó.
+## A minta formája (a beágyazott oldal első képkockájából és adataiból)
+
+- 12 mp, egyetlen állóképes, nagy látószögű felvétel állványról: a jógázó kicsi a képen, a táj dominál. Nincs vágás,
+  nincs közelítés, nincs színezés, természetes színek.
+- Kétrészes felirat a kép közepe fölött, a jógázó feje fölött. Lekerekített, vastag talpatlan betű, halványsárga szín
+  (kb. #FAF7B8), kb. a képszélesség fele. Első rész: „Some people do yoga to relax…”. A második rész ugyanott, a
+  mozdulat közben jelenik meg (a posztszöveg első mondata szerint: „I do yoga to feel this…”).
+- Zene az Instagram könyvtárából: „Jungle Rootz – Midnight Skunk”.
+- Szöveget, képet nem vettünk át: csak a formát. A felirat Olívia saját magyar mondata.
+
+## v2 – a minta formájában
+
+- **Videó:** `olivia-reel-naplemente-v2.mp4` (feliratos) és `olivia-reel-naplemente-v2-szoveg-nelkul.mp4` (ha a
+  feliratot az Instagramban maga írná rá). 1080×1920, 30 fps, 12,8 mp, hang nélkül. A videók nincsenek a repóban:
+  Olívia videójából készültek, neki átküldve.
+  - Olívia naplementés videója egyben, vágás nélkül, 1,3-szoros sebességgel (a forrás 4–20,6 mp-e): állásból a
+    táncos ászanába, a végén kitartva. Színezés nincs, csak enyhe élesítés.
+  - 0–4,7 mp: „Van, aki azért jógázik, / hogy ellazuljon…”
+  - 4,7 mp-től (amikor kinyílik a táncos ászanába): „Én azért jógázom, / hogy ezt érezzem…”
+  - Betű: DM Sans Bold, 64 px, halványsárga (#FAF7B8), nagyon halk árnyékkal (a világos égen is olvasható). A
+    felirat a kép 28,5%-ánál van: a nap alatt, Olívia feje fölött, a Reels biztonságos zónájában.
+- **Zene:** az Instagramon tedd alá (a fájlban nincs zene). A minta zenéje: „Jungle Rootz – Midnight Skunk”. A
+  feliratváltás (4,7 mp) jól esik egy ütemre; ha kell, a zene kezdőpontját told el úgy, hogy oda essen.
+- v1 (17,5 mp, fotókkal, szerif felirattal) elvetve: nem hasonlított a mintára.
 
 ## Posztszöveg
 
-> Nem mindig a lazításért jógázom.
+> Van, aki azért jógázik, hogy ellazuljon. Én azért, hogy ezt érezzem… 🧡
 >
-> Van, hogy azért, hogy újra érezzem a testem. A talpam alatt a homokot. A lábamban az erőt. A mellkasomban, ahogy kinyílik
-> a légzés.
+> Nem mindig a lazításért jógázom. Van, hogy azért, hogy újra érezzem a testem. A talpam alatt a homokot. A lábamban
+> az erőt. A mellkasomban, ahogy kinyílik a légzés.
 >
 > A táncos ászanában minden egyszerre van jelen: az erő és az elengedés, a figyelem és a játék. Nem kell tökéletesnek
 > lennie. Csak jelen lenni benne.
 >
-> Ha te is szeretnéd ezt megtapasztalni, gyere egyéni órára, ahol a te tempódban haladunk, vagy a szerdai csoportos
-> flow-ra.
+> Ha te is szeretnéd ezt megtapasztalni, gyere online órára: magán jóga, kismamatorna, stretching és mobilizáció,
+> relaxáció és légzés, a te tempódban. Vagy tarts velünk a szerdai csoportos flow-n.
 >
 > 👉 link a bioban
 >
