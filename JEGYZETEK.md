@@ -3346,6 +3346,17 @@
   - Ellenőrizve 390 és 320 px szélesen: a főoldalon és az Online órák oldalon a cím fölött kb. 40 px van; a nyitott
     Menü egy képernyőn elfér, benne a „Főoldal”; vízszintes görgetés nincs.
   - Teszt: új teszt (a szabály, a sorrend, a min.css, a „Főoldal” a menüben, a többi kiadás fejléce marad). PHP 3041/0.
+  - A teljes teszt első köre a PHP-ban 3 hibát adott: a „hub: the recordings” teszt a 10 napos órát nem találta. Az ok
+    nem az oldalban volt: a Stúdió felvétellistája legfeljebb 300 órát olvas be, és a nap sok teljes futása 299 rögzített
+    próbaórát hagyott a tesztoldalon. A teszt most a tranzakcióban félreteszi a tesztoldal többi felvételét
+    (`a5f3c30`).
+  - Teljes teszt az `a5f3c30`-on: PHP 3041/0, Chromium 136/136, WebKit 159/159, az összes élő- és hubteszt zöld.
+  - Commitok: oliv `4bb3648` + `a5f3c30`, hlprv `b6b1af09`, tag `oliviayoga-booking-v3.12.130`, pin `c77859a1`
+    (3.12.129 → 3.12.130).
+  - **Élesítve 2027-01-02 04:18 Budapest.**
+    - Élőn `online.min.css?ver=3.12.130`, `oys.min.css?ver=1.34.50`.
+    - Telefonon (390 px) nincs fejléc, a cím 40 px-re van a tetőtől; gépen a fejléc marad; vízszintes görgetés nincs.
+    - A főbb oldalak 200.
 
 - **2027-01-01 – oliviajoga.online 3.12.129 / olivia-studio 1.34.50: a vendég fotója a főoldalon (hozzájárulással) és
   posztban, „ászana” a „póz” helyett, a sorsolás csak a bekapcsolás utáni időszakokat húzza.**
