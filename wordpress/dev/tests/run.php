@@ -4273,6 +4273,25 @@ test( 'Olívia, 1 January 2027: her evening photo kept for later – the one-to-
 	}
 } );
 
+test( 'Olívia, 2 January 2027: seven new sunset photos kept in the theme for later („Küldök pár friss fotót, ezeket is mentsd el és használhatod később”)', function () {
+	$imgs = oy_images();
+	$used = '';
+	foreach ( array_merge( glob( get_template_directory() . '/*.php' ), glob( get_template_directory() . '/template-parts/*.php' ), glob( get_template_directory() . '/inc/*.php' ) ) as $f ) {
+		$used .= (string) file_get_contents( $f );
+	}
+	foreach ( array( 'kovacs-olivia-joga-naplemente-tengerpart-allo-egyensuly', 'kovacs-olivia-joga-naplemente-kezeben-a-nap', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart', 'kovacs-olivia-joga-naplemente-kezeben-a-nap-siraly', 'kovacs-olivia-joga-naplemente-kezeben-a-nap-tengerparton', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart-nap-folott', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart-csillogo-viz' ) as $k ) {
+		$m  = $imgs[ $k ] ?? array();
+		$f1 = get_template_directory() . '/assets/img/' . $k . '-1200.jpg';
+		$f2 = get_template_directory() . '/assets/img/' . $k . '-600.jpg';
+		$s1 = is_file( $f1 ) ? getimagesize( $f1 ) : array( 0, 0 );
+		$s2 = is_file( $f2 ) ? getimagesize( $f2 ) : array( 0, 0 );
+		$ex = function_exists( 'exif_read_data' ) && is_file( $f1 ) ? (array) @exif_read_data( $f1 ) : array();
+		ok( 1080 === $s1[0] && 1920 === $s1[1] && 600 === $s2[0] && $s1[0] === (int) ( $m['w'] ?? 0 ) && $s1[1] === (int) ( $m['h'] ?? 0 ) && empty( $ex['GPSLatitude'] ) && empty( $ex['Make'] ), $k . ': the whole still, nothing enlarged, no phone data' );
+		ok( $k === ( $m['hu']['file'] ?? '' ) && str_starts_with( (string) ( $m['hu']['alt'] ?? '' ), 'Kovács Olívia' ) && false === mb_stripos( (string) $m['hu']['alt'], 'póz' ), '… its Hungarian name and text (ászana, never póz)' );
+		ok( ! str_contains( $used, "'" . $k . "'" ), '… waiting for later, not used yet' );
+	}
+} );
+
 test( 'Olívia, 2 January 2027: the gift card categories fold („Az ajándékutalványnál a különböző kategóriák lenyithatóak legyenek”); the newsletter at most twice a month', function () {
 	$js = (string) file_get_contents( get_template_directory() . '/assets/site.js' );
 	$at = strpos( $js, '(function foldGifts() {' );

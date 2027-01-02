@@ -1037,5 +1037,75 @@
    "file": "kismamatorna-fitneszlabdaval-kovacs-olivia-kismama-trener",
    "alt": "Kovács Olívia kismamatornán segíti a vendégét egy fitneszlabdás gyakorlatban – kismama jóga és torna"
   }
+ },
+ "kovacs-olivia-joga-naplemente-tengerpart-allo-egyensuly": {
+  "alt": "Olivia Kovacs in silhouette at sunset on the beach, a standing balance with one leg held out to the side",
+  "pos": "50% 45%",
+  "w": 1080,
+  "h": 1920,
+  "hu": {
+   "file": "kovacs-olivia-joga-naplemente-tengerpart-allo-egyensuly",
+   "alt": "Kovács Olívia sziluettje naplementében a tengerparton: álló egyensúlyozó ászana, oldalra kinyújtott lábbal"
+  }
+ },
+ "kovacs-olivia-joga-naplemente-kezeben-a-nap": {
+  "alt": "Olivia Kovacs in silhouette on the beach, holding her foot behind her, the setting sun in her raised hand",
+  "pos": "50% 40%",
+  "w": 1080,
+  "h": 1920,
+  "hu": {
+   "file": "kovacs-olivia-joga-naplemente-kezeben-a-nap",
+   "alt": "Kovács Olívia sziluettje a tengerparton: hátul fogja a lábát, felemelt kezében a lemenő nap"
+  }
+ },
+ "kovacs-olivia-tancos-aszana-naplemente-tengerpart": {
+  "alt": "Olivia Kovacs in dancer pose at sunset on the beach, in silhouette",
+  "pos": "50% 45%",
+  "w": 1080,
+  "h": 1920,
+  "hu": {
+   "file": "kovacs-olivia-tancos-aszana-naplemente-tengerpart",
+   "alt": "Kovács Olívia táncos ászanában (natarádzsászana) naplementekor a tengerparton, sziluett"
+  }
+ },
+ "kovacs-olivia-joga-naplemente-kezeben-a-nap-siraly": {
+  "alt": "Olivia Kovacs in silhouette on the beach, the sun in her raised hand, a seagull over the sea",
+  "pos": "55% 40%",
+  "w": 1080,
+  "h": 1920,
+  "hu": {
+   "file": "kovacs-olivia-joga-naplemente-kezeben-a-nap-siraly",
+   "alt": "Kovács Olívia sziluettje a tengerparton, felemelt kezében a nap, a víz fölött egy sirály"
+  }
+ },
+ "kovacs-olivia-joga-naplemente-kezeben-a-nap-tengerparton": {
+  "alt": "Olivia Kovacs in silhouette at the water's edge, the setting sun resting on her raised hand",
+  "pos": "55% 40%",
+  "w": 1080,
+  "h": 1920,
+  "hu": {
+   "file": "kovacs-olivia-joga-naplemente-kezeben-a-nap-tengerparton",
+   "alt": "Kovács Olívia sziluettje a vízparton, felemelt kezén pihen a lemenő nap"
+  }
+ },
+ "kovacs-olivia-tancos-aszana-naplemente-tengerpart-nap-folott": {
+  "alt": "Olivia Kovacs in dancer pose on the beach, the sun above her, in silhouette",
+  "pos": "45% 40%",
+  "w": 1080,
+  "h": 1920,
+  "hu": {
+   "file": "kovacs-olivia-tancos-aszana-naplemente-tengerpart-nap-folott",
+   "alt": "Kovács Olívia táncos ászanában a tengerparton, fölötte a nap, sziluett"
+  }
+ },
+ "kovacs-olivia-tancos-aszana-naplemente-tengerpart-csillogo-viz": {
+  "alt": "Olivia Kovacs in dancer pose at sunset, the sun and the glittering sea behind her",
+  "pos": "50% 40%",
+  "w": 1080,
+  "h": 1920,
+  "hu": {
+   "file": "kovacs-olivia-tancos-aszana-naplemente-tengerpart-csillogo-viz",
+   "alt": "Kovács Olívia táncos ászanában naplementekor, mögötte a nap és a csillogó tenger"
+  }
  }
 }
