@@ -88,6 +88,7 @@ add_action( 'hpv_child_setup', function ( $from, $to, $slug ) {
 	$log = array_merge( $log, oy_migrate_class_paths_1228() ); // the class addresses say what people search, the old ones lead there (once)
 	$log = array_merge( $log, oy_migrate_seo_1228b() ); // search titles and descriptions of every page with what people search (once; only where the current one stands)
 	$log = array_merge( $log, oy_migrate_irasok_1229() ); // the posts page: „Írások” at /irasok/ (the old /jogarol/ leads there), its menu label, lead and search texts (once; only the theme's earlier words)
+	$log = array_merge( $log, oy_migrate_gift_photo_0102() ); // the gift card page: her dancer ászana at sunset instead of the sunlit portrait (once; a photo she chose stays)
 	$log = array_merge( $log, oy_migrate_article_photos_1229b() ); // the December articles' new photos (mobility, Christmas), the abhyasa graphic, the blurry one out, the mandala photo's focus (once; only where the theme's own stands)
 	kses_remove_filters();
 	$log = array_merge( $log, oy_import_all( false ) );

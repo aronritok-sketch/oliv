@@ -2874,6 +2874,9 @@ test( 'online edition: Hungarian addresses and its own copy', function () {
 	// (and Olívia's own Christmas article of 24 December, „Karácsony pálmafák között”: she tells where she spends it)
 	$own  = $data;
 	unset( $own['posts']['karacsony-palmafak-kozott'] );
+	// (and the gift card page's photo key: the file name says what is in it – her sunset dancer on the beach, which she
+	// chose for it on 2 January 2027: „lecserélheted az egyik most küldött naplementés fotóra”)
+	unset( $own['studio_pages']['gifts']['photo'] );
 	$copy = wp_json_encode( array_diff_key( $own, array_flip( array( 'legal', 'privacy', 'uploads' ) ) ), JSON_UNESCAPED_UNICODE );
 	ok( ! preg_match( '/Fort Myers|Florid|lanai|tenger|strand|homok|pickleball|tenisz|golf|klubház/iu', $copy ), 'online copy: written for Hungary (no Fort Myers, sea, beach, tennis, golf …)' );
 	ok( str_contains( wp_json_encode( $data['legal'], JSON_UNESCAPED_UNICODE ), 'Arovia Group LLC' ) && str_contains( $data['privacy']['content'], 'Arovia Group LLC' ), 'the seller and controller is Arovia' );
@@ -4279,7 +4282,7 @@ test( 'Olívia, 2 January 2027: eight new sunset photos kept in the theme for la
 	foreach ( array_merge( glob( get_template_directory() . '/*.php' ), glob( get_template_directory() . '/template-parts/*.php' ), glob( get_template_directory() . '/inc/*.php' ) ) as $f ) {
 		$used .= (string) file_get_contents( $f );
 	}
-	foreach ( array( 'kovacs-olivia-joga-naplemente-tengerpart-allo-egyensuly', 'kovacs-olivia-joga-naplemente-kezeben-a-nap', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart', 'kovacs-olivia-joga-naplemente-kezeben-a-nap-siraly', 'kovacs-olivia-joga-naplemente-kezeben-a-nap-tengerparton', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart-nap-folott', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart-csillogo-viz', 'kovacs-olivia-egylabas-kerek-aszana-naplemente-tengerpart' ) as $k ) {
+	foreach ( array( 'kovacs-olivia-joga-naplemente-tengerpart-allo-egyensuly', 'kovacs-olivia-joga-naplemente-kezeben-a-nap', 'kovacs-olivia-joga-naplemente-kezeben-a-nap-siraly', 'kovacs-olivia-joga-naplemente-kezeben-a-nap-tengerparton', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart-nap-folott', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart-csillogo-viz', 'kovacs-olivia-egylabas-kerek-aszana-naplemente-tengerpart' ) as $k ) {
 		$m  = $imgs[ $k ] ?? array();
 		$f1 = get_template_directory() . '/assets/img/' . $k . '-1200.jpg';
 		$f2 = get_template_directory() . '/assets/img/' . $k . '-600.jpg';
@@ -4289,6 +4292,38 @@ test( 'Olívia, 2 January 2027: eight new sunset photos kept in the theme for la
 		ok( 1080 === $s1[0] && 1920 === $s1[1] && 600 === $s2[0] && $s1[0] === (int) ( $m['w'] ?? 0 ) && $s1[1] === (int) ( $m['h'] ?? 0 ) && empty( $ex['GPSLatitude'] ) && empty( $ex['Make'] ), $k . ': the whole still, nothing enlarged, no phone data' );
 		ok( $k === ( $m['hu']['file'] ?? '' ) && str_starts_with( (string) ( $m['hu']['alt'] ?? '' ), 'Kovács Olívia' ) && false === mb_stripos( (string) $m['hu']['alt'], 'póz' ), '… its Hungarian name and text (ászana, never póz)' );
 		ok( ! str_contains( $used, "'" . $k . "'" ), '… waiting for later, not used yet' );
+	}
+} );
+
+test( 'Olívia, 2 January 2027: the gift card page gets her dancer ászana at sunset („lecserélheted az egyik most küldött naplementés fotóra”) – once, not over a photo she chose', function () {
+	require_once get_template_directory() . '/inc/demo-import.php';
+	update_option( 'oy_edition', 'hu-online' );
+	$gifts = (int) get_option( 'oys_page_gifts' );
+	if ( ! get_post( $gifts ) ) {
+		$gifts = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Ajándékutalvány', 'post_name' => 'ajandekutalvany' ) );
+		update_option( 'oys_page_gifts', $gifts );
+	}
+	try {
+		$portrait = oy_import_image( 'olivia-sunlit-portrait' );
+		set_post_thumbnail( $gifts, $portrait );
+		delete_option( 'oy_gift_photo_0102_rev' );
+		$log  = oy_migrate_gift_photo_0102();
+		$now  = (int) get_post_thumbnail_id( $gifts );
+		ok( 'kovacs-olivia-tancos-aszana-naplemente-tengerpart' === get_post_meta( $now, 'oy_key', true ) && str_contains( implode( ' ', $log ), 'gift card page' ), 'the sunlit portrait → her dancer ászana at sunset' );
+		eq( 'Kovács Olívia táncos ászanában (natarádzsászana) naplementekor a tengerparton, sziluett', get_post_meta( $now, '_wp_attachment_image_alt', true ), '… with its Hungarian text' );
+		eq( '50% 12%', get_post_meta( $now, 'oy_pos', true ), '… its focus: the sun below the wave, her whole arch in the frame' );
+		eq( array(), oy_migrate_gift_photo_0102(), 'once' );
+		// a photo she chose herself stays
+		$hers = self_test_photo( 'olivia-own-gift.jpg', 800, 600 );
+		set_post_thumbnail( $gifts, $hers );
+		delete_option( 'oy_gift_photo_0102_rev' );
+		oy_migrate_gift_photo_0102();
+		eq( $hers, (int) get_post_thumbnail_id( $gifts ), 'her own photo is not replaced' );
+		$demo = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
+		eq( 'kovacs-olivia-tancos-aszana-naplemente-tengerpart', $demo['studio_pages']['gifts']['photo'], 'a new site gets it at once' );
+		ok( str_contains( (string) file_get_contents( dirname( __DIR__, 2 ) . '/hpv/hpv.php' ), 'oy_migrate_gift_photo_0102()' ), 'it runs with the update' );
+	} finally {
+		update_option( 'oy_edition', 'fort-myers' );
 	}
 } );
 
@@ -4383,7 +4418,7 @@ test( 'Olívia\'s doc of 14 November, evening: class types as tags in the kit an
 		ok( str_contains( oy_page_head( 'Ajándékutalvány', '', array(), 'gifts' ), 'page-head--word' ) && ! str_contains( oy_page_head( 'Rólam', '', array(), 'about' ), 'page-head--word' ), 'one long word in a title: smaller, beside the photo' );
 		eq( 'About me', oy_brand( 'about' ), 'footer: „Rólam”' );
 		$data = json_decode( (string) file_get_contents( oy_content_file() ), true );
-		eq( 'olivia-sunlit-portrait', $data['studio_pages']['gifts']['photo'], 'the gift card page: her photo, not the singing bowls' );
+		eq( 'kovacs-olivia-tancos-aszana-naplemente-tengerpart', $data['studio_pages']['gifts']['photo'], 'the gift card page: her photo, not the singing bowls (since 2 January 2027 her sunset dancer)' );
 		$fn = (string) file_get_contents( get_template_directory() . '/functions.php' );
 		ok( str_contains( $fn, "\$q->set( 'nopaging', true );" ), 'Jógáról: every article on one page' );
 		ok( str_contains( (string) file_get_contents( get_template_directory() . '/home.php' ), "oy_journal_lists( \$wp_query->posts, \$limbs )" ), '… the eight limbs at the end (since 29 December in a fold under the newest articles)' );

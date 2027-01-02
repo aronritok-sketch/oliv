@@ -3334,6 +3334,21 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2027-01-02 – oliviajoga.online 3.12.132: az ajándékutalvány oldal új fotója (naplementés táncos ászana).**
+  - Kérés a chatből (képernyőképpel az ajándékutalvány oldal fejlécéről): „Mondjuk itt az ajándékutalványnál lecserélheted
+    az egyik most küldött naplementés fotóra”.
+  - A választott fotó: `kovacs-olivia-tancos-aszana-naplemente-tengerpart` (natarádzsászana, fölötte a nap).
+    - Három jelöltet néztem meg a fejléc kereteiben (telefon 390×293, gép 642×616, széles 820×692); ez mindegyikben
+      egészben mutatja a táncos ívet.
+    - Fókusz: `50% 12%`, így telefonon a nap a sárga hullám alatt van.
+    - A fájl mindenütt élesebb a keretnél (1080 px ≥ 2 × 390 és 642 / 820).
+  - Az oldal képe az adatbázisban van (kiemelt kép). `oy_migrate_gift_photo_0102()` a frissítéskor egyszer lecseréli, de
+    csak ha még a téma napfényes portréja (vagy a régi hangtálas kép) áll ott; amit Olívia maga választott, az marad.
+    - Új oldalon rögtön ez lesz (`content-hu-online.json` → `studio_pages.gifts.photo`).
+    - A napfényes portré így már csak a Kapcsolat kártyán (Olívia kérésére marad) és a kismama cikkben van.
+  - Teszt: a csere, a magyar alt, a fókusz, egyszer; a saját fotót nem cseréli; új oldalon is. A „magyar szöveg” tesztje a
+    fotó kulcsát nem nézi (a fájlnév mondja, mi van a képen: tengerpart). PHP 3076/0.
+
 - **2027-01-02 – oliviajoga.online 3.12.131 / olivia-studio 1.34.51: a vendég fotója aláírás nélkül, lenyíló
   ajándékutalvány-kategóriák, hírlevél „legfeljebb havonta 2x”, nyolc új fotó eltéve.**
   - Kérések a chatből (telefonos képernyőképekkel): „Ezt az egy vendégem szöveget szedd ki”; „Az ajándékutalványnál a

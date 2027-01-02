@@ -1773,6 +1773,36 @@ const OY_1229B_EDITS = array(
 	),
 );
 
+/**
+ * Olívia, 2 January 2027 (a phone screenshot of the gift card page): „Mondjuk itt az ajándékutalványnál lecserélheted az
+ * egyik most küldött naplementés fotóra” – the gift card page's photo: her dancer ászana at sunset on the beach instead of
+ * the sunlit portrait (which is also on the contact card and in the prenatal article). Once; only while the photo the theme
+ * put there is still there – a photo she chose herself stays.
+ */
+function oy_migrate_gift_photo_0102() {
+	$rev = '2027-01-02';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_gift_photo_0102_rev' ) === $rev ) {
+		return array();
+	}
+	$page = get_post( (int) get_option( 'oys_page_gifts' ) );
+	if ( ! $page ) {
+		update_option( 'oy_gift_photo_0102_rev', $rev );
+		return array();
+	}
+	$thumb = (int) get_post_thumbnail_id( $page );
+	$was   = $thumb ? (string) get_post_meta( $thumb, 'oy_key', true ) : '';
+	if ( $thumb && ! in_array( $was, array( 'olivia-sunlit-portrait', 'singing-bowls-studio' ), true ) ) {
+		update_option( 'oy_gift_photo_0102_rev', $rev );
+		return array();
+	}
+	$att = oy_import_image( 'kovacs-olivia-tancos-aszana-naplemente-tengerpart' );
+	if ( ! $att || ! set_post_thumbnail( $page, $att ) ) {
+		return array( 'gift card page: the sunset photo could not be set, next time again' );
+	}
+	update_option( 'oy_gift_photo_0102_rev', $rev );
+	return array( 'gift card page: her dancer ászana at sunset (2 January)' );
+}
+
 function oy_migrate_article_photos_1229b() {
 	$rev = '2026-12-29h';
 	if ( 'hu-online' !== oy_edition() || get_option( 'oy_article_photos_1229b_rev' ) === $rev ) {
