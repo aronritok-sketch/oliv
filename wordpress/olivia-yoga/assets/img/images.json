@@ -1107,5 +1107,15 @@
    "file": "kovacs-olivia-tancos-aszana-naplemente-tengerpart-csillogo-viz",
    "alt": "Kovács Olívia táncos ászanában naplementekor, mögötte a nap és a csillogó tenger"
   }
+ },
+ "kovacs-olivia-egylabas-kerek-aszana-naplemente-tengerpart": {
+  "alt": "Olivia Kovacs in a one-legged wheel on a sandbar at sunset, the big sun and clouds above, in silhouette",
+  "pos": "50% 75%",
+  "w": 1080,
+  "h": 1920,
+  "hu": {
+   "file": "kovacs-olivia-egylabas-kerek-aszana-naplemente-tengerpart",
+   "alt": "Kovács Olívia egylábas kerék ászanában a homokpadon naplementekor, fölötte a nagy nap és a felhők, sziluett"
+  }
  }
 }

@@ -4273,13 +4273,13 @@ test( 'Olívia, 1 January 2027: her evening photo kept for later – the one-to-
 	}
 } );
 
-test( 'Olívia, 2 January 2027: seven new sunset photos kept in the theme for later („Küldök pár friss fotót, ezeket is mentsd el és használhatod később”)', function () {
+test( 'Olívia, 2 January 2027: eight new sunset photos kept in the theme for later („Küldök pár friss fotót, ezeket is mentsd el és használhatod később”)', function () {
 	$imgs = oy_images();
 	$used = '';
 	foreach ( array_merge( glob( get_template_directory() . '/*.php' ), glob( get_template_directory() . '/template-parts/*.php' ), glob( get_template_directory() . '/inc/*.php' ) ) as $f ) {
 		$used .= (string) file_get_contents( $f );
 	}
-	foreach ( array( 'kovacs-olivia-joga-naplemente-tengerpart-allo-egyensuly', 'kovacs-olivia-joga-naplemente-kezeben-a-nap', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart', 'kovacs-olivia-joga-naplemente-kezeben-a-nap-siraly', 'kovacs-olivia-joga-naplemente-kezeben-a-nap-tengerparton', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart-nap-folott', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart-csillogo-viz' ) as $k ) {
+	foreach ( array( 'kovacs-olivia-joga-naplemente-tengerpart-allo-egyensuly', 'kovacs-olivia-joga-naplemente-kezeben-a-nap', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart', 'kovacs-olivia-joga-naplemente-kezeben-a-nap-siraly', 'kovacs-olivia-joga-naplemente-kezeben-a-nap-tengerparton', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart-nap-folott', 'kovacs-olivia-tancos-aszana-naplemente-tengerpart-csillogo-viz', 'kovacs-olivia-egylabas-kerek-aszana-naplemente-tengerpart' ) as $k ) {
 		$m  = $imgs[ $k ] ?? array();
 		$f1 = get_template_directory() . '/assets/img/' . $k . '-1200.jpg';
 		$f2 = get_template_directory() . '/assets/img/' . $k . '-600.jpg';

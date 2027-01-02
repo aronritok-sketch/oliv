@@ -3335,7 +3335,7 @@
   Olívia később fotóz, addig a meglévő képek maradnak.
 
 - **2027-01-02 – oliviajoga.online 3.12.131 / olivia-studio 1.34.51: a vendég fotója aláírás nélkül, lenyíló
-  ajándékutalvány-kategóriák, hírlevél „legfeljebb havonta 2x”, hét új fotó eltéve.**
+  ajándékutalvány-kategóriák, hírlevél „legfeljebb havonta 2x”, nyolc új fotó eltéve.**
   - Kérések a chatből (telefonos képernyőképekkel): „Ezt az egy vendégem szöveget szedd ki”; „Az ajándékutalványnál a
     különböző kategóriák lenyithatóak legyenek”; „A hírlevélhez pedig azt írd, legfeljebb havonta 2x”.
   - **Ajándékutalvány:** a kategóriák (Csoportos jóga, Magán jógaóra, Kismama jóga és torna, Mobility edzés és
@@ -3346,7 +3346,8 @@
     - Ellenőrizve 390 px-en és gépen: váltás, bezárás, JS-hiba nincs.
   - **Hírlevél a regisztrációnál:** „Kérem a hírlevelet az új órákról és eseményekről (legfeljebb havonta 2x).” (csak a
     magyar szöveg; az angol kiadásé marad).
-  - **Hét új fotó, eltéve későbbre** (Olívia: „Küldök pár friss fotót, ezeket is mentsd el és használhatod később”).
+  - **Nyolc új fotó, eltéve későbbre** (Olívia: „Küldök pár friss fotót, ezeket is mentsd el és használhatod később”,
+    „És ezt is”).
     - Naplemente a tengerparton, sziluettek, Olívia egyedül; 1080×1920-as videókockák.
     - A témában vannak (`assets/img`, `images.json`, magyar névvel és alttal), sehol nincsenek még használva.
     - A nagy változat az eredeti fájl (csak tájolás és színtér van benne, hely és telefon nincs), a kicsi 600 px széles.
@@ -3358,11 +3359,13 @@
       - `kovacs-olivia-tancos-aszana-naplemente-tengerpart` – natarádzsászana, a nap középen fent;
       - `kovacs-olivia-tancos-aszana-naplemente-tengerpart-nap-folott` – natarádzsászana, a nap balra fent;
       - `kovacs-olivia-tancos-aszana-naplemente-tengerpart-csillogo-viz` – natarádzsászana, csillogó víz.
+      - `kovacs-olivia-egylabas-kerek-aszana-naplemente-tengerpart` – egylábas kerék ászana a homokpadon, nagy nap,
+        felhők (utólag küldte: „És ezt is”; lágyabb videókocka).
     - Álló képek: cikkfejléchez, posztba (9:16, Story), vagy 4:5 / 3:2 kivágással az oldalra.
   - A főoldal élő blokkjában a vendég fotója marad, az „Egy vendégem otthon, az online óra alatt …” aláírás kikerült. A
     stílusából az aláírás szabályai és a magyar fordításból a szöveg is kikerült.
   - Teszt: a blokkban nincs `figcaption`, a po-ban nincs a szöveg; új teszt a lenyíló kategóriákra és a hírlevél
-    szövegére, és a hét új fotóra (méret, EXIF, magyar név és alt, „póz” nélkül, még nincs használva).
+    szövegére, és a nyolc új fotóra (méret, EXIF, magyar név és alt, „póz” nélkül, még nincs használva).
 
 - **2027-01-02 – oliviajoga.online 3.12.130: telefonon nincs felső sáv a logóval.**
   - Kérés a chatből (telefonos képernyőképpel a főoldalról): „A felső sáv eddig is ott volt? Az nem kell”.
