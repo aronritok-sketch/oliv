@@ -3353,6 +3353,13 @@
   - **Posztszöveg-ötletek** Olívia videójához (naplemente, a táncos ászanába és vissza):
     `marketing/posztok/naplemente-tancos-aszana.md` – „Egyensúly”, „Natarádzsa”, rövid Reels-változat.
   - Teszt: a csere, 4:3, meleg szín a szélén is, egyszer, a saját fotót nem cseréli. PHP 3082/0.
+  - Olívia a posztszövegek közül a 2.-at („Natarádzsa”) választotta: „kicsit többet írj erről”. Bővítve: a név
+    jelentése (a tánc királya), a tűzkör, a négy kéz (dob, tűz, „ne félj”, a felemelt lábra mutató kéz), a kis alak a
+    talpa alatt, és hogy neki az év elején mit jelent; egy rövidebb változat is.
+  - Teljes teszt az `f5beea5`-ön: PHP 3082/0, Chromium 136/136, WebKit 159/159, az összes élő- és hubteszt zöld.
+  - Commitok: oliv `f5beea5`, hlprv (3.12.133), tag `oliviayoga-booking-v3.12.133`, pin `04974808` (3.12.132 → 3.12.133).
+  - **Élesítve 2027-01-02 06:46 Budapest.** Élőn `online.min.css?ver=3.12.133`, `oys.min.css?ver=1.34.51`. Az ajándékutalvány
+    oldalon a széles, színesebb fotó: telefonon 1024×768-as fájl a 390 px-es keretben, gépen az eredeti. A főbb oldalak 200.
 
 - **2027-01-02 – oliviajoga.online 3.12.132: az ajándékutalvány oldal új fotója (naplementés táncos ászana).**
   - Kérés a chatből (képernyőképpel az ajándékutalvány oldal fejlécéről): „Mondjuk itt az ajándékutalványnál lecserélheted
