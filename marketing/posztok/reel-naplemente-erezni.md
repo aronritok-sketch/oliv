@@ -1,9 +1,12 @@
-# Reel: „Some practice yoga to unwind… / I practice to feel this…” – naplemente, ütemre vágva (2027-01-02)
+# Reel: „Some practice yoga to unwind… / I practice to feel this…” – trippy, ütemre vágva (2027-01-02)
 
 Kérés a chatből: „Tudnál valami hasonló videót csinálni rólam?”, egy másik jógaoktató Instagram-reeljének linkjével.
 - v1-re: „De hát ez nem is hasonlít. Olyan legyen, mint amit küldtem.”
 - Utána 16 képernyőkép jött a mintáról: „ezek váltják egymást gyorsan egymás után ilyen dubstepes zenének az ütemére”.
 - Majd: „A szöveg angolul legyen.”
+- v3-ra: „csak az elején van rólam vidi …, aztán zenére jönnek be a képek, lehetnek a kaleidoszkópok mellett
+  ugyanúgy medúzák, elmosódott képek, furcsa videók, akár emberről, gyerekről stb. … tetszik, hogy kaleidoszkóppá
+  változik a videó rólam. Legyen trippy.”
 
 ## A minta formája
 
@@ -18,43 +21,47 @@ Kérés a chatből: „Tudnál valami hasonló videót csinálni rólam?”, egy
 - **Zene:** „Jungle Rootz – Midnight Skunk” (dubstepes). A tempót nem találtam meg. A bevezető hossza alapján
   kb. 140 BPM, ami a dubstep szokásos tempója.
 - A minta képeit és szövegét nem vettük át, csak a formát.
-  - Képek: Olívia saját naplementés fotói és videója, plusz kóddal generált fényképek (aranyháló, csillámok,
-    fényvirág).
+  - Képek: Olívia videója (bevezető és kaleidoszkóp), szabadon használható stock videók és kóddal generált
+    medúzák.
   - Angol felirat, saját megfogalmazásban, ugyanazzal a szerkezettel:
     - bevezető: „Some practice yoga / to unwind…”;
     - ütemváltás után: „I practice to feel this…”.
 
-## v3 – ütemre vágva (a v1 és v2 elvetve)
+## v4 – trippy (a v1–v3 elvetve)
 
-- **Fájlok** (nincsenek a repóban, mert Olívia fotóiból és videójából készültek; neki átküldve):
-  - `olivia-reel-erezni-v3.mp4`: feliratos;
-  - `olivia-reel-erezni-v3-szoveg-nelkul.mp4`: felirat nélkül;
-  - a 17 klip külön fájlban, ha az Instagram/Edits ütemre igazító funkciójával rakná össze.
+- **Fájlok** (nincsenek a repóban, Olíviának átküldve):
+  - `olivia-reel-trippy-v4.mp4`: feliratos;
+  - `olivia-reel-trippy-v4-szoveg-nelkul.mp4`: felirat nélkül;
+  - `olivia-reel-trippy-v4-klipek.zip`: a 17 klip külön, az Instagram/Edits ütemre igazító funkciójához.
 - **Formátum:** 1080×1920, 30 fps, 12,0 mp, hang nélkül. 140 BPM-es rácsra vágva: 1 ütem 0,43 mp.
-- **0–1,71 mp, bevezető (4 ütem):** Olívia videója valós sebességgel, nyugodt állás a naplementében.
+- **0–1,71 mp, bevezető (4 ütem):** Olívia naplementés videója valós sebességgel.
   - Felirat: „Some practice yoga / to unwind…”.
-- **1,71 mp-től (a „drop”):** a felirat „I practice to feel this…”, egy sorban, középen, végig.
-- **Alatta 16 kép, 1–2 ütemenként váltva, mindegyiken rövid ütemre ugró közelítéssel:**
-  1. napkitörés: fénysugarak a napból, a táncos ászanás fotóból;
-  2. kék ellenfényes sziluett (a táncos ászana, kékre színezve, mint a minta első képe);
-  3. csillogó víz közelről (videó);
-  4. aranyló fényháló, amelyen átrepül a kamera (generált);
-  5. kézben a nap (fotó);
-  6. kaleidoszkóp: a napot érintő sziluett mandalává tükrözve;
-  7. csillámok hullanak az ellenfényes képre (generált csillám, fotó);
-  8. egylábas kerék ászana (fotó, közelítve);
-  9. karok szélesen, lilás színezéssel;
-  10. a táncos ászana a videóból, gyorsítva;
-  11. víz-kaleidoszkóp a videóból;
-  12. nap és sirály (fotó);
-  13. lélegző fényvirág (generált);
-  14. csillogó víz (fotó);
-  15. kék színezésű kéz a nappal;
-  16. zárókép (4 ütem): a táncos ászana a nap fölött, lassú közelítéssel, nyugodtan.
-- **Zene:** az Instagramon kell alátenni, a fájlban nincs zene. A minta zenéje: „Jungle Rootz – Midnight Skunk”.
-  - A zene kezdőpontját úgy kell eltolni, hogy a drop (a basszus belépése) 1,71 mp-re essen, a feliratváltásra.
-  - Ha a szám tempója nem 140 BPM, a vágások elcsúszhatnak. Ilyenkor a különálló klipekből az Instagram vagy az
-    Edits automatikus ütemre igazítása pontosan összerakja.
+- **1,71 mp-től (a „drop”):** a felirat „I practice to feel this…”, egy sorban, középen, végig. A képek 1–2
+  ütemenként váltanak, ütemre ugró közelítéssel, a vágásnál színcsatorna-csúszással.
+  1. Olívia videója kaleidoszkóppá olvad: a sziluettje mandalává tükröződik a csillogó víz előtt;
+  2. táncoló nő lila füstben (színcsatorna-csúszás, izzás);
+  3. generált kék medúza;
+  4. tinta-mandala (invertált fekete tinta kaleidoszkópban, lila–arany);
+  5. kinyíló szem közelről;
+  6. futó gyerekek a mólón, álomszerű elmosódással és visszhang-csíkokkal;
+  7. tükrözött fények, lassan váltó színnel;
+  8. vörös tinta a vízben;
+  9. Olívia táncos ászanája magenta kaleidoszkópban;
+  10. kéz a sötétben, színes fényben;
+  11. táncos sziluett vörösben, színes visszhanggal (a színcsatornák késleltetve);
+  12. generált rózsaszín medúzák, több mélységben;
+  13. színes korall;
+  14. arany-lila kaleidoszkóp;
+  15. szivárványos csillámok;
+  16. zárókép (4 ütem): lassan mozgó kezek árnyéka, borostyán tónusban.
+- **Stock videók:** a Mixkitről, csak olyanok, amelyeknél a letöltés a Mixkit Stock Video Free License alatt van
+  (kereskedelmi célra is szabad, forrásmegjelölés nem kell). A „Restricted”, csak személyes használatra szóló
+  klipek kimaradtak, köztük az összes Mixkit-medúza. Ezért a medúzák generáltak.
+  - Használt klipek (Mixkit-azonosító): 33899, 44818, 4257, 48264, 44664, 41999, 3916, 51757, 4020, 4968, 4408,
+    40938.
+- **Zene:** az Instagramon kell alátenni (a minta zenéje: „Jungle Rootz – Midnight Skunk”).
+  - A drop (a basszus belépése) essen 1,71 mp-re, a feliratváltásra.
+  - Ha a szám tempója nem 140 BPM, a különálló klipekből az automatikus ütemre igazítás pontosan összerakja.
 
 ## Posztszöveg (angol, a felirathoz illően)
 
