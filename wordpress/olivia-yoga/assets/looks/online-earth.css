@@ -2078,3 +2078,22 @@ body .oys-pair:not(:has(input:checked)) { background: var(--tangerine); }
 	body { padding-top: env(safe-area-inset-top, 0px); }
 	.drawer { padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
 }
+
+/* „Az ajándékutalványnál a különböző kategóriák lenyithatóak legyenek” (Olívia, 2 January 2027): site.js turns each
+   category's title into a button, as on the price list – a closed category shows only its title row, its dot and the
+   round plus */
+.oys-gift-groups--fold { gap: .75rem; }
+.oys-gift-groups--fold .oys-gift-group { border-radius: 22px; background: var(--card, #fff); box-shadow: var(--shadow); overflow: hidden; }
+.oys-gift-groups--fold .oys-gift-group__title { display: block; margin: 0; font-size: clamp(1.1rem, 1rem + .5vw, 1.3rem); }
+.oys-gift-groups--fold .oys-gift-group__title::before { display: none; }
+.oys-gift-group__toggle { display: flex; align-items: center; gap: .8rem; width: 100%; margin: 0; padding: 1rem 1.2rem; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.oys-gift-group__toggle::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--g-dot); box-shadow: 0 0 0 4px var(--g-bg); }
+.oys-gift-group__label { flex: 1; min-width: 0; }
+.oys-gift-group__toggle:hover { color: var(--orchid); }
+.oys-gift-group__toggle:focus-visible { outline: 2px solid var(--orchid); outline-offset: -4px; border-radius: 22px; }
+.oys-gift-group__toggle .oj-fold__icon { position: relative; display: block; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--lilac-soft); transition: transform .3s var(--ease), background-color .2s; }
+.oys-gift-group__toggle .oj-fold__icon::before, .oys-gift-group__toggle .oj-fold__icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 13px; height: 1.6px; margin: -.8px 0 0 -6.5px; border-radius: 2px; background: var(--ink); }
+.oys-gift-group__toggle .oj-fold__icon::after { transform: rotate(90deg); }
+.oys-gift-groups--fold .oys-gift-group.is-open .oj-fold__icon { transform: rotate(45deg); background: var(--pink); }
+.oys-gift-groups--fold .oys-gift-group:not(.is-open) > .oys-gifts { display: none; }
+.oys-gift-groups--fold .oys-gift-group.is-open > .oys-gifts { padding: 0 1.2rem 1.2rem; }

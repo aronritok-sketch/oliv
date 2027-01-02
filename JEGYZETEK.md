@@ -3334,11 +3334,22 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
-- **2027-01-02 – oliviajoga.online 3.12.131: a vendég fotója aláírás nélkül.**
-  - Kérés a chatből (telefonos képernyőképpel): „Ezt az egy vendégem szöveget szedd ki”.
+- **2027-01-02 – oliviajoga.online 3.12.131 / olivia-studio 1.34.51: a vendég fotója aláírás nélkül, lenyíló
+  ajándékutalvány-kategóriák, hírlevél „legfeljebb havonta 2x”.**
+  - Kérések a chatből (telefonos képernyőképekkel): „Ezt az egy vendégem szöveget szedd ki”; „Az ajándékutalványnál a
+    különböző kategóriák lenyithatóak legyenek”; „A hírlevélhez pedig azt írd, legfeljebb havonta 2x”.
+  - **Ajándékutalvány:** a kategóriák (Csoportos jóga, Magán jógaóra, Kismama jóga és torna, Mobility edzés és
+    stretching, Vezetett relaxáció és légzőgyakorlatok) úgy nyílnak, mint az árlista szolgáltatásai.
+    - `site.js` `foldGifts`: a cím gomb lesz. A kiválasztott ajándék kategóriája (elsőre az első) nyitva, egy másik
+      megnyitása bezárja az előzőt. A kerek plusz ×-re fordul.
+    - A zárt kategória kiválasztott ajándéka is elmegy a vásárláskor; csak az online kiadásban.
+    - Ellenőrizve 390 px-en és gépen: váltás, bezárás, JS-hiba nincs.
+  - **Hírlevél a regisztrációnál:** „Kérem a hírlevelet az új órákról és eseményekről (legfeljebb havonta 2x).” (csak a
+    magyar szöveg; az angol kiadásé marad).
   - A főoldal élő blokkjában a vendég fotója marad, az „Egy vendégem otthon, az online óra alatt …” aláírás kikerült. A
     stílusából az aláírás szabályai és a magyar fordításból a szöveg is kikerült.
-  - Teszt: a blokkban nincs `figcaption`, a po-ban nincs a szöveg. PHP 3041/0.
+  - Teszt: a blokkban nincs `figcaption`, a po-ban nincs a szöveg; új teszt a lenyíló kategóriákra és a hírlevél
+    szövegére. PHP 3048/0.
 
 - **2027-01-02 – oliviajoga.online 3.12.130: telefonon nincs felső sáv a logóval.**
   - Kérés a chatből (telefonos képernyőképpel a főoldalról): „A felső sáv eddig is ott volt? Az nem kell”.

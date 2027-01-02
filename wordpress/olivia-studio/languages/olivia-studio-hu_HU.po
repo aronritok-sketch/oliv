@@ -1820,7 +1820,7 @@ msgstr "Jelszó (legalább 8 karakter)"
 
 #: includes/class-frontend.php:1000
 msgid "Email me the newsletter: new classes and events (a few times a month at most)."
-msgstr "Kérem a hírlevelet az új órákról és eseményekről (legfeljebb havonta néhányszor)."
+msgstr "Kérem a hírlevelet az új órákról és eseményekről (legfeljebb havonta 2x)."
 
 #: includes/class-frontend.php:1001
 #: includes/class-frontend.php:1316

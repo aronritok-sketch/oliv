@@ -405,6 +405,58 @@
 		});
 	})();
 
+	/* Olívia, 2 January 2027 (a phone screenshot of the gift card page): „Az ajándékutalványnál a különböző kategóriák
+	   lenyithatóak legyenek” – like the price list: each category folds under its title, the chosen gift's category (at
+	   first the first one) is open, opening another closes it. A closed category still sends its chosen gift. */
+	(function foldGifts() {
+		if (!document.getElementById('oy-online-css')) return;
+		Array.prototype.forEach.call(document.querySelectorAll('.oys-gift-groups'), function (list, li) {
+			var groups = Array.prototype.filter.call(list.children, function (g) { return g.classList.contains('oys-gift-group'); });
+			if (groups.length < 2) return;
+			var all = [];
+			groups.forEach(function (g, gi) {
+				var h = g.querySelector('.oys-gift-group__title'), box = g.querySelector('.oys-gifts');
+				if (!h || !box) return;
+				box.id = box.id || 'oj-gifts-' + li + '-' + gi;
+				var b = document.createElement('button');
+				b.type = 'button';
+				b.className = 'oys-gift-group__toggle';
+				b.setAttribute('aria-controls', box.id);
+				var label = document.createElement('span');
+				label.className = 'oys-gift-group__label';
+				while (h.firstChild) label.appendChild(h.firstChild);
+				b.appendChild(label);
+				var ic = document.createElement('span');
+				ic.className = 'oj-fold__icon';
+				ic.setAttribute('aria-hidden', 'true');
+				b.appendChild(ic);
+				h.appendChild(b);
+				all.push([g, b]);
+				b.addEventListener('click', function () {
+					var open = !g.classList.contains('is-open');
+					var top = b.getBoundingClientRect().top; // the one tapped stays where it was when the open one above closes
+					all.forEach(function (x) { x[0].classList.remove('is-open'); x[1].setAttribute('aria-expanded', 'false'); });
+					if (open) { g.classList.add('is-open'); b.setAttribute('aria-expanded', 'true'); }
+					var root = document.documentElement, was = root.style.scrollBehavior;
+					var moved = b.getBoundingClientRect().top - top;
+					root.style.scrollBehavior = 'auto';
+					if (Math.abs(moved) > 1) window.scrollTo(0, window.scrollY + moved);
+					root.style.scrollBehavior = was;
+					if (open) {
+						var head = Math.max(0, header ? header.getBoundingClientRect().bottom : 0) + 12;
+						var t = b.getBoundingClientRect().top;
+						if (t > window.innerHeight * 0.42 || t < head) window.scrollTo(0, window.scrollY + t - head);
+					}
+				});
+			});
+			if (!all.length) return;
+			var start = 0;
+			all.forEach(function (x, i) { if (x[0].querySelector('input:checked')) start = i; });
+			all.forEach(function (x, i) { x[0].classList.toggle('is-open', start === i); x[1].setAttribute('aria-expanded', start === i ? 'true' : 'false'); });
+			list.classList.add('oys-gift-groups--fold');
+		});
+	})();
+
 	(function foldCards() {
 		var lists = document.querySelectorAll('.oj-modules--why');
 		if (!lists.length || !window.matchMedia) return;

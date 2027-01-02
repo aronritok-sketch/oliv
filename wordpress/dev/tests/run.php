@@ -4273,6 +4273,25 @@ test( 'Olívia, 1 January 2027: her evening photo kept for later – the one-to-
 	}
 } );
 
+test( 'Olívia, 2 January 2027: the gift card categories fold („Az ajándékutalványnál a különböző kategóriák lenyithatóak legyenek”); the newsletter at most twice a month', function () {
+	$js = (string) file_get_contents( get_template_directory() . '/assets/site.js' );
+	$at = strpos( $js, '(function foldGifts() {' );
+	$fn = false === $at ? '' : substr( $js, (int) $at, 3200 );
+	ok( '' !== $fn && str_contains( $fn, "querySelectorAll('.oys-gift-groups')" ) && str_contains( $fn, "b.className = 'oys-gift-group__toggle';" ) && str_contains( $fn, "list.classList.add('oys-gift-groups--fold');" ), 'site.js: each category\'s title becomes a button' );
+	ok( str_contains( $fn, "if (x[0].querySelector('input:checked')) start = i;" ) && str_contains( $fn, "all.forEach(function (x) { x[0].classList.remove('is-open');" ), '… the chosen gift\'s category is open, opening another closes it' );
+	ok( str_contains( $fn, "if (!document.getElementById('oy-online-css')) return;" ), '… on the online site only' );
+	$css = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
+	ok( str_contains( $css, '.oys-gift-groups--fold .oys-gift-group:not(.is-open) > .oys-gifts { display: none; }' ) && str_contains( $css, '.oys-gift-groups--fold .oys-gift-group.is-open .oj-fold__icon { transform: rotate(45deg); background: var(--pink); }' ), 'a closed category shows only its title row; the round plus turns into ×' );
+	$min = (string) file_get_contents( get_template_directory() . '/assets/online.min.css' );
+	ok( str_contains( $min, '.oys-gift-groups--fold' ), '… in the minified file too' );
+	ob_start();
+	echo OYS_Frontend::sc_gift_cards(); // phpcs:ignore
+	$html = (string) ob_get_clean();
+	ok( substr_count( $html, '<section class="oys-gift-group' ) >= 1 && str_contains( $html, '<h3 class="oys-gift-group__title">' ) && str_contains( $html, '<div class="oys-gifts' ), 'the page still has the categories, their titles and their gifts for it (the test site has one; the online site five)' );
+	$po = (string) file_get_contents( WP_PLUGIN_DIR . '/olivia-studio/languages/olivia-studio-hu_HU.po' );
+	ok( str_contains( $po, 'msgstr "Kérem a hírlevelet az új órákról és eseményekről (legfeljebb havonta 2x)."' ) && ! str_contains( $po, 'havonta néhányszor' ), 'the newsletter box: „legfeljebb havonta 2x” („A hírlevélhez pedig azt írd, legfeljebb havonta 2x”)' );
+} );
+
 test( 'Olívia, 2 January 2027: „A felső sáv eddig is ott volt? Az nem kell” – on a phone no band with the logo at the top; the way home stays in the menu', function () {
 	$css  = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
 	$at   = strpos( $css, '„A felső sáv eddig is ott volt? Az nem kell”' );
