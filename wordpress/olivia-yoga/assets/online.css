@@ -2068,3 +2068,13 @@ body .oys-pair:not(:has(input:checked)) { background: var(--tangerine); }
 .oj-guest-shot .frame { aspect-ratio: 5 / 4; box-shadow: -14px 14px 0 var(--sun); }
 .oj-guest-shot figcaption { margin-top: calc(14px + .8rem); font-size: .95rem; line-height: 1.5; color: var(--muted); }
 @media (max-width: 599px) { .oj-guest-shot .frame { box-shadow: -10px 10px 0 var(--sun); margin-left: 10px; } .oj-guest-shot figcaption { margin-top: calc(10px + .7rem); } }
+
+/* Olívia, 2 January 2027 (with a phone screenshot): „A felső sáv eddig is ott volt? Az nem kell” – on a phone no band
+   with the logo at the top: the page starts with its own top. The way home stays in the menu („Főoldal”), the bottom bar
+   does the rest; tablets and computers keep the header with the menu. */
+@media (max-width: 759px) {
+	:root { --header-h: 0px; }
+	.site-header { display: none; }
+	body { padding-top: env(safe-area-inset-top, 0px); }
+	.drawer { padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
+}

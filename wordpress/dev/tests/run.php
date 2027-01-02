@@ -4270,6 +4270,25 @@ test( 'Olívia, 1 January 2027: her evening photo kept for later – the one-to-
 	}
 } );
 
+test( 'Olívia, 2 January 2027: „A felső sáv eddig is ott volt? Az nem kell” – on a phone no band with the logo at the top; the way home stays in the menu', function () {
+	$css  = (string) file_get_contents( get_template_directory() . '/assets/online.css' );
+	$at   = strpos( $css, '„A felső sáv eddig is ott volt? Az nem kell”' );
+	$tail = false === $at ? '' : substr( $css, (int) $at );
+	ok( str_contains( $tail, '@media (max-width: 759px) {' ) && str_contains( $tail, '.site-header { display: none; }' ) && str_contains( $tail, ':root { --header-h: 0px; }' ), 'phones (below 760 px): no header band, nothing counts on its height' );
+	ok( str_contains( $tail, 'body { padding-top: env(safe-area-inset-top, 0px); }' ) && str_contains( $tail, '.drawer { padding-top: calc(18px + env(safe-area-inset-top, 0px)); }' ), '… the page and the menu keep clear of the notch in the home-screen app' );
+	ok( strrpos( $css, '.site-header { display: none; }' ) > strrpos( $css, '.site-header .oj-brand .oj-logo { height: 58px; }' ), '… after the old phone header rules, so it wins' );
+	$min = (string) file_get_contents( get_template_directory() . '/assets/online.min.css' );
+	ok( str_contains( $min, '.site-header{display:none}' ), '… in the minified file the browser loads too' );
+	update_option( 'oy_edition', 'hu-online' );
+	try {
+		ok( str_contains( oy_menu( true ), 'menu-item--home' ), 'the phone menu (Menü) starts with „Főoldal”' );
+	} finally {
+		update_option( 'oy_edition', 'fort-myers' );
+	}
+	$site = (string) file_get_contents( get_template_directory() . '/assets/site.css' );
+	ok( ! str_contains( $site, 'Az nem kell' ), 'only the online site (its own stylesheet): the other editions keep their header' );
+} );
+
 test( 'Olívia, 1 January 2027: „Sose használd a póz szót, ászana legyen” – the texts of the site and the studio guide', function () {
 	$po = (string) file_get_contents( get_template_directory() . '/languages/hu_HU.po' );
 	foreach ( array(

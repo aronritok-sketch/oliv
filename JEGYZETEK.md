@@ -3334,6 +3334,19 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2027-01-02 – oliviajoga.online 3.12.130: telefonon nincs felső sáv a logóval.**
+  - Kérés a chatből (telefonos képernyőképpel a főoldalról): „A felső sáv eddig is ott volt? Az nem kell”.
+  - Igen, eddig is ott volt: a 3.11.93 óta (Áron „app-szerű” B változata, 2026. november) telefonon fent csak a logó
+    volt, középen, és görgetéskor kiment a képből.
+  - Most telefonon (759 px alatt, csak az online kiadásban) nincs fejléc: az oldal a saját tetejével kezdődik.
+    - A főoldalra a Menü „Főoldal” gombja visz, minden mást az alsó sáv intéz.
+    - Tableten és gépen a fejléc a menüvel marad.
+    - A `--header-h` telefonon 0 (a görgetési eltolás és a menü felső térköze nem számol vele).
+    - A lap és a menü a kezdőképernyős appban kimarad a kijelző kivágásából (`env(safe-area-inset-top)`).
+  - Ellenőrizve 390 és 320 px szélesen: a főoldalon és az Online órák oldalon a cím fölött kb. 40 px van; a nyitott
+    Menü egy képernyőn elfér, benne a „Főoldal”; vízszintes görgetés nincs.
+  - Teszt: új teszt (a szabály, a sorrend, a min.css, a „Főoldal” a menüben, a többi kiadás fejléce marad). PHP 3041/0.
+
 - **2027-01-01 – oliviajoga.online 3.12.129 / olivia-studio 1.34.50: a vendég fotója a főoldalon (hozzájárulással) és
   posztban, „ászana” a „póz” helyett, a sorsolás csak a bekapcsolás utáni időszakokat húzza.**
   - Kérés a chatből: „A vendég hozzájárult, csináljad” (a kép: egy vendég otthon gyakorol, a tévén az élő óra; Olívia
