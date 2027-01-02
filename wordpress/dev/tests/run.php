@@ -3450,6 +3450,9 @@ test( 'hub: the recordings – newest first, play and save, the participants\' d
 	global $wpdb;
 	live_on();
 	$files = array();
+	// The test site keeps the UI tests' recorded classes (after a day of full runs, hundreds in the last month): the list
+	// reads at most 300, so the 10-day-old class fell out (2 January 2027). Set aside here, rolled back after the test.
+	$wpdb->query( 'UPDATE ' . OYS_Live::table() . " SET recordings = '' WHERE recordings LIKE '%finished%'" );
 	try {
 		// Áron, 18 December: „a stúdió hubba tedd bele a felvételeket is, hogy könnyen el lehessen érni”
 		list( $old, $old_rec ) = hub_recorded_class( 10 );
