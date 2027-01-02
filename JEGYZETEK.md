@@ -3334,6 +3334,26 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2027-01-02 – oliviajoga.online 3.12.133: az ajándékutalvány fotója színesebben és szélesen, Olívia egészben.**
+  - Kérés a chatből: „Tegyél már rá egy kis színt és teljesen le vagyok vágva”.
+  - Ok: a fejléc kerete széles (telefonon 4:3, gépen kb. 1:1), a fotó álló 9:16-os videókocka, így csak egy sávja látszott.
+    A színprofil rendben volt (HDTV, megmarad), a videókocka maga fakó.
+  - Új változat: `kovacs-olivia-tancos-aszana-naplemente-szeles` (1800×1350, 4:3).
+    - Színek: sRGB-re alakítva, telítettség 1,28, kontraszt 1,08, kicsit melegebb.
+    - Az ég, a tenger és a homok oldalra és fölfelé a fotó saját tiszta széleiből folytatódik (Olívia alakja x ≈ 130–945
+      között van, abból semmi nem másolódik):
+      - soronkénti szín, a kép saját sötétedése kifut;
+      - a hullámok oldalra kenve, mint a víz;
+      - a homokban nincs fénypötty, sötét folt (kő) nem ismétlődik;
+      - finom szemcse.
+    - Telefonon (4:3 keret) az egész kép látszik: a nap a hullám alatt, Olívia a talpáig. Gépen is egészben.
+  - `oy_migrate_gift_photo_0102b()`: egyszer, csak ha a téma valamelyik korábbi képe áll ott (az álló táncos, a
+    napfényes portré vagy a hangtál); a saját választását nem írja felül. Új oldalon rögtön ez.
+  - A script: `scratchpad/photo3/wide2.py` (nincs a repóban); az eredmény a témában.
+  - **Posztszöveg-ötletek** Olívia videójához (naplemente, a táncos ászanába és vissza):
+    `marketing/posztok/naplemente-tancos-aszana.md` – „Egyensúly”, „Natarádzsa”, rövid Reels-változat.
+  - Teszt: a csere, 4:3, meleg szín a szélén is, egyszer, a saját fotót nem cseréli. PHP 3082/0.
+
 - **2027-01-02 – oliviajoga.online 3.12.132: az ajándékutalvány oldal új fotója (naplementés táncos ászana).**
   - Kérés a chatből (képernyőképpel az ajándékutalvány oldal fejlécéről): „Mondjuk itt az ajándékutalványnál lecserélheted
     az egyik most küldött naplementés fotóra”.

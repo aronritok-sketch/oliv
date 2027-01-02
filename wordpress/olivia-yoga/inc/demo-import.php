@@ -1803,6 +1803,36 @@ function oy_migrate_gift_photo_0102() {
 	return array( 'gift card page: her dancer ászana at sunset (2 January)' );
 }
 
+/**
+ * Olívia, 2 January 2027, on the gift card page's new photo: „Tegyél már rá egy kis színt és teljesen le vagyok vágva” –
+ * the same sunset dancer, warmer, and made wide (4:3: the sky, the sea and the sand continued to the sides from the photo's
+ * own edges), so the header shows her whole figure and the sun below the wave. Once; only while one of the photos the
+ * theme put there is still there.
+ */
+function oy_migrate_gift_photo_0102b() {
+	$rev = '2027-01-02b';
+	if ( 'hu-online' !== oy_edition() || get_option( 'oy_gift_photo_0102b_rev' ) === $rev ) {
+		return array();
+	}
+	$page = get_post( (int) get_option( 'oys_page_gifts' ) );
+	if ( ! $page ) {
+		update_option( 'oy_gift_photo_0102b_rev', $rev );
+		return array();
+	}
+	$thumb = (int) get_post_thumbnail_id( $page );
+	$was   = $thumb ? (string) get_post_meta( $thumb, 'oy_key', true ) : '';
+	if ( $thumb && ! in_array( $was, array( 'kovacs-olivia-tancos-aszana-naplemente-tengerpart', 'olivia-sunlit-portrait', 'singing-bowls-studio' ), true ) ) {
+		update_option( 'oy_gift_photo_0102b_rev', $rev );
+		return array();
+	}
+	$att = oy_import_image( 'kovacs-olivia-tancos-aszana-naplemente-szeles' );
+	if ( ! $att || ! set_post_thumbnail( $page, $att ) ) {
+		return array( 'gift card page: the wide sunset photo could not be set, next time again' );
+	}
+	update_option( 'oy_gift_photo_0102b_rev', $rev );
+	return array( 'gift card page: the wide, warmer sunset dancer – her whole figure (2 January)' );
+}
+
 function oy_migrate_article_photos_1229b() {
 	$rev = '2026-12-29h';
 	if ( 'hu-online' !== oy_edition() || get_option( 'oy_article_photos_1229b_rev' ) === $rev ) {

@@ -4320,8 +4320,40 @@ test( 'Olívia, 2 January 2027: the gift card page gets her dancer ászana at su
 		oy_migrate_gift_photo_0102();
 		eq( $hers, (int) get_post_thumbnail_id( $gifts ), 'her own photo is not replaced' );
 		$demo = json_decode( (string) file_get_contents( get_template_directory() . '/demo/content-hu-online.json' ), true );
-		eq( 'kovacs-olivia-tancos-aszana-naplemente-tengerpart', $demo['studio_pages']['gifts']['photo'], 'a new site gets it at once' );
+		eq( 'kovacs-olivia-tancos-aszana-naplemente-szeles', $demo['studio_pages']['gifts']['photo'], 'a new site gets it at once (since the same day the wide one)' );
 		ok( str_contains( (string) file_get_contents( dirname( __DIR__, 2 ) . '/hpv/hpv.php' ), 'oy_migrate_gift_photo_0102()' ), 'it runs with the update' );
+	} finally {
+		update_option( 'oy_edition', 'fort-myers' );
+	}
+} );
+
+test( 'Olívia, 2 January 2027: the gift card page – the same sunset dancer warmer and wide, her whole figure („Tegyél már rá egy kis színt és teljesen le vagyok vágva”)', function () {
+	require_once get_template_directory() . '/inc/demo-import.php';
+	update_option( 'oy_edition', 'hu-online' );
+	$gifts = (int) get_option( 'oys_page_gifts' );
+	if ( ! get_post( $gifts ) ) {
+		$gifts = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Ajándékutalvány', 'post_name' => 'ajandekutalvany' ) );
+		update_option( 'oys_page_gifts', $gifts );
+	}
+	try {
+		set_post_thumbnail( $gifts, oy_import_image( 'kovacs-olivia-tancos-aszana-naplemente-tengerpart' ) );
+		delete_option( 'oy_gift_photo_0102b_rev' );
+		$log = oy_migrate_gift_photo_0102b();
+		$now = (int) get_post_thumbnail_id( $gifts );
+		ok( 'kovacs-olivia-tancos-aszana-naplemente-szeles' === get_post_meta( $now, 'oy_key', true ) && str_contains( implode( ' ', $log ), 'whole figure' ), 'the tall crop → the wide, warmer one' );
+		$f = get_template_directory() . '/assets/img/kovacs-olivia-tancos-aszana-naplemente-szeles-1200.jpg';
+		$s = getimagesize( $f );
+		ok( 1800 === $s[0] && 1350 === $s[1], '… 4:3, so the 4:3 header on a phone shows all of it (and a wider screen still her whole figure)' );
+		$im = imagecreatefromjpeg( $f );
+		$px = imagecolorsforindex( $im, imagecolorat( $im, 1700, 300 ) );
+		ok( $px['red'] > $px['blue'] + 60, '… warm at its far edge too (the sky continued, not a grey band)' );
+		eq( array(), oy_migrate_gift_photo_0102b(), 'once' );
+		$hers = self_test_photo( 'olivia-own-gift-2.jpg', 800, 600 );
+		set_post_thumbnail( $gifts, $hers );
+		delete_option( 'oy_gift_photo_0102b_rev' );
+		oy_migrate_gift_photo_0102b();
+		eq( $hers, (int) get_post_thumbnail_id( $gifts ), 'her own photo is not replaced' );
+		ok( str_contains( (string) file_get_contents( dirname( __DIR__, 2 ) . '/hpv/hpv.php' ), 'oy_migrate_gift_photo_0102b()' ), 'it runs with the update' );
 	} finally {
 		update_option( 'oy_edition', 'fort-myers' );
 	}
@@ -4418,7 +4450,7 @@ test( 'Olívia\'s doc of 14 November, evening: class types as tags in the kit an
 		ok( str_contains( oy_page_head( 'Ajándékutalvány', '', array(), 'gifts' ), 'page-head--word' ) && ! str_contains( oy_page_head( 'Rólam', '', array(), 'about' ), 'page-head--word' ), 'one long word in a title: smaller, beside the photo' );
 		eq( 'About me', oy_brand( 'about' ), 'footer: „Rólam”' );
 		$data = json_decode( (string) file_get_contents( oy_content_file() ), true );
-		eq( 'kovacs-olivia-tancos-aszana-naplemente-tengerpart', $data['studio_pages']['gifts']['photo'], 'the gift card page: her photo, not the singing bowls (since 2 January 2027 her sunset dancer)' );
+		eq( 'kovacs-olivia-tancos-aszana-naplemente-szeles', $data['studio_pages']['gifts']['photo'], 'the gift card page: her photo, not the singing bowls (since 2 January 2027 her sunset dancer, wide)' );
 		$fn = (string) file_get_contents( get_template_directory() . '/functions.php' );
 		ok( str_contains( $fn, "\$q->set( 'nopaging', true );" ), 'Jógáról: every article on one page' );
 		ok( str_contains( (string) file_get_contents( get_template_directory() . '/home.php' ), "oy_journal_lists( \$wp_query->posts, \$limbs )" ), '… the eight limbs at the end (since 29 December in a fold under the newest articles)' );
