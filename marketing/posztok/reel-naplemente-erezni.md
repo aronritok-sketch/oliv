@@ -8,6 +8,7 @@ Kérés a chatből: „Tudnál valami hasonló videót csinálni rólam?”, egy
   ugyanúgy medúzák, elmosódott képek, furcsa videók, akár emberről, gyerekről stb. … tetszik, hogy kaleidoszkóppá
   változik a videó rólam. Legyen trippy.”
 - v4-re: „Kurvajó lett. Az unwind helyett tudsz relaxszal fogalmazni? Valami zenét tudsz alá rakni?”
+- v5 első két zenéjére: „Inkább valami dubstepes legyen, hasonló mint a Zero Bandit – Dubstep Not 140”
 
 ## A minta formája
 
@@ -81,6 +82,23 @@ Kérés a chatből: „Tudnál valami hasonló videót csinálni rólam?”, egy
 - **Hangerő:** -14 LUFS körül (ez az Instagram szokásos szintje). Az elején rövid beúszás, a végén 0,6 mp
   elhalkulás.
 - A tempót és a dropot numpy-alapú elemzés mérte: spektrális fluxus és mélyhang-energia ütemenként.
+
+### v5 – dubstep: „Omega Droid” (ajánlott)
+
+- **Fájl:** `olivia-reel-trippy-v5-omega-droid.mp4` (és `…-szoveg-nelkul.mp4`, `…-nema.mp4`). 13,4 mp.
+- **Zene:** „Omega Droid (Stereo Mix)”, OpenGameArt.org, **CC0** (közkincs: bármire szabad, forrásmegjelölés nem
+  kell). Forrás: https://opengameart.org/content/omega-droid-stereo-mixstereo-mix-edit. A „Zero Bandit – Dubstep
+  Not 140” számot nem lehet felhasználni (jogvédett, és nem is találtam meg), ezért hasonló hangulatú szabad
+  dubstepet kerestem.
+- **Felépítés:** 125 BPM-es dubstep.
+  - A szám 24,95 mp-étől indul. A bevezető alatt a csendes, felfelé kúszó build-up szól (a mély hang kimarad).
+  - A drop a szám 26,88 mp-énél van, a videóban 1,933 mp-nél, pontosan a feliratváltásnál és a kaleidoszkópba
+    olvadásnál. Itt a hangerő kb. hússzorosára ugrik.
+  - Utána a vágások a kick-dobra esnek (0,48 mp-enként), egy képkockán belül.
+- **Hangerő:** sima erősítés (-0,4 dB) és csúcskorlátozó, tömörítés nincs, így a drop üt. -14,1 LUFS, csúcs -1,3 dBFS.
+- A v5 két Mixkit-zenés változata („Uplifting Bass”, „Jungle Voices”) tartalék.
+- **Más CC0 dubstep, ha kellene:** „Android Assault” (145,7 BPM), „The Final Mega Boss” (140 BPM), „Dub Improv”,
+  „The 9th Circle”. Mind az OpenGameArt-ról, mind CC0.
 
 ## Posztszöveg (angol, a felirathoz illően)
 
