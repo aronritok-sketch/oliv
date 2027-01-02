@@ -1,4 +1,4 @@
-# Reel: „Some practice yoga to unwind… / I practice to feel this…” – trippy, ütemre vágva (2027-01-02)
+# Reel: „Some practice yoga to relax… / I practice to feel this…” – trippy, zenével (2027-01-02)
 
 Kérés a chatből: „Tudnál valami hasonló videót csinálni rólam?”, egy másik jógaoktató Instagram-reeljének linkjével.
 - v1-re: „De hát ez nem is hasonlít. Olyan legyen, mint amit küldtem.”
@@ -7,6 +7,7 @@ Kérés a chatből: „Tudnál valami hasonló videót csinálni rólam?”, egy
 - v3-ra: „csak az elején van rólam vidi …, aztán zenére jönnek be a képek, lehetnek a kaleidoszkópok mellett
   ugyanúgy medúzák, elmosódott képek, furcsa videók, akár emberről, gyerekről stb. … tetszik, hogy kaleidoszkóppá
   változik a videó rólam. Legyen trippy.”
+- v4-re: „Kurvajó lett. Az unwind helyett tudsz relaxszal fogalmazni? Valami zenét tudsz alá rakni?”
 
 ## A minta formája
 
@@ -24,7 +25,7 @@ Kérés a chatből: „Tudnál valami hasonló videót csinálni rólam?”, egy
   - Képek: Olívia videója (bevezető és kaleidoszkóp), szabadon használható stock videók és kóddal generált
     medúzák.
   - Angol felirat, saját megfogalmazásban, ugyanazzal a szerkezettel:
-    - bevezető: „Some practice yoga / to unwind…”;
+    - bevezető: „Some practice yoga / to relax…” (v5-től; előtte „to unwind…”);
     - ütemváltás után: „I practice to feel this…”.
 
 ## v4 – trippy (a v1–v3 elvetve)
@@ -63,9 +64,27 @@ Kérés a chatből: „Tudnál valami hasonló videót csinálni rólam?”, egy
   - A drop (a basszus belépése) essen 1,71 mp-re, a feliratváltásra.
   - Ha a szám tempója nem 140 BPM, a különálló klipekből az automatikus ütemre igazítás pontosan összerakja.
 
+## v5 – zenével, „to relax…” (a v4 képei, a zene ütemére újravágva)
+
+- **Felirat:** „Some practice yoga / to relax…” → „I practice to feel this…”.
+- **Zene (Mixkit Stock Music Free License):** közösségi médiás videóban és online hirdetésben, kereskedelmi célra is
+  szabad, forrásmegjelölés nem kell. Tilos viszont: zenei remix vagy csak zenei kiadvány, CD/DVD, tv/rádió, videójáték,
+  és nem szabad jogkezelő rendszerbe regisztrálni. Ha az Instagram mégis jelezne, a Mixkit segít (team@mixkit.co).
+- **Két változat** (a vágások mindkettőnél a szám saját ütemére esnek, a basszus belépése pontosan a
+  feliratváltásnál, egy képkockán belül):
+  - `olivia-reel-trippy-v5-uplifting-bass.mp4`: „Uplifting Bass” (Mixkit, 726). 134,5 BPM, 12,5 mp.
+    - A szám 12,55 mp-étől; a drop a szám 14,35 mp-énél van, a videóban 1,8 mp-nél. Lüktető basszus, dubstepes.
+  - `olivia-reel-trippy-v5-jungle-voices.mp4`: „Jungle Voices” (Mixkit, 517). 128,5 BPM, 13,1 mp.
+    - A szám 28,29 mp-étől; a drop a szám 30,16 mp-énél van, a videóban 1,87 mp-nél. Tartós, mély basszus.
+- **Mindkettőből van még:** felirat nélküli zenés (`…-szoveg-nelkul.mp4`) és néma, feliratos (`…-nema.mp4`) változat,
+  ha inkább az Instagram zenéjét tenné alá.
+- **Hangerő:** -14 LUFS körül (ez az Instagram szokásos szintje). Az elején rövid beúszás, a végén 0,6 mp
+  elhalkulás.
+- A tempót és a dropot numpy-alapú elemzés mérte: spektrális fluxus és mélyhang-energia ütemenként.
+
 ## Posztszöveg (angol, a felirathoz illően)
 
-> Some practice yoga to unwind. I practice to feel this… 🧡
+> Some practice yoga to relax. I practice to feel this… 🧡
 >
 > Not every practice has to calm me down. Sometimes I come to the mat to feel again: more breath, more strength,
 > more rhythm, more presence. Sometimes soft, sometimes wild. Always honest.
