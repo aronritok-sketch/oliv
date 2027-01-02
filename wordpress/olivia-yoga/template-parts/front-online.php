@@ -203,7 +203,8 @@ $more     = array(
 		<h2 id="how-title"><?php esc_html_e( 'Wednesday evenings together, everyone from home', 'olivia-yoga' ); ?></h2>
 		<p class="lead"><?php esc_html_e( 'You are not following a video: we practise together, live. If you turn your camera on, I can see you and help you with the poses.', 'olivia-yoga' ); ?></p>
 		<?php // Olívia, 1 January 2027: „Készült egy ilyen kép online jóga alatt, ezt majd felhasználhatod ahova illik” and „A vendég hozzájárult, csináljad” – a guest at home, the live class on her TV (added: no solo photo of Olívia replaced) ?>
-		<figure class="oj-guest-shot"><div class="frame"><?php echo oy_photo( 'online-jogaora-otthon-a-nappaliban-a-teven', '(min-width: 960px) 520px, 92vw' ); // phpcs:ignore ?></div><figcaption><?php esc_html_e( 'One of my guests at home during an online class: the live class on the TV, the mat in the living room.', 'olivia-yoga' ); ?></figcaption></figure>
+		<?php // Olívia, 2 January 2027: „Ezt az egy vendégem szöveget szedd ki” – the photo without a caption ?>
+		<figure class="oj-guest-shot"><div class="frame"><?php echo oy_photo( 'online-jogaora-otthon-a-nappaliban-a-teven', '(min-width: 960px) 520px, 92vw' ); // phpcs:ignore ?></div></figure>
 		<ul class="places"><?php foreach ( $needs as $n ) : ?><li><?php echo oy_pictogram( $n[0], $n[3] ); // phpcs:ignore ?><div><h3><?php echo esc_html( $n[1] ); ?></h3><p><?php echo esc_html( $n[2] ); ?></p><?php if ( ! empty( $n[4] ) ) : ?><p class="oj-only-me"><?php echo esc_html( $n[4] ); ?></p><?php endif; ?></div></li><?php endforeach; ?></ul>
 	</div>
 	<div class="private__side" data-reveal>

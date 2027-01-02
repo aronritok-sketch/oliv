@@ -1768,9 +1768,6 @@ msgstr "Matrac minden órához kell. Hogy mi kell még, az az órától függ: m
 msgid "A charged phone, tablet or laptop"
 msgstr "Feltöltött telefon, tablet vagy laptop"
 
-msgid "One of my guests at home during an online class: the live class on the TV, the mat in the living room."
-msgstr "Egy vendégem otthon, az online óra alatt: a tévén az élő óra, a matrac a nappaliban."
-
 msgid "A camera and a browser are enough, no app. Charge it before you join, so it does not run out during class."
 msgstr "Kamera és böngésző kell hozzá, alkalmazás nem. Becsatlakozás előtt töltsd fel, hogy ne merüljön le óra közben."
 

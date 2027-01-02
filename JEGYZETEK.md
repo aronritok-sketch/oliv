@@ -3334,6 +3334,12 @@
   csinálok” – a decemberi SEO-visszaesés vizsgálatában nyitva maradt Cégprofil-ügyet nem visszük tovább; a cikkekhez
   Olívia később fotóz, addig a meglévő képek maradnak.
 
+- **2027-01-02 – oliviajoga.online 3.12.131: a vendég fotója aláírás nélkül.**
+  - Kérés a chatből (telefonos képernyőképpel): „Ezt az egy vendégem szöveget szedd ki”.
+  - A főoldal élő blokkjában a vendég fotója marad, az „Egy vendégem otthon, az online óra alatt …” aláírás kikerült. A
+    stílusából az aláírás szabályai és a magyar fordításból a szöveg is kikerült.
+  - Teszt: a blokkban nincs `figcaption`, a po-ban nincs a szöveg. PHP 3041/0.
+
 - **2027-01-02 – oliviajoga.online 3.12.130: telefonon nincs felső sáv a logóval.**
   - Kérés a chatből (telefonos képernyőképpel a főoldalról): „A felső sáv eddig is ott volt? Az nem kell”.
   - Igen, eddig is ott volt: a 3.11.93 óta (Áron „app-szerű” B változata, 2026. november) telefonon fent csak a logó
@@ -3375,7 +3381,8 @@
     - Telefonon a lista választja el a két képet.
     - Kulcs és fájlnév: `online-jogaora-otthon-a-nappaliban-a-teven`.
     - Alt: „Egy vendég otthon, a nappaliban gyakorol, a tévén Kovács Olívia élő online jógaórája”.
-    - Képaláírás: „Egy vendégem otthon, az online óra alatt: a tévén az élő óra, a matrac a nappaliban.”
+    - Képaláírás: „Egy vendégem otthon, az online óra alatt: a tévén az élő óra, a matrac a nappaliban.” (A 3.12.131-ben
+      Olívia kérésére kikerült.)
     - Keret: 5:4, sárga árnyék (`.oj-guest-shot`), legfeljebb 520 px, a fájl 1200 px.
   - **Poszt:** `marketing/posztok/a-nappalidbol.md` (2 kocka, a 4. stílus szerint; a képek nincsenek a repóban,
     átküldve).

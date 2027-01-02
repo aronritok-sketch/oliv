@@ -4322,7 +4322,7 @@ test( 'Olívia, 1 January 2027: the guest\'s photo (with her consent) in the liv
 		$how  = preg_match( '~<section class="section section--pale" id="how".*?</section>~s', $home, $m ) ? $m[0] : '';
 		ok( str_contains( $how, '<figure class="oj-guest-shot"><div class="frame">' ) && str_contains( $how, 'online-jogaora-otthon-a-nappaliban-a-teven-1200.jpg' ) && str_contains( $how, 'alt="Egy vendég otthon, a nappaliban gyakorol, a tévén Kovács Olívia élő online jógaórája"' ), 'the live group block: the guest at home, the class on her TV, with its Hungarian name and text' );
 		$po = (string) file_get_contents( get_template_directory() . '/languages/hu_HU.po' );
-		ok( str_contains( $how, '<figcaption>' . esc_html__( 'One of my guests at home during an online class: the live class on the TV, the mat in the living room.', 'olivia-yoga' ) . '</figcaption>' ) && str_contains( $po, 'msgstr "Egy vendégem otthon, az online óra alatt: a tévén az élő óra, a matrac a nappaliban."' ), '… with a line saying who it is (in Hungarian: „Egy vendégem otthon, az online óra alatt …”)' );
+		ok( ! str_contains( $how, '<figcaption' ) && ! str_contains( $po, 'Egy vendégem otthon' ), '… without a caption (2 January 2027: „Ezt az egy vendégem szöveget szedd ki”)' );
 		ok( strpos( $how, 'oj-guest-shot' ) > strpos( $how, 'class="lead"' ) && strpos( $how, 'oj-guest-shot' ) < strpos( $how, 'class="places"' ), '… right after „not a video, we practise together, live”, before the list (on a phone not next to the other photo)' );
 		ok( str_contains( $how, 'olivia-dancer-home' ) || str_contains( $how, 'kovacs-olivia' ), '… her own photo beside it stays: nothing of hers replaced' );
 		$f1 = get_template_directory() . '/assets/img/online-jogaora-otthon-a-nappaliban-a-teven-1200.jpg';
