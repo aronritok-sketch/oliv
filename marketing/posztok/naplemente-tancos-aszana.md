@@ -25,19 +25,55 @@ csoportos flow-ban van egyensúly-gyakorlás; az egyéni órán a vendégre szab
 >
 > #jóga #joga #natarajasana #natarádzsászana #egyensúly #onlinejóga #onlinejoga #yogalife
 
-## 2. Natarádzsa (a név története, év eleji gondolattal)
+## 2. Natarádzsa (a név története, év eleji gondolattal) – Olívia ezt választotta, bővítve
+
+Kérés a chatből: „A 2. verzió tetszik, kicsit többet írj erről”.
+
+A jelképek a Natarádzsa-ábrázolások ismert elemei: a tűzkör, a dob, a tűz, az „abhaja” (ne félj) kéztartás, a felemelt
+lábra mutató kéz, és a kis alak a talpa alatt (Apaszmára, a tudatlanság).
 
 > Tudtad, hogy a táncos ászana a nevét Síva táncoló alakjáról, Natarádzsáról kapta?
 >
-> Az ő tánca a folytonos változás tánca: valami véget ér, hogy valami új kezdődhessen.
+> A szó jelentése: a tánc királya (nata = táncos, rádzsa = király).
 >
-> Nekem most, az év elején ez az ászana pont ezt jelenti. Elengedni, ami volt, és nyitottan lépni abba, ami jön.
+> A régi szobrokon egy tűzkörben táncol. Ez a kör az idő körforgása: minden elkezdődik, kiteljesedik, aztán véget ér,
+> hogy valami új jöhessen.
 >
-> Ha te is szeretnél így kezdeni, gyere egyéni órára vagy a szerdai csoportos flow-ra.
+> Négy keze van.
+> Az egyikben dob: a teremtés hangja, a kezdet ritmusa.
+> A másikban tűz: ami átalakít, és elengedi, aminek mennie kell.
+> A harmadikkal azt mondja: ne félj.
+> A negyedik a felemelt lábára mutat: arra, hogy van szabadság.
+>
+> Egyik lábával egy kis alakon áll, aki a tudatlanságot jelképezi. Én úgy szeretem gondolni: a régi, beragadt
+> mintáinkat. A másik lábát könnyedén felemeli.
+>
+> Nekem most, az év elején ez az ászana pont ezt jelenti. Elengedni, ami volt, és nyitottan lépni abba, ami jön. És
+> közben stabilan állni a saját lábamon.
+>
+> Mert a táncos ászana nem a lábemelésről szól. Hanem arról, hogy egyszerre tudsz erős lenni és elengedni. Előrenyúlni és
+> hátrafelé nyitni. Megállni, miközben minden mozgásban van.
+>
+> Ha te is így kezdenéd az évet, gyere egyéni órára, ahol lépésről lépésre, a te tempódban építjük fel. Vagy a szerdai
+> csoportos flow-ra, ahol együtt dolgozunk az egyensúlyon.
+>
+> pro tipp: ehhez az ászanához nem kell rugalmasnak születni. Egy hevederrel vagy a fal mellett is elkezdheted.
 >
 > 👉 link a bioban
 >
-> #jóga #joga #natarajasana #natarádzsászana #újkezdet #onlinejóga #onlinejoga #yogalife
+> #jóga #joga #natarajasana #natarádzsászana #táncosászana #újkezdet #onlinejóga #onlinejoga #yogalife
+
+Rövidebb, ha hosszúnak érzed (az első két sor látszik a „… több” előtt, az erős nyitás):
+
+> Tudtad, hogy a táncos ászana a nevét Síva táncoló alakjáról, Natarádzsáról kapta? A tánc királya: egy tűzkörben
+> táncol, ami az idő körforgása. Minden véget ér egyszer, hogy valami új jöhessen.
+>
+> Nekem most, az év elején ez az ászana pont ezt jelenti. Elengedni, ami volt, és nyitottan lépni abba, ami jön. És
+> közben stabilan állni a saját lábamon.
+>
+> Egyéni órán lépésről lépésre felépítjük, a szerdai csoportos flow-n együtt dolgozunk az egyensúlyon.
+>
+> 👉 link a bioban
 
 ## 3. Rövid (Reelshez, ha a videó beszél)
 
